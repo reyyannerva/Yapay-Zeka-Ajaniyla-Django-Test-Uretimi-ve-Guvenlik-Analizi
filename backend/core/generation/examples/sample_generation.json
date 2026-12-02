@@ -1,0 +1,88 @@
+{
+  "note": "Gerçek kural tabanlı koşu (kontrollü fixture). Üretim tamamlanınca AnalysisRun durumu GENERATED olur (gerçek yürütme yapılmaz).",
+  "api_request_example": {
+    "method": "POST",
+    "path": "/api/analysis-runs/",
+    "body": {
+      "project": 1,
+      "method": "RULE_BASED",
+      "fallback_enabled": true
+    }
+  },
+  "service_result_summary": {
+    "method_requested": "RULE_BASED",
+    "method_used": "RULE_BASED",
+    "provider_used": null,
+    "model_used": null,
+    "fallback_applied": false,
+    "fallback_reason": "",
+    "generated_count": 38,
+    "diagnostics": [],
+    "llm_calls": []
+  },
+  "generated_total": 38,
+  "execution_ready_total": 38,
+  "http_methods_covered": [
+    "DELETE",
+    "GET",
+    "PATCH",
+    "POST",
+    "PUT"
+  ],
+  "sample_generated_test": {
+    "generated_test_fields": {
+      "test_module": "test_post_generated.py",
+      "test_name": "test_sc_aut_001_post_anonymous_401",
+      "generation_method": "RULE_BASED",
+      "requirement_code": "SC-AUT-001",
+      "role": "anonymous",
+      "expected_status": 401,
+      "is_security_test": false,
+      "code_sha256": "87a643e4449c3d77a48d4da05c9c0b412e36fc61afa77abfaba476349be20b7d",
+      "validation_status": "UNVERIFIABLE",
+      "repair_count": 0
+    },
+    "validation_metadata": {
+      "outcome": "UNVERIFIABLE",
+      "execution_ready": true,
+      "reason": "Engelleyici hata yok ancak referans uyumu statik olarak kesinleşmedi (otomatik başarılı sayılmaz).",
+      "issues": [],
+      "first_pass_outcome": "UNVERIFIABLE",
+      "repair_applied": false,
+      "repair_count": 0,
+      "repair_reason": "",
+      "reference_alignment": {
+        "requirement_code": "SC-AUT-001",
+        "expected_method": "POST",
+        "endpoint_match": true,
+        "method_match": true,
+        "status_consistency": "partial",
+        "details": [
+          "Asserted [200, 201, 400, 401, 403]; beklenen [401] ile kısmen örtüşüyor."
+        ]
+      },
+      "unverifiable_conditions": [
+        "Asserted [200, 201, 400, 401, 403]; beklenen [401] ile kısmen örtüşüyor."
+      ],
+      "structure_info": {
+        "test_callables": [
+          "test_sc_aut_001_post_anonymous_401",
+          "test_sc_aut_005_post_anonymous_401",
+          "test_sc_auz_004_post_user_403",
+          "test_sc_crt_001_post_user_201",
+          "test_sc_crt_002_post_owner_201",
+          "test_sc_inp_001_post_user_400",
+          "test_sc_inp_002_post_user_400",
+          "test_sc_inp_004_post_user_400",
+          "test_sc_pub_001_post_owner_200"
+        ],
+        "defined_fixtures": [],
+        "requested_fixtures": [
+          "api_client",
+          "seeded_db"
+        ]
+      }
+    },
+    "source_code_excerpt": "\"\"\"POST senaryoları için kural tabanlı üretilmiş Pytest testleri — H3-04 / Issue #30.\n\nBU DOSYA OTOMATİK ÜRETİLMİŞTİR; ELLE DÜZENLEMEYİN. Yeniden üretmek için:\n    python -m agent.test_generation.rule_based generate\n\nÜretici: agent.test_generation.rule_based v1.0.0 (LLM kullanılmaz).\nBeklenen durum kodları bağımsız referanstan (ground_truth.json → secure_status) alınmıştır.\nGirdi özetleri (SHA-256"
+  }
+}

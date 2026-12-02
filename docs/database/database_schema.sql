@@ -183,8 +183,8 @@ CREATE TABLE analysis_runs (
     CONSTRAINT uq_analysis_runs_celery_task_id UNIQUE (celery_task_id),
     CONSTRAINT ck_analysis_runs_status_valid
         CHECK (status IN ('QUEUED', 'ANALYZING', 'GENERATING', 'VALIDATING',
-                          'EXECUTING', 'SCANNING', 'COMPLETED', 'FAILED',
-                          'CANCELLED')),
+                          'GENERATED', 'EXECUTING', 'SCANNING', 'COMPLETED',
+                          'FAILED', 'CANCELLED')),
     CONSTRAINT ck_analysis_runs_method_valid
         CHECK (method IN ('RULE_BASED', 'DIRECT_LLM', 'HYBRID')),
     CONSTRAINT ck_analysis_runs_llm_provider_valid
@@ -200,12 +200,12 @@ CREATE TABLE analysis_runs (
     CONSTRAINT ck_analysis_runs_queued_not_started
         CHECK (status <> 'QUEUED' OR started_at IS NULL),
     CONSTRAINT ck_analysis_runs_progress_requires_start
-        CHECK (status NOT IN ('ANALYZING', 'GENERATING', 'VALIDATING', 'EXECUTING',
-                              'SCANNING', 'COMPLETED')
+        CHECK (status NOT IN ('ANALYZING', 'GENERATING', 'VALIDATING', 'GENERATED',
+                              'EXECUTING', 'SCANNING', 'COMPLETED')
                OR started_at IS NOT NULL),
     CONSTRAINT ck_analysis_runs_finished_iff_terminal
-        CHECK ((status IN ('COMPLETED', 'FAILED', 'CANCELLED') AND finished_at IS NOT NULL)
-            OR (status NOT IN ('COMPLETED', 'FAILED', 'CANCELLED') AND finished_at IS NULL)),
+        CHECK ((status IN ('GENERATED', 'COMPLETED', 'FAILED', 'CANCELLED') AND finished_at IS NOT NULL)
+            OR (status NOT IN ('GENERATED', 'COMPLETED', 'FAILED', 'CANCELLED') AND finished_at IS NULL)),
     CONSTRAINT ck_analysis_runs_time_order
         CHECK (started_at IS NULL OR finished_at IS NULL OR finished_at >= started_at),
     CONSTRAINT ck_analysis_runs_failure_has_error_code

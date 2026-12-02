@@ -4,6 +4,7 @@ Gizli değerler ve veritabanı bağlantısı ortam değişkenlerinden okunur (``
 Veritabanı yalnızca PostgreSQL'dir; şemadaki kısmi tekil indeks ve JSONB alanları PostgreSQL'e göre
 tasarlanmıştır (docs/database/).
 """
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -192,9 +193,20 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 10, minimum=1)
 
-# --- Redis / Celery (ileride asenkron yürütme; şimdilik yalnızca yapılandırma) ---
+# --- Redis / Celery (asenkron analiz/test üretimi — H6-01 / #45) ---
 CELERY_BROKER_URL = env_str("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_RESULT_BACKEND = env_str("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+# Testlerde broker olmadan senkron çalıştırma (True) — CI/birim testleri için.
+CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", False)
+CELERY_TASK_EAGER_PROPAGATES = env_bool("CELERY_TASK_EAGER_PROPAGATES", True)
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TIMEZONE = TIME_ZONE
+# Görev zaman aşımları: uzun LLM üretimi için üst sınır; soft limit önce tetiklenir.
+CELERY_TASK_SOFT_TIME_LIMIT = env_int("CELERY_TASK_SOFT_TIME_LIMIT", 540, minimum=1)
+CELERY_TASK_TIME_LIMIT = env_int("CELERY_TASK_TIME_LIMIT", 600, minimum=2)
 
 # --- AI model sağlayıcıları (İST-05, İST-11) ---
 # Anahtarlar/servis adresleri ortamdan okunur. Eksik anahtar veya erişilemeyen yerel servis
@@ -206,7 +218,10 @@ LLM_PROVIDERS = {
     "groq": {
         "requires": "api_key",
         "api_key": env_str("GROQ_API_KEY", ""),
-        "model": env_str("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        # NOT: #45 önerisi "Llama 3.3 70B" idi; Groq bu modeli kaldırdı. Varsayılan, hesapta mevcut ve
+        # projenin H3-05/H5-05 gerçek koşularında kullanılan açık-ağırlıklı modeldir. GROQ_MODEL ile
+        # değiştirilebilir (bkz. docs/architecture ve PR notu).
+        "model": env_str("GROQ_MODEL", "openai/gpt-oss-120b"),
     },
     "gemini": {
         "requires": "api_key",
@@ -225,6 +240,16 @@ LITELLM_SETTINGS = {
     "default_provider": LLM_DEFAULT_PROVIDER,
     "request_timeout": LLM_REQUEST_TIMEOUT,
 }
+# LiteLLM, token sayımı için tiktoken `cl100k_base` önbelleğini kullanır ve varsayılan olarak paket
+# içindeki klasöre yazar. OneDrive gibi senkronlanan/uzun yollarda geçici dosya yeniden adlandırması
+# başarısız olur (FileNotFoundError). Önbelleği kararlı, senkronlanmayan bir dizine yönlendiririz;
+# litellm bu ortam değişkenini import anında okur, bu yüzden burada (herhangi bir litellm import'undan
+# önce) ayarlanır. CUSTOM_TIKTOKEN_CACHE_DIR ile geçersiz kılınabilir.
+LITELLM_TIKTOKEN_CACHE_DIR = env_str(
+    "CUSTOM_TIKTOKEN_CACHE_DIR", os.path.join(os.path.expanduser("~"), ".cache", "litellm_tiktoken")
+)
+os.environ["CUSTOM_TIKTOKEN_CACHE_DIR"] = LITELLM_TIKTOKEN_CACHE_DIR
+os.makedirs(LITELLM_TIKTOKEN_CACHE_DIR, exist_ok=True)
 
 # --- Üretim güvenlik sertleştirmesi (DEBUG kapalıyken; check --deploy uyarıları) ---
 SECURE_CONTENT_TYPE_NOSNIFF = True

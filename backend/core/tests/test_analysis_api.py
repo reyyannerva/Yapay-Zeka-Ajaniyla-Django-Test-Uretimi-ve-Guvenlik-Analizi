@@ -26,6 +26,10 @@ def api(user):
     return client
 
 
+# H6-01: create artık görevi kuyruğa gönderir. Celery `.delay` stub'ı conftest'te global autouse'tur
+# (bkz. _stub_generation_enqueue); bu modül API sözleşmesini (QUEUED + kuyruğa alma) test eder.
+
+
 # --- Oluşturma ---
 def test_create_rule_based_queued(api, project):
     resp = api.post(LIST, {"project": project.id, "method": "RULE_BASED"}, format="json")

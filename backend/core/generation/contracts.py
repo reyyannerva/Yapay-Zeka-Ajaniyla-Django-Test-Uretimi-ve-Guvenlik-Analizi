@@ -1,0 +1,74 @@
+"""Ortak üretim servisi veri sözleşmesi — H6-01 / Issue #45.
+
+Saf dataclass'lar; Django/DB bağımlılığı yoktur. ``GeneratedArtifact`` tek bir üretilen testi ve onun
+#48 doğrulama sonucunu taşır; ``GenerationServiceResult`` seçilen/kullanılan yöntemi, sağlayıcıyı,
+fallback bilgisini ve üretilen testleri taşır. Bu nesneler ``core.tasks`` tarafından ``GeneratedTest``
+satırlarına eşlenir.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+
+
+class GenerationMethod(str, Enum):
+    """AnalysisMethod ile aynı değerler (RULE_BASED/DIRECT_LLM/HYBRID)."""
+
+    RULE_BASED = "RULE_BASED"
+    DIRECT_LLM = "DIRECT_LLM"
+    HYBRID = "HYBRID"
+
+
+# Tek bir testin hangi motorla üretildiği (GeneratedTest.GenerationMethod ile uyumlu).
+class GenerationEngine(str, Enum):
+    RULE_BASED = "RULE_BASED"
+    LLM = "LLM"
+
+
+@dataclass
+class GeneratedArtifact:
+    """Üretilen tek test + #48 doğrulama sonucu (bellek içi)."""
+
+    test_module: str
+    test_name: str
+    http_method: str
+    source_code: str
+    engine: GenerationEngine
+    requirement_code: str = ""
+    role: str = ""
+    expected_status: int | None = None
+    is_security_test: bool = False
+    endpoint_id: str | None = None
+    endpoint_path: str = ""
+    # agent.test_generation.validation.contracts.ValidationResult (tür bağımlılığı yaratmamak için Any).
+    validation: object | None = None
+
+
+@dataclass
+class GenerationServiceResult:
+    """Bir üretim çalıştırmasının tüm sonucu."""
+
+    method_requested: GenerationMethod
+    method_used: GenerationMethod
+    provider_used: str | None = None
+    model_used: str | None = None
+    fallback_applied: bool = False
+    fallback_reason: str = ""
+    artifacts: list[GeneratedArtifact] = field(default_factory=list)
+    diagnostics: list[str] = field(default_factory=list)
+    # Sır içermeyen LLM çağrı özetleri (model, token, gecikme).
+    llm_calls: list[dict] = field(default_factory=list)
+
+    def summary_metadata(self) -> dict:
+        """AnalysisRun.processing_metadata'ya yazılabilir güvenli özet (sır içermez)."""
+        return {
+            "method_requested": self.method_requested.value,
+            "method_used": self.method_used.value,
+            "provider_used": self.provider_used,
+            "model_used": self.model_used,
+            "fallback_applied": self.fallback_applied,
+            "fallback_reason": self.fallback_reason,
+            "generated_count": len(self.artifacts),
+            "diagnostics": list(self.diagnostics),
+            "llm_calls": list(self.llm_calls),
+        }

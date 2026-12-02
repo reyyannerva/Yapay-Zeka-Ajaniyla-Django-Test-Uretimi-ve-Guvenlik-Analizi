@@ -2831,6 +2831,7 @@
                     "ANALYZING",
                     "GENERATING",
                     "VALIDATING",
+                    "GENERATED",
                     "EXECUTING",
                     "SCANNING",
                     "COMPLETED",
@@ -2838,7 +2839,7 @@
                     "CANCELLED"
                 ],
                 "type": "string",
-                "description": "* `QUEUED` - Kuyrukta\n* `ANALYZING` - Analiz ediliyor\n* `GENERATING` - Test üretiliyor\n* `VALIDATING` - Testler doğrulanıyor\n* `EXECUTING` - Testler çalıştırılıyor\n* `SCANNING` - Güvenlik taraması\n* `COMPLETED` - Tamamlandı\n* `FAILED` - Başarısız\n* `CANCELLED` - İptal edildi"
+                "description": "* `QUEUED` - Kuyrukta\n* `ANALYZING` - Analiz ediliyor\n* `GENERATING` - Test üretiliyor\n* `VALIDATING` - Testler doğrulanıyor\n* `GENERATED` - Üretim tamamlandı\n* `EXECUTING` - Testler çalıştırılıyor\n* `SCANNING` - Güvenlik taraması\n* `COMPLETED` - Tamamlandı\n* `FAILED` - Başarısız\n* `CANCELLED` - İptal edildi"
             },
             "ArchiveEntryError": {
                 "type": "object",

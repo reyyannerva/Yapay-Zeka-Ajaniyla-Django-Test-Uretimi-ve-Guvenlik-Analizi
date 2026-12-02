@@ -1,0 +1,152 @@
+"""LiteLLM çok-sağlayıcı model çağrı katmanı — H6-01 / Issue #45.
+
+Groq / Gemini / Ollama sağlayıcılarını LiteLLM üzerinden tek arayüzde çağırır. API anahtarları/servis
+adresleri ``settings.LLM_PROVIDERS``'tan okunur; koda/log/çıktıya ASLA yazılmaz. Hata türleri
+(auth/quota/timeout/connection/invalid_output/other) sınıflandırılır ve mesajlardan olası anahtar
+sızıntısı temizlenir. ``litellm`` yalnızca gerçekten çağrı yapılırken (lazy) import edilir; tiktoken
+önbellek dizini settings tarafından import'tan önce ayarlanır.
+"""
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass
+
+from django.conf import settings
+
+from ..providers import require_llm_provider
+
+# Sağlayıcı adı (LlmProvider.value, BÜYÜK) -> LiteLLM sağlayıcı öneki.
+_LITELLM_PREFIX = {"GROQ": "groq", "GEMINI": "gemini", "OLLAMA": "ollama"}
+_KEY_PATTERN = re.compile(r"(gsk_[A-Za-z0-9]+|AIza[A-Za-z0-9_\-]+)")
+_TRANSIENT_KINDS = frozenset({"quota", "timeout", "connection"})
+
+
+def _sanitize(msg: str) -> str:
+    return _KEY_PATTERN.sub("***", msg or "")
+
+
+class LLMProviderError(Exception):
+    """Sınıflandırılmış sağlayıcı hatası (kind: auth|quota|timeout|connection|invalid_output|other)."""
+
+    def __init__(self, kind: str, message: str):
+        super().__init__(f"[{kind}] {message}")
+        self.kind = kind
+        self.message = message
+
+    @property
+    def transient(self) -> bool:
+        return self.kind in _TRANSIENT_KINDS
+
+
+@dataclass
+class LLMCompletion:
+    text: str
+    provider: str
+    model: str
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    latency_ms: int
+
+
+def litellm_model_string(provider: str, model: str) -> str:
+    """LiteLLM model dizesi: '<önek>/<model>'. Model zaten öneği içeriyorsa aynen bırakılır."""
+    prefix = _LITELLM_PREFIX[provider.upper()]
+    if model.startswith(prefix + "/"):
+        return model
+    return f"{prefix}/{model}"
+
+
+def classify_exception(exc: Exception) -> LLMProviderError:
+    name = type(exc).__name__.lower()
+    msg = _sanitize(str(exc))
+    if "authentication" in name or "permission" in name or "notfound" in name or "401" in msg or "403" in msg:
+        return LLMProviderError("auth", msg)
+    if "ratelimit" in name or "quota" in name or "429" in msg:
+        return LLMProviderError("quota", msg)
+    if "timeout" in name:
+        return LLMProviderError("timeout", msg)
+    if "connection" in name or "apiconnection" in name:
+        return LLMProviderError("connection", msg)
+    return LLMProviderError("other", f"{type(exc).__name__}: {msg}")
+
+
+@dataclass
+class LLMClient:
+    """Tek sağlayıcı/model için LiteLLM sarmalayıcısı."""
+
+    provider: str                 # BÜYÜK: GROQ|GEMINI|OLLAMA
+    model: str                    # LiteLLM model dizesi (önekli)
+    api_key: str | None
+    base_url: str | None
+    timeout: int
+    temperature: float = 0.0
+    max_tokens: int = 1500
+
+    def complete(self, system: str, user: str) -> LLMCompletion:
+        try:
+            import litellm  # lazy: tiktoken önbelleği settings'te ayarlandıktan sonra
+        except ImportError as exc:  # pragma: no cover
+            raise LLMProviderError("other", "litellm kurulu değil (pip install litellm).") from exc
+        litellm.suppress_debug_info = True
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        kwargs: dict = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "timeout": self.timeout,
+        }
+        if self.api_key:
+            kwargs["api_key"] = self.api_key
+        if self.base_url:
+            kwargs["api_base"] = self.base_url
+        start = time.perf_counter()
+        try:
+            resp = litellm.completion(**kwargs)
+        except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
+            raise classify_exception(exc) from None
+        latency_ms = int((time.perf_counter() - start) * 1000)
+        text = _extract_text(resp)
+        pt, ct = _extract_usage(resp)
+        return LLMCompletion(text=text, provider=self.provider, model=self.model,
+                             prompt_tokens=pt, completion_tokens=ct, latency_ms=latency_ms)
+
+
+def build_client(provider: str, *, model: str | None = None, timeout: int | None = None,
+                 temperature: float = 0.0, max_tokens: int = 1500) -> LLMClient:
+    """settings.LLM_PROVIDERS'tan sağlayıcı yapılandırmasını okuyup istemci kurar.
+
+    Zorunlu alan (api_key/base_url) eksikse ``require_llm_provider`` anlaşılır hata verir (değer sızdırmaz).
+    """
+    name = provider.lower()
+    cfg = require_llm_provider(name)  # eksik anahtar -> ImproperlyConfigured
+    model_name = model or cfg.get("model")
+    return LLMClient(
+        provider=provider.upper(),
+        model=litellm_model_string(provider, model_name),
+        api_key=cfg.get("api_key") or None,
+        base_url=cfg.get("base_url") or None,
+        timeout=timeout or getattr(settings, "LLM_REQUEST_TIMEOUT", 60),
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+
+
+def _extract_text(resp) -> str:
+    try:
+        return resp["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError):
+        try:
+            return getattr(getattr(resp.choices[0], "message", None), "content", "") or ""
+        except (AttributeError, IndexError):
+            return ""
+
+
+def _extract_usage(resp):
+    usage = resp.get("usage") if isinstance(resp, dict) else getattr(resp, "usage", None)
+    def get(k):
+        if usage is None:
+            return None
+        return usage.get(k) if isinstance(usage, dict) else getattr(usage, k, None)
+    return get("prompt_tokens"), get("completion_tokens")

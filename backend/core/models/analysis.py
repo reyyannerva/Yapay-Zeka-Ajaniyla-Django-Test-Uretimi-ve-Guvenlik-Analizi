@@ -17,6 +17,9 @@ class AnalysisRunStatus(models.TextChoices):
     ANALYZING = "ANALYZING", "Analiz ediliyor"
     GENERATING = "GENERATING", "Test üretiliyor"
     VALIDATING = "VALIDATING", "Testler doğrulanıyor"
+    # Üretim (+ statik doğrulama) tamamlandı; gerçek test YÜRÜTMESİ yapılmadı. COMPLETED'ten (gerçek
+    # yürütme bitti) ayrıdır — H6-01 / #45: üretim tamamlanmasını yürütme tamamlanmasıyla karıştırma.
+    GENERATED = "GENERATED", "Üretim tamamlandı"
     EXECUTING = "EXECUTING", "Testler çalıştırılıyor"
     SCANNING = "SCANNING", "Güvenlik taraması"
     COMPLETED = "COMPLETED", "Tamamlandı"
@@ -36,9 +39,10 @@ class LlmProvider(models.TextChoices):
     OLLAMA = "OLLAMA", "Ollama"
 
 
+# GENERATED, üretim-yalnızca akışının terminal durumudur (yürütme entegre değil — H6-01 / #45).
 ACTIVE_RUN_STATUSES = ["QUEUED", "ANALYZING", "GENERATING", "VALIDATING", "EXECUTING", "SCANNING"]
-TERMINAL_RUN_STATUSES = ["COMPLETED", "FAILED", "CANCELLED"]
-STARTED_RUN_STATUSES = ["ANALYZING", "GENERATING", "VALIDATING", "EXECUTING", "SCANNING", "COMPLETED"]
+TERMINAL_RUN_STATUSES = ["GENERATED", "COMPLETED", "FAILED", "CANCELLED"]
+STARTED_RUN_STATUSES = ["ANALYZING", "GENERATING", "VALIDATING", "GENERATED", "EXECUTING", "SCANNING", "COMPLETED"]
 
 
 class AnalysisRun(models.Model):

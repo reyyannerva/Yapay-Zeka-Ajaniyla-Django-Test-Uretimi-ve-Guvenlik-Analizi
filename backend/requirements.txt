@@ -8,5 +8,8 @@ django-cors-headers>=4.0  # H4-06 / Issue #38 (frontend origin'leri için CORS/C
 drf-spectacular==0.30.0  # H4-05 / Issue #37 (OpenAPI 3)
 drf-spectacular-sidecar==2026.10.1  # Swagger UI/ReDoc dosyaları yerelden
 python-dotenv>=1.0
+celery>=5.4,<6  # H6-01 / Issue #45 (asenkron test üretimi görevleri)
+redis>=5,<6     # H6-01 / Issue #45 (Celery broker/result backend istemcisi)
+litellm>=1.40   # H6-01 / Issue #45 (Groq/Gemini/Ollama ortak model çağrı katmanı)
 pytest>=8.0
 pytest-django>=4.8
