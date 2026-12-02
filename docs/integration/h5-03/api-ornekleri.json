@@ -31,63 +31,63 @@
     "status": 201,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 68,
+      "project": 81,
       "method": "HYBRID",
       "fallback_enabled": true,
       "llm_provider": "GROQ",
       "llm_model": "openai/gpt-oss-120b"
     },
     "response": {
-      "id": 60,
-      "project": 68,
+      "id": 79,
+      "project": 81,
       "status": "QUEUED",
       "method": "HYBRID",
       "llm_provider": "GROQ",
       "llm_model": "openai/gpt-oss-120b",
       "fallback_enabled": true,
-      "celery_task_id": "d858ad2b-0ae6-4858-9944-2826bcc56269",
+      "celery_task_id": "7417370d-51d2-4322-9099-a86228e73c9e",
       "coverage_percent": null,
       "error_code": "",
       "error_message": "",
-      "created_at": "2026-12-02T21:32:44.366235+03:00",
+      "created_at": "2026-12-02T22:15:24.360293+03:00",
       "started_at": null,
       "finished_at": null,
-      "updated_at": "2026-12-02T21:32:44.366245+03:00",
+      "updated_at": "2026-12-02T22:15:24.360303+03:00",
       "requirements_snapshot": [
         {
-          "id": 55,
-          "title": "Anonim sipariş listesini göremez",
+          "id": 101,
+          "title": "Makale listesi herkese açık",
           "source": "JSON_UPLOAD",
-          "project": 68,
+          "project": 81,
           "category": "ACCESS_RULE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-12-02T21:32:41.424379+03:00",
-          "updated_at": "2026-12-02T21:32:41.424394+03:00",
+          "created_at": "2026-12-02T22:15:21.575716+03:00",
+          "updated_at": "2026-12-02T22:15:21.575731+03:00",
           "description": "",
           "http_method": "GET",
           "specification": {
             "method": "GET",
-            "endpoint": "/api/siparisler/",
+            "endpoint": "/api/articles/",
             "schema_version": 1,
             "expected_status_by_role": {
-              "anonim": 401,
+              "anonim": 200,
               "kullanici": 200
             }
           },
-          "expected_result": "Kimliksiz istek 401 döner.",
-          "requirement_code": "ACC-SIPARIS-1"
+          "expected_result": "Anonim ve kullanıcı listeyi görür (200).",
+          "requirement_code": "ACC-MAKALE-1"
         },
         {
-          "id": 56,
+          "id": 102,
           "title": "Standart kullanıcı rolü",
           "source": "JSON_UPLOAD",
-          "project": 68,
+          "project": 81,
           "category": "ROLE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-12-02T21:32:41.443492+03:00",
-          "updated_at": "2026-12-02T21:32:41.443503+03:00",
+          "created_at": "2026-12-02T22:15:21.598962+03:00",
+          "updated_at": "2026-12-02T22:15:21.598972+03:00",
           "description": "",
           "http_method": null,
           "specification": {
@@ -119,56 +119,56 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "id": 60,
-      "project": 68,
+      "id": 79,
+      "project": 81,
       "status": "QUEUED",
       "method": "HYBRID",
       "llm_provider": "GROQ",
       "llm_model": "openai/gpt-oss-120b",
       "fallback_enabled": true,
-      "celery_task_id": "d858ad2b-0ae6-4858-9944-2826bcc56269",
+      "celery_task_id": "7417370d-51d2-4322-9099-a86228e73c9e",
       "coverage_percent": null,
       "error_code": "",
       "error_message": "",
-      "created_at": "2026-12-02T21:32:44.366235+03:00",
+      "created_at": "2026-12-02T22:15:24.360293+03:00",
       "started_at": null,
       "finished_at": null,
-      "updated_at": "2026-12-02T21:32:44.366245+03:00",
+      "updated_at": "2026-12-02T22:15:24.360303+03:00",
       "requirements_snapshot": [
         {
-          "id": 55,
-          "title": "Anonim sipariş listesini göremez",
+          "id": 101,
+          "title": "Makale listesi herkese açık",
           "source": "JSON_UPLOAD",
-          "project": 68,
+          "project": 81,
           "category": "ACCESS_RULE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-12-02T21:32:41.424379+03:00",
-          "updated_at": "2026-12-02T21:32:41.424394+03:00",
+          "created_at": "2026-12-02T22:15:21.575716+03:00",
+          "updated_at": "2026-12-02T22:15:21.575731+03:00",
           "description": "",
           "http_method": "GET",
           "specification": {
             "method": "GET",
-            "endpoint": "/api/siparisler/",
+            "endpoint": "/api/articles/",
             "schema_version": 1,
             "expected_status_by_role": {
-              "anonim": 401,
+              "anonim": 200,
               "kullanici": 200
             }
           },
-          "expected_result": "Kimliksiz istek 401 döner.",
-          "requirement_code": "ACC-SIPARIS-1"
+          "expected_result": "Anonim ve kullanıcı listeyi görür (200).",
+          "requirement_code": "ACC-MAKALE-1"
         },
         {
-          "id": 56,
+          "id": 102,
           "title": "Standart kullanıcı rolü",
           "source": "JSON_UPLOAD",
-          "project": 68,
+          "project": 81,
           "category": "ROLE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-12-02T21:32:41.443492+03:00",
-          "updated_at": "2026-12-02T21:32:41.443503+03:00",
+          "created_at": "2026-12-02T22:15:21.598962+03:00",
+          "updated_at": "2026-12-02T22:15:21.598972+03:00",
           "description": "",
           "http_method": null,
           "specification": {
@@ -244,7 +244,7 @@
     "response": {
       "detail": "Çok fazla başarısız giriş denemesi. Hesap geçici olarak kilitlendi; lütfen bir süre sonra tekrar deneyin.",
       "code": "account_locked",
-      "locked_until": "2026-12-02T18:49:00.789337+00:00",
+      "locked_until": "2026-12-02T19:31:40.985296+00:00",
       "retry_after_seconds": 900
     },
     "retry_after": "900"
@@ -349,20 +349,20 @@
     "authorization": "Bearer <redakte>",
     "request": "multipart/form-data (name, description, archive=<ZIP dosyası>)",
     "response": {
-      "id": 68,
-      "name": "E2E Sipariş API mx6gqwi2",
+      "id": 81,
+      "name": "E2E Sipariş API mx6i9s9k",
       "description": "Uçtan uca test projesi",
       "source_type": "ARCHIVE",
       "validation_status": "VALID",
       "archive": {
         "original_name": "ornek_api.zip",
         "size_bytes": 9912,
-        "sha256": "55409502bb04406c600805cf54664cf7e768420e80b577923bbde4e551598500",
-        "uploaded_at": "2026-12-02T21:32:37.749519+03:00"
+        "sha256": "17f0cc6d7a82351abedaa184eb4cf487ffc8d797143871550868324c282f17bd",
+        "uploaded_at": "2026-12-02T22:15:17.992530+03:00"
       },
       "validation_report": {
         "warnings": [],
-        "checked_at": "2026-12-02T18:32:37+00:00",
+        "checked_at": "2026-12-02T19:15:17+00:00",
         "django_apps": [
           "ornek_api/catalog"
         ],
@@ -382,8 +382,8 @@
         ]
       },
       "analysis_run_count": 0,
-      "created_at": "2026-12-02T21:32:37.749519+03:00",
-      "updated_at": "2026-12-02T21:32:37.749529+03:00"
+      "created_at": "2026-12-02T22:15:17.992530+03:00",
+      "updated_at": "2026-12-02T22:15:17.992542+03:00"
     }
   },
   {
@@ -442,43 +442,7 @@
     "status": 200,
     "authorization": "Bearer <redakte>",
     "request": null,
-    "response": {
-      "id": 68,
-      "name": "E2E Sipariş API mx6gqwi2",
-      "description": "Uçtan uca test projesi",
-      "source_type": "ARCHIVE",
-      "validation_status": "VALID",
-      "archive": {
-        "original_name": "ornek_api.zip",
-        "size_bytes": 9912,
-        "sha256": "55409502bb04406c600805cf54664cf7e768420e80b577923bbde4e551598500",
-        "uploaded_at": "2026-12-02T21:32:37.749519+03:00"
-      },
-      "validation_report": {
-        "warnings": [],
-        "checked_at": "2026-12-02T18:32:37+00:00",
-        "django_apps": [
-          "ornek_api/catalog"
-        ],
-        "drf_detected": true,
-        "schema_version": 1,
-        "manage_py_found": true,
-        "manage_py_paths": [
-          "ornek_api/manage.py"
-        ],
-        "rejected_entries": [],
-        "settings_modules": [
-          "ornek_api/config/settings.py"
-        ],
-        "installed_apps_count": 6,
-        "declared_settings_modules": [
-          "config.settings"
-        ]
-      },
-      "analysis_run_count": 0,
-      "created_at": "2026-12-02T21:32:37.749519+03:00",
-      "updated_at": "2026-12-02T21:32:37.749529+03:00"
-    }
+    "response": null
   },
   {
     "method": "GET",
@@ -497,24 +461,24 @@
     "status": 200,
     "authorization": "Bearer <redakte>",
     "request": {
-      "name": "E2E Sipariş API mx6gqwi2",
+      "name": "E2E Sipariş API mx6i9s9k",
       "description": "Açıklama güncellendi (E2E)"
     },
     "response": {
-      "id": 68,
-      "name": "E2E Sipariş API mx6gqwi2",
+      "id": 81,
+      "name": "E2E Sipariş API mx6i9s9k",
       "description": "Açıklama güncellendi (E2E)",
       "source_type": "ARCHIVE",
       "validation_status": "VALID",
       "archive": {
         "original_name": "ornek_api.zip",
         "size_bytes": 9912,
-        "sha256": "55409502bb04406c600805cf54664cf7e768420e80b577923bbde4e551598500",
-        "uploaded_at": "2026-12-02T21:32:37.749519+03:00"
+        "sha256": "17f0cc6d7a82351abedaa184eb4cf487ffc8d797143871550868324c282f17bd",
+        "uploaded_at": "2026-12-02T22:15:17.992530+03:00"
       },
       "validation_report": {
         "warnings": [],
-        "checked_at": "2026-12-02T18:32:37+00:00",
+        "checked_at": "2026-12-02T19:15:17+00:00",
         "django_apps": [
           "ornek_api/catalog"
         ],
@@ -534,8 +498,8 @@
         ]
       },
       "analysis_run_count": 0,
-      "created_at": "2026-12-02T21:32:37.749519+03:00",
-      "updated_at": "2026-12-02T21:32:39.941716+03:00"
+      "created_at": "2026-12-02T22:15:17.992530+03:00",
+      "updated_at": "2026-12-02T22:15:20.104389+03:00"
     }
   },
   {
@@ -544,7 +508,7 @@
     "status": 200,
     "authorization": "Bearer <redakte>",
     "request": null,
-    "response": []
+    "response": null
   },
   {
     "method": "POST",
@@ -552,47 +516,47 @@
     "status": 201,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 68,
-      "requirement_code": "ACC-SIPARIS-1",
+      "project": 81,
+      "requirement_code": "ACC-MAKALE-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
-      "title": "Anonim sipariş listesini göremez",
+      "title": "Makale listesi herkese açık",
       "description": "",
-      "expected_result": "Kimliksiz istek 401 döner.",
+      "expected_result": "Anonim ve kullanıcı listeyi görür (200).",
       "specification": {
         "schema_version": 1,
-        "endpoint": "/api/siparisler/",
+        "endpoint": "/api/articles/",
         "method": "GET",
         "expected_status_by_role": {
-          "anonim": 401,
+          "anonim": 200,
           "kullanici": 200
         }
       },
       "is_active": true
     },
     "response": {
-      "id": 55,
-      "project": 68,
-      "requirement_code": "ACC-SIPARIS-1",
+      "id": 101,
+      "project": 81,
+      "requirement_code": "ACC-MAKALE-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
-      "title": "Anonim sipariş listesini göremez",
+      "title": "Makale listesi herkese açık",
       "description": "",
-      "expected_result": "Kimliksiz istek 401 döner.",
+      "expected_result": "Anonim ve kullanıcı listeyi görür (200).",
       "specification": {
         "schema_version": 1,
-        "endpoint": "/api/siparisler/",
+        "endpoint": "/api/articles/",
         "method": "GET",
         "expected_status_by_role": {
-          "anonim": 401,
+          "anonim": 200,
           "kullanici": 200
         }
       },
       "is_active": true,
       "revision": 1,
       "http_method": "GET",
-      "created_at": "2026-12-02T21:32:41.424379+03:00",
-      "updated_at": "2026-12-02T21:32:41.424394+03:00"
+      "created_at": "2026-12-02T22:15:21.575716+03:00",
+      "updated_at": "2026-12-02T22:15:21.575731+03:00"
     }
   },
   {
@@ -601,19 +565,19 @@
     "status": 400,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 68,
-      "requirement_code": "ACC-SIPARIS-1",
+      "project": 81,
+      "requirement_code": "ACC-MAKALE-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
-      "title": "Anonim sipariş listesini göremez",
+      "title": "Makale listesi herkese açık",
       "description": "",
-      "expected_result": "Kimliksiz istek 401 döner.",
+      "expected_result": "Anonim ve kullanıcı listeyi görür (200).",
       "specification": {
         "schema_version": 1,
-        "endpoint": "/api/siparisler/",
+        "endpoint": "/api/articles/",
         "method": "GET",
         "expected_status_by_role": {
-          "anonim": 401,
+          "anonim": 200,
           "kullanici": 200
         }
       },

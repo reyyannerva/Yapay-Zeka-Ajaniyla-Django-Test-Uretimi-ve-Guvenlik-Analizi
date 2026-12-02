@@ -1,0 +1,4 @@
+[
+  {"model": "kutuphane.kitap", "pk": 1, "fields": {"baslik": "Sefiller", "yazar": "Victor Hugo", "yayinda": true, "sahip": 2}},
+  {"model": "kutuphane.kitap", "pk": 2, "fields": {"baslik": "Nutuk", "yazar": "Mustafa Kemal Atatürk", "yayinda": true, "sahip": 3}}
+]

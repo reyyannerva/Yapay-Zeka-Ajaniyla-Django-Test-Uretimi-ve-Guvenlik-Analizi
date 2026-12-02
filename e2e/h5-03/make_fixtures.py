@@ -70,9 +70,11 @@ def main() -> None:
     (out / "ornek_api.zip").write_bytes(valid_zip())
     (out / "bozuk.zip").write_bytes(b"PK\x03\x04 bu bir zip degil")  # .zip uzantılı bozuk içerik
     (out / "gecerli_referans.json").write_text(
-        '[{"requirement_code":"ACC-SIPARIS-1","category":"ACCESS_RULE","title":"Anonim sipariş listesini göremez",'
-        '"expected_result":"Kimliksiz istek 401 döner.","specification":{"schema_version":1,"endpoint":"/api/siparisler/",'
-        '"method":"GET","expected_status_by_role":{"anonim":401,"kullanici":200}}},'
+        # H6-06 / #50: referans, yüklenen projenin (sample_app) gerçek ucunu hedefler; değerler H3-03 bağımsız
+        # referansından (SC-LST-001/002) alınmıştır. Analiz bu referansla gerçek AST üzerinden üretim yapar.
+        '[{"requirement_code":"ACC-MAKALE-1","category":"ACCESS_RULE","title":"Makale listesi herkese açık",'
+        '"expected_result":"Anonim ve kullanıcı listeyi görür (200).","specification":{"schema_version":1,'
+        '"endpoint":"/api/articles/","method":"GET","expected_status_by_role":{"anonim":200,"kullanici":200}}},'
         '{"requirement_code":"ROL-KULLANICI","category":"ROLE","title":"Standart kullanıcı rolü",'
         '"specification":{"schema_version":1,"role":"kullanici"}}]',
         encoding="utf-8",

@@ -36,6 +36,19 @@ BACKEND = REPO / "backend"
 EVIDENCE = REPO / "docs/integration/h6-07/evidence"
 SAMPLE_APP = REPO / "benchmarks/drf_fixtures/sample_app"
 DEMO_ZIP = REPO / "docs/demo/h5-06/demo-verileri/ornek-proje.zip"
+
+
+def without_fixtures(data: bytes) -> bytes:
+    """H6-06 / #50: demo arşivi artık fixture taşır; A-10 senaryosu (test verisi yok) için fixture'lar bellekte
+    çıkarılır. Kaynak arşiv dosyası değiştirilmez."""
+    import io
+    import zipfile
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            if "/fixtures/" not in info.filename:
+                dst.writestr(info, src.read(info))
+    return out.getvalue()
 REFERENCE = [REPO / "benchmarks/reference_cases/ground_truth.json",
              REPO / "benchmarks/drf_fixtures/scenarios/scenarios.json",
              REPO / "experiments/h3_04_rule_based_baseline/endpoint_summary.json"]
@@ -226,7 +239,7 @@ def main() -> int:
                and st2["inputs"]["input_source"] == "ast_analysis", status=s, generation=st2.get("generation"))
 
         # Fixture verisi olmayan gerçek proje (H5-06 demo arşivi): uydurma veri yok, kontrollü hata.
-        s, demo = upload(token, "H6-07 demo (fixture yok)", DEMO_ZIP.read_bytes())
+        s, demo = upload(token, "H6-07 demo (fixture yok)", without_fixtures(DEMO_ZIP.read_bytes()))
         s, run3 = call("POST", "/api/analysis-runs/", token, {"project": demo["id"], "method": "RULE_BASED"})
         f3 = poll(token, run3["id"])
         st3 = db_state(run3["id"])
