@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parents[4]
 BACKEND = REPO / "backend"
 OUT = REPO / "docs/integration/h6-02/evidence/real_integration_results.json"
 REDIS_PORT = 6391
+GEMINI_CANARY = "AIzaCANARYworkerLogRedaction0123456789"
 API = "http://127.0.0.1:8031"
 USERS = ("h602_kullanici_a", "h602_kullanici_b")
 
@@ -226,7 +227,8 @@ def main(use_groq: bool) -> int:
             s, body, _, _ = call("POST", "/api/analysis-runs/", a, {"project": pa, "method": "DIRECT_LLM",
                                  "llm_provider": "GROQ", "llm_model": "llama-3.3-70b-versatile", "fallback_enabled": False})
             fin = poll_run(a, body.get("id")) if s == 201 else {}
-            record("R-08", "Gerçek Groq: izin listesindeki ama sağlayıcıda olmayan model → LLM_MODEL_NOT_FOUND",
+            record("R-08", "Gerçek Groq: yöneticinin izin listesine eklediği (GROQ_ALLOWED_MODELS) ama sağlayıcıda "
+                   "olmayan model → LLM_MODEL_NOT_FOUND",
                    fin.get("status") == "FAILED" and fin.get("error_code") == "LLM_MODEL_NOT_FOUND",
                    status=fin.get("status"), error_code=fin.get("error_code"), error_message=fin.get("error_message"))
             run_id = orm("from core.models import AnalysisRun,Project;"
@@ -238,11 +240,27 @@ def main(use_groq: bool) -> int:
             meta = orm("import json;from core.models import AnalysisRun;"
                        f"g=AnalysisRun.objects.get(pk={run_id}).processing_metadata.get('generation',{{}});"
                        "print(json.dumps({k:g.get(k) for k in ('method_used','provider_used','model_used','fallback_applied')}))")
-            record("R-09", "Gerçek Groq ile sınırlı LLM üretimi (3 senaryo, gerçek worker)",
+            # Not: API yolu bütün senaryoları (38 LLM çağrısı) üretir; kota için bu adım kaydı ORM ile oluşturup
+            # görevi gerçek broker/worker üzerinden `limit=3` ile yayınlar (API doğrulaması R-02..R-08'de sınandı).
+            record("R-09", "Gerçek Groq ile sınırlı LLM üretimi (3 senaryo; gerçek broker + worker, API dışı tetikleme)",
                    fin.get("status") == "GENERATED" and fin.get("generated_test_count") == 3,
                    status=fin.get("status"), generated=fin.get("generated_test_count"), generation=json.loads(meta))
 
-        # broker kapalı
+        # Worker sürecinde gizli değer maskelemesi: Gemini anahtarı olarak sentetik canary verilir; LiteLLM bu
+        # anahtarı istek URL'sine koyar (ağ politikası Gemini'yi engellerse hata metni URL'yi içerebilir).
+        s, body, _, _ = call("POST", "/api/analysis-runs/", b, {"project": pb, "method": "DIRECT_LLM",
+                             "llm_provider": "GEMINI", "llm_model": "gemini-1.5-flash", "fallback_enabled": False})
+        gem = poll_run(b, body.get("id")) if s == 201 else {}
+        worker_log = (work / "worker.log").read_text(errors="replace")
+        meta = orm("import json;from core.models import AnalysisRun;"
+                   f"print(json.dumps(AnalysisRun.objects.get(pk={body.get('id')}).processing_metadata.get('failure',{{}})))") \
+            if s == 201 else "{}"
+        record("R-12", "Worker logunda ve hata kaydında sahte Gemini anahtarı (canary) maskelenmiş",
+               s == 201 and gem.get("status") == "FAILED" and GEMINI_CANARY not in worker_log
+               and GEMINI_CANARY not in meta and GEMINI_CANARY not in json.dumps(gem),
+               error_code=gem.get("error_code"), canary_in_raw_technical_masked=("***" in meta))
+
+        # broker kapalı (son adım)
         stop("redis")
         time.sleep(1)
         s, body, _, el = call("POST", "/api/analysis-runs/", b, {"project": pb, "method": "RULE_BASED"}, timeout=120)
@@ -252,8 +270,9 @@ def main(use_groq: bool) -> int:
                status=s, elapsed_s=el, run_status=body.get("analysis_run", {}).get("status"))
 
         logs = "".join((work / f).read_text(errors="replace") for f in ("api.log", "worker.log"))
-        leaked = [p for p in [*passwords.values(), *(t for t in tok.values() if t)] if p in logs]
-        record("R-11", "API/worker loglarında parola veya JWT yok", not leaked, checked_logs=["api.log", "worker.log"])
+        leaked = [p for p in [*passwords.values(), *(t for t in tok.values() if t), GEMINI_CANARY] if p in logs]
+        record("R-11", "API/worker loglarında parola, JWT veya canary anahtar yok", not leaked,
+               checked_logs=["api.log", "worker.log"])
         return 0 if all(r["status"] == "PASS" for r in results) else 1
     finally:
         for name in list(procs):
@@ -274,7 +293,10 @@ if __name__ == "__main__":
     ap.add_argument("--groq", action="store_true", help="sınırlı gerçek Groq çağrıları (anahtar ortamda olmalı)")
     args = ap.parse_args()
     ENV = env({"CELERY_BROKER_URL": f"redis://127.0.0.1:{REDIS_PORT}/0",
-               "CELERY_RESULT_BACKEND": f"redis://127.0.0.1:{REDIS_PORT}/0", "CELERY_TASK_ALWAYS_EAGER": "false"})
+               "CELERY_RESULT_BACKEND": f"redis://127.0.0.1:{REDIS_PORT}/0", "CELERY_TASK_ALWAYS_EAGER": "false",
+               # R-08: isterlerdeki model yönetici tarafından izin listesine eklenmiş gibi (sağlayıcıda yok).
+               "GROQ_ALLOWED_MODELS": "openai/gpt-oss-120b,llama-3.3-70b-versatile",
+               "GEMINI_API_KEY": GEMINI_CANARY})
     if args.groq and not ENV.get("GROQ_API_KEY"):
         # Bu ortamda anahtar ağ proxy'si tarafından yalnızca api.groq.com isteklerine eklenir; süreçte gerçek
         # değer bulunmaz. Yer tutucu, LiteLLM'in istemci tarafı "anahtar yok" kontrolünü geçmesi içindir.

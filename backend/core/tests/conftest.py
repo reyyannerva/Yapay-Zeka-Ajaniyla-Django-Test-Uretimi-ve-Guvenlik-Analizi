@@ -15,6 +15,17 @@ T0 = timezone.now().replace(microsecond=0)
 
 
 @pytest.fixture(autouse=True)
+def _clear_throttle_cache():
+    """H6-02 / #46: istek sınırı sayaçları (locmem önbellek) testler arasında taşınmasın. transaction=True
+    testleri dizileri sıfırladığından kullanıcı kimlikleri yeniden kullanılabilir; temizlenmezse ilgisiz bir
+    test 429 alabilir."""
+    from django.core.cache import cache
+    cache.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
 def _stub_generation_enqueue(request, monkeypatch):
     """H6-01/#45: AnalysisRun create artık test üretimini Celery'ye gönderir (``.delay``). Testlerde
     broker (Redis) yoktur; varsayılan olarak ``.delay`` no-op yapılır — create, #45 öncesindeki gibi

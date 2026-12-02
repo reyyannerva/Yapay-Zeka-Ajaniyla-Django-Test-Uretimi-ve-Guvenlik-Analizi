@@ -160,10 +160,11 @@ def test_unknown_api_path_returns_json_404_and_non_api_path_unchanged(client):
 
 @pytest.mark.django_db
 def test_throttled_analysis_create_returns_429_with_retry_after(api, owner, settings, delay_spy):
+    from rest_framework.throttling import ScopedRateThrottle
+    original_rates = ScopedRateThrottle.THROTTLE_RATES  # settings fixture geri almadan önce saklanır
     cache.clear()
     settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "DEFAULT_THROTTLE_RATES": {
         **settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"], "analysis_create": "2/hour"}}
-    from rest_framework.throttling import ScopedRateThrottle
     ScopedRateThrottle.THROTTLE_RATES = settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
     try:
         codes = [api.post(LIST, {"project": 0, "method": "RULE_BASED"}, format="json").status_code for _ in range(3)]
@@ -173,8 +174,7 @@ def test_throttled_analysis_create_returns_429_with_retry_after(api, owner, sett
         assert body["code"] == "throttled" and body["retry_after_seconds"] > 0
         assert int(resp["Retry-After"]) > 0 and delay_spy.calls == []
     finally:
-        from django.conf import settings as live
-        ScopedRateThrottle.THROTTLE_RATES = live.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+        ScopedRateThrottle.THROTTLE_RATES = original_rates
         cache.clear()
 
 
@@ -208,3 +208,13 @@ def test_failed_run_detail_never_exposes_raw_exception(api, owner):
 
 def test_all_canaries_are_distinct_synthetic_values():
     assert len(set(ALL_CANARIES)) == len(ALL_CANARIES)
+
+
+@pytest.mark.django_db
+def test_permission_denied_403_uses_standard_body(settings, owner):
+    # API dokümanı personele kısıtlıyken normal kullanıcı 403 alır (nesne bazlı 403 yerine sahiplik 404'tür).
+    settings.API_DOCS_PUBLIC = False
+    resp = client_for(owner).get("/api/schema/", HTTP_ACCEPT="application/json")
+    assert resp.status_code == 403
+    body = resp.json()
+    assert body["code"] == "permission_denied" and isinstance(body["detail"], str)

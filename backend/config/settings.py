@@ -216,6 +216,12 @@ CELERY_TASK_TIME_LIMIT = env_int("CELERY_TASK_TIME_LIMIT", 600, minimum=2)
 # H6-02 / #46: broker erişilemezken API isteğinin uzun süre asılı kalmaması için yayınlama denemeleri sınırlı
 # tutulur; sonuç 503 + QUEUE_ERROR olarak döner (yanıltıcı başarı yok).
 CELERY_BROKER_CONNECTION_TIMEOUT = env_int("CELERY_BROKER_CONNECTION_TIMEOUT", 3, minimum=1)
+# H6-02 / #46: Celery worker kök logger'ı devralmasın; Django LOGGING'deki RedactingFilter worker'da da
+# geçerli kalır (aksi hâlde LLM hataları worker loguna maskelenmeden yazılırdı).
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+# Bayat aktif analiz (hard time limit, worker çökmesi, kaybolan mesaj): bu süreden uzun süredir
+# güncellenmeyen aktif kayıt, yeni istek geldiğinde TASK_LOST ile sonlandırılır (kalıcı 409 önlenir).
+ANALYSIS_STALE_AFTER_SECONDS = env_int("ANALYSIS_STALE_AFTER_SECONDS", CELERY_TASK_TIME_LIMIT + 300, minimum=60)
 CELERY_TASK_PUBLISH_RETRY = True
 CELERY_TASK_PUBLISH_RETRY_POLICY = {
     "max_retries": env_int("CELERY_PUBLISH_MAX_RETRIES", 2, minimum=0),
@@ -251,11 +257,11 @@ LLM_PROVIDERS = {
 }
 # H6-02 / #46: API'de seçilebilecek modellerin sunucu tarafı izin listesi (sağlayıcı başına). İstemci
 # yalnızca bu listedeki bir modeli seçebilir; API anahtarı / servis adresi istemciden ASLA alınmaz.
-# Varsayılan liste: yapılandırılmış model + proje isterlerindeki Groq Llama 3.3 70B. Not: Groq model
-# listesinde (2026-12-02 kontrolü) Llama 3.3 70B artık yoktur; seçilirse görev "model bulunamadı" olarak
-# sınıflandırılır ve fallback politikası uygulanır (bkz. docs/integration/h6-02).
+# Varsayılan liste yalnızca yapılandırılmış modeldir. İsterlerdeki Groq Llama 3.3 70B
+# (`llama-3.3-70b-versatile`) Groq model listesinde (2026-12-02 kontrolü) artık bulunmadığından varsayılan
+# listeye alınmadı; gerekirse GROQ_ALLOWED_MODELS ile eklenebilir (bkz. docs/integration/h6-02).
 LLM_ALLOWED_MODELS = {
-    "groq": env_list("GROQ_ALLOWED_MODELS", [LLM_PROVIDERS["groq"]["model"], "llama-3.3-70b-versatile"]),
+    "groq": env_list("GROQ_ALLOWED_MODELS", [LLM_PROVIDERS["groq"]["model"]]),
     "gemini": env_list("GEMINI_ALLOWED_MODELS", [LLM_PROVIDERS["gemini"]["model"]]),
     "ollama": env_list("OLLAMA_ALLOWED_MODELS", [LLM_PROVIDERS["ollama"]["model"]]),
 }

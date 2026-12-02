@@ -11,6 +11,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
+from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 
 from ..providers import require_llm_provider
@@ -21,8 +22,10 @@ _LITELLM_PREFIX = {"GROQ": "groq", "GEMINI": "gemini", "OLLAMA": "ollama"}
 _TRANSIENT_KINDS = frozenset({"quota", "rate_limit", "timeout", "connection", "service_unavailable"})
 # Rate limit (dakikalık/saatlik hız sınırı) ile kota (kullanım hakkı bitti) ayrımı mesajdan yapılır;
 # işaret yoksa H6-01 davranışı korunur (quota).
-_RATE_LIMIT_HINTS = ("rate limit", "rate_limit", "per minute", "per day", "tokens per", "requests per",
-                     "tpm", "rpm", "try again in")
+_RATE_LIMIT_HINTS = ("rate limit", "rate_limit", "per minute", "tokens per", "requests per", "tpm", "rpm",
+                     "try again in")
+# Günlük/hesap kotası işaretleri hız sınırından önce değerlendirilir (ör. Groq "tokens per day (TPD)").
+_QUOTA_HINTS = ("quota", "per day", "daily", "tpd", "rpd", "insufficient", "billing", "exceeded your current")
 
 
 def _sanitize(msg: str) -> str:
@@ -76,6 +79,8 @@ def classify_exception(exc: Exception) -> LLMProviderError:
         status = None
 
     def is_rate_limit() -> bool:
+        if any(h in low for h in _QUOTA_HINTS):
+            return False
         return any(h in low for h in _RATE_LIMIT_HINTS)
 
     if "authentication" in name or "permissiondenied" in name or status in (401, 403):
@@ -134,6 +139,8 @@ class LLMClient:
         start = time.perf_counter()
         try:
             resp = litellm.completion(**kwargs)
+        except SoftTimeLimitExceeded:
+            raise  # Celery görev zaman sınırı sağlayıcı hatası değildir (H6-02 / #46: TASK_TIMEOUT)
         except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
             raise classify_exception(exc) from None
         latency_ms = int((time.perf_counter() - start) * 1000)

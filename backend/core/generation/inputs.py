@@ -125,11 +125,12 @@ def access_rule_key(spec: dict) -> tuple[str, str] | None:
     return _norm_endpoint(endpoint), method.upper()
 
 
-def find_reference_conflicts(rules: list[dict]) -> list[str]:
-    """ACCESS_RULE kuralları arasında çelişki/tekrar bulur.
+def find_reference_conflict_details(rules: list[dict]) -> list[dict]:
+    """ACCESS_RULE kuralları arasında çelişki/tekrar bulur: ``[{"message", "codes"}]``.
 
     ``rules``: ``{"requirement_code", "category", "specification", "is_active"}`` sözlükleri. Yalnızca
-    aktif ACCESS_RULE kayıtları karşılaştırılır. Dönen liste kullanıcıya gösterilebilir mesajlardır."""
+    aktif ACCESS_RULE kayıtları karşılaştırılır. ``codes`` çelişkiye karışan kayıt kodlarının kümesidir
+    (alt dize eşleşmesi yapılmaz)."""
     by_key: dict[tuple[str, str], list[dict]] = {}
     for r in rules:
         if r.get("category") != "ACCESS_RULE" or not r.get("is_active", True):
@@ -137,7 +138,7 @@ def find_reference_conflicts(rules: list[dict]) -> list[str]:
         key = access_rule_key(r.get("specification") or {})
         if key:
             by_key.setdefault(key, []).append(r)
-    problems: list[str] = []
+    problems: list[dict] = []
     for (endpoint, method), group in sorted(by_key.items()):
         if len(group) < 2:
             continue
@@ -146,11 +147,22 @@ def find_reference_conflicts(rules: list[dict]) -> list[str]:
             for role, status in (r["specification"].get("expected_status_by_role") or {}).items():
                 prev = roles.get(role)
                 if prev and prev[0] != status:
-                    problems.append(f"{method} {endpoint} için '{role}' rolünde çelişkili beklenen durum: "
-                                    f"{prev[1]}={prev[0]}, {r.get('requirement_code')}={status}.")
+                    problems.append({
+                        "message": f"{method} {endpoint} için '{role}' rolünde çelişkili beklenen durum: "
+                                   f"{prev[1]}={prev[0]}, {r.get('requirement_code')}={status}.",
+                        "codes": {prev[1], r.get("requirement_code")}})
                 roles.setdefault(role, (status, r.get("requirement_code")))
-        mappings = [tuple(sorted((r["specification"].get("expected_status_by_role") or {}).items())) for r in group]
-        if len(set(mappings)) < len(mappings):
-            codes = ", ".join(sorted(str(r.get("requirement_code")) for r in group))
-            problems.append(f"{method} {endpoint} için aynı kural birden fazla kez tanımlı ({codes}).")
+        by_mapping: dict[tuple, list[str]] = {}
+        for r in group:
+            mapping = tuple(sorted((r["specification"].get("expected_status_by_role") or {}).items()))
+            by_mapping.setdefault(mapping, []).append(r.get("requirement_code"))
+        for codes in by_mapping.values():
+            if len(codes) > 1:
+                problems.append({"message": f"{method} {endpoint} için aynı kural birden fazla kez tanımlı "
+                                            f"({', '.join(sorted(str(c) for c in codes))}).", "codes": set(codes)})
     return problems
+
+
+def find_reference_conflicts(rules: list[dict]) -> list[str]:
+    """``find_reference_conflict_details`` mesajları (kullanıcıya gösterilebilir)."""
+    return [p["message"] for p in find_reference_conflict_details(rules)]

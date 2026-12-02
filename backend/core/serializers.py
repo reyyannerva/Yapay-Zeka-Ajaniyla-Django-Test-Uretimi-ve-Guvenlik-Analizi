@@ -25,13 +25,19 @@ class AccessRuleSpecificationSerializer(serializers.Serializer):
     )
 
     # H6-02 / #46: uç nokta yolu ve rol adları da doğrulanır (önceden yalnızca tür/aralık kontrolü vardı).
+    # Bu ek kurallar yalnızca specification bu istekte gönderildiğinde (context["strict"]) uygulanır;
+    # H6-02 öncesi kaydedilmiş kayıtlar örneğin yalnızca is_active değiştirilerek güncellenebilir.
     def validate_endpoint(self, value: str) -> str:
+        if not self.context.get("strict", True):
+            return value
         if not value.startswith("/") or any(ch.isspace() for ch in value) or "://" in value:
             raise serializers.ValidationError("Uç nokta '/' ile başlayan, boşluk içermeyen bir yol olmalıdır.",
                                               code="invalid_endpoint")
         return value
 
     def validate_expected_status_by_role(self, value: dict) -> dict:
+        if not self.context.get("strict", True):
+            return value
         bad = [k for k in value if not isinstance(k, str) or not _ROLE_RE.match(k)]
         if bad:
             raise serializers.ValidationError(
@@ -91,11 +97,12 @@ class ReferenceRequirementSerializer(serializers.ModelSerializer):
         spec = attrs.get("specification", getattr(self.instance, "specification", {}))
         if not isinstance(spec, dict):
             raise serializers.ValidationError({"specification": "JSON nesnesi olmalıdır."})
-        spec_serializer = SPECIFICATION_SERIALIZERS[category](data=spec)
+        strict = self.instance is None or "specification" in attrs
+        spec_serializer = SPECIFICATION_SERIALIZERS[category](data=spec, context={"strict": strict})
         if not spec_serializer.is_valid():
             raise serializers.ValidationError({"specification": spec_serializer.errors})
         # H6-02 / #46: tanımsız specification anahtarları sessizce saklanmaz (bağımsız referans sözleşmesi).
-        unknown = sorted(set(spec) - set(spec_serializer.fields))
+        unknown = sorted(set(spec) - set(spec_serializer.fields)) if strict else []
         if unknown:
             raise serializers.ValidationError(
                 {"specification": {k: ["Bu kategori için tanımlı bir alan değil."] for k in unknown}},

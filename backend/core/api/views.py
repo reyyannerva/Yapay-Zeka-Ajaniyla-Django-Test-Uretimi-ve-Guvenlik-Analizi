@@ -70,14 +70,34 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
             with transaction.atomic():
                 Project.objects.select_for_update().get(pk=data["project"].pk)
                 active = AnalysisRun.objects.filter(project=data["project"], status__in=AnalysisRun.ACTIVE_STATUSES)
+                self._expire_stale(active)
                 if active.exists():
                     raise ApiError("active_run_exists")
                 run = serializer.save()
-        except IntegrityError:
-            # Kilit dışı bir yoldan aynı anda oluşturulan kayıt: tek-aktif-analiz kısıtı (uq_analysis_runs_…)
-            raise ApiError("active_run_exists") from None
+        except IntegrityError as exc:
+            # Yalnızca tek-aktif-analiz kısıtı 409'dur (kilit dışı bir yoldan aynı anda oluşturulan kayıt).
+            # Diğer kısıt ihlalleri doğrulama açığıdır; standart 500 olarak (maskelenmiş logla) raporlanır.
+            if "uq_analysis_runs_one_active_per_project" in str(exc):
+                raise ApiError("active_run_exists") from None
+            raise
 
         return self._enqueue(run)
+
+    @staticmethod
+    def _expire_stale(active_qs) -> None:
+        """Bayat aktif kaydı (hard time limit, worker çökmesi, kaybolan mesaj) TASK_LOST ile sonlandırır.
+
+        Aksi hâlde "proje başına tek aktif analiz" kuralı projeyi kalıcı olarak 409'a kilitlerdi. Eşik
+        ``ANALYSIS_STALE_AFTER_SECONDS`` (varsayılan: görev hard limit + 5 dk); bu sürede güncellenmeyen aktif
+        kayıt işlenmiyor kabul edilir. Geç gelen bir işçi terminal kaydı zaten atlar."""
+        from django.conf import settings
+        from django.utils import timezone
+
+        from ..tasks import mark_run_failed
+        limit = timezone.now() - timezone.timedelta(seconds=settings.ANALYSIS_STALE_AFTER_SECONDS)
+        for run_id in active_qs.filter(updated_at__lt=limit).values_list("id", flat=True):
+            logger.warning("AnalysisRun %s bayat (güncellenmiyor); TASK_LOST ile sonlandırılıyor.", run_id)
+            mark_run_failed(run_id, "TASK_LOST")
 
     def _enqueue(self, run):
         from ..tasks import mark_run_failed, run_test_generation

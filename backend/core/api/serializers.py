@@ -2,7 +2,7 @@
 from rest_framework import serializers
 
 from ..generation import policy
-from ..generation.inputs import find_reference_conflicts
+from ..generation.inputs import find_reference_conflict_details, find_reference_conflicts
 from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement
 from ..progress import execution_progress
 from ..serializers import ReferenceRequirementSerializer
@@ -92,6 +92,10 @@ class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerialize
 
     def validate(self, attrs):
         method = attrs.get("method")
+        # Boş metin "verilmedi" demektir; veritabanına "" yazılmaz (ck_analysis_runs_llm_settings).
+        for key in ("llm_provider", "llm_model"):
+            if attrs.get(key) == "":
+                attrs[key] = None
         provider = attrs.get("llm_provider")
         model = attrs.get("llm_model")
         if method == AnalysisRun.Method.RULE_BASED:
@@ -147,9 +151,9 @@ class ReferenceRequirementAPISerializer(_OwnedProjectMixin, ReferenceRequirement
         candidate = {"requirement_code": attrs.get("requirement_code", getattr(instance, "requirement_code", "")),
                      "category": category, "is_active": True,
                      "specification": attrs.get("specification", getattr(instance, "specification", {}))}
-        conflicts = [c for c in find_reference_conflicts(
+        conflicts = [c["message"] for c in find_reference_conflict_details(
             [candidate, *others.values("requirement_code", "category", "specification", "is_active")])
-            if str(candidate["requirement_code"]) in c]
+            if candidate["requirement_code"] in c["codes"]]
         if conflicts:
             raise serializers.ValidationError({"specification": conflicts}, code="reference_conflict")
         return attrs

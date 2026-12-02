@@ -26,6 +26,7 @@ FAILURE_MESSAGES = {
     "QUEUE_ERROR": "Test üretimi görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin.",
     "TASK_ERROR": "Test üretimi beklenmeyen bir hata nedeniyle tamamlanamadı.",
     "TASK_TIMEOUT": "Test üretimi zaman sınırını aştı ve durduruldu.",
+    "TASK_LOST": "Test üretimi zamanında tamamlanmadı (işçi kesintisi veya zaman aşımı); kayıt sonlandırıldı.",
     "GENERATION_EMPTY": "Test üretimi hiçbir test üretemedi.",
     "AST_NOT_AVAILABLE": "Endpoint/AST analizi çıktısı bulunamadı; test üretilemedi.",
     "AST_NO_ENDPOINTS": "Analizde test üretilebilecek (GET/POST/PUT/PATCH/DELETE) endpoint bulunamadı.",

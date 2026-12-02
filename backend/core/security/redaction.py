@@ -29,13 +29,16 @@ _PATTERNS: tuple[re.Pattern, ...] = (
     re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/\-=]{8,}"),
 )
 # anahtar=değer / "anahtar": "değer" biçimli atamalar (değer kısmı maskelenir)
+# Anahtar adı ortam değişkeni biçiminde de olabilir (GROQ_API_KEY=…, EMAIL_HOST_PASSWORD: …); değer satır
+# sonuna veya tırnak/virgül/noktalı virgüle kadar maskelenir (boşluk içeren parolalar dahil).
 _ASSIGNMENT = re.compile(
-    r"(?i)(?P<key>\b(?:password|passwd|parola|secret|secret_key|api[_-]?key|access[_-]?token|refresh[_-]?token|"
-    r"token|private[_-]?key|client[_-]?secret)\b[\"']?\s*[:=]\s*[\"']?)(?P<val>[^\s\"',;&}]{3,})"
+    r"(?i)(?P<key>(?<![A-Za-z0-9])[A-Za-z0-9_]*(?:password|passwd|parola|secret|api[_-]?key|access[_-]?token|"
+    r"refresh[_-]?token|auth[_-]?token|private[_-]?key|token)[A-Za-z0-9_]*[\"']?\s*[:=]\s*[\"']?)"
+    r"(?P<val>[^\n\"',;&}]{3,})"
 )
-# şema://kullanıcı:parola@sunucu
-_URL_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)(?P<cred>[^/\s:@]*:[^/\s@]+)@")
-_MIN_SECRET_LEN = 6
+# şema://kullanıcı:parola@sunucu — parola '@' veya '/' içerebilir: kimlik bilgisi son '@' işaretine kadardır.
+_URL_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)(?P<cred>[^\s]*:[^\s]*)@(?=[^\s@]+$|[^\s@]+\s)")
+_MIN_SECRET_LEN = 8
 
 
 def configured_secrets() -> list[str]:

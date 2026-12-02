@@ -40,7 +40,6 @@ def _post(api, pid, **kw):
     ("DIRECT_LLM", "GROQ", ALLOWED_GROQ, ALLOWED_GROQ),
     ("HYBRID", "GROQ", ALLOWED_GROQ, ALLOWED_GROQ),
     ("DIRECT_LLM", "GROQ", "groq/" + ALLOWED_GROQ, ALLOWED_GROQ),       # LiteLLM öneki kabul edilir, normalize edilir
-    ("DIRECT_LLM", "GROQ", "llama-3.3-70b-versatile", "llama-3.3-70b-versatile"),  # isterlerdeki model izinli
     ("HYBRID", "GEMINI", settings.LLM_PROVIDERS["gemini"]["model"], settings.LLM_PROVIDERS["gemini"]["model"]),
     ("DIRECT_LLM", "OLLAMA", settings.LLM_PROVIDERS["ollama"]["model"], settings.LLM_PROVIDERS["ollama"]["model"]),
 ])

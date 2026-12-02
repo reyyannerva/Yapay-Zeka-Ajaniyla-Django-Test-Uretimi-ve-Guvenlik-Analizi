@@ -539,7 +539,7 @@ def analysis_schemas():
                 "`llm_provider`/`llm_model` verilmez; LLM yöntemlerinde ikisi de zorunludur. `llm_provider`: "
                 "`GROQ` | `GEMINI` | `OLLAMA`; `llm_model` sunucu tarafı izin listesinde olmalıdır "
                 "(`GROQ_ALLOWED_MODELS`, `GEMINI_ALLOWED_MODELS`, `OLLAMA_ALLOWED_MODELS`; varsayılan Groq: "
-                "`openai/gpt-oss-120b`, `llama-3.3-70b-versatile`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. "
+                "`openai/gpt-oss-120b`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. "
                 "Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif "
                 "referans kuralları çelişkili olmamalıdır.\n\n"
                 "**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`) · 401 kimlik · 409 "
@@ -563,8 +563,8 @@ def analysis_schemas():
                     ex("Başkasının veya olmayan proje", {"project": ["Geçersiz pk \"99999\" - obje bulunamadı."]},
                        status=400),
                     ex("İzinli olmayan model", {"llm_model": [
-                        "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b, "
-                        "llama-3.3-70b-versatile."]}, status=400),
+                        "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b."]},
+                       status=400),
                     ex("Bilinmeyen yöntem", {"method": ["\"MAGIC\" geçerli bir seçim değil."]}, status=400),
                     ex("Kabul edilmeyen alan", {"api_key": ["Bu alan kabul edilmez."]}, status=400),
                     ex("Bozuk JSON", {"detail": ERROR_CATALOG["parse_error"][1]}, status=400, code="parse_error")),
@@ -577,8 +577,8 @@ def analysis_schemas():
                     "Yanlış içerik türü", {"detail": "İstekte desteklenmeyen medya tipi: \"text/plain\"."},
                     status=415, code="unsupported_media_type")]),
                 429: OpenApiResponse(DetailErrorSerializer, description="Analiz başlatma istek sınırı aşıldı.",
-                                     examples=[ex("İstek sınırı", {"detail": "İstek kısıtlandı. 3599 saniye içinde "
-                                                  "kullanılabilir olması bekleniyor.", "retry_after_seconds": 3599},
+                                     examples=[ex("İstek sınırı", {"detail": "Üst üste çok fazla istek yapıldı. 3599 saniye içinde "
+                                                  "erişilebilir olması bekleniyor.", "retry_after_seconds": 3599},
                                                   status=429, code="throttled")]),
                 503: OpenApiResponse(DetailErrorSerializer, description=(
                     "Görev kuyruğa alınamadı (`queue_unavailable`; analiz kaydı `FAILED`/`QUEUE_ERROR` olarak "

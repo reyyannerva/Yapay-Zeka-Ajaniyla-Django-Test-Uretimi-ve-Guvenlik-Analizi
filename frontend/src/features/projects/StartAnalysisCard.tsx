@@ -117,7 +117,7 @@ export function StartAnalysisCard({ project }: { project: Project }) {
             label="Model"
             value={model}
             disabled={!usesLlm}
-            placeholder={usesLlm ? 'ör. llama-3.3-70b-versatile' : 'Kural tabanlıda kullanılmaz'}
+            placeholder={usesLlm ? 'ör. openai/gpt-oss-120b' : 'Kural tabanlıda kullanılmaz'}
             error={fieldErrors.llm_model ?? fieldErrors.llm_provider}
             onChange={(e) => setModel(e.target.value)}
           />

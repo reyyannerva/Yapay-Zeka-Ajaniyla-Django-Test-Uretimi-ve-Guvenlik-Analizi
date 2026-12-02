@@ -299,7 +299,7 @@ function latestMail(after) {
   await step('E2E-11-13', 'Gerçek AnalysisRun oluşturulur; liste/detay gerçek durumu (QUEUED) gösterir', async () => {
     await page.getByLabel('Yöntem').selectOption('HYBRID');
     await page.getByLabel('LLM sağlayıcı').selectOption('GROQ');
-    await page.getByLabel('Model', { exact: true }).fill('llama-3.3-70b-versatile');
+    await page.getByLabel('Model', { exact: true }).fill('openai/gpt-oss-120b');
     await page.getByRole('button', { name: 'Analiz başlat' }).click();
     await page.waitForURL(/\/analyses\/\d+\/summary$/, { timeout: 15000 });
     state.runId = Number(page.url().split('/').slice(-2)[0]);
