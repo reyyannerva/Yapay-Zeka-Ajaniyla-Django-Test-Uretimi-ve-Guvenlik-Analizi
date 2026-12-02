@@ -1,0 +1,11 @@
+source,scenario_id,method,http_method,execution_status,category,is_technical_error,detail
+H5-05,SC-TKX-001,rule_based,PUT,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-002,rule_based,PATCH,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-003,rule_based,DELETE,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-001,llm,PUT,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-002,llm,PATCH,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-003,llm,DELETE,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-001,hybrid,PUT,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-002,hybrid,PATCH,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+H5-05,SC-TKX-003,hybrid,DELETE,FAIL,GERÇEK_BAŞARISIZLIK_TP,False,"beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+H3-06,SC-FLW-003,rule_based+llm,GET,PASS,KAÇIRILAN_KUSUR_FN,False,İçerik düzeyinde sapma; statik üretimde içerik-assert desteklenmediğinden tespit edilemedi

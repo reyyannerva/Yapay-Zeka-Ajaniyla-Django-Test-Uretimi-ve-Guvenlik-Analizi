@@ -1,0 +1,102 @@
+[
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-001",
+    "method": "rule_based",
+    "http_method": "PUT",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-002",
+    "method": "rule_based",
+    "http_method": "PATCH",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-003",
+    "method": "rule_based",
+    "http_method": "DELETE",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-001",
+    "method": "llm",
+    "http_method": "PUT",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-002",
+    "method": "llm",
+    "http_method": "PATCH",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-003",
+    "method": "llm",
+    "http_method": "DELETE",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-001",
+    "method": "hybrid",
+    "http_method": "PUT",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-002",
+    "method": "hybrid",
+    "http_method": "PATCH",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 200; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H5-05",
+    "scenario_id": "SC-TKX-003",
+    "method": "hybrid",
+    "http_method": "DELETE",
+    "execution_status": "FAIL",
+    "category": "GERÇEK_BAŞARISIZLIK_TP",
+    "is_technical_error": false,
+    "detail": "beklenen 403, gözlenen 204; sahiplik atlatma (IDOR) tespit edildi"
+  },
+  {
+    "source": "H3-06",
+    "scenario_id": "SC-FLW-003",
+    "method": "rule_based+llm",
+    "http_method": "GET",
+    "execution_status": "PASS",
+    "category": "KAÇIRILAN_KUSUR_FN",
+    "is_technical_error": false,
+    "detail": "İçerik düzeyinde sapma; statik üretimde içerik-assert desteklenmediğinden tespit edilemedi"
+  }
+]
