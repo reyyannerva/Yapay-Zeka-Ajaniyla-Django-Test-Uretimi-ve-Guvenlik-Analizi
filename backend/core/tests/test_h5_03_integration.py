@@ -216,7 +216,7 @@ def test_frontend_crud_flow_persists_in_postgresql(user_a):
 
     user_a.post("/api/reference-requirements/", access_rule(pid, "ACC-SNAP"), format="json")
     run = user_a.post("/api/analysis-runs/", {"project": pid, "method": "HYBRID", "llm_provider": "GROQ",
-                                              "llm_model": "ornek-model"}, format="json")
+                                              "llm_model": "openai/gpt-oss-120b"}, format="json")
     assert run.status_code == 201 and run.data["status"] == "QUEUED"
     stored = AnalysisRun.objects.get(pk=run.data["id"])
     assert stored.project_id == pid and stored.project.owner.username == "kullanici_a"

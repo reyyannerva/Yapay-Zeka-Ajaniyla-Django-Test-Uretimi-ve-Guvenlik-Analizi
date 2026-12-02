@@ -9,7 +9,7 @@
         "/api/analysis-runs/": {
             "get": {
                 "operationId": "analysis_runs_list",
-                "description": "Yalnızca kullanıcının projelerine ait analizler (sayfasız dizi).\n\nDurum değerleri: birincil iş akışı `QUEUED` → `ANALYZING` → `GENERATING` → `EXECUTING` → `COMPLETED` / `FAILED`; model ayrıca `VALIDATING`, `SCANNING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Bu sürümde analiz oluşturmak **arka plan görevi başlatmaz**: kayıt `QUEUED` durumunda oluşturulur, `celery_task_id`, `started_at` ve `finished_at` null kalır (Celery entegrasyonu sonraki iş kalemidir).",
+                "description": "Yalnızca kullanıcının projelerine ait analizler (sayfasız dizi).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
                 "summary": "Analizlerimi listele",
                 "tags": [
                     "Analiz İşlemleri"
@@ -42,7 +42,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -69,8 +70,8 @@
             },
             "post": {
                 "operationId": "analysis_runs_create",
-                "description": "Sahip olunan bir proje için analiz kaydı oluşturur. `RULE_BASED` yönteminde `llm_provider`/`llm_model` verilmez; `DIRECT_LLM` ve `HYBRID` yöntemlerinde ikisi de zorunludur. Projede aktif analiz varsa 400 döner. Projenin aktif referans gereksinimleri `requirements_snapshot` olarak saklanır.\n\nDurum değerleri: birincil iş akışı `QUEUED` → `ANALYZING` → `GENERATING` → `EXECUTING` → `COMPLETED` / `FAILED`; model ayrıca `VALIDATING`, `SCANNING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Bu sürümde analiz oluşturmak **arka plan görevi başlatmaz**: kayıt `QUEUED` durumunda oluşturulur, `celery_task_id`, `started_at` ve `finished_at` null kalır (Celery entegrasyonu sonraki iş kalemidir).",
-                "summary": "Analiz çalıştırması oluştur",
+                "description": "Sahip olunan bir proje için analiz kaydı oluşturur ve test üretimini (kural tabanlı, LLM veya hibrit) **arka plan görevine** (Celery + Redis) gönderir; 201 yanıtı görevin kabul edildiğini gösterir, üretimin bittiğini değil.\n\n**Doğrulama (H6-02 / #46):** yalnızca `project`, `method`, `llm_provider`, `llm_model`, `fallback_enabled` alanları kabul edilir (`owner`, `status`, `api_key`, `base_url` gibi alanlar reddedilir). `method`: `RULE_BASED` | `DIRECT_LLM` | `HYBRID`. `RULE_BASED`'de `llm_provider`/`llm_model` verilmez; LLM yöntemlerinde ikisi de zorunludur. `llm_provider`: `GROQ` | `GEMINI` | `OLLAMA`; `llm_model` sunucu tarafı izin listesinde olmalıdır (`GROQ_ALLOWED_MODELS`, `GEMINI_ALLOWED_MODELS`, `OLLAMA_ALLOWED_MODELS`; varsayılan Groq: `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif referans kuralları çelişkili olmamalıdır.\n\n**Durum kodları:** 400 doğrulama · 401 kimlik · 409 projede aktif analiz (eş zamanlı isteklerde de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · 503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya `llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
+                "summary": "Analiz çalıştırması / test üretimi başlat",
                 "tags": [
                     "Analiz İşlemleri"
                 ],
@@ -96,6 +97,16 @@
                                         "llm_model": "openai/gpt-oss-120b"
                                     },
                                     "summary": "LLM"
+                                },
+                                "Hibrit": {
+                                    "value": {
+                                        "project": 1,
+                                        "method": "HYBRID",
+                                        "llm_provider": "GROQ",
+                                        "llm_model": "openai/gpt-oss-120b",
+                                        "fallback_enabled": true
+                                    },
+                                    "summary": "Hibrit"
                                 }
                             }
                         },
@@ -125,7 +136,7 @@
                                     "$ref": "#/components/schemas/AnalysisRunDetail"
                                 },
                                 "examples": {
-                                    "OluşturulanAnaliz": {
+                                    "OluşturulanAnaliz(görevKuyrukta)": {
                                         "value": {
                                             "id": 1,
                                             "project": 1,
@@ -156,7 +167,7 @@
                                                 "percent": null
                                             }
                                         },
-                                        "summary": "Oluşturulan analiz"
+                                        "summary": "Oluşturulan analiz (görev kuyrukta)"
                                     }
                                 }
                             }
@@ -174,7 +185,14 @@
                                         "value": {
                                             "llm_model": [
                                                 "LLM yöntemlerinde llm_provider ve llm_model zorunludur."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "llm_model": [
+                                                    "LLM yöntemlerinde llm_provider ve llm_model zorunludur."
+                                                ]
+                                            }
                                         },
                                         "summary": "LLM alanları eksik"
                                     },
@@ -182,7 +200,14 @@
                                         "value": {
                                             "llm_provider": [
                                                 "RULE_BASED yönteminde LLM sağlayıcı/model verilmez."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "llm_provider": [
+                                                    "RULE_BASED yönteminde LLM sağlayıcı/model verilmez."
+                                                ]
+                                            }
                                         },
                                         "summary": "RULE_BASED ile LLM alanı"
                                     },
@@ -190,22 +215,73 @@
                                         "value": {
                                             "project": [
                                                 "Geçersiz pk \"99999\" - obje bulunamadı."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "project": [
+                                                    "Geçersiz pk \"99999\" - obje bulunamadı."
+                                                ]
+                                            }
                                         },
                                         "summary": "Başkasının veya olmayan proje"
                                     },
-                                    "ProjedeAktifAnalizVar": {
+                                    "İzinliOlmayanModel": {
                                         "value": {
-                                            "non_field_errors": [
-                                                "project  alanları benzersiz bir set yapmak gerekir."
-                                            ]
+                                            "llm_model": [
+                                                "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b, llama-3.3-70b-versatile."
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "llm_model": [
+                                                    "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b, llama-3.3-70b-versatile."
+                                                ]
+                                            }
                                         },
-                                        "summary": "Projede aktif analiz var"
+                                        "summary": "İzinli olmayan model"
+                                    },
+                                    "BilinmeyenYöntem": {
+                                        "value": {
+                                            "method": [
+                                                "\"MAGIC\" geçerli bir seçim değil."
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "method": [
+                                                    "\"MAGIC\" geçerli bir seçim değil."
+                                                ]
+                                            }
+                                        },
+                                        "summary": "Bilinmeyen yöntem"
+                                    },
+                                    "KabulEdilmeyenAlan": {
+                                        "value": {
+                                            "api_key": [
+                                                "Bu alan kabul edilmez."
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "api_key": [
+                                                    "Bu alan kabul edilmez."
+                                                ]
+                                            }
+                                        },
+                                        "summary": "Kabul edilmeyen alan"
+                                    },
+                                    "BozukJSON": {
+                                        "value": {
+                                            "detail": "İstek gövdesi geçerli bir JSON değil.",
+                                            "code": "parse_error"
+                                        },
+                                        "summary": "Bozuk JSON"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -216,7 +292,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -238,6 +315,121 @@
                             }
                         },
                         "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "ProjedeAktifAnalizVar": {
+                                        "value": {
+                                            "code": "active_run_exists",
+                                            "detail": "Bu proje için zaten aktif (sonlanmamış) bir analiz var."
+                                        },
+                                        "summary": "Projede aktif analiz var"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Projede aktif (sonlanmamış) bir analiz var. Eş zamanlı isteklerde de yalnızca bir kayıt oluşur; diğer istek bu yanıtı alır ve görev oluşturmaz."
+                    },
+                    "415": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "YanlışIçerikTürü": {
+                                        "value": {
+                                            "detail": "İstekteki \"text/plain\" medya tipi desteklenmiyor.",
+                                            "code": "unsupported_media_type"
+                                        },
+                                        "summary": "Yanlış içerik türü"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "İstekSınırı": {
+                                        "value": {
+                                            "detail": "İstek kısıtlandı. 3599 saniye içinde kullanılabilir olması bekleniyor.",
+                                            "retry_after_seconds": 3599,
+                                            "code": "throttled"
+                                        },
+                                        "summary": "İstek sınırı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Analiz başlatma istek sınırı aşıldı."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "KuyrukErişilemez": {
+                                        "value": {
+                                            "error_code": "QUEUE_ERROR",
+                                            "analysis_run": {
+                                                "id": 1,
+                                                "project": 1,
+                                                "status": "FAILED",
+                                                "method": "DIRECT_LLM",
+                                                "llm_provider": "GROQ",
+                                                "llm_model": "openai/gpt-oss-120b",
+                                                "fallback_enabled": true,
+                                                "celery_task_id": null,
+                                                "coverage_percent": null,
+                                                "error_code": "QUEUE_ERROR",
+                                                "error_message": "Test üretimi görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin.",
+                                                "created_at": "2026-11-18T15:13:34.314827+03:00",
+                                                "started_at": null,
+                                                "finished_at": null,
+                                                "updated_at": "2026-11-18T15:13:34.314850+03:00",
+                                                "requirements_snapshot": [],
+                                                "generated_test_count": 0,
+                                                "progress": {
+                                                    "total": 0,
+                                                    "completed": 0,
+                                                    "running": 0,
+                                                    "pending": 0,
+                                                    "by_status": {},
+                                                    "completed_duration_ms_total": 0,
+                                                    "completed_with_duration": 0,
+                                                    "run_started_at": null,
+                                                    "percent": null
+                                                }
+                                            },
+                                            "code": "queue_unavailable",
+                                            "detail": "Test üretimi görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin."
+                                        },
+                                        "summary": "Kuyruk erişilemez"
+                                    },
+                                    "SağlayıcıYapılandırılmamış": {
+                                        "value": {
+                                            "detail": "GEMINI sağlayıcısı sunucuda yapılandırılmamış ve fallback kapalı; test üretimi başlatılamaz.",
+                                            "code": "llm_provider_unavailable"
+                                        },
+                                        "summary": "Sağlayıcı yapılandırılmamış"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Görev kuyruğa alınamadı (`queue_unavailable`; analiz kaydı `FAILED`/`QUEUE_ERROR` olarak `analysis_run` alanında döner) veya seçilen sağlayıcı yapılandırılmamış ve fallback kapalı (`llm_provider_unavailable`; kayıt oluşturulmaz)."
                     }
                 }
             }
@@ -286,7 +478,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -318,7 +511,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No AnalysisRun matches the given query."
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -333,7 +527,7 @@
         "/api/auth/login/": {
             "post": {
                 "operationId": "auth_login",
-                "description": "Kullanıcı adı ve parolayla SimpleJWT access/refresh token çifti döndürür.\n\nHesap kilidi (django-axes, kullanıcı adı bazında): **3 başarısız denemeden sonra hesap 15 dakika kilitlenir**. Kilidi tetikleyen üçüncü başarısız deneme ve kilit süresince yapılan tüm denemeler (doğru parolayla bile) **429** döner. Kilit yanıtı (H5-03 / #41) `code: account_locked`, kilit bitiş zamanı `locked_until` (ISO 8601) ve kalan süre `retry_after_seconds` alanlarını ve aynı değerde `Retry-After` başlığını içerir; kilit kararı sunucudadır. Kilit süresi dolunca giriş yeniden yapılabilir; başarılı giriş sayacı sıfırlar. Hatalı kullanıcı adı ile hatalı parola aynı 401 yanıtını üretir (hesap varlığı ifşa edilmez). Ayrıca anonim giriş isteklerine istek sınırı uygulanır (`LOGIN_THROTTLE_RATE`, varsayılan 10/dk); bu sınır aşıldığında da 429 döner, ancak gövdede `code: account_locked` bulunmaz (yalnızca `detail`) ve `Retry-After` başlığı eklenir.",
+                "description": "Kullanıcı adı ve parolayla SimpleJWT access/refresh token çifti döndürür.\n\nHesap kilidi (django-axes, kullanıcı adı bazında): **3 başarısız denemeden sonra hesap 15 dakika kilitlenir**. Kilidi tetikleyen üçüncü başarısız deneme ve kilit süresince yapılan tüm denemeler (doğru parolayla bile) **429** döner. Kilit yanıtı (H5-03 / #41) `code: account_locked`, kilit bitiş zamanı `locked_until` (ISO 8601) ve kalan süre `retry_after_seconds` alanlarını ve aynı değerde `Retry-After` başlığını içerir; kilit kararı sunucudadır. Kilit süresi dolunca giriş yeniden yapılabilir; başarılı giriş sayacı sıfırlar. Hatalı kullanıcı adı ile hatalı parola aynı 401 yanıtını üretir (hesap varlığı ifşa edilmez). Ayrıca anonim giriş isteklerine istek sınırı uygulanır (`LOGIN_THROTTLE_RATE`, varsayılan 10/dk); bu sınır aşıldığında da 429 döner, ancak gövdede `code: throttled` bulunur (`account_locked` değil), kalan süre `retry_after_seconds` alanında ve `Retry-After` başlığındadır (H6-02 / #46 standart hata biçimi).",
                 "summary": "Giriş yap (access/refresh token al)",
                 "tags": [
                     "Kimlik Doğrulama"
@@ -401,14 +595,24 @@
                                             ],
                                             "password": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "username": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "password": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik alan"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -419,7 +623,8 @@
                                 "examples": {
                                     "HatalıBilgiler": {
                                         "value": {
-                                            "detail": "Verilen kimlik bilgileriyle aktif bir hesap bulunamadı"
+                                            "detail": "Verilen kimlik bilgileriyle aktif bir hesap bulunamadı",
+                                            "code": "authentication_failed"
                                         },
                                         "summary": "Hatalı bilgiler"
                                     }
@@ -498,13 +703,15 @@
                                 "examples": {
                                     "EksikRefresh": {
                                         "value": {
-                                            "detail": "refresh alanı zorunludur."
+                                            "detail": "refresh alanı zorunludur.",
+                                            "code": "bad_request"
                                         },
                                         "summary": "Eksik refresh"
                                     },
                                     "GeçersizRefresh": {
                                         "value": {
-                                            "detail": "Geçersiz veya süresi dolmuş token."
+                                            "detail": "Geçersiz veya süresi dolmuş token.",
+                                            "code": "bad_request"
                                         },
                                         "summary": "Geçersiz refresh"
                                     }
@@ -522,7 +729,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -591,7 +799,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -683,14 +892,21 @@
                                         "value": {
                                             "email": [
                                                 "Geçerli bir e-posta adresi girin."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "email": [
+                                                    "Geçerli bir e-posta adresi girin."
+                                                ]
+                                            }
                                         },
                                         "summary": "Geçersiz e-posta"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "429": {
                         "content": {
@@ -773,7 +989,14 @@
                                         "value": {
                                             "token": [
                                                 "Bağlantı geçersiz veya süresi dolmuş."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "token": [
+                                                    "Bağlantı geçersiz veya süresi dolmuş."
+                                                ]
+                                            }
                                         },
                                         "summary": "Geçersiz/süresi dolmuş/kullanılmış bağlantı"
                                     },
@@ -787,14 +1010,27 @@
                                             ],
                                             "new_password": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "uid": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "token": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "new_password": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik alanlar"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "429": {
                         "content": {
@@ -868,14 +1104,21 @@
                                         "value": {
                                             "refresh": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "refresh": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik alan"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -952,7 +1195,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1072,7 +1316,23 @@
                                                         }
                                                     ]
                                                 }
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "archive": [
+                                                    {
+                                                        "code": "PATH_TRAVERSAL",
+                                                        "detail": "Arşiv güvenli olmayan veya geçersiz girdiler içeriyor.",
+                                                        "entries": [
+                                                            {
+                                                                "path": "../evil.py",
+                                                                "reason": "PATH_TRAVERSAL"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
                                         },
                                         "summary": "Zip Slip"
                                     },
@@ -1083,7 +1343,17 @@
                                                     "code": "NO_DJANGO_SETTINGS",
                                                     "detail": "Arşivde Django ayar modülü bulunamadı: INSTALLED_APPS içeren bir settings.py veya settings/ paketi gereklidir."
                                                 }
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "archive": [
+                                                    {
+                                                        "code": "NO_DJANGO_SETTINGS",
+                                                        "detail": "Arşivde Django ayar modülü bulunamadı: INSTALLED_APPS içeren bir settings.py veya settings/ paketi gereklidir."
+                                                    }
+                                                ]
+                                            }
                                         },
                                         "summary": "Django projesi değil"
                                     },
@@ -1094,7 +1364,17 @@
                                             ],
                                             "archive": [
                                                 "Hiçbir dosya verilmedi."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "name": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "archive": [
+                                                    "Hiçbir dosya verilmedi."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik alanlar"
                                     },
@@ -1102,7 +1382,14 @@
                                         "value": {
                                             "owner": [
                                                 "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "owner": [
+                                                    "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
+                                                ]
+                                            }
                                         },
                                         "summary": "Korumalı alan"
                                     }
@@ -1120,7 +1407,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1152,7 +1440,8 @@
                                 "examples": {
                                     "ÇokBüyük": {
                                         "value": {
-                                            "detail": "Yüklenen dosya en fazla 52428800 bayt olabilir."
+                                            "detail": "Yüklenen dosya en fazla 52428800 bayt olabilir.",
+                                            "code": "payload_too_large"
                                         },
                                         "summary": "Çok büyük"
                                     }
@@ -1170,7 +1459,8 @@
                                 "examples": {
                                     "YanlışIçerikTürü": {
                                         "value": {
-                                            "detail": "Proje oluşturma multipart/form-data ile yapılmalıdır."
+                                            "detail": "Proje oluşturma multipart/form-data ile yapılmalıdır.",
+                                            "code": "unsupported_media_type"
                                         },
                                         "summary": "Yanlış içerik türü"
                                     }
@@ -1236,7 +1526,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1268,7 +1559,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No Project matches the given query."
+                                            "detail": "No Project matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -1339,7 +1631,14 @@
                                         "value": {
                                             "owner": [
                                                 "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "owner": [
+                                                    "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
+                                                ]
+                                            }
                                         },
                                         "summary": "Korumalı alan"
                                     },
@@ -1347,14 +1646,21 @@
                                         "value": {
                                             "name": [
                                                 "Bu adla kayıtlı bir projeniz zaten var."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "name": [
+                                                    "Bu adla kayıtlı bir projeniz zaten var."
+                                                ]
+                                            }
                                         },
                                         "summary": "Aynı ad"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -1365,7 +1671,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1397,7 +1704,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No Project matches the given query."
+                                            "detail": "No Project matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -1467,7 +1775,14 @@
                                         "value": {
                                             "owner": [
                                                 "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "owner": [
+                                                    "Bu alan istemci tarafından gönderilemez veya değiştirilemez."
+                                                ]
+                                            }
                                         },
                                         "summary": "Korumalı alan"
                                     },
@@ -1475,14 +1790,21 @@
                                         "value": {
                                             "name": [
                                                 "Bu adla kayıtlı bir projeniz zaten var."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "name": [
+                                                    "Bu adla kayıtlı bir projeniz zaten var."
+                                                ]
+                                            }
                                         },
                                         "summary": "Aynı ad"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -1493,7 +1815,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1525,7 +1848,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No Project matches the given query."
+                                            "detail": "No Project matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -1572,7 +1896,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1604,7 +1929,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No Project matches the given query."
+                                            "detail": "No Project matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -1622,7 +1948,8 @@
                                 "examples": {
                                     "AktifAnaliz": {
                                         "value": {
-                                            "detail": "Projenin devam eden bir analizi var; analiz bitmeden proje silinemez."
+                                            "detail": "Projenin devam eden bir analizi var; analiz bitmeden proje silinemez.",
+                                            "code": "conflict"
                                         },
                                         "summary": "Aktif analiz"
                                     }
@@ -1670,7 +1997,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1849,6 +2177,15 @@
                                                 "method": [
                                                     "\"HEAD\" geçerli bir seçim değil."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "method": [
+                                                        "\"HEAD\" geçerli bir seçim değil."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Desteklenmeyen HTTP metodu"
@@ -1862,6 +2199,18 @@
                                                 "expected_status_by_role": [
                                                     "Bu alan zorunlu."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "endpoint": [
+                                                        "Bu alan zorunlu."
+                                                    ],
+                                                    "expected_status_by_role": [
+                                                        "Bu alan zorunlu."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Eksik specification alanları"
@@ -1876,7 +2225,20 @@
                                             ],
                                             "title": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "requirement_code": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "category": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "title": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik zorunlu alanlar"
                                     },
@@ -1884,14 +2246,21 @@
                                         "value": {
                                             "expected_result": [
                                                 "ROLE dışındaki kategorilerde zorunludur."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "expected_result": [
+                                                    "ROLE dışındaki kategorilerde zorunludur."
+                                                ]
+                                            }
                                         },
                                         "summary": "expected_result eksik"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -1902,7 +2271,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -1972,7 +2342,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -2004,7 +2375,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No ReferenceRequirement matches the given query."
+                                            "detail": "No ReferenceRequirement matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -2103,6 +2475,15 @@
                                                 "method": [
                                                     "\"HEAD\" geçerli bir seçim değil."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "method": [
+                                                        "\"HEAD\" geçerli bir seçim değil."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Desteklenmeyen HTTP metodu"
@@ -2116,6 +2497,18 @@
                                                 "expected_status_by_role": [
                                                     "Bu alan zorunlu."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "endpoint": [
+                                                        "Bu alan zorunlu."
+                                                    ],
+                                                    "expected_status_by_role": [
+                                                        "Bu alan zorunlu."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Eksik specification alanları"
@@ -2130,7 +2523,20 @@
                                             ],
                                             "title": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "requirement_code": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "category": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "title": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik zorunlu alanlar"
                                     },
@@ -2138,14 +2544,21 @@
                                         "value": {
                                             "expected_result": [
                                                 "ROLE dışındaki kategorilerde zorunludur."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "expected_result": [
+                                                    "ROLE dışındaki kategorilerde zorunludur."
+                                                ]
+                                            }
                                         },
                                         "summary": "expected_result eksik"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -2156,7 +2569,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -2188,7 +2602,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No ReferenceRequirement matches the given query."
+                                            "detail": "No ReferenceRequirement matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -2265,6 +2680,15 @@
                                                 "method": [
                                                     "\"HEAD\" geçerli bir seçim değil."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "method": [
+                                                        "\"HEAD\" geçerli bir seçim değil."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Desteklenmeyen HTTP metodu"
@@ -2278,6 +2702,18 @@
                                                 "expected_status_by_role": [
                                                     "Bu alan zorunlu."
                                                 ]
+                                            },
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "specification": {
+                                                    "endpoint": [
+                                                        "Bu alan zorunlu."
+                                                    ],
+                                                    "expected_status_by_role": [
+                                                        "Bu alan zorunlu."
+                                                    ]
+                                                }
                                             }
                                         },
                                         "summary": "Eksik specification alanları"
@@ -2292,7 +2728,20 @@
                                             ],
                                             "title": [
                                                 "Bu alan zorunlu."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "requirement_code": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "category": [
+                                                    "Bu alan zorunlu."
+                                                ],
+                                                "title": [
+                                                    "Bu alan zorunlu."
+                                                ]
+                                            }
                                         },
                                         "summary": "Eksik zorunlu alanlar"
                                     },
@@ -2300,14 +2749,21 @@
                                         "value": {
                                             "expected_result": [
                                                 "ROLE dışındaki kategorilerde zorunludur."
-                                            ]
+                                            ],
+                                            "code": "validation_error",
+                                            "detail": "Gönderilen veriler doğrulanamadı.",
+                                            "errors": {
+                                                "expected_result": [
+                                                    "ROLE dışındaki kategorilerde zorunludur."
+                                                ]
+                                            }
                                         },
                                         "summary": "expected_result eksik"
                                     }
                                 }
                             }
                         },
-                        "description": "Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır."
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -2318,7 +2774,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -2350,7 +2807,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No ReferenceRequirement matches the given query."
+                                            "detail": "No ReferenceRequirement matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -2397,7 +2855,8 @@
                                 "examples": {
                                     "TokenYok": {
                                         "value": {
-                                            "detail": "Giriş bilgileri verilmedi."
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
                                         },
                                         "summary": "Token yok"
                                     },
@@ -2429,7 +2888,8 @@
                                 "examples": {
                                     "Bulunamadı": {
                                         "value": {
-                                            "detail": "No ReferenceRequirement matches the given query."
+                                            "detail": "No ReferenceRequirement matches the given query.",
+                                            "code": "not_found"
                                         },
                                         "summary": "Bulunamadı"
                                     }
@@ -2509,14 +2969,14 @@
             },
             "AccountLocked": {
                 "type": "object",
-                "description": "Hesap kilidi yanıtı (H5-03 / #41). İstek sınırı (throttle) 429'unda yalnızca ``detail`` döner.",
+                "description": "Hesap kilidi yanıtı (H5-03 / #41). İstek sınırı (throttle) 429'unda ``code: throttled`` döner.",
                 "properties": {
                     "detail": {
                         "type": "string"
                     },
                     "code": {
                         "type": "string",
-                        "description": "Kilitte `account_locked`; istek sınırında yok."
+                        "description": "Kilitte `account_locked`; istek sınırında `throttled`."
                     },
                     "locked_until": {
                         "type": "string",
@@ -2545,7 +3005,7 @@
             },
             "AnalysisRunCreateRequest": {
                 "type": "object",
-                "description": "`project` alanının queryset'ini istekteki kullanıcının projelerine indirger.\n\nBöylece başkasına ait / var olmayan proje kimliği, varlığı ifşa etmeden geçersiz pk (400) olur.",
+                "description": "Test üretimi başlatma isteği (H6-01 endpoint'i) — doğrulama H6-02 / #46.\n\n* Yalnızca tanımlı alanlar kabul edilir; ``owner``, ``status``, ``api_key``, ``base_url`` gibi alanlar\n  sessizce yok sayılmaz, reddedilir (sahiplik/yapılandırma manipülasyonu).\n* Yöntem/sağlayıcı/model kuralları ``core.generation.policy`` ile uygulanır.\n* Proje kullanıcının olmalıdır (başkasınınki ``does_not_exist`` — varlık ifşa edilmez) ve arşivi\n  reddedilmiş (INVALID) olmamalıdır; aktif referans kuralları çelişkisiz olmalıdır.\n* \"Aktif analiz var\" (409) ve yarış koşulu kontrolü, satır kilidiyle view'da yapılır.",
                 "properties": {
                     "project": {
                         "type": "integer"
@@ -3047,17 +3507,23 @@
             },
             "DetailError": {
                 "type": "object",
-                "description": "DRF'nin standart hata gövdesi: ``{\"detail\": \"...\"}`` (SimpleJWT hatalarında ek olarak ``code``).",
+                "description": "Standart hata gövdesi (H6-02 / #46): her hata yanıtında ``code`` + ``detail``; 5xx'te ``request_id``.",
                 "properties": {
-                    "detail": {
-                        "type": "string"
-                    },
                     "code": {
                         "type": "string",
-                        "description": "Yalnızca SimpleJWT token hatalarında (ör. token_not_valid)."
+                        "description": "Makine tarafından okunabilir hata kodu (ör. `active_run_exists`, `authentication_failed`, `bad_request`, `conflict`, `internal_error`, `llm_provider_unavailable`, `method_not_allowed`, `not_authenticated`, `not_found`, `parse_error`, `payload_too_large`, `permission_denied`, `queue_unavailable`, `service_unavailable`, `throttled`, `unsupported_media_type`, `validation_error`, `token_not_valid`, `account_locked`)."
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "Kullanıcıya gösterilebilir güvenli mesaj (gizli bilgi içermez)."
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "description": "Yalnızca 5xx yanıtlarında; sunucu loglarındaki kayıtla eşleştirmek için. Her yanıtta `X-Request-ID` başlığında da döner."
                     }
                 },
                 "required": [
+                    "code",
                     "detail"
                 ]
             },
@@ -3277,7 +3743,7 @@
             },
             "PatchedReferenceRequirementAPIRequest": {
                 "type": "object",
-                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.",
+                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.\n\nH6-02 / #46: aynı projedeki aktif ACCESS_RULE kurallarıyla çelişen (aynı uç nokta + metot + rol için\nfarklı beklenen durum) veya birebir tekrarlanan kural reddedilir.",
                 "properties": {
                     "project": {
                         "type": "integer"
@@ -3445,7 +3911,7 @@
             },
             "ReferenceRequirementAPI": {
                 "type": "object",
-                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.",
+                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.\n\nH6-02 / #46: aynı projedeki aktif ACCESS_RULE kurallarıyla çelişen (aynı uç nokta + metot + rol için\nfarklı beklenen durum) veya birebir tekrarlanan kural reddedilir.",
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -3519,7 +3985,7 @@
             },
             "ReferenceRequirementAPIRequest": {
                 "type": "object",
-                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.",
+                "description": "#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.\n\nH6-02 / #46: aynı projedeki aktif ACCESS_RULE kurallarıyla çelişen (aynı uç nokta + metot + rol için\nfarklı beklenen durum) veya birebir tekrarlanan kural reddedilir.",
                 "properties": {
                     "project": {
                         "type": "integer"
@@ -3712,14 +4178,27 @@
             },
             "ValidationError": {
                 "type": "object",
-                "description": "Gösterim amaçlı: gerçek gövdede anahtarlar istekteki alan adlarıdır (ör. ``name``, ``specification``).",
+                "description": "Gösterim amaçlı: gerçek gövdede ek anahtarlar istekteki alan adlarıdır (ör. ``name``, ``specification``).",
                 "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "`validation_error` (bozuk JSON'da `parse_error`, diğer 400'lerde `bad_request`)."
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "Güvenli özet mesaj."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Alan adı → hata iletileri (örnekler gerçek yanıtlardır)."
+                    },
                     "field_name": {
                         "type": "array",
                         "items": {
                             "type": "string"
                         },
-                        "description": "Alan adı → hata iletileri (örnekler gerçek yanıtlardır)."
+                        "description": "Geriye dönük uyumlu üst düzey alan hataları (`errors` ile aynı)."
                     },
                     "non_field_errors": {
                         "type": "array",
@@ -3727,7 +4206,11 @@
                             "type": "string"
                         }
                     }
-                }
+                },
+                "required": [
+                    "code",
+                    "detail"
+                ]
             }
         },
         "securitySchemes": {

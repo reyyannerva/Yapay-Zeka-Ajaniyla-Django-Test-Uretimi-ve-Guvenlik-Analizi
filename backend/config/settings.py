@@ -45,6 +45,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # CORS middleware olabildiğince üstte, CommonMiddleware'den önce olmalıdır (H4-06 / Issue #38).
     "corsheaders.middleware.CorsMiddleware",
+    # H6-02 / #46: /api/ için istek kimliği (X-Request-ID) + doğrudan dönen hata yanıtlarının standart biçimi.
+    "core.api.errors.StandardErrorMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -143,6 +145,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",  # H4-05 / Issue #37
+    # H6-02 / #46: standart hata gövdesi (code/detail/errors), beklenmeyen hatalarda 500 JSON, maskeleme.
+    "EXCEPTION_HANDLER": "core.api.errors.api_exception_handler",
 }
 
 # --- Kimlik doğrulama / yetkilendirme (H4-02 / Issue #34) ---
@@ -171,6 +175,8 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "login": env_str("LOGIN_THROTTLE_RATE", "10/min"),
     # H4-03: kullanıcı başına arşiv yükleme sınırı (kaynak tüketimine karşı).
     "project_upload": env_str("PROJECT_UPLOAD_THROTTLE_RATE", "30/hour"),
+    # H6-02 / #46: kullanıcı başına analiz/test üretimi başlatma sınırı (LLM kotası ve kaynak koruması).
+    "analysis_create": env_str("ANALYSIS_CREATE_THROTTLE_RATE", "60/hour"),
 }
 
 # =====================================================================
@@ -207,6 +213,14 @@ CELERY_TIMEZONE = TIME_ZONE
 # Görev zaman aşımları: uzun LLM üretimi için üst sınır; soft limit önce tetiklenir.
 CELERY_TASK_SOFT_TIME_LIMIT = env_int("CELERY_TASK_SOFT_TIME_LIMIT", 540, minimum=1)
 CELERY_TASK_TIME_LIMIT = env_int("CELERY_TASK_TIME_LIMIT", 600, minimum=2)
+# H6-02 / #46: broker erişilemezken API isteğinin uzun süre asılı kalmaması için yayınlama denemeleri sınırlı
+# tutulur; sonuç 503 + QUEUE_ERROR olarak döner (yanıltıcı başarı yok).
+CELERY_BROKER_CONNECTION_TIMEOUT = env_int("CELERY_BROKER_CONNECTION_TIMEOUT", 3, minimum=1)
+CELERY_TASK_PUBLISH_RETRY = True
+CELERY_TASK_PUBLISH_RETRY_POLICY = {
+    "max_retries": env_int("CELERY_PUBLISH_MAX_RETRIES", 2, minimum=0),
+    "interval_start": 0, "interval_step": 0.5, "interval_max": 1,
+}
 
 # --- AI model sağlayıcıları (İST-05, İST-11) ---
 # Anahtarlar/servis adresleri ortamdan okunur. Eksik anahtar veya erişilemeyen yerel servis
@@ -234,6 +248,16 @@ LLM_PROVIDERS = {
         "base_url": env_str("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
         "model": env_str("OLLAMA_MODEL", "llama3"),
     },
+}
+# H6-02 / #46: API'de seçilebilecek modellerin sunucu tarafı izin listesi (sağlayıcı başına). İstemci
+# yalnızca bu listedeki bir modeli seçebilir; API anahtarı / servis adresi istemciden ASLA alınmaz.
+# Varsayılan liste: yapılandırılmış model + proje isterlerindeki Groq Llama 3.3 70B. Not: Groq model
+# listesinde (2026-12-02 kontrolü) Llama 3.3 70B artık yoktur; seçilirse görev "model bulunamadı" olarak
+# sınıflandırılır ve fallback politikası uygulanır (bkz. docs/integration/h6-02).
+LLM_ALLOWED_MODELS = {
+    "groq": env_list("GROQ_ALLOWED_MODELS", [LLM_PROVIDERS["groq"]["model"], "llama-3.3-70b-versatile"]),
+    "gemini": env_list("GEMINI_ALLOWED_MODELS", [LLM_PROVIDERS["gemini"]["model"]]),
+    "ollama": env_list("OLLAMA_ALLOWED_MODELS", [LLM_PROVIDERS["ollama"]["model"]]),
 }
 # LiteLLM sağlayıcı soyutlaması (opsiyonel ayarlar).
 LITELLM_SETTINGS = {
@@ -316,4 +340,20 @@ SPECTACULAR_SETTINGS = {
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
     ],
+}
+
+
+# =====================================================================
+# Loglama ve hassas bilgi maskeleme (H6-02 / Issue #46)
+# =====================================================================
+# Bütün loglar konsola (veya üst süreç yönlendirmesine) gider; gizli değerler RedactingFilter ile
+# maskelenir, her kayıtta istek kimliği (request_id) bulunur.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"redact": {"()": "core.security.logging.RedactingFilter"}},
+    "formatters": {"standard": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["redact"], "formatter": "standard"}},
+    "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "WARNING")},
+    "loggers": {"core": {"level": env_str("CORE_LOG_LEVEL", "INFO"), "propagate": True}},
 }

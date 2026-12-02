@@ -26,6 +26,7 @@ from drf_spectacular.utils import (
 from rest_framework import serializers
 
 from ..projects.serializers import ProjectCreateSerializer, ProjectSerializer, ProjectUpdateSerializer
+from .errors import ERROR_CATALOG, standardize_error_body
 
 # ============================================================================ ortak hata gövdeleri
 
@@ -39,11 +40,18 @@ ARCHIVE_ERROR_CODES = [
 ARCHIVE_ENTRY_REASONS = ARCHIVE_ERROR_CODES + ["CORRUPT_MEMBER"]
 
 
-class DetailErrorSerializer(serializers.Serializer):
-    """DRF'nin standart hata gövdesi: ``{"detail": "..."}`` (SimpleJWT hatalarında ek olarak ``code``)."""
+ERROR_CODES = sorted(ERROR_CATALOG) + ["token_not_valid", "account_locked"]
 
-    detail = serializers.CharField()
-    code = serializers.CharField(required=False, help_text="Yalnızca SimpleJWT token hatalarında (ör. token_not_valid).")
+
+class DetailErrorSerializer(serializers.Serializer):
+    """Standart hata gövdesi (H6-02 / #46): her hata yanıtında ``code`` + ``detail``; 5xx'te ``request_id``."""
+
+    code = serializers.CharField(help_text=(
+        "Makine tarafından okunabilir hata kodu (ör. " + ", ".join(f"`{c}`" for c in ERROR_CODES) + ")."))
+    detail = serializers.CharField(help_text="Kullanıcıya gösterilebilir güvenli mesaj (gizli bilgi içermez).")
+    request_id = serializers.CharField(required=False, help_text=(
+        "Yalnızca 5xx yanıtlarında; sunucu loglarındaki kayıtla eşleştirmek için. Her yanıtta `X-Request-ID` "
+        "başlığında da döner."))
 
 
 class TokenErrorMessageSerializer(serializers.Serializer):
@@ -81,15 +89,22 @@ class MessageSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
-VALIDATION_DESCRIPTION = ("Doğrulama hatası. Gövde, alan adı → hata iletileri listesi biçimindedir "
-                          "(DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır.")
+VALIDATION_DESCRIPTION = (
+    "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve "
+    "alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları "
+    "gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. "
+    "İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası "
+    "`Bu alan kabul edilmez.` döner.")
 
 
 class ValidationErrorSerializer(serializers.Serializer):
-    """Gösterim amaçlı: gerçek gövdede anahtarlar istekteki alan adlarıdır (ör. ``name``, ``specification``)."""
+    """Gösterim amaçlı: gerçek gövdede ek anahtarlar istekteki alan adlarıdır (ör. ``name``, ``specification``)."""
 
+    code = serializers.CharField(help_text="`validation_error` (bozuk JSON'da `parse_error`, diğer 400'lerde `bad_request`).")
+    detail = serializers.CharField(help_text="Güvenli özet mesaj.")
+    errors = serializers.DictField(required=False, help_text="Alan adı → hata iletileri (örnekler gerçek yanıtlardır).")
     field_name = serializers.ListField(child=serializers.CharField(), required=False,
-                                       help_text="Alan adı → hata iletileri (örnekler gerçek yanıtlardır).")
+                                       help_text="Geriye dönük uyumlu üst düzey alan hataları (`errors` ile aynı).")
     non_field_errors = serializers.ListField(child=serializers.CharField(), required=False)
 
 
@@ -98,7 +113,12 @@ def validation_error(*examples: OpenApiExample) -> OpenApiResponse:
                            examples=list(examples))
 
 
-def ex(name: str, value, summary: str | None = None, status: int | None = None, request: bool = False):
+def ex(name: str, value, summary: str | None = None, status: int | None = None, request: bool = False,
+       code: str | None = None):
+    """OpenAPI örneği. Hata yanıtı örnekleri (status ≥ 400) gerçek yanıtları üreten **aynı**
+    ``standardize_error_body`` fonksiyonundan geçirilir (H6-02 / #46): örnek ile gerçek gövde birebir aynıdır."""
+    if status and status >= 400 and not request:
+        value = standardize_error_body(value, status, code)
     return OpenApiExample(name, value=value, summary=summary or name, request_only=request,
                           response_only=not request, status_codes=[str(status)] if status else None)
 
@@ -154,7 +174,8 @@ LOCKOUT_DESCRIPTION = (
     "giriş yeniden yapılabilir; başarılı giriş sayacı sıfırlar. Hatalı kullanıcı adı ile hatalı parola aynı "
     "401 yanıtını üretir (hesap varlığı ifşa edilmez). Ayrıca anonim giriş isteklerine istek sınırı "
     "uygulanır (`LOGIN_THROTTLE_RATE`, varsayılan 10/dk); bu sınır aşıldığında da 429 döner, ancak gövdede "
-    "`code: account_locked` bulunmaz (yalnızca `detail`) ve `Retry-After` başlığı eklenir."
+    "`code: throttled` bulunur (`account_locked` değil), kalan süre `retry_after_seconds` alanında ve "
+    "`Retry-After` başlığındadır (H6-02 / #46 standart hata biçimi)."
 )
 EX_LOCKED = ex("Hesap kilitli", {"detail": "Çok fazla başarısız giriş denemesi. Hesap geçici olarak kilitlendi; "
                                            "lütfen bir süre sonra tekrar deneyin.",
@@ -164,10 +185,10 @@ EX_LOCKED = ex("Hesap kilitli", {"detail": "Çok fazla başarısız giriş denem
 
 
 class AccountLockedSerializer(serializers.Serializer):
-    """Hesap kilidi yanıtı (H5-03 / #41). İstek sınırı (throttle) 429'unda yalnızca ``detail`` döner."""
+    """Hesap kilidi yanıtı (H5-03 / #41). İstek sınırı (throttle) 429'unda ``code: throttled`` döner."""
 
     detail = serializers.CharField()
-    code = serializers.CharField(required=False, help_text="Kilitte `account_locked`; istek sınırında yok.")
+    code = serializers.CharField(required=False, help_text="Kilitte `account_locked`; istek sınırında `throttled`.")
     locked_until = serializers.DateTimeField(required=False, allow_null=True,
                                              help_text="Kilidin kalkacağı zaman (bilgi amaçlı).")
     retry_after_seconds = serializers.IntegerField(required=False, allow_null=True,
@@ -186,7 +207,8 @@ login_schema = extend_schema(
                                  status=400)),
         401: OpenApiResponse(DetailErrorSerializer, description="Hatalı kullanıcı adı veya parola (ayrım yapılmaz).",
                              examples=[ex("Hatalı bilgiler", {"detail": "Verilen kimlik bilgileriyle aktif bir hesap "
-                                                                        "bulunamadı"}, status=401)]),
+                                                                        "bulunamadı"}, status=401,
+                                                code="authentication_failed")]),
         429: OpenApiResponse(AccountLockedSerializer, description="Hesap kilitli veya giriş istek sınırı aşıldı.",
                              examples=[EX_LOCKED]),
     },
@@ -479,10 +501,13 @@ def _analysis_detail_doc():
 
 
 STATUS_DESCRIPTION = (
-    "Durum değerleri: birincil iş akışı `QUEUED` → `ANALYZING` → `GENERATING` → `EXECUTING` → `COMPLETED` / "
-    "`FAILED`; model ayrıca `VALIDATING`, `SCANNING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). "
-    "Bu sürümde analiz oluşturmak **arka plan görevi başlatmaz**: kayıt `QUEUED` durumunda oluşturulur, "
-    "`celery_task_id`, `started_at` ve `finished_at` null kalır (Celery entegrasyonu sonraki iş kalemidir)."
+    "Durum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test "
+    "yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` "
+    "üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` "
+    "durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP "
+    "yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, "
+    "`LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog "
+    "mesajıdır; ham istisna metni dönmez."
 )
 RUN_ID = OpenApiParameter("id", OpenApiTypes.INT, OpenApiParameter.PATH, description="Analiz çalıştırması kimliği.")
 EX_RUN = {"id": 1, "project": 1, "status": "QUEUED", "method": "DIRECT_LLM", "llm_provider": "GROQ",
@@ -502,17 +527,34 @@ def analysis_schemas():
     detail = _analysis_detail_doc()
     return dict(
         create=extend_schema(
-            tags=["Analiz İşlemleri"], operation_id="analysis_runs_create", summary="Analiz çalıştırması oluştur",
-            description=("Sahip olunan bir proje için analiz kaydı oluşturur. `RULE_BASED` yönteminde "
-                         "`llm_provider`/`llm_model` verilmez; `DIRECT_LLM` ve `HYBRID` yöntemlerinde ikisi de "
-                         "zorunludur. Projede aktif analiz varsa 400 döner. Projenin aktif referans gereksinimleri "
-                         "`requirements_snapshot` olarak saklanır.\n\n" + STATUS_DESCRIPTION),
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_create",
+            summary="Analiz çalıştırması / test üretimi başlat",
+            description=(
+                "Sahip olunan bir proje için analiz kaydı oluşturur ve test üretimini (kural tabanlı, LLM veya "
+                "hibrit) **arka plan görevine** (Celery + Redis) gönderir; 201 yanıtı görevin kabul edildiğini "
+                "gösterir, üretimin bittiğini değil.\n\n"
+                "**Doğrulama (H6-02 / #46):** yalnızca `project`, `method`, `llm_provider`, `llm_model`, "
+                "`fallback_enabled` alanları kabul edilir (`owner`, `status`, `api_key`, `base_url` gibi alanlar "
+                "reddedilir). `method`: `RULE_BASED` | `DIRECT_LLM` | `HYBRID`. `RULE_BASED`'de "
+                "`llm_provider`/`llm_model` verilmez; LLM yöntemlerinde ikisi de zorunludur. `llm_provider`: "
+                "`GROQ` | `GEMINI` | `OLLAMA`; `llm_model` sunucu tarafı izin listesinde olmalıdır "
+                "(`GROQ_ALLOWED_MODELS`, `GEMINI_ALLOWED_MODELS`, `OLLAMA_ALLOWED_MODELS`; varsayılan Groq: "
+                "`openai/gpt-oss-120b`, `llama-3.3-70b-versatile`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. "
+                "Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif "
+                "referans kuralları çelişkili olmamalıdır.\n\n"
+                "**Durum kodları:** 400 doğrulama · 401 kimlik · 409 projede aktif analiz (eş zamanlı isteklerde "
+                "de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · "
+                "503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya "
+                "`llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\n"
+                + STATUS_DESCRIPTION),
             request=AnalysisRunCreateSerializer,
             examples=[ex("Kural tabanlı", {"project": 1, "method": "RULE_BASED"}, request=True),
                       ex("LLM", {"project": 1, "method": "DIRECT_LLM", "llm_provider": "GROQ",
-                                 "llm_model": "openai/gpt-oss-120b"}, request=True)],
+                                 "llm_model": "openai/gpt-oss-120b"}, request=True),
+                      ex("Hibrit", {"project": 1, "method": "HYBRID", "llm_provider": "GROQ",
+                                    "llm_model": "openai/gpt-oss-120b", "fallback_enabled": True}, request=True)],
             responses={
-                201: OpenApiResponse(detail, examples=[ex("Oluşturulan analiz", EX_RUN, status=201)]),
+                201: OpenApiResponse(detail, examples=[ex("Oluşturulan analiz (görev kuyrukta)", EX_RUN, status=201)]),
                 400: validation_error(
                     ex("LLM alanları eksik", {"llm_model": ["LLM yöntemlerinde llm_provider ve llm_model zorunludur."]},
                        status=400),
@@ -520,9 +562,35 @@ def analysis_schemas():
                                                                      "verilmez."]}, status=400),
                     ex("Başkasının veya olmayan proje", {"project": ["Geçersiz pk \"99999\" - obje bulunamadı."]},
                        status=400),
-                    ex("Projede aktif analiz var", {"non_field_errors": [
-                        "project  alanları benzersiz bir set yapmak gerekir."]}, status=400)),
-                401: UNAUTHORIZED}),
+                    ex("İzinli olmayan model", {"llm_model": [
+                        "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b, "
+                        "llama-3.3-70b-versatile."]}, status=400),
+                    ex("Bilinmeyen yöntem", {"method": ["\"MAGIC\" geçerli bir seçim değil."]}, status=400),
+                    ex("Kabul edilmeyen alan", {"api_key": ["Bu alan kabul edilmez."]}, status=400),
+                    ex("Bozuk JSON", {"detail": ERROR_CATALOG["parse_error"][1]}, status=400, code="parse_error")),
+                401: UNAUTHORIZED,
+                409: OpenApiResponse(DetailErrorSerializer, description=(
+                    "Projede aktif (sonlanmamış) bir analiz var. Eş zamanlı isteklerde de yalnızca bir kayıt "
+                    "oluşur; diğer istek bu yanıtı alır ve görev oluşturmaz."),
+                    examples=[ex("Projede aktif analiz var", {}, status=409, code="active_run_exists")]),
+                415: OpenApiResponse(DetailErrorSerializer, examples=[ex(
+                    "Yanlış içerik türü", {"detail": "İstekteki \"text/plain\" medya tipi desteklenmiyor."},
+                    status=415, code="unsupported_media_type")]),
+                429: OpenApiResponse(DetailErrorSerializer, description="Analiz başlatma istek sınırı aşıldı.",
+                                     examples=[ex("İstek sınırı", {"detail": "İstek kısıtlandı. 3599 saniye içinde "
+                                                  "kullanılabilir olması bekleniyor.", "retry_after_seconds": 3599},
+                                                  status=429, code="throttled")]),
+                503: OpenApiResponse(DetailErrorSerializer, description=(
+                    "Görev kuyruğa alınamadı (`queue_unavailable`; analiz kaydı `FAILED`/`QUEUE_ERROR` olarak "
+                    "`analysis_run` alanında döner) veya seçilen sağlayıcı yapılandırılmamış ve fallback kapalı "
+                    "(`llm_provider_unavailable`; kayıt oluşturulmaz)."),
+                    examples=[ex("Kuyruk erişilemez", {"error_code": "QUEUE_ERROR", "analysis_run": {
+                        **EX_RUN, "status": "FAILED", "error_code": "QUEUE_ERROR",
+                        "error_message": ERROR_CATALOG["queue_unavailable"][1]}}, status=503,
+                        code="queue_unavailable"),
+                        ex("Sağlayıcı yapılandırılmamış", {"detail": "GEMINI sağlayıcısı sunucuda yapılandırılmamış "
+                           "ve fallback kapalı; test üretimi başlatılamaz."}, status=503,
+                           code="llm_provider_unavailable")])}),
         list=extend_schema(
             tags=["Analiz İşlemleri"], operation_id="analysis_runs_list", summary="Analizlerimi listele",
             description="Yalnızca kullanıcının projelerine ait analizler (sayfasız dizi).\n\n" + STATUS_DESCRIPTION,

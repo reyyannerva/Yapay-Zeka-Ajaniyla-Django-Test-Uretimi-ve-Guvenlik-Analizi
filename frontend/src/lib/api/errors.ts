@@ -35,6 +35,13 @@ export function errorMessage(error: unknown): string {
   }
 }
 
+/**
+ * Standart hata gövdesinin (H6-02 / #46) alan adı olmayan üst düzey anahtarları. `errors` aynı alan
+ * hatalarını tekrar taşır; üst düzey alan anahtarları geriye dönük uyumluluk için korunduğundan
+ * düzleştirmede yalnızca onlar kullanılır.
+ */
+const RESERVED_TOP_LEVEL_KEYS = new Set(['detail', 'code', 'errors', 'request_id', 'retry_after_seconds']);
+
 /** DRF 400 gövdesini alan yolu → ilk mesaj eşlemesine düzleştirir (iç içe: "specification.method"). */
 export function flattenFieldErrors(body: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};
@@ -50,7 +57,7 @@ export function flattenFieldErrors(body: unknown, prefix = ''): Record<string, s
   }
   if (body && typeof body === 'object') {
     for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
-      if (key === 'detail' && !prefix) continue;
+      if (!prefix && RESERVED_TOP_LEVEL_KEYS.has(key)) continue;
       Object.assign(out, flattenFieldErrors(value, prefix ? `${prefix}.${key}` : key));
     }
   }

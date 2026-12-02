@@ -12,8 +12,10 @@ from django.core.exceptions import ImproperlyConfigured
 from . import _agentpath  # noqa: F401
 from .contracts import GeneratedArtifact, GenerationMethod, GenerationServiceResult, GenerationEngine
 from .engines import run_llm, run_rule_based
-from .fixtures import ControlledBundle, load_controlled_bundle
+from .fixtures import PATHS, ControlledBundle, load_controlled_bundle
+from .inputs import GenerationInputError, validate_endpoint_summary
 from .providers import LLMProviderError, build_client
+from ..security.redaction import redact
 
 
 def _reference_for(a: GeneratedArtifact) -> dict | None:
@@ -47,8 +49,9 @@ def generate_tests(
     bundle: ControlledBundle | None = None,
 ) -> GenerationServiceResult:
     """Kontrollü fixture üzerinde test üretir, doğrular ve sonucu döndürür."""
-    bundle = bundle or load_controlled_bundle()
     result = GenerationServiceResult(method_requested=method, method_used=method)
+    if bundle is None:
+        bundle, result.inputs = _load_validated_bundle()
 
     if method is GenerationMethod.RULE_BASED:
         result.artifacts = [_validate(a) for a in run_rule_based(bundle)]
@@ -59,6 +62,7 @@ def generate_tests(
     try:
         client = build_client(provider, model=model)
     except ImproperlyConfigured as exc:
+        # Sağlayıcı sunucuda yapılandırılmamış (anahtar/adres yok): "kimlik doğrulama/yapılandırma" sınıfı.
         return _fallback_or_fail(result, bundle, fallback_enabled, "auth", str(exc))
 
     result.provider_used = (provider or "").upper()
@@ -70,6 +74,12 @@ def generate_tests(
 
     result.llm_calls = llm_calls
     validated = [_validate(a) for a in llm_artifacts]
+    if method is GenerationMethod.DIRECT_LLM and not any(
+            getattr(a.validation, "execution_ready", False) for a in validated):
+        # H6-02 / #46: modelin hiçbir çıktısı yürütmeye uygun değil -> "geçersiz model çıktısı" sınıfı;
+        # H6-01 fallback politikası uygulanır (kapalıysa üretim başarısızdır, yanıltıcı başarı yok).
+        return _fallback_or_fail(result, bundle, fallback_enabled, "invalid_output",
+                                 f"{len(validated)} LLM çıktısının hiçbiri geçerli Pytest kodu değil.")
 
     if method is GenerationMethod.HYBRID:
         validated = _apply_hybrid_policy(validated, bundle, result)
@@ -80,8 +90,35 @@ def generate_tests(
     return result
 
 
+def _load_validated_bundle() -> tuple[ControlledBundle, dict]:
+    """H6-02 / #46: endpoint/AST özeti ve bağımsız referans girdilerini doğrulayıp paketi yükler.
+
+    Gerçek AST (#76) hazır olana kadar özet kontrollü fixture'dan gelir; kaynağı (``source_kind``)
+    sonuçta taşınır, elle hazırlanmış özet gerçek AST çıktısı gibi raporlanmaz."""
+    from agent.test_generation.rule_based.loaders import InputError, read_json
+
+    try:
+        raw = read_json(PATHS["endpoints"])
+    except InputError:
+        raw = None
+    report = validate_endpoint_summary(raw)
+    if not report.ok:
+        raise GenerationInputError(report.status, "Endpoint/AST özeti kullanılamaz.", report.issues)
+    try:
+        bundle = load_controlled_bundle()
+    except InputError as exc:
+        issues = [str(getattr(d, "message", d)) for d in exc.diagnostics][:20]
+        raise GenerationInputError("REFERENCE_INVALID", "Bağımsız referans/senaryo verisi geçersiz.",
+                                   issues) from None
+    if not bundle.rb_cases and not bundle.llm_cases:
+        raise GenerationInputError("REFERENCE_INVALID", "Referans gereksinim/senaryo kümesi boş.")
+    return bundle, {"endpoint_summary": report.as_metadata(), "scenario_count": len(bundle.rb_cases)}
+
+
 def _fallback_or_fail(result, bundle, fallback_enabled, kind, message) -> GenerationServiceResult:
     """LLM kullanılamadığında kural tabanlı fallback uygular veya hatayı sonuca yazar."""
+    message = redact(message)
+    result.error_kind = kind
     if not fallback_enabled:
         result.diagnostics.append(f"LLM kullanılamadı ({kind}) ve fallback kapalı: {message}")
         result.method_used = result.method_requested

@@ -452,8 +452,9 @@ def _error_cases(api, anon, project_id):
         ("/api/projects/{id}/", "delete", 409, "Aktif analiz", lambda: (
             api.post("/api/analysis-runs/", {"project": project_id, "method": "RULE_BASED"}, format="json"),
             api.delete(f"/api/projects/{project_id}/"))[1]),
-        # H4-04 bilinen kusuru: koşullu benzersizlik kısıtı özel mesajı gölgeliyor; şema gerçek gövdeyi belgeler.
-        ("/api/analysis-runs/", "post", 400, "Projede aktif analiz var",
+        # H6-02 / #46: H4-04'teki "koşullu benzersizlik kısıtı özel mesajı gölgeliyor" kusuru giderildi;
+        # aktif analiz çakışması artık 409 `active_run_exists` döner (önceden 400 + anlamsız mesaj).
+        ("/api/analysis-runs/", "post", 409, "Projede aktif analiz var",
          lambda: api.post("/api/analysis-runs/", {"project": project_id, "method": "RULE_BASED"}, format="json")),
         ("/api/reference-requirements/{id}/", "get", 404, "Bulunamadı",
          lambda: api.get("/api/reference-requirements/999999/")),
@@ -468,7 +469,8 @@ def test_error_examples_equal_real_responses(schema, api, alice, project_id):
             examples = examples_of(schema, path, method, status)
             resp = call()
             assert resp.status_code == 413
-            assert set(resp.json()) == set(examples[name]) == {"detail"}  # sınır değeri yapılandırmaya bağlıdır
+            # sınır değeri yapılandırmaya bağlıdır; H6-02 standart biçimi `code` alanını ekler.
+            assert set(resp.json()) == set(examples[name]) == {"code", "detail"}
             checked += 1
             continue
         examples = examples_of(schema, path, method, status)

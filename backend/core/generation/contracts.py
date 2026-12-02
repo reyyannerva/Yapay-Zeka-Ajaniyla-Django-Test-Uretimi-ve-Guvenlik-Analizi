@@ -58,6 +58,16 @@ class GenerationServiceResult:
     diagnostics: list[str] = field(default_factory=list)
     # Sır içermeyen LLM çağrı özetleri (model, token, gecikme).
     llm_calls: list[dict] = field(default_factory=list)
+    # H6-02 / #46: LLM yolu başarısızsa sınıflandırılmış hata türü (LLMProviderError.kind); fallback
+    # uygulandıysa da dolu kalır. Boşsa LLM yolu hatasız tamamlanmıştır (veya kullanılmamıştır).
+    error_kind: str = ""
+    # H6-02 / #46: üretim girdisi doğrulama özeti (endpoint özeti kaynağı/metot sayıları; sır içermez).
+    inputs: dict = field(default_factory=dict)
+
+    @property
+    def failed(self) -> bool:
+        """LLM yolu başarısız oldu ve fallback uygulanmadı (üretim başarısız sayılmalı)."""
+        return bool(self.error_kind) and not self.fallback_applied
 
     def summary_metadata(self) -> dict:
         """AnalysisRun.processing_metadata'ya yazılabilir güvenli özet (sır içermez)."""
@@ -68,6 +78,8 @@ class GenerationServiceResult:
             "model_used": self.model_used,
             "fallback_applied": self.fallback_applied,
             "fallback_reason": self.fallback_reason,
+            "error_kind": self.error_kind,
+            "inputs": dict(self.inputs),
             "generated_count": len(self.artifacts),
             "diagnostics": list(self.diagnostics),
             "llm_calls": list(self.llm_calls),
