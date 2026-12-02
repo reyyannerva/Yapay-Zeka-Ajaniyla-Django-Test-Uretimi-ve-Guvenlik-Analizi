@@ -1,7 +1,9 @@
 """API serializer'ları — H4-04 / Issue #36."""
 from rest_framework import serializers
 
-from ..models import AnalysisRun, GeneratedTest, Project
+from ..generation import policy
+from ..generation.inputs import find_reference_conflict_details, find_reference_conflicts
+from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement
 from ..progress import execution_progress
 from ..serializers import ReferenceRequirementSerializer
 
@@ -52,30 +54,69 @@ class AnalysisRunDetailSerializer(AnalysisRunListSerializer):
 
 
 class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerializer):
+    """Test üretimi başlatma isteği (H6-01 endpoint'i) — doğrulama H6-02 / #46.
+
+    * Yalnızca tanımlı alanlar kabul edilir; ``owner``, ``status``, ``api_key``, ``base_url`` gibi alanlar
+      sessizce yok sayılmaz, reddedilir (sahiplik/yapılandırma manipülasyonu).
+    * Yöntem/sağlayıcı/model kuralları ``core.generation.policy`` ile uygulanır.
+    * Proje kullanıcının olmalıdır (başkasınınki ``does_not_exist`` — varlık ifşa edilmez) ve arşivi
+      reddedilmiş (INVALID) olmamalıdır; aktif referans kuralları çelişkisiz olmalıdır.
+    * "Aktif analiz var" (409) ve yarış koşulu kontrolü, satır kilidiyle view'da yapılır.
+    """
+
+    WRITABLE = ("project", "method", "llm_provider", "llm_model", "fallback_enabled")
+
     class Meta:
         model = AnalysisRun
         fields = ["id", "project", "method", "llm_provider", "llm_model", "fallback_enabled", "status"]
         read_only_fields = ["id", "status"]
+        extra_kwargs = {"llm_model": {"max_length": policy.MODEL_MAX_LENGTH}}
+        # Koşullu tek-aktif-analiz kısıtından DRF'nin otomatik ürettiği benzersizlik doğrulayıcısı kapatılır:
+        # o doğrulayıcı anlamsız bir 400 mesajı veriyordu ("H4-04 bilinen kusuru"). Kontrol view'da proje satırı
+        # kilitlenerek yapılır ve 409 `active_run_exists` döner; veritabanı kısıtı son güvencedir.
+        validators = []
+
+    def to_internal_value(self, data):
+        if isinstance(data, dict):
+            unknown = sorted(k for k in data if k not in self.WRITABLE)
+            if unknown:
+                raise serializers.ValidationError(
+                    {k: [serializers.ErrorDetail("Bu alan kabul edilmez.", code="unknown_field")] for k in unknown})
+        return super().to_internal_value(data)
+
+    def validate_project(self, project):
+        if project.validation_status == Project.ValidationStatus.INVALID:
+            raise serializers.ValidationError("Projenin arşivi doğrulamadan geçmedi; test üretimi başlatılamaz.",
+                                              code="project_not_ready")
+        return project
 
     def validate(self, attrs):
         method = attrs.get("method")
+        # Boş metin "verilmedi" demektir; veritabanına "" yazılmaz (ck_analysis_runs_llm_settings).
+        for key in ("llm_provider", "llm_model"):
+            if attrs.get(key) == "":
+                attrs[key] = None
         provider = attrs.get("llm_provider")
         model = attrs.get("llm_model")
         if method == AnalysisRun.Method.RULE_BASED:
             if provider or model:
                 raise serializers.ValidationError(
-                    {"llm_provider": "RULE_BASED yönteminde LLM sağlayıcı/model verilmez."}
-                )
+                    {"llm_provider": "RULE_BASED yönteminde LLM sağlayıcı/model verilmez."},
+                    code="method_provider_mismatch")
         else:
             if not provider or not model:
                 raise serializers.ValidationError(
-                    {"llm_model": "LLM yöntemlerinde llm_provider ve llm_model zorunludur."}
-                )
-        project = attrs["project"]
-        if AnalysisRun.objects.filter(project=project, status__in=AnalysisRun.ACTIVE_STATUSES).exists():
-            raise serializers.ValidationError(
-                {"project": "Bu proje için zaten aktif (sonlanmamış) bir analiz var."}
-            )
+                    {"llm_model": "LLM yöntemlerinde llm_provider ve llm_model zorunludur."},
+                    code="required")
+            problem = policy.model_problem(provider, model)
+            if problem:
+                raise serializers.ValidationError({problem.field: problem.message}, code=problem.code)
+            attrs["llm_model"] = policy.strip_prefix(provider, model)
+        conflicts = find_reference_conflicts(list(
+            attrs["project"].reference_requirements.filter(is_active=True)
+            .values("requirement_code", "category", "specification", "is_active")))
+        if conflicts:
+            raise serializers.ValidationError({"project": conflicts}, code="reference_conflict")
         return attrs
 
     def create(self, validated_data):
@@ -84,7 +125,6 @@ class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerialize
         snapshot = ReferenceRequirementSerializer(
             project.reference_requirements.filter(is_active=True), many=True
         ).data
-        # Gerçek AST/LLM/Docker tetiklenmez: durum QUEUED, celery_task_id yok.
         return AnalysisRun.objects.create(
             status=AnalysisRun.Status.QUEUED, requirements_snapshot=snapshot, **validated_data
         )
@@ -92,4 +132,28 @@ class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerialize
 
 # --- ReferenceRequirement ---
 class ReferenceRequirementAPISerializer(_OwnedProjectMixin, ReferenceRequirementSerializer):
-    """#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar."""
+    """#33'ün doğrulamasını (kategori/spesifikasyon/HTTP metodu) miras alır; projeyi sahibe sınırlar.
+
+    H6-02 / #46: aynı projedeki aktif ACCESS_RULE kurallarıyla çelişen (aynı uç nokta + metot + rol için
+    farklı beklenen durum) veya birebir tekrarlanan kural reddedilir."""
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        instance = self.instance
+        category = attrs.get("category", getattr(instance, "category", None))
+        is_active = attrs.get("is_active", getattr(instance, "is_active", True))
+        project = attrs.get("project", getattr(instance, "project", None))
+        if category != "ACCESS_RULE" or not is_active or project is None:
+            return attrs
+        others = ReferenceRequirement.objects.filter(project=project, is_active=True, category="ACCESS_RULE")
+        if instance is not None:
+            others = others.exclude(pk=instance.pk)
+        candidate = {"requirement_code": attrs.get("requirement_code", getattr(instance, "requirement_code", "")),
+                     "category": category, "is_active": True,
+                     "specification": attrs.get("specification", getattr(instance, "specification", {}))}
+        conflicts = [c["message"] for c in find_reference_conflict_details(
+            [candidate, *others.values("requirement_code", "category", "specification", "is_active")])
+            if candidate["requirement_code"] in c["codes"]]
+        if conflicts:
+            raise serializers.ValidationError({"specification": conflicts}, code="reference_conflict")
+        return attrs

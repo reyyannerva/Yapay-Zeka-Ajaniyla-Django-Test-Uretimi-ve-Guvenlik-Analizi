@@ -2,32 +2,43 @@
 
 Groq / Gemini / Ollama sağlayıcılarını LiteLLM üzerinden tek arayüzde çağırır. API anahtarları/servis
 adresleri ``settings.LLM_PROVIDERS``'tan okunur; koda/log/çıktıya ASLA yazılmaz. Hata türleri
-(auth/quota/timeout/connection/invalid_output/other) sınıflandırılır ve mesajlardan olası anahtar
-sızıntısı temizlenir. ``litellm`` yalnızca gerçekten çağrı yapılırken (lazy) import edilir; tiktoken
+(auth/quota/rate_limit/timeout/connection/service_unavailable/model_not_found/bad_request/
+invalid_output/other) sınıflandırılır ve mesajlardan olası gizli değerler temizlenir (H6-02 / #46). ``litellm`` yalnızca gerçekten çağrı yapılırken (lazy) import edilir; tiktoken
 önbellek dizini settings tarafından import'tan önce ayarlanır.
 """
 from __future__ import annotations
 
-import re
 import time
 from dataclasses import dataclass
 
+from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 
 from ..providers import require_llm_provider
+from ..security.redaction import redact
 
 # Sağlayıcı adı (LlmProvider.value, BÜYÜK) -> LiteLLM sağlayıcı öneki.
 _LITELLM_PREFIX = {"GROQ": "groq", "GEMINI": "gemini", "OLLAMA": "ollama"}
-_KEY_PATTERN = re.compile(r"(gsk_[A-Za-z0-9]+|AIza[A-Za-z0-9_\-]+)")
-_TRANSIENT_KINDS = frozenset({"quota", "timeout", "connection"})
+_TRANSIENT_KINDS = frozenset({"quota", "rate_limit", "timeout", "connection", "service_unavailable"})
+# Rate limit (dakikalık/saatlik hız sınırı) ile kota (kullanım hakkı bitti) ayrımı mesajdan yapılır;
+# işaret yoksa H6-01 davranışı korunur (quota).
+_RATE_LIMIT_HINTS = ("rate limit", "rate_limit", "per minute", "tokens per", "requests per", "tpm", "rpm",
+                     "try again in")
+# Günlük/hesap kotası işaretleri hız sınırından önce değerlendirilir (ör. Groq "tokens per day (TPD)").
+_QUOTA_HINTS = ("quota", "per day", "daily", "tpd", "rpd", "insufficient", "billing", "exceeded your current")
 
 
 def _sanitize(msg: str) -> str:
-    return _KEY_PATTERN.sub("***", msg or "")
+    """Geriye dönük uyumlu ad: H6-02 merkezi maskelemesine (``core.security.redaction``) devreder."""
+    return redact(msg or "")
 
 
 class LLMProviderError(Exception):
-    """Sınıflandırılmış sağlayıcı hatası (kind: auth|quota|timeout|connection|invalid_output|other)."""
+    """Sınıflandırılmış sağlayıcı hatası.
+
+    kind: auth | quota | rate_limit | timeout | connection | service_unavailable | model_not_found |
+    bad_request | invalid_output | other. Mesaj maskelenmiştir; yine de kullanıcıya doğrudan gösterilmez
+    (bkz. ``core.generation.failures``)."""
 
     def __init__(self, kind: str, message: str):
         super().__init__(f"[{kind}] {message}")
@@ -58,16 +69,40 @@ def litellm_model_string(provider: str, model: str) -> str:
 
 
 def classify_exception(exc: Exception) -> LLMProviderError:
+    """LiteLLM/sağlayıcı istisnasını sınıflandırır. Önce istisna türü, sonra HTTP durum kodu, en son mesaj
+    kullanılır; mesaj maskelenir."""
     name = type(exc).__name__.lower()
     msg = _sanitize(str(exc))
-    if "authentication" in name or "permission" in name or "notfound" in name or "401" in msg or "403" in msg:
+    low = msg.lower()
+    status = getattr(exc, "status_code", None)
+    if not isinstance(status, int):
+        status = None
+
+    def is_rate_limit() -> bool:
+        if any(h in low for h in _QUOTA_HINTS):
+            return False
+        return any(h in low for h in _RATE_LIMIT_HINTS)
+
+    if "authentication" in name or "permissiondenied" in name or status in (401, 403):
         return LLMProviderError("auth", msg)
-    if "ratelimit" in name or "quota" in name or "429" in msg:
-        return LLMProviderError("quota", msg)
-    if "timeout" in name:
+    if "notfound" in name or status == 404:
+        return LLMProviderError("model_not_found", msg)
+    if "ratelimit" in name or "quota" in name or "budget" in name or status == 429:
+        return LLMProviderError("rate_limit" if is_rate_limit() else "quota", msg)
+    if "timeout" in name or status in (408, 504):
         return LLMProviderError("timeout", msg)
-    if "connection" in name or "apiconnection" in name:
+    if "connection" in name:
         return LLMProviderError("connection", msg)
+    if "serviceunavailable" in name or "internalserver" in name or status in (500, 502, 503):
+        return LLMProviderError("service_unavailable", msg)
+    if "badrequest" in name or "contextwindow" in name or "contentpolicy" in name or "unprocessable" in name \
+            or status in (400, 422):
+        return LLMProviderError("bad_request", msg)
+    # Durum kodu içermeyen eski mesaj biçimleri (H6-01 davranışı korunur).
+    if "401" in msg or "403" in msg:
+        return LLMProviderError("auth", msg)
+    if "429" in msg:
+        return LLMProviderError("rate_limit" if is_rate_limit() else "quota", msg)
     return LLMProviderError("other", f"{type(exc).__name__}: {msg}")
 
 
@@ -104,6 +139,8 @@ class LLMClient:
         start = time.perf_counter()
         try:
             resp = litellm.completion(**kwargs)
+        except SoftTimeLimitExceeded:
+            raise  # Celery görev zaman sınırı sağlayıcı hatası değildir (H6-02 / #46: TASK_TIMEOUT)
         except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
             raise classify_exception(exc) from None
         latency_ms = int((time.perf_counter() - start) * 1000)

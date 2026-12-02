@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-12-02T14:19:59+00:00",
+  "components": [
+    "Django/DRF runserver",
+    "PostgreSQL",
+    "Redis (gerçek)",
+    "Celery worker (gerçek)",
+    "H6-01 üretim servisi",
+    "H6-04 doğrulama",
+    "Groq (gerçek)"
+  ],
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "id": "R-00",
+      "title": "Backend gerçek PostgreSQL'e bağlı; broker gerçek Redis",
+      "status": "PASS",
+      "detail": {
+        "vendor": "postgresql",
+        "broker": "redis://127.0.0.1:6391/0",
+        "worker": "celery (gerçek süreç)"
+      }
+    },
+    {
+      "id": "R-01",
+      "title": "İki bağımsız kullanıcı JWT ile giriş yaptı",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R-02",
+      "title": "B kullanıcısı A'nın projesinde üretim başlatamaz (kayıt/görev yok)",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "validation_error"
+      }
+    },
+    {
+      "id": "R-03",
+      "title": "Geçersiz istekler 400 + standart gövde; veritabanında kayıt oluşmadı",
+      "status": "PASS",
+      "detail": {
+        "cases": 4
+      }
+    },
+    {
+      "id": "R-04",
+      "title": "Geçerli istek 201 (kuyrukta) + celery_task_id + X-Request-ID",
+      "status": "PASS",
+      "detail": {
+        "status": 201,
+        "initial_status": "QUEUED",
+        "elapsed_s": 0.17
+      }
+    },
+    {
+      "id": "R-05",
+      "title": "Aynı proje için aktif analiz varken ikinci istek 409",
+      "status": "PASS",
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "id": "R-06",
+      "title": "Gerçek worker görevi işledi: GENERATED, test üretildi, yürütme durumu yok",
+      "status": "PASS",
+      "detail": {
+        "status": "GENERATED",
+        "generated": 38
+      }
+    },
+    {
+      "id": "R-07",
+      "title": "Eş zamanlı iki istek: tam olarak bir kayıt (201 + 409)",
+      "status": "PASS",
+      "detail": {
+        "statuses": [
+          201,
+          409
+        ],
+        "runs": 1
+      }
+    },
+    {
+      "id": "R-08",
+      "title": "Gerçek Groq: yöneticinin izin listesine eklediği (GROQ_ALLOWED_MODELS) ama sağlayıcıda olmayan model → LLM_MODEL_NOT_FOUND",
+      "status": "PASS",
+      "detail": {
+        "status": "FAILED",
+        "error_code": "LLM_MODEL_NOT_FOUND",
+        "error_message": "Seçilen model sağlayıcıda bulunamadı."
+      }
+    },
+    {
+      "id": "R-09",
+      "title": "Gerçek Groq ile sınırlı LLM üretimi (3 senaryo; gerçek broker + worker, API dışı tetikleme)",
+      "status": "PASS",
+      "detail": {
+        "status": "GENERATED",
+        "generated": 3,
+        "generation": {
+          "method_used": "DIRECT_LLM",
+          "provider_used": "GROQ",
+          "model_used": "groq/openai/gpt-oss-120b",
+          "fallback_applied": false
+        }
+      }
+    },
+    {
+      "id": "R-12",
+      "title": "Worker logunda ve hata kaydında sahte Gemini anahtarı (canary) maskelenmiş",
+      "status": "PASS",
+      "detail": {
+        "error_code": "LLM_AUTH",
+        "canary_in_raw_technical_masked": false
+      }
+    },
+    {
+      "id": "R-10",
+      "title": "Redis kapalı: 503 queue_unavailable, kayıt FAILED/QUEUE_ERROR, yanıltıcı başarı yok",
+      "status": "PASS",
+      "detail": {
+        "status": 503,
+        "elapsed_s": 0.58,
+        "run_status": "FAILED"
+      }
+    },
+    {
+      "id": "R-11",
+      "title": "API/worker loglarında parola, JWT veya canary anahtar yok",
+      "status": "PASS",
+      "detail": {
+        "checked_logs": [
+          "api.log",
+          "worker.log"
+        ]
+      }
+    }
+  ]
+}

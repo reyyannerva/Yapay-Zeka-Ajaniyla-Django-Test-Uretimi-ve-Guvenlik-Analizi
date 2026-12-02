@@ -46,7 +46,7 @@ def test_create_llm_requires_provider_and_model(api, project):
 
 def test_create_llm_with_provider_and_model(api, project):
     resp = api.post(LIST, {"project": project.id, "method": "DIRECT_LLM",
-                           "llm_provider": "GROQ", "llm_model": "llama"}, format="json")
+                           "llm_provider": "GROQ", "llm_model": "openai/gpt-oss-120b"}, format="json")
     assert resp.status_code == 201 and resp.data["llm_provider"] == "GROQ"
 
 
@@ -64,7 +64,9 @@ def test_create_rejects_other_users_project(api, django_user_model):
 def test_create_rejects_second_active_run(api, project):
     assert api.post(LIST, {"project": project.id, "method": "RULE_BASED"}, format="json").status_code == 201
     resp = api.post(LIST, {"project": project.id, "method": "RULE_BASED"}, format="json")
-    assert resp.status_code == 400  # proje başına tek aktif analiz
+    # proje başına tek aktif analiz. H6-02 / #46: çakışma artık 409 `active_run_exists` (önceden 400 + DRF'nin
+    # otomatik benzersizlik mesajı; bkz. docs/integration/h6-02 "davranış değişiklikleri").
+    assert resp.status_code == 409 and resp.data["code"] == "active_run_exists"
 
 
 def test_create_snapshots_active_requirements(api, project):

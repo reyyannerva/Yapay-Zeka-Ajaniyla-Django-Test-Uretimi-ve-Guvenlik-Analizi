@@ -4,11 +4,16 @@ API uç noktaları H4-04 (#36) kapsamındadır; burada yalnızca izinli HTTP yö
 ``specification`` yapısını (veri sözlüğü 10.2) doğrulayan serializer'lar tanımlanır. Aynı kural
 veritabanında ``ck_reference_requirements_access_rule_method`` kısıtıyla da zorlanır.
 """
+import re
+
 from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
 from .choices import HTTP_METHODS
 from .models import ReferenceRequirement
+
+
+_ROLE_RE = re.compile(r"^[\w\-]{1,50}$")
 
 
 class AccessRuleSpecificationSerializer(serializers.Serializer):
@@ -18,6 +23,26 @@ class AccessRuleSpecificationSerializer(serializers.Serializer):
     expected_status_by_role = serializers.DictField(
         child=serializers.IntegerField(min_value=100, max_value=599), allow_empty=False
     )
+
+    # H6-02 / #46: uç nokta yolu ve rol adları da doğrulanır (önceden yalnızca tür/aralık kontrolü vardı).
+    # Bu ek kurallar yalnızca specification bu istekte gönderildiğinde (context["strict"]) uygulanır;
+    # H6-02 öncesi kaydedilmiş kayıtlar örneğin yalnızca is_active değiştirilerek güncellenebilir.
+    def validate_endpoint(self, value: str) -> str:
+        if not self.context.get("strict", True):
+            return value
+        if not value.startswith("/") or any(ch.isspace() for ch in value) or "://" in value:
+            raise serializers.ValidationError("Uç nokta '/' ile başlayan, boşluk içermeyen bir yol olmalıdır.",
+                                              code="invalid_endpoint")
+        return value
+
+    def validate_expected_status_by_role(self, value: dict) -> dict:
+        if not self.context.get("strict", True):
+            return value
+        bad = [k for k in value if not isinstance(k, str) or not _ROLE_RE.match(k)]
+        if bad:
+            raise serializers.ValidationError(
+                "Rol adları 1-50 karakterlik harf, rakam, '_' veya '-' olmalıdır.", code="invalid_role")
+        return value
 
 
 class RoleSpecificationSerializer(serializers.Serializer):
@@ -72,9 +97,16 @@ class ReferenceRequirementSerializer(serializers.ModelSerializer):
         spec = attrs.get("specification", getattr(self.instance, "specification", {}))
         if not isinstance(spec, dict):
             raise serializers.ValidationError({"specification": "JSON nesnesi olmalıdır."})
-        spec_serializer = SPECIFICATION_SERIALIZERS[category](data=spec)
+        strict = self.instance is None or "specification" in attrs
+        spec_serializer = SPECIFICATION_SERIALIZERS[category](data=spec, context={"strict": strict})
         if not spec_serializer.is_valid():
             raise serializers.ValidationError({"specification": spec_serializer.errors})
+        # H6-02 / #46: tanımsız specification anahtarları sessizce saklanmaz (bağımsız referans sözleşmesi).
+        unknown = sorted(set(spec) - set(spec_serializer.fields)) if strict else []
+        if unknown:
+            raise serializers.ValidationError(
+                {"specification": {k: ["Bu kategori için tanımlı bir alan değil."] for k in unknown}},
+                code="unknown_field")
         if category != ReferenceRequirement.Category.ROLE and not attrs.get(
             "expected_result", getattr(self.instance, "expected_result", "")
         ):

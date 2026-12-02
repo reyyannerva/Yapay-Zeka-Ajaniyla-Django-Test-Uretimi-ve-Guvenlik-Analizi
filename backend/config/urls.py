@@ -12,3 +12,7 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
 ]
+
+# H6-02 / #46: /api/ altında eşleşmeyen yollar ve DRF dışı beklenmeyen hatalar için standart JSON gövde.
+handler404 = "core.api.errors.json_not_found"
+handler500 = "core.api.errors.json_server_error"
