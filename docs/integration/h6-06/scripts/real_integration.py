@@ -293,9 +293,13 @@ def main(use_groq: bool) -> int:
         record("E-11", "Görev yeniden teslimi (aynı GENERATED kayıt): çoğaltma yok, durum değişmedi",
                counts(run["id"]) == c_before and db_state(run["id"])["status"] == "GENERATED", counts=c_before)
 
+        # Hafta 6 nihai denetimi: referanssız proje API'de 400 `reference_missing` alır; kayıt/görev oluşmaz.
         s, p_noref = upload(a, "H6-06 kütüphane referanssız", zip_dir(KUTUPHANE, ""))
-        s, r1 = start_run(a, p_noref["id"])
-        _st, f1 = poll_states(a, r1["id"])
+        runs_before = orm("from core.models import AnalysisRun as R;print(R.objects.count())")
+        s1, r1 = start_run(a, p_noref["id"])
+        runs_after = orm("from core.models import AnalysisRun as R;print(R.objects.count())")
+        early_ok = (s1 == 400 and "ACCESS_RULE" in json.dumps(r1, ensure_ascii=False)
+                    and runs_before == runs_after)
         s, p_nofx = upload(a, "H6-06 fixture yok", zip_dir(KUTUPHANE, "", drop_fixtures=True))
         upload_refs(a, p_nofx["id"], refs)
         s, r2 = start_run(a, p_nofx["id"])
@@ -307,11 +311,11 @@ def main(use_groq: bool) -> int:
                                           "expected_status_by_role": {"anonim": 401}}}])
         s, r3 = start_run(a, p_mis["id"])
         _st, f3 = poll_states(a, r3["id"])
-        examples["run_failed_reference_missing"] = {k: f1.get(k) for k in ("status", "error_code", "error_message")}
-        got = [f1.get("error_code"), f2.get("error_code"), f3.get("error_code")]
-        none_generated = all(db_state(r)["generated"] == 0 for r in (r1["id"], r2["id"], r3["id"]))
-        record("E-12", "Referans yok / fixture yok / referans eşleşmiyor → dürüst FAILED (uydurma test yok)",
-               got == ["REFERENCE_MISSING", "FIXTURE_DATA_MISSING", "REFERENCE_INVALID"] and none_generated,
+        examples["run_refused_reference_missing"] = {"status_code": s1, "body": r1}
+        got = ["REFERENCE_MISSING(400)" if early_ok else f"{s1}", f2.get("error_code"), f3.get("error_code")]
+        none_generated = all(db_state(r)["generated"] == 0 for r in (r2["id"], r3["id"]))
+        record("E-12", "Referans yok (API 400, kayıt yok) / fixture yok / referans eşleşmiyor → dürüst FAILED",
+               got == ["REFERENCE_MISSING(400)", "FIXTURE_DATA_MISSING", "REFERENCE_INVALID"] and none_generated,
                error_codes=got)
 
         patch = {"kutuphane_projesi/settings.py": (f'\nSECRET_KEY = "{CANARY_SECRET}"\n'

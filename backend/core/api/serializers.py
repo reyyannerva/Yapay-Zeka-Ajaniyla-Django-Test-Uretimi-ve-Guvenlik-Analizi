@@ -117,7 +117,23 @@ class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerialize
             .values("requirement_code", "category", "specification", "is_active")))
         if conflicts:
             raise serializers.ValidationError({"project": conflicts}, code="reference_conflict")
+        self._require_reference(attrs["project"])
         return attrs
+
+    @staticmethod
+    def _require_reference(project):
+        """Erken ``REFERENCE_MISSING`` (Hafta 6 nihai denetimi): etkin ACCESS_RULE yoksa ve kaynak kontrollü
+        ``sample_app`` değilse beklenen sonuç uydurulamaz; analiz kaydı/Celery işi oluşturulmadan 400 döner.
+        Görevdeki aynı kontrol (``prepare_ast_input``) savunma katmanı olarak kalır."""
+        from ..generation.ast_input import may_use_benchmark_reference
+
+        has_rule = project.reference_requirements.filter(is_active=True, category="ACCESS_RULE").exists()
+        if not has_rule and not may_use_benchmark_reference(project):
+            raise serializers.ValidationError(
+                {"project": [serializers.ErrorDetail(
+                    "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test "
+                    "üretilemez. Önce referans gereksinimlerini yükleyin.", code="reference_missing")]},
+                code="reference_missing")
 
     def create(self, validated_data):
         project = validated_data["project"]
