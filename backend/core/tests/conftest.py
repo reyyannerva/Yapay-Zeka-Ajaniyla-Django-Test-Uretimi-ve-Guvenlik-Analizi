@@ -14,6 +14,17 @@ _seq = count(1)
 T0 = timezone.now().replace(microsecond=0)
 
 
+#: H6-07 / #76: testlerde izinli dizin kökü; varsayılan proje gerçek kontrollü DRF fixture'ıdır (sample_app),
+#: böylece görev testleri ANALYZING aşamasında gerçek statik AST analizinden geçer.
+SOURCE_ROOT = __import__("pathlib").Path(__file__).resolve().parents[3] / "benchmarks" / "drf_fixtures"
+
+
+@pytest.fixture(autouse=True)
+def _ast_source_root(settings):
+    settings.PROJECT_SOURCE_DIRECTORY_ROOT = str(SOURCE_ROOT)
+    settings.GENERATION_INPUT_SOURCE = "ast"
+
+
 @pytest.fixture(autouse=True)
 def _clear_throttle_cache():
     """H6-02 / #46: istek sınırı sayaçları (locmem önbellek) testler arasında taşınmasın. transaction=True
@@ -71,7 +82,7 @@ def project(user):
 
 def make_project(user, **kw):
     data = dict(owner=user, name=f"proje-{next(_seq)}", source_type=Project.SourceType.ALLOWED_DIRECTORY,
-                source_directory="samples/shop")
+                source_directory="sample_app")
     data.update(kw)
     return Project.objects.create(**data)
 

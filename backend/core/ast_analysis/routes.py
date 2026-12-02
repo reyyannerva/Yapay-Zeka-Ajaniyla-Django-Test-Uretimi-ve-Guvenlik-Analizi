@@ -329,12 +329,12 @@ class RouteExtractor:
                               f"{cm['name']}: basename ve statik queryset yok; URL adı belirlenemedi.", **where)
         lookup = self._attr_literal(cm, "lookup_url_kwarg") or self._attr_literal(cm, "lookup_field") or "pk"
         regex = self._attr_literal(cm, "lookup_value_regex")
-        ltype = "int" if regex in {r"\d+", "[0-9]+"} else "str"
+        ltype, l_ev = ("int", "observed") if regex in {r"\d+", "[0-9]+"} else self._pk_type(resource, lookup, regex)
         allowed = self._http_method_names(cm)
         actions = self._viewset_actions(cm)
         view = {"name": cm["name"], "module": cm["module"], "type": "ViewSet", "kind": "drf_viewset",
                 "file": cm["file"], "line": cm["line"]}
-        lookup_param = [{"name": lookup, "type": ltype, "evidence": "framework_rule"}]
+        lookup_param = [{"name": lookup, "type": ltype, "evidence": l_ev}]
         for detail in (False, True):
             ops = {}
             for action, (evidence, handler) in sorted(actions.items()):
@@ -379,6 +379,27 @@ class RouteExtractor:
             self._add_endpoint([*prefix, (part, False)], lookup_param if detail else [], name,
                                {**view, "action": meth_name}, ops, resource, {"file": fmod.path, "line": fn.lineno},
                                self._class_uncertainties(cm))
+
+    def _pk_type(self, resource, lookup, regex) -> tuple[str, str]:
+        """Router araması varsayılan olarak ``[^/.]+`` kabul eder (str). Arama alanı modelin otomatik birincil
+        anahtarıysa (pk/id, özel primary_key yok) değer türü tamsayıdır → ``int`` (inferred)."""
+        if regex is not None or resource.get("_model_ref") is None:
+            return "str", "framework_rule"
+        fields = self._model_fields(resource["_model_ref"])
+        custom_pk = [(n, c) for n, c in fields.items()
+                     if any(k.arg == "primary_key" and Analyzer.literal(k.value) is True for k in c.keywords)]
+        if custom_pk:
+            name, call = custom_pk[0]
+            if lookup in ("pk", name):
+                ftype = _short(ast.unparse(call.func))
+                if ftype == "UUIDField":
+                    return "uuid", "inferred"
+                if ftype in _AUTO_FIELDS or _FIELD_TYPES.get(ftype) == "integer":
+                    return "int", "inferred"
+            return "str", "framework_rule"
+        if lookup in ("pk", "id"):
+            return "int", "inferred"
+        return "str", "framework_rule"
 
     def _viewset_actions(self, cm) -> dict[str, tuple[str, dict | None]]:
         actions: dict[str, tuple[str, dict | None]] = {}
@@ -784,6 +805,7 @@ class RouteExtractor:
                 if model_ref is not None:
                     break
         res["lookup_field"] = lookup_attr or "pk"
+        res["_model_ref"] = model_ref
         if model_ref is not None:
             res["model"] = self._model_label(model_ref)
         else:
@@ -920,6 +942,7 @@ class RouteExtractor:
                           f"Django ilk eşleşmeyi kullanır, bu tanım atlandı.", route.get("file"), route.get("line"))
             return
         if resource is not None:
+            resource = {k: v for k, v in resource.items() if not k.startswith("_")}
             write = {"POST", "PUT", "PATCH"} & set(operations)
             if not write:
                 resource = {**resource, "writable_fields": {}}

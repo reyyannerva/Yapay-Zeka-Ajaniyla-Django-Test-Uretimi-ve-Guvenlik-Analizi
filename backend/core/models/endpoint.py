@@ -8,6 +8,10 @@ from .analysis import AnalysisRun
 class UnsupportedReason(models.TextChoices):
     DYNAMIC_ROUTE = "DYNAMIC_ROUTE", "Dinamik rota"
     CUSTOM_PERMISSION = "CUSTOM_PERMISSION", "Özel izin sınıfı"
+    # H6-07 / #76: AST motorunun ürettiği, üretim tarafından desteklenmeyen uç nokta nedenleri (geriye uyumlu genişletme).
+    UNSUPPORTED_VIEW = "UNSUPPORTED_VIEW", "Desteklenmeyen view türü"
+    UNRESOLVED_RESOURCE = "UNRESOLVED_RESOURCE", "Kaynak modeli çözümlenemedi"
+    FRAMEWORK_GENERATED = "FRAMEWORK_GENERATED", "Çerçevenin ürettiği uç nokta"
 
 
 class Endpoint(models.Model):
