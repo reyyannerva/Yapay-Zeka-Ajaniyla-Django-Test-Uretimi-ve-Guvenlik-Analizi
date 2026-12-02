@@ -14,12 +14,14 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from ..auth.permissions import OwnedQuerysetMixin
 from ..generation import policy
-from ..models import AnalysisRun, Project, ReferenceRequirement
+from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement
 from .errors import ERROR_CATALOG, ApiError
 from .serializers import (
     AnalysisRunCreateSerializer,
     AnalysisRunDetailSerializer,
     AnalysisRunListSerializer,
+    GeneratedTestDetailSerializer,
+    GeneratedTestSerializer,
     ReferenceRequirementAPISerializer,
 )
 
@@ -125,6 +127,33 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
     def _created(self, run):
         detail = AnalysisRunDetailSerializer(run, context=self.get_serializer_context())
         return Response(detail.data, status=status.HTTP_201_CREATED)
+
+
+class GeneratedTestViewSet(OwnedQuerysetMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                           viewsets.GenericViewSet):
+    """Üretilen testlerin salt-okunur sorgulanması (H6-03 / #47). Sahiplik ``OwnedQuerysetMixin`` ile.
+
+    Liste metadata'yı (ağır ``source_code`` hariç) döndürür; detay kaynak kodu, ilk üretim kodunu,
+    doğrulama ayrıntısını ve yürütme denemelerini içerir. ``?analysis_run=<id>`` ve
+    ``?validation_status=<VALID|INVALID_SYNTAX|REJECTED_POLICY|PENDING>`` ile filtrelenebilir.
+    """
+
+    queryset = (GeneratedTest.objects.all()
+                .prefetch_related("executions")
+                .order_by("analysis_run_id", "test_module", "test_name"))
+
+    def get_serializer_class(self):
+        return GeneratedTestDetailSerializer if self.action == "retrieve" else GeneratedTestSerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()  # OwnedQuerysetMixin: yalnızca sahibin kayıtları
+        run_id = self.request.query_params.get("analysis_run")
+        if run_id:
+            qs = qs.filter(analysis_run_id=run_id)
+        validation_status = self.request.query_params.get("validation_status")
+        if validation_status:
+            qs = qs.filter(validation_status=validation_status)
+        return qs
 
 
 class ReferenceRequirementViewSet(OwnedQuerysetMixin, viewsets.ModelViewSet):

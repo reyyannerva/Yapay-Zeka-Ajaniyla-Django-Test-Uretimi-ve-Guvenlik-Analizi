@@ -157,6 +157,7 @@ EXPECTED_OPERATIONS = {
     ("/api/projects/", "get"), ("/api/projects/", "post"), ("/api/projects/{id}/", "get"),
     ("/api/projects/{id}/", "put"), ("/api/projects/{id}/", "patch"), ("/api/projects/{id}/", "delete"),
     ("/api/analysis-runs/", "get"), ("/api/analysis-runs/", "post"), ("/api/analysis-runs/{id}/", "get"),
+    ("/api/generated-tests/", "get"), ("/api/generated-tests/{id}/", "get"),  # H6-03 / #47
     ("/api/reference-requirements/", "get"), ("/api/reference-requirements/", "post"),
     ("/api/reference-requirements/{id}/", "get"), ("/api/reference-requirements/{id}/", "put"),
     ("/api/reference-requirements/{id}/", "patch"), ("/api/reference-requirements/{id}/", "delete"),
