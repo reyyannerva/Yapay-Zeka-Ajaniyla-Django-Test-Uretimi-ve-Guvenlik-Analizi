@@ -103,7 +103,10 @@ def mark_run_failed(run_id: int, error_code: str, message: str | None = None, *,
                                 "finished_at", "updated_at"])
 
 
-@shared_task(bind=True)
+# H6-02 / #46: sonuç PostgreSQL'deki AnalysisRun kaydında tutulur; Celery sonuç backend'i kullanılmaz.
+# ignore_result=True, yayınlama sırasında sonuç kanalına abonelik denemesini kaldırır: Redis kapalıyken
+# API yanıtı ~19 sn yerine <1 sn'de 503 olur (gerçek Redis ile ölçüldü, bkz. docs/integration/h6-02).
+@shared_task(bind=True, ignore_result=True)
 def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None) -> dict:
     """Bir AnalysisRun için test üretimini çalıştırır ve kalıcılaştırır.
 

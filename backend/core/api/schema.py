@@ -542,8 +542,8 @@ def analysis_schemas():
                 "`openai/gpt-oss-120b`, `llama-3.3-70b-versatile`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. "
                 "Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif "
                 "referans kuralları çelişkili olmamalıdır.\n\n"
-                "**Durum kodları:** 400 doğrulama · 401 kimlik · 409 projede aktif analiz (eş zamanlı isteklerde "
-                "de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · "
+                "**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`) · 401 kimlik · 409 "
+                "`active_run_exists` projede aktif analiz (eş zamanlı isteklerde de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · "
                 "503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya "
                 "`llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\n"
                 + STATUS_DESCRIPTION),
@@ -574,7 +574,7 @@ def analysis_schemas():
                     "oluşur; diğer istek bu yanıtı alır ve görev oluşturmaz."),
                     examples=[ex("Projede aktif analiz var", {}, status=409, code="active_run_exists")]),
                 415: OpenApiResponse(DetailErrorSerializer, examples=[ex(
-                    "Yanlış içerik türü", {"detail": "İstekteki \"text/plain\" medya tipi desteklenmiyor."},
+                    "Yanlış içerik türü", {"detail": "İstekte desteklenmeyen medya tipi: \"text/plain\"."},
                     status=415, code="unsupported_media_type")]),
                 429: OpenApiResponse(DetailErrorSerializer, description="Analiz başlatma istek sınırı aşıldı.",
                                      examples=[ex("İstek sınırı", {"detail": "İstek kısıtlandı. 3599 saniye içinde "
