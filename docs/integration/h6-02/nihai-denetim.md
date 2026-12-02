@@ -21,7 +21,7 @@ Yöntem: 9 dosyadaki 122 test fonksiyonu AST ile tarandı (assert sayısı, `pyt
 - Bu fonksiyonların çoğu ortak doğrulayıcılar kullanıyor (`_rejected`, `assert_no_canary`). Bu doğrulayıcılar durum kodu, hata kodu, alan ayrıntısı, kayıt sayısı ve görev çağrısını birlikte denetliyor; yüzeysel değiller.
 - Aynı adlı veya aynı davranışı tekrar eden test yok.
 - Parametrize vakaların her biri farklı bir girdi koşulu.
-- 5 test yalnızca durum koduna veya boş olabilecek bir karşılaştırmaya bakıyordu; güçlendirildi:
+- 6 test yalnızca durum koduna veya boş olabilecek bir karşılaştırmaya bakıyordu; güçlendirildi:
 
 | Test | Eklenen doğrulama |
 |---|---|
