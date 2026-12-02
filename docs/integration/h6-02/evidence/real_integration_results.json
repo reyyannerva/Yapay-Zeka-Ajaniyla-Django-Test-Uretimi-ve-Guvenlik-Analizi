@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T15:11:16+00:00",
+  "generated_at": "2026-12-02T19:09:14+00:00",
   "components": [
     "Django/DRF runserver",
     "PostgreSQL",
@@ -9,7 +9,7 @@
     "H6-04 doğrulama",
     "Groq (gerçek)"
   ],
-  "passed": 13,
+  "passed": 14,
   "failed": 0,
   "results": [
     {
@@ -27,6 +27,14 @@
       "title": "İki bağımsız kullanıcı JWT ile giriş yaptı",
       "status": "PASS",
       "detail": {}
+    },
+    {
+      "id": "R-01c",
+      "title": "Bağımsız referans JSON'u (5 metot) her iki projeye API ile yüklendi",
+      "status": "PASS",
+      "detail": {
+        "uploaded": 10
+      }
     },
     {
       "id": "R-02",
@@ -52,7 +60,7 @@
       "detail": {
         "status": 201,
         "initial_status": "QUEUED",
-        "elapsed_s": 0.15
+        "elapsed_s": 0.11
       }
     },
     {
@@ -65,11 +73,13 @@
     },
     {
       "id": "R-06",
-      "title": "Gerçek worker görevi işledi: GENERATED, test üretildi, yürütme durumu yok",
+      "title": "Gerçek worker görevi işledi: gerçek AST + proje referansı → GENERATED, yürütme durumu yok",
       "status": "PASS",
       "detail": {
         "status": "GENERATED",
-        "generated": 38
+        "generated": 20,
+        "reference_source": "project_reference",
+        "error_code": ""
       }
     },
     {
@@ -124,7 +134,7 @@
       "status": "PASS",
       "detail": {
         "status": 503,
-        "elapsed_s": 0.65,
+        "elapsed_s": 0.55,
         "run_status": "FAILED"
       }
     },

@@ -1,0 +1,529 @@
+{
+  "stats": {
+    "issues": 0,
+    "methods": {
+      "GET": 4,
+      "PUT": 1,
+      "POST": 1,
+      "PATCH": 1,
+      "DELETE": 1
+    },
+    "endpoints": 4,
+    "operations": 8,
+    "unresolved": 0,
+    "parsed_modules": 10,
+    "settings_findings": 3
+  },
+  "issues": [],
+  "source": {
+    "kind": "archive",
+    "sha256": "77b8f12190fbefad15ea66d07c1de4aa74137a1cd7780a302cfb46872d9d100b",
+    "skipped": [],
+    "python_files": 10,
+    "fixture_files": [
+      "kutuphane_api/kutuphane/fixtures/kitaplar.json",
+      "kutuphane_api/kutuphane/fixtures/kullanicilar.json"
+    ]
+  },
+  "status": "complete",
+  "context": {
+    "project_id": "<project_id>",
+    "source_type": "ARCHIVE",
+    "analysis_run_id": "<analysis_run_id>"
+  },
+  "analyzer": {
+    "mode": "static_ast_no_import_no_execution",
+    "name": "testkalkan-django-drf-ast",
+    "version": "1.0.0"
+  },
+  "settings": {
+    "values": {
+      "DEBUG": {
+        "kind": "literal",
+        "value": false
+      },
+      "SECRET_KEY": {
+        "kind": "environment"
+      },
+      "ALLOWED_HOSTS": {
+        "kind": "literal",
+        "count": 1,
+        "wildcard": false
+      },
+      "CSRF_COOKIE_SECURE": {
+        "kind": "not_set"
+      },
+      "SECURE_SSL_REDIRECT": {
+        "kind": "not_set"
+      },
+      "CSRF_COOKIE_HTTPONLY": {
+        "kind": "not_set"
+      },
+      "SESSION_COOKIE_SECURE": {
+        "kind": "not_set"
+      },
+      "SESSION_COOKIE_HTTPONLY": {
+        "kind": "not_set"
+      },
+      "SECURE_CONTENT_TYPE_NOSNIFF": {
+        "kind": "not_set"
+      }
+    },
+    "findings": [
+      {
+        "rule": "CSRF_COOKIE_SECURE_DISABLED",
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "setting": "CSRF_COOKIE_SECURE",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "verified_vulnerability": false
+      },
+      {
+        "rule": "SECURE_SSL_REDIRECT_DISABLED",
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "setting": "SECURE_SSL_REDIRECT",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "verified_vulnerability": false
+      },
+      {
+        "rule": "SESSION_COOKIE_SECURE_DISABLED",
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "setting": "SESSION_COOKIE_SECURE",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "verified_vulnerability": false
+      }
+    ],
+    "middleware": null,
+    "root_urlconf": "kutuphane_projesi.urls",
+    "rest_framework": {
+      "source": "observed",
+      "default_permission_classes": [
+        "IsAuthenticated"
+      ],
+      "default_authentication_classes": [
+        "BasicAuthentication",
+        "SessionAuthentication"
+      ]
+    },
+    "settings_module": "kutuphane_projesi.settings",
+    "settings_module_source": "observed"
+  },
+  "endpoints": [
+    {
+      "path": "/api/",
+      "view": {
+        "file": "kutuphane_api/kutuphane/urls.py",
+        "kind": "drf_router_root",
+        "line": 6,
+        "name": "APIRootView",
+        "type": "APIView",
+        "module": "rest_framework.routers"
+      },
+      "resource": null,
+      "url_name": "api-root",
+      "operations": {
+        "GET": {
+          "action": "list",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "settings",
+            "evidence": "framework_rule",
+            "staff_only": false,
+            "object_level": "none",
+            "django_permissions": [],
+            "permission_classes": [
+              "IsAuthenticated"
+            ]
+          },
+          "uncertainties": [],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "classes_source": "settings",
+            "required_unsafe": true
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        }
+      },
+      "endpoint_id": "EP-API-ROOT",
+      "route_params": [],
+      "route_source": {
+        "file": "kutuphane_api/kutuphane/urls.py",
+        "line": 6
+      },
+      "uncertainties": [
+        "FRAMEWORK_GENERATED_ROOT"
+      ]
+    },
+    {
+      "path": "/api/istatistik/",
+      "view": {
+        "file": "kutuphane_api/kutuphane/views.py",
+        "kind": "drf_apiview",
+        "line": 20,
+        "name": "IstatistikView",
+        "type": "APIView",
+        "module": "kutuphane.views"
+      },
+      "resource": {
+        "model": null,
+        "serializer": null,
+        "owner_field": null,
+        "lookup_field": "pk",
+        "uncertainties": [
+          "RESOURCE_MODEL_UNRESOLVED"
+        ],
+        "model_evidence": "unknown",
+        "owner_evidence": "unknown",
+        "queryset_model": null,
+        "writable_fields": {}
+      },
+      "url_name": "istatistik",
+      "operations": {
+        "GET": {
+          "action": "list",
+          "handler": {
+            "file": "kutuphane_api/kutuphane/views.py",
+            "line": 23,
+            "name": "get"
+          },
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "staff_only": true,
+            "object_level": "none",
+            "django_permissions": [],
+            "permission_classes": [
+              "IsAdminUser"
+            ]
+          },
+          "uncertainties": [],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "classes_source": "settings",
+            "required_unsafe": true
+          },
+          "action_evidence": "inferred_from_http_method",
+          "method_evidence": "observed"
+        }
+      },
+      "endpoint_id": "EP-ISTATISTIK",
+      "route_params": [],
+      "route_source": {
+        "file": "kutuphane_api/kutuphane/urls.py",
+        "line": 10
+      },
+      "uncertainties": []
+    },
+    {
+      "path": "/api/kitaplar/",
+      "view": {
+        "file": "kutuphane_api/kutuphane/views.py",
+        "kind": "drf_viewset",
+        "line": 11,
+        "name": "KitapViewSet",
+        "type": "ViewSet",
+        "module": "kutuphane.views"
+      },
+      "resource": {
+        "model": "kutuphane.Kitap",
+        "serializer": "kutuphane.serializers.KitapSerializer",
+        "owner_field": "sahip",
+        "lookup_field": "pk",
+        "uncertainties": [],
+        "model_evidence": "observed",
+        "owner_evidence": "observed",
+        "queryset_model": "kutuphane.Kitap",
+        "writable_fields": {
+          "yazar": {
+            "type": "string",
+            "required": true,
+            "max_length": 120,
+            "allow_blank": false
+          },
+          "baslik": {
+            "type": "string",
+            "required": true,
+            "max_length": 200,
+            "allow_blank": false
+          },
+          "yayinda": {
+            "type": "boolean",
+            "required": false
+          }
+        }
+      },
+      "url_name": "kitap-list",
+      "operations": {
+        "GET": {
+          "action": "list",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        },
+        "POST": {
+          "action": "create",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        }
+      },
+      "endpoint_id": "EP-KITAP-LIST",
+      "route_params": [],
+      "route_source": {
+        "file": "kutuphane_api/kutuphane/urls.py",
+        "line": 7
+      },
+      "uncertainties": [
+        "CUSTOM_PERMISSION"
+      ]
+    },
+    {
+      "path": "/api/kitaplar/{pk}/",
+      "view": {
+        "file": "kutuphane_api/kutuphane/views.py",
+        "kind": "drf_viewset",
+        "line": 11,
+        "name": "KitapViewSet",
+        "type": "ViewSet",
+        "module": "kutuphane.views"
+      },
+      "resource": {
+        "model": "kutuphane.Kitap",
+        "serializer": "kutuphane.serializers.KitapSerializer",
+        "owner_field": "sahip",
+        "lookup_field": "pk",
+        "uncertainties": [],
+        "model_evidence": "observed",
+        "owner_evidence": "observed",
+        "queryset_model": "kutuphane.Kitap",
+        "writable_fields": {
+          "yazar": {
+            "type": "string",
+            "required": true,
+            "max_length": 120,
+            "allow_blank": false
+          },
+          "baslik": {
+            "type": "string",
+            "required": true,
+            "max_length": 200,
+            "allow_blank": false
+          },
+          "yayinda": {
+            "type": "boolean",
+            "required": false
+          }
+        }
+      },
+      "url_name": "kitap-detail",
+      "operations": {
+        "GET": {
+          "action": "retrieve",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        },
+        "PUT": {
+          "action": "update",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        },
+        "PATCH": {
+          "action": "partial_update",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        },
+        "DELETE": {
+          "action": "destroy",
+          "handler": null,
+          "csrf_exempt": false,
+          "authorization": {
+            "source": "view_attribute",
+            "evidence": "unknown",
+            "staff_only": null,
+            "object_level": "custom_unverified",
+            "django_permissions": [],
+            "permission_classes": [
+              "SahibiVeyaSaltOkunur"
+            ]
+          },
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "evidence": "unknown",
+            "required_safe": null,
+            "classes_source": "settings",
+            "required_unsafe": null
+          },
+          "action_evidence": "framework_rule",
+          "method_evidence": "framework_rule"
+        }
+      },
+      "endpoint_id": "EP-KITAP-DETAIL",
+      "route_params": [
+        {
+          "name": "pk",
+          "type": "int",
+          "evidence": "inferred"
+        }
+      ],
+      "route_source": {
+        "file": "kutuphane_api/kutuphane/urls.py",
+        "line": 7
+      },
+      "uncertainties": [
+        "CUSTOM_PERMISSION"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "project_root": "kutuphane_api",
+  "root_urlconf": "kutuphane_projesi.urls",
+  "schema_version": "1.0.0",
+  "settings_module": "kutuphane_projesi.settings",
+  "summary_excluded": [],
+  "root_urlconf_source": "observed",
+  "settings_module_source": "observed"
+}

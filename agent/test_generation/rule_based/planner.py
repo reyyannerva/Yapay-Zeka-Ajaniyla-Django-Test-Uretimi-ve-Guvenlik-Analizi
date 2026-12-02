@@ -173,7 +173,7 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
                                      ep.endpoint_id, f"mekanizmalar={bad}")])
     # 4) Route parametresi ↔ fixture referansı
     for p in ep.route_params:
-        if p.source == "fixture_ref.article":
+        if p.source.startswith("fixture_ref."):
             if case.fixture_resource is None:
                 return _fail(case, [_err(Code.MISSING_ROUTE_PARAM, f"'{p.name}' route parametresi için fixture "
                                          "kaynak referansı yok", case, ep.endpoint_id)])

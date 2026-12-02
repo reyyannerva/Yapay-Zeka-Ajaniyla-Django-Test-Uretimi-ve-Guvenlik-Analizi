@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T18:34:39.029Z",
+  "generated_at": "2026-12-02T19:17:18.645Z",
   "environment": {
     "frontend": "http://localhost:5173",
     "api": "http://127.0.0.1:8000",
@@ -26,21 +26,21 @@
           "transport": "redis"
         }
       },
-      "ms": 1223
+      "ms": 930
     },
     {
       "id": "E2E-01-02",
       "title": "Login ekranı açılır, gerçek kullanıcı A ile giriş yapılır",
       "status": "PASS",
       "detail": null,
-      "ms": 1003
+      "ms": 1037
     },
     {
       "id": "E2E-03",
       "title": "Dashboard gerçek API verisiyle görüntülenir",
       "status": "PASS",
       "detail": null,
-      "ms": 566
+      "ms": 561
     },
     {
       "id": "E2E-04",
@@ -48,29 +48,29 @@
       "status": "PASS",
       "detail": {
         "exists": true,
-        "id": 68,
-        "name": "E2E Sipariş API mx6gqwi2",
+        "id": 81,
+        "name": "E2E Sipariş API mx6i9s9k",
         "description": "Uçtan uca test projesi",
         "owner": "e2e_kullanici_a",
         "validation_status": "VALID",
         "analysis_runs": 0,
         "reference_requirements": 0
       },
-      "ms": 1413
+      "ms": 1322
     },
     {
       "id": "E2E-04b",
       "title": "Geçersiz arşiv (bozuk ZIP) sunucu tarafından reddedilir ve kaydedilmez",
       "status": "PASS",
       "detail": null,
-      "ms": 215
+      "ms": 207
     },
     {
       "id": "E2E-05-06",
       "title": "Proje listesinde gerçek proje görünür",
       "status": "PASS",
       "detail": null,
-      "ms": 617
+      "ms": 613
     },
     {
       "id": "E2E-07",
@@ -85,15 +85,15 @@
       "status": "PASS",
       "detail": {
         "exists": true,
-        "id": 68,
-        "name": "E2E Sipariş API mx6gqwi2",
+        "id": 81,
+        "name": "E2E Sipariş API mx6i9s9k",
         "description": "Açıklama güncellendi (E2E)",
         "owner": "e2e_kullanici_a",
         "validation_status": "VALID",
         "analysis_runs": 0,
         "reference_requirements": 0
       },
-      "ms": 1495
+      "ms": 1482
     },
     {
       "id": "E2E-14-15",
@@ -101,7 +101,7 @@
       "status": "PASS",
       "detail": [
         {
-          "code": "ACC-SIPARIS-1",
+          "code": "ACC-MAKALE-1",
           "method": "GET",
           "revision": 1
         },
@@ -111,14 +111,14 @@
           "revision": 1
         }
       ],
-      "ms": 1287
+      "ms": 1291
     },
     {
       "id": "E2E-16",
       "title": "Geçersiz referans JSON (TRACE metodu) reddedilir; PostgreSQL'e yazılmaz",
       "status": "PASS",
       "detail": null,
-      "ms": 1677
+      "ms": 1538
     },
     {
       "id": "E2E-11-13",
@@ -126,13 +126,13 @@
       "status": "PASS",
       "detail": {
         "exists": true,
-        "id": 60,
+        "id": 79,
         "status": "QUEUED",
         "method": "HYBRID",
-        "project": 68,
+        "project": 81,
         "owner": "e2e_kullanici_a",
         "snapshot_codes": [
-          "ACC-SIPARIS-1",
+          "ACC-MAKALE-1",
           "ROL-KULLANICI"
         ],
         "has_celery_task_id": true,
@@ -142,7 +142,7 @@
         "generated_tests": 0,
         "test_executions": 0
       },
-      "ms": 1821
+      "ms": 1818
     },
     {
       "id": "E2E-17-18",
@@ -152,7 +152,7 @@
         "logout_status": 205,
         "blacklisted_refresh_reuse_status": 401
       },
-      "ms": 883
+      "ms": 870
     },
     {
       "id": "E2E-19-22",
@@ -170,7 +170,7 @@
           204
         ]
       },
-      "ms": 1861
+      "ms": 1845
     },
     {
       "id": "E2E-23-25",
@@ -180,7 +180,7 @@
         "project_exists": false,
         "run_exists": false
       },
-      "ms": 4695
+      "ms": 4984
     },
     {
       "id": "AUTH-1",
@@ -188,35 +188,35 @@
       "status": "PASS",
       "detail": {
         "sequence": [
-          "GET /api/analysis-runs/ 401",
           "GET /api/projects/ 401",
+          "GET /api/analysis-runs/ 401",
           "POST /api/auth/refresh/ 200",
-          "GET /api/projects/ 200",
-          "GET /api/analysis-runs/ 200"
+          "GET /api/analysis-runs/ 200",
+          "GET /api/projects/ 200"
         ]
       },
-      "ms": 63533
+      "ms": 63534
     },
     {
       "id": "AUTH-2",
       "title": "Sayfa yenilemede oturum korunur (refresh token ile)",
       "status": "PASS",
       "detail": null,
-      "ms": 315
+      "ms": 301
     },
     {
       "id": "AUTH-3",
       "title": "Refresh token sunucuda iptal edilirse oturum güvenli biçimde sonlanır",
       "status": "PASS",
       "detail": null,
-      "ms": 882
+      "ms": 837
     },
     {
       "id": "LOCK-1",
       "title": "1. ve 2. hatalı giriş 401 (kilit yok)",
       "status": "PASS",
       "detail": null,
-      "ms": 2447
+      "ms": 2394
     },
     {
       "id": "LOCK-2",
@@ -224,30 +224,30 @@
       "status": "PASS",
       "detail": {
         "remaining": "Kalan süre: 15 dk 00 sn (sunucunun bildirdiği süreye göre)",
-        "locked_until": "2026-12-02T18:49:00.789337+00:00"
+        "locked_until": "2026-12-02T19:31:40.985296+00:00"
       },
-      "ms": 1221
+      "ms": 1327
     },
     {
       "id": "LOCK-3",
       "title": "Kilit süresinde doğru parola reddedilir; sayfa yenilemede ve istemci saati ileri alınsa da kilit sürer",
       "status": "PASS",
       "detail": null,
-      "ms": 357
+      "ms": 319
     },
     {
       "id": "LOCK-4",
       "title": "Kilit süresi dolunca (sunucu zamanı) doğru parolayla giriş yapılır ve sayaç sıfırlanır",
       "status": "PASS",
       "detail": null,
-      "ms": 1763
+      "ms": 1762
     },
     {
       "id": "RESET-1",
       "title": "Şifremi unuttum talebi gönderilir; genel yanıt gösterilir",
       "status": "PASS",
       "detail": null,
-      "ms": 946
+      "ms": 961
     },
     {
       "id": "RESET-2",
@@ -257,35 +257,35 @@
         "smtp": "aiosmtpd 127.0.0.1:1025",
         "route": "/reset-password"
       },
-      "ms": 1
+      "ms": 2
     },
     {
       "id": "RESET-3",
       "title": "Bağlantı açılır, token adres çubuğundan silinir; yeni parola belirlenir",
       "status": "PASS",
       "detail": null,
-      "ms": 1287
+      "ms": 1268
     },
     {
       "id": "RESET-4",
       "title": "Eski parola reddedilir (401), yeni parola ile giriş yapılır",
       "status": "PASS",
       "detail": null,
-      "ms": 823
+      "ms": 791
     },
     {
       "id": "RESET-5",
       "title": "Kullanılmış ve geçersiz bağlantılar reddedilir",
       "status": "PASS",
       "detail": null,
-      "ms": 780
+      "ms": 611
     },
     {
       "id": "NET-1",
       "title": "Backend durunca kullanıcıya bağlantı hatası gösterilir (sahte başarı yok)",
       "status": "PASS",
       "detail": null,
-      "ms": 644
+      "ms": 595
     },
     {
       "id": "NET-2",
@@ -293,29 +293,29 @@
       "status": "PASS",
       "detail": {
         "exists": true,
-        "id": 69,
-        "name": "B Projesi mx6gqwi2",
+        "id": 82,
+        "name": "B Projesi mx6i9s9k",
         "description": "",
         "owner": "e2e_kullanici_b",
         "validation_status": "VALID",
         "analysis_runs": 0,
         "reference_requirements": 0
       },
-      "ms": 1240
+      "ms": 1283
     },
     {
       "id": "RESP-1",
       "title": "1440/1280/1024/768/390 px: yatay taşma yok",
       "status": "PASS",
       "detail": null,
-      "ms": 25764
+      "ms": 25683
     },
     {
       "id": "CLEAN",
       "title": "E2E test projeleri API ile silinir",
       "status": "PASS",
       "detail": null,
-      "ms": 2611
+      "ms": 2455
     }
   ],
   "console_issues": [],

@@ -22,7 +22,7 @@ Deney sonuçları (karşılaştırma) → DEMO analiz ekranları.
 | 2 | Şifremi unuttum / yeni parola | `02-sifremi-unuttum.png`, `03-yeni-parola-belirleme.png` | Konsol e-posta backend'i (SMTP gerekmez) |
 | 3 | Proje yükleme | `07-proje-yukleme.png` + `demo-verileri/ornek-proje.zip` | `multipart/form-data`; arşiv güvenlik doğrulaması |
 | 4 | Proje listeleme / detay | `05-projeler-liste.png`, `06-proje-detay.png` | Detayda arşiv SHA-256 + doğrulama raporu (manage.py/DRF algısı) |
-| 5 | Analiz kaydı + Referans JSON | `06-proje-detay.png` (alt bölümler) + `demo-verileri/referans-gereksinimler.json` | AnalysisRun QUEUED oluşturulur; referans JSON GET/POST/PUT/PATCH/DELETE kapsar |
+| 5 | Referans JSON + Analiz | `06-proje-detay.png` (alt bölümler) + `demo-verileri/referans-gereksinimler.json` | Önce referans JSON yüklenir (5 metot), sonra analiz başlatılır: worker gerçek AST + bu referansla testleri **üretir** (`GENERATED`, çalıştırılmaz). Referanssız analiz `REFERENCE_MISSING` ile dürüstçe başarısız olur (H6-06) |
 | 6 | Deney sonuçları | [`karsilastirma-tablosu.md`](karsilastirma-tablosu.md) | Kural tabanlı / LLM / hibrit; H5-04 + H5-05 gerçek çıktıları |
 | 7 | DEMO analiz ekranları | `09-...` → `14-...` | Analiz/test/sonuç/bulgu/rapor ekranları **DEMO veriyle** (prototip, açıkça rozetli) |
 
@@ -58,9 +58,12 @@ Tarayıcıda `http://localhost:5173` → `demo_merve` / `DemoParola!2026` ile gi
 [`demo-verileri/`](demo-verileri/) altında (hiçbiri gerçek sır/parola değildir):
 
 - `demo-kullanicilar.md` — 3 demo kullanıcı + tohumlama komutu (kilit demosu için ayrı kullanıcı).
-- `ornek-proje.zip` + `ornek-proje/` — güvenli örnek Django/DRF projesi (yükleme demosu için).
+- `ornek-proje.zip` + `ornek-proje/` — güvenli örnek Django/DRF projesi. H6-06 (#50) ile
+  `magaza/fixtures/` altında test verisi (kullanıcı/makale fixture JSON'ları) eklendi; gerçek AST akışında 3 uç
+  (biri desteklenmeyen DRF kök görünümü) çıkarılır.
 - `referans-gereksinimler.json` — 5 HTTP metodunu (GET/POST/PUT/PATCH/DELETE) kapsayan ACCESS_RULE
-  referans gereksinimleri.
+  referans gereksinimleri. H6-06 ile arayüzün kabul ettiği biçime (nesne dizisi, somut uç yolları `/api/articles/1/`)
+  getirildi; beklenen durum kodları değiştirilmedi. Proje detayındaki "JSON yükle" ile doğrudan yüklenebilir.
 
 ## 4. Demo öncesi kontrol listesi
 

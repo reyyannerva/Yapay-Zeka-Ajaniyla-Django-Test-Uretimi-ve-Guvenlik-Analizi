@@ -33,6 +33,7 @@ FAILURE_MESSAGES = {
     "AST_INVALID": "Endpoint/AST analizi çıktısı geçersiz veya tutarsız.",
     "AST_PROJECT_MISMATCH": "Endpoint/AST analizi çıktısı bu projeye ait değil.",
     "REFERENCE_INVALID": "Bağımsız referans gereksinim verisi geçersiz.",
+    "REFERENCE_MISSING": "Projenin bağımsız referans gereksinimi (erişim kuralı) yok; beklenen sonuç uydurulmadan test üretilemez.",
     "FIXTURE_DATA_MISSING": "Analiz edilen projede test verisi (kullanıcı/kaynak fixture JSON'u) bulunamadı.",
     "LLM_AUTH": "LLM sağlayıcısında kimlik doğrulama veya yapılandırma hatası.",
     "LLM_QUOTA": "LLM sağlayıcısının kullanım kotası aşıldı.",

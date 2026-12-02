@@ -318,10 +318,10 @@ function latestMail(after) {
     await page.getByRole('button', { name: 'JSON yükle' }).click();
     await page.locator('input[type=file][accept*=json]').setInputFiles(path.join(FIXTURES, 'gecerli_referans.json'));
     await page.getByRole('button', { name: 'Doğrula ve kaydet' }).click();
-    await page.getByRole('button', { name: 'ACC-SIPARIS-1' }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'ACC-MAKALE-1' }).waitFor({ timeout: 10000 });
     await page.reload();
-    await page.getByRole('button', { name: 'ACC-SIPARIS-1' }).click();
-    await page.getByLabel('ACC-SIPARIS-1 JSON').waitFor();
+    await page.getByRole('button', { name: 'ACC-MAKALE-1' }).click();
+    await page.getByLabel('ACC-MAKALE-1 JSON').waitFor();
     const db = probe('requirements', state.projectId);
     expect(db.items.length === 2 && db.items.some((i) => i.method === 'GET' && i.source === 'JSON_UPLOAD'), JSON.stringify(db));
     await page.getByRole('region', { name: 'Referans gereksinimler' }).screenshot({ path: path.join(SHOTS, '13-referans-json-goruntuleme.png') });

@@ -178,6 +178,9 @@ Gerçek AST girdisiyle kural tabanlı üretim, elle hazırlanmış özetle **bir
    proje AST ile analiz edilir ve `Endpoint`/`ast_results` kaydı oluşur, ancak uygun referans olmadan test üretilemez:
    fixture verisi yoksa `FIXTURE_DATA_MISSING`, varsa eşleşmeyen senaryolar nedeniyle `GENERATION_EMPTY`.
    H5-06 demo arşivi (`ornek-proje.zip`) bu nedenle artık `FIXTURE_DATA_MISSING` ile **dürüstçe** başarısız olur.
+   **H6-06 (#50) güncellemesi:** üretim artık projenin kendi `ACCESS_RULE` referanslarını kullanır; referanssız
+   proje `REFERENCE_MISSING`, eşleşmeyen referans `REFERENCE_INVALID` verir. Demo arşivine fixture eklendi ve demo
+   referans JSON'u ile `GENERATED` üretir (bkz. `docs/integration/h6-06/README.md`).
 2. Özel izin sınıflarının `has_permission` gövdesi yorumlanmaz (`unknown`); `get_permissions`, `get_queryset`,
    `get_serializer_class`, `dispatch` gibi çalışma zamanı mantığı çözülmez.
 3. Kalıtım MRO'su yaklaşık hesaplanır (soldaki taban öncelikli); metasınıf/dekoratörle eklenen davranış görülmez.

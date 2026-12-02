@@ -1,0 +1,117 @@
+{
+  "reference_invalid_400": {
+    "specification": {
+      "method": [
+        "\"TRACE\" geçerli bir seçim değil."
+      ]
+    },
+    "code": "validation_error",
+    "detail": "Gönderilen veriler doğrulanamadı.",
+    "errors": {
+      "specification": {
+        "method": [
+          "\"TRACE\" geçerli bir seçim değil."
+        ]
+      }
+    }
+  },
+  "create_run_201": {
+    "id": 67,
+    "status": "QUEUED",
+    "method": "RULE_BASED",
+    "celery_task_id": "eee7d442-f901-43d3-b75d-f084739f4af8"
+  },
+  "run_generated_200": {
+    "id": 67,
+    "status": "GENERATED",
+    "method": "RULE_BASED",
+    "error_code": "",
+    "generated_test_count": 12,
+    "started_at": "2026-12-02T22:11:06.275854+03:00",
+    "finished_at": "2026-12-02T22:11:06.392659+03:00"
+  },
+  "generated_tests_sample": [
+    {
+      "requirement_code": "KTP-06-ANONYMOUS",
+      "role": "anonymous",
+      "expected_status": 401,
+      "generation_method": "RULE_BASED",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "endpoint__path": "/api/kitaplar/{pk}/",
+      "endpoint__view_name": "kutuphane.views.KitapViewSet",
+      "generation_metadata__http_method": "DELETE"
+    },
+    {
+      "requirement_code": "KTP-06-OWNER",
+      "role": "owner",
+      "expected_status": 204,
+      "generation_method": "RULE_BASED",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "endpoint__path": "/api/kitaplar/{pk}/",
+      "endpoint__view_name": "kutuphane.views.KitapViewSet",
+      "generation_metadata__http_method": "DELETE"
+    },
+    {
+      "requirement_code": "KTP-06-USER",
+      "role": "user",
+      "expected_status": 403,
+      "generation_method": "RULE_BASED",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "endpoint__path": "/api/kitaplar/{pk}/",
+      "endpoint__view_name": "kutuphane.views.KitapViewSet",
+      "generation_metadata__http_method": "DELETE"
+    }
+  ],
+  "cross_user_400": {
+    "project": [
+      "Geçersiz pk \"73\" - obje bulunamadı."
+    ],
+    "code": "validation_error",
+    "detail": "Gönderilen veriler doğrulanamadı.",
+    "errors": {
+      "project": [
+        "Geçersiz pk \"73\" - obje bulunamadı."
+      ]
+    }
+  },
+  "groq_hybrid_llm_calls": [
+    {
+      "provider": "GROQ",
+      "model": "groq/openai/gpt-oss-120b",
+      "status": "SUCCESS",
+      "prompt_tokens": 692,
+      "completion_tokens": 249,
+      "generated_test_id": 790
+    },
+    {
+      "provider": "GROQ",
+      "model": "groq/openai/gpt-oss-120b",
+      "status": "SUCCESS",
+      "prompt_tokens": 692,
+      "completion_tokens": 309,
+      "generated_test_id": 791
+    },
+    {
+      "provider": "GROQ",
+      "model": "groq/openai/gpt-oss-120b",
+      "status": "SUCCESS",
+      "prompt_tokens": 693,
+      "completion_tokens": 289,
+      "generated_test_id": 792
+    }
+  ],
+  "run_failed_llm_connection": {
+    "id": 71,
+    "status": "FAILED",
+    "error_code": "LLM_CONNECTION",
+    "error_message": "LLM sağlayıcısına bağlanılamadı."
+  },
+  "run_failed_reference_missing": {
+    "status": "FAILED",
+    "error_code": "REFERENCE_MISSING",
+    "error_message": "Projenin bağımsız referans gereksinimi (erişim kuralı) yok; beklenen sonuç uydurulmadan test üretilemez."
+  }
+}

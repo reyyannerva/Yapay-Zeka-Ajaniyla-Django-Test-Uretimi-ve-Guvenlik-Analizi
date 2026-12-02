@@ -176,6 +176,13 @@ def main(use_groq: bool) -> int:
             record("R-01b", "Örnek proje yükleme", False, responses=[(c[0], c[1]) for c in created])
             return 1
         pa, pb = created[0][1]["id"], created[1][1]["id"]
+        # H6-06 / #50: üretim beklenen sonuçları projenin bağımsız referansından alır (H5-06 demo referansı;
+        # arşiv artık gerçek AST için fixture verisi de taşır). Referans, frontend gibi kayıt kayıt yüklenir.
+        reference = json.loads((REPO / "docs/demo/h5-06/demo-verileri/referans-gereksinimler.json").read_text("utf-8"))
+        uploaded = [call("POST", "/api/reference-requirements/", t, {**item, "project": p, "source": "JSON_UPLOAD"})[0]
+                    for t, p in ((a, pa), (b, pb)) for item in reference]
+        record("R-01c", "Bağımsız referans JSON'u (5 metot) her iki projeye API ile yüklendi",
+               uploaded and all(st == 201 for st in uploaded), uploaded=len(uploaded))
 
         count = lambda: int(orm("from core.models import AnalysisRun; print(AnalysisRun.objects.count())"))
         before = count()
@@ -205,9 +212,14 @@ def main(use_groq: bool) -> int:
         record("R-05", "Aynı proje için aktif analiz varken ikinci istek 409",
                s2 == 409 and body2.get("code") == "active_run_exists", status=s2)
         final = poll_run(a, rid)
-        record("R-06", "Gerçek worker görevi işledi: GENERATED, test üretildi, yürütme durumu yok",
-               final.get("status") == "GENERATED" and final.get("generated_test_count", 0) > 0,
-               status=final.get("status"), generated=final.get("generated_test_count"))
+        ref_source = orm("from core.models import AnalysisRun;"
+                         f"print(AnalysisRun.objects.get(pk={rid}).processing_metadata['generation']['inputs']"
+                         "['reference']['source'])") if final.get("status") == "GENERATED" else ""
+        record("R-06", "Gerçek worker görevi işledi: gerçek AST + proje referansı → GENERATED, yürütme durumu yok",
+               final.get("status") == "GENERATED" and final.get("generated_test_count", 0) > 0
+               and ref_source == "project_reference",
+               status=final.get("status"), generated=final.get("generated_test_count"), reference_source=ref_source,
+               error_code=final.get("error_code"))
 
         # eş zamanlı iki istek (B'nin projesi)
         res = []
@@ -231,9 +243,12 @@ def main(use_groq: bool) -> int:
                    "olmayan model → LLM_MODEL_NOT_FOUND",
                    fin.get("status") == "FAILED" and fin.get("error_code") == "LLM_MODEL_NOT_FOUND",
                    status=fin.get("status"), error_code=fin.get("error_code"), error_message=fin.get("error_message"))
-            run_id = orm("from core.models import AnalysisRun,Project;"
+            run_id = orm("from core.models import AnalysisRun,Project;from core.serializers import "
+                         "ReferenceRequirementSerializer as S;"
+                         f"snap=list(S(Project.objects.get(pk={pa}).reference_requirements.filter(is_active=True),"
+                         "many=True).data);"
                          f"r=AnalysisRun.objects.create(project_id={pa},method='DIRECT_LLM',llm_provider='GROQ',"
-                         "llm_model='openai/gpt-oss-120b',fallback_enabled=False);print(r.id)")
+                         "llm_model='openai/gpt-oss-120b',fallback_enabled=False,requirements_snapshot=snap);print(r.id)")
             orm("from core.tasks import run_test_generation as t;"
                 f"print(t.apply_async(args=[{run_id}], kwargs={{'limit': 3}}).id)")
             fin = poll_run(a, int(run_id))
