@@ -1,0 +1,756 @@
+{
+  "analyzer": {
+    "mode": "static_ast_no_import_no_execution",
+    "name": "testkalkan-django-drf-ast",
+    "version": "1.0.0"
+  },
+  "context": {
+    "analysis_run_id": "<analysis_run_id>",
+    "project_id": "<project_id>",
+    "source_type": "ARCHIVE"
+  },
+  "endpoints": [
+    {
+      "endpoint_id": "EP-ARTICLE-LIST",
+      "operations": {
+        "GET": {
+          "action": "list",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        },
+        "POST": {
+          "action": "create",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        }
+      },
+      "path": "/api/articles/",
+      "resource": {
+        "lookup_field": "pk",
+        "model": "catalog.Article",
+        "model_evidence": "observed",
+        "owner_evidence": "observed",
+        "owner_field": "owner",
+        "queryset_model": null,
+        "serializer": "catalog.serializers.ArticleSerializer",
+        "uncertainties": [],
+        "writable_fields": {
+          "body": {
+            "allow_blank": true,
+            "required": false,
+            "type": "string"
+          },
+          "is_published": {
+            "required": false,
+            "type": "boolean"
+          },
+          "title": {
+            "allow_blank": false,
+            "max_length": 200,
+            "required": true,
+            "type": "string"
+          }
+        }
+      },
+      "route_params": [],
+      "route_source": {
+        "file": "sample_app/catalog/urls.py",
+        "line": 18
+      },
+      "uncertainties": [
+        "CUSTOM_PERMISSION"
+      ],
+      "url_name": "article-list",
+      "view": {
+        "file": "sample_app/catalog/views.py",
+        "kind": "drf_viewset",
+        "line": 19,
+        "module": "catalog.views",
+        "name": "ArticleViewSet",
+        "type": "ViewSet"
+      }
+    },
+    {
+      "endpoint_id": "EP-ARTICLE-DETAIL",
+      "operations": {
+        "DELETE": {
+          "action": "destroy",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        },
+        "GET": {
+          "action": "retrieve",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        },
+        "PATCH": {
+          "action": "partial_update",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        },
+        "PUT": {
+          "action": "update",
+          "action_evidence": "framework_rule",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "unknown",
+            "required_safe": null,
+            "required_unsafe": null
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "unknown",
+            "object_level": "custom_unverified",
+            "permission_classes": [
+              "IsOwnerOrAdminOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "staff_only": null
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ]
+        }
+      },
+      "path": "/api/articles/{pk}/",
+      "resource": {
+        "lookup_field": "pk",
+        "model": "catalog.Article",
+        "model_evidence": "observed",
+        "owner_evidence": "observed",
+        "owner_field": "owner",
+        "queryset_model": null,
+        "serializer": "catalog.serializers.ArticleSerializer",
+        "uncertainties": [],
+        "writable_fields": {
+          "body": {
+            "allow_blank": true,
+            "required": false,
+            "type": "string"
+          },
+          "is_published": {
+            "required": false,
+            "type": "boolean"
+          },
+          "title": {
+            "allow_blank": false,
+            "max_length": 200,
+            "required": true,
+            "type": "string"
+          }
+        }
+      },
+      "route_params": [
+        {
+          "evidence": "inferred",
+          "name": "pk",
+          "type": "int"
+        }
+      ],
+      "route_source": {
+        "file": "sample_app/catalog/urls.py",
+        "line": 18
+      },
+      "uncertainties": [
+        "CUSTOM_PERMISSION"
+      ],
+      "url_name": "article-detail",
+      "view": {
+        "file": "sample_app/catalog/views.py",
+        "kind": "drf_viewset",
+        "line": 19,
+        "module": "catalog.views",
+        "name": "ArticleViewSet",
+        "type": "ViewSet"
+      }
+    },
+    {
+      "endpoint_id": "EP-ARTICLE-PUBLISH",
+      "operations": {
+        "POST": {
+          "action": "custom_action",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": {
+            "file": "sample_app/catalog/views.py",
+            "line": 51,
+            "name": "post"
+          },
+          "method_evidence": "observed",
+          "uncertainties": []
+        }
+      },
+      "path": "/api/articles/{pk}/publish/",
+      "resource": {
+        "lookup_field": "pk",
+        "model": "catalog.Article",
+        "model_evidence": "inferred",
+        "owner_evidence": "inferred",
+        "owner_field": "owner",
+        "queryset_model": null,
+        "serializer": null,
+        "uncertainties": [],
+        "writable_fields": {}
+      },
+      "route_params": [
+        {
+          "evidence": "observed",
+          "name": "pk",
+          "type": "int"
+        }
+      ],
+      "route_source": {
+        "file": "sample_app/catalog/urls.py",
+        "line": 21
+      },
+      "uncertainties": [],
+      "url_name": "article-publish",
+      "view": {
+        "file": "sample_app/catalog/views.py",
+        "kind": "drf_apiview",
+        "line": 43,
+        "module": "catalog.views",
+        "name": "ArticlePublishView",
+        "type": "APIView"
+      }
+    },
+    {
+      "endpoint_id": "EP-INSECURE-ARTICLE-LIST",
+      "operations": {
+        "GET": {
+          "action": "list",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": false
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "AllowAny"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": []
+        }
+      },
+      "path": "/api/insecure/articles/",
+      "resource": {
+        "lookup_field": "pk",
+        "model": "catalog.Article",
+        "model_evidence": "observed",
+        "owner_evidence": "inferred",
+        "owner_field": "owner",
+        "queryset_model": "catalog.Article",
+        "serializer": "catalog.serializers.ArticleSerializer",
+        "uncertainties": [],
+        "writable_fields": {}
+      },
+      "route_params": [],
+      "route_source": {
+        "file": "sample_app/catalog/urls.py",
+        "line": 22
+      },
+      "uncertainties": [],
+      "url_name": "insecure-article-list",
+      "view": {
+        "file": "sample_app/catalog/insecure.py",
+        "kind": "drf_generic_view",
+        "line": 28,
+        "module": "catalog.insecure",
+        "name": "InsecureArticleList",
+        "type": "GenericAPIView"
+      }
+    },
+    {
+      "endpoint_id": "EP-INSECURE-ARTICLE-DETAIL",
+      "operations": {
+        "DELETE": {
+          "action": "destroy",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": []
+        },
+        "GET": {
+          "action": "retrieve",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": []
+        },
+        "PATCH": {
+          "action": "partial_update",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": []
+        },
+        "PUT": {
+          "action": "update",
+          "action_evidence": "inferred_from_http_method",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "django_permissions": [],
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "view_attribute",
+            "staff_only": false
+          },
+          "csrf_exempt": false,
+          "handler": null,
+          "method_evidence": "framework_rule",
+          "uncertainties": []
+        }
+      },
+      "path": "/api/insecure/articles/{pk}/",
+      "resource": {
+        "lookup_field": "pk",
+        "model": "catalog.Article",
+        "model_evidence": "observed",
+        "owner_evidence": "inferred",
+        "owner_field": "owner",
+        "queryset_model": "catalog.Article",
+        "serializer": "catalog.serializers.ArticleSerializer",
+        "uncertainties": [],
+        "writable_fields": {
+          "body": {
+            "allow_blank": true,
+            "required": false,
+            "type": "string"
+          },
+          "is_published": {
+            "required": false,
+            "type": "boolean"
+          },
+          "title": {
+            "allow_blank": false,
+            "max_length": 200,
+            "required": true,
+            "type": "string"
+          }
+        }
+      },
+      "route_params": [
+        {
+          "evidence": "observed",
+          "name": "pk",
+          "type": "int"
+        }
+      ],
+      "route_source": {
+        "file": "sample_app/catalog/urls.py",
+        "line": 23
+      },
+      "uncertainties": [],
+      "url_name": "insecure-article-detail",
+      "view": {
+        "file": "sample_app/catalog/insecure.py",
+        "kind": "drf_generic_view",
+        "line": 21,
+        "module": "catalog.insecure",
+        "name": "InsecureArticleDetail",
+        "type": "GenericAPIView"
+      }
+    }
+  ],
+  "issues": [],
+  "project_root": "sample_app",
+  "root_urlconf": "config.urls",
+  "root_urlconf_source": "observed",
+  "schema_version": "1.0.0",
+  "settings": {
+    "findings": [
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": {
+          "file": "sample_app/config/settings.py",
+          "line": 21
+        },
+        "observed": "literal ['*']",
+        "rule": "ALLOWED_HOSTS_WILDCARD",
+        "setting": "ALLOWED_HOSTS",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "rule": "CSRF_COOKIE_SECURE_DISABLED",
+        "setting": "CSRF_COOKIE_SECURE",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": {
+          "file": "sample_app/config/settings.py",
+          "line": 19
+        },
+        "observed": "environment",
+        "rule": "DEBUG_RUNTIME_DEPENDENT",
+        "setting": "DEBUG",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": {
+          "file": "sample_app/config/settings.py",
+          "line": 32
+        },
+        "observed": "XFrameOptionsMiddleware",
+        "rule": "MIDDLEWARE_MISSING",
+        "setting": "MIDDLEWARE",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": {
+          "file": "sample_app/config/settings.py",
+          "line": 16
+        },
+        "observed": "environment_with_hardcoded_fallback",
+        "rule": "SECRET_KEY_HARDCODED_FALLBACK",
+        "setting": "SECRET_KEY",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "rule": "SECURE_SSL_REDIRECT_DISABLED",
+        "setting": "SECURE_SSL_REDIRECT",
+        "verified_vulnerability": false
+      },
+      {
+        "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "evidence": null,
+        "observed": "not_set (Django varsayılanı False)",
+        "rule": "SESSION_COOKIE_SECURE_DISABLED",
+        "setting": "SESSION_COOKIE_SECURE",
+        "verified_vulnerability": false
+      }
+    ],
+    "middleware": {
+      "kind": "literal",
+      "security_middleware": {
+        "AuthenticationMiddleware": true,
+        "CsrfViewMiddleware": true,
+        "SecurityMiddleware": true,
+        "XFrameOptionsMiddleware": false
+      }
+    },
+    "rest_framework": {
+      "default_authentication_classes": [
+        "BasicAuthentication",
+        "SessionAuthentication"
+      ],
+      "default_permission_classes": [
+        "AllowAny"
+      ],
+      "source": "observed"
+    },
+    "root_urlconf": "config.urls",
+    "settings_module": "config.settings",
+    "settings_module_source": "observed",
+    "values": {
+      "ALLOWED_HOSTS": {
+        "count": 1,
+        "kind": "literal",
+        "wildcard": true
+      },
+      "CSRF_COOKIE_HTTPONLY": {
+        "kind": "not_set"
+      },
+      "CSRF_COOKIE_SECURE": {
+        "kind": "not_set"
+      },
+      "DEBUG": {
+        "kind": "environment"
+      },
+      "SECRET_KEY": {
+        "kind": "environment_with_hardcoded_fallback"
+      },
+      "SECURE_CONTENT_TYPE_NOSNIFF": {
+        "kind": "not_set"
+      },
+      "SECURE_SSL_REDIRECT": {
+        "kind": "not_set"
+      },
+      "SESSION_COOKIE_HTTPONLY": {
+        "kind": "not_set"
+      },
+      "SESSION_COOKIE_SECURE": {
+        "kind": "not_set"
+      }
+    }
+  },
+  "settings_module": "config.settings",
+  "settings_module_source": "observed",
+  "source": {
+    "fixture_files": [
+      "sample_app/catalog/fixtures/articles.json",
+      "sample_app/catalog/fixtures/users.json"
+    ],
+    "kind": "archive",
+    "python_files": 13,
+    "sha256": "45c0114a53778f0690a6f5a40239c17a5f4bc9de38949d3a5c3405f6905bec45",
+    "skipped": []
+  },
+  "stats": {
+    "endpoints": 5,
+    "issues": 0,
+    "methods": {
+      "DELETE": 2,
+      "GET": 4,
+      "PATCH": 2,
+      "POST": 2,
+      "PUT": 2
+    },
+    "operations": 12,
+    "parsed_modules": 13,
+    "settings_findings": 7,
+    "unresolved": 0
+  },
+  "status": "complete",
+  "summary_excluded": [],
+  "unresolved": []
+}
