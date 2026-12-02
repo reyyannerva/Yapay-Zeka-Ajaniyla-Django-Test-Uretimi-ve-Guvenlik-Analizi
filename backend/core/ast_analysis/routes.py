@@ -16,6 +16,7 @@ from .engine import (_ACTION_METHOD, _COLLECTION_ACTIONS, _DJANGO_AUTH_MIXINS, _
 _ROUTE_PARAM_RX = re.compile(r"<(?:(?P<conv>[^>:]+):)?(?P<name>[A-Za-z_][A-Za-z0-9_]*)>")
 _REGEX_GROUP_RX = re.compile(r"\(\?P<(?P<name>[A-Za-z_][A-Za-z0-9_]*)>(?P<pat>[^()]*)\)")
 _INT_PATTERNS = {r"\d+", "[0-9]+", r"[0-9]+", r"\d{1,}", r"[\d]+"}
+_INT_QUANT_RX = re.compile(r"^(\\d|\[0-9\])\{\d+(,\d*)?\}$")
 _SLUG_PATTERNS = {r"[-\w]+", r"[\w-]+", "[-a-zA-Z0-9_]+", "[a-zA-Z0-9_-]+"}
 _FIELD_TYPES = {
     "CharField": "string", "TextField": "string", "SlugField": "string", "EmailField": "string",
@@ -46,7 +47,8 @@ def _template_from_route(route: str, regex: bool, an: Analyzer, where) -> tuple[
 
     def group(m):
         pat = m.group("pat")
-        typ = "int" if pat in _INT_PATTERNS else "slug" if pat in _SLUG_PATTERNS else "str"
+        typ = ("int" if pat in _INT_PATTERNS or _INT_QUANT_RX.match(pat) else "slug" if pat in _SLUG_PATTERNS
+               else "str")
         params.append({"name": m.group("name"), "type": typ, "evidence": "inferred"})
         return "\0" + m.group("name") + "\1"
     body = _REGEX_GROUP_RX.sub(group, body)
@@ -183,12 +185,17 @@ class RouteExtractor:
         name = name if isinstance(name, str) else None
         where = {"file": mod.path, "line": call.lineno}
 
-        if isinstance(view_expr, ast.Call) and _short(self.an.resolve_expr(mod, view_expr.func).dotted) == "include":
+        view_mod = mod
+        if isinstance(view_expr, (ast.Name, ast.Attribute)):  # ör. detail = VS.as_view({...}); path(..., detail)
+            vref = self.an.resolve_expr(mod, view_expr)
+            if vref.kind == "value" and isinstance(vref.node, ast.Call):
+                view_expr, view_mod = vref.node, vref.module
+        if isinstance(view_expr, ast.Call) and _short(self.an.resolve_expr(view_mod, view_expr.func).dotted) == "include":
             self._include(mod, view_expr, new_prefix, namespace, stack)
             return
         if isinstance(view_expr, ast.Call) and isinstance(view_expr.func, ast.Attribute) \
                 and view_expr.func.attr == "as_view":
-            ref = self.an.resolve_expr(mod, view_expr.func.value)
+            ref = self.an.resolve_expr(view_mod, view_expr.func.value)
             if ref.kind != "class":
                 self._unresolved("UNRESOLVED_VIEW", f"View sınıfı çözümlenemedi: {ref.dotted}", mod, call,
                                  self._join(new_prefix))
@@ -627,8 +634,8 @@ class RouteExtractor:
         perm_exprs = None
         if p_expr is not None:
             names, err = self.an.class_list(p_mod, p_expr)
-            perm_names = [_short(n.lstrip("?")) if not n.startswith("(") and not n.startswith("~") else n
-                          for n in names] if names is not None else None
+            perm_names = [_short(n.lstrip("?")) if not n.startswith(("(", "~"))
+                          else re.sub(r"[\w.]+\.(\w+)", r"\1", n) for n in names] if names is not None else None
             perm_exprs = (p_mod, list(p_expr.elts)) if isinstance(p_expr, (ast.List, ast.Tuple)) else None
             if err:
                 unc.append("DYNAMIC_PERMISSION_CLASSES")
@@ -683,6 +690,10 @@ class RouteExtractor:
             if "has_permission" not in cm["methods"] and known:
                 s, u, staff = _KNOWN_PERMISSIONS[known[0]]
                 return s, u, staff, obj, (["CUSTOM_PERMISSION"] if obj else [])
+            if "has_permission" not in cm["methods"] and not cm["unresolved"] \
+                    and {_short(d) for d in cm["external"]} == {"BasePermission"}:
+                # BasePermission.has_permission True döner (çerçeve kuralı); kontrol yalnızca nesne düzeyinde.
+                return False, False, False, obj, (["CUSTOM_PERMISSION"] if obj else [])
             return None, None, None, obj, ["CUSTOM_PERMISSION"]
         return None, None, None, {"unknown"}, ["UNRESOLVED_PERMISSION"]
 

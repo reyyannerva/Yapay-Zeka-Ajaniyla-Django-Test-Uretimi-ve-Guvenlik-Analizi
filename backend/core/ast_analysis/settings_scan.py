@@ -73,6 +73,8 @@ def _value_kind(expr: ast.expr) -> str:
     if Analyzer.literal(expr) is not _UNKNOWN:
         return "literal"
     for node in ast.walk(expr):
+        if isinstance(node, ast.Subscript) and "environ" in ast.unparse(node.value):
+            return "environment"
         if isinstance(node, ast.Call):
             fn = node.func
             name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", "")

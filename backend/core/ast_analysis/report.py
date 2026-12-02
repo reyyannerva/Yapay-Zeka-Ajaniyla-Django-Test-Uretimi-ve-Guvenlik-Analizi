@@ -58,6 +58,8 @@ def analyze_source(source: SourceTree, context: dict | None = None, limits: AstL
         urlconf_source = "unparseable" if parsed_fail else "missing"
     elif not root_urlconf and urlconf_source == "observed":
         root_urlconf, urlconf_source = _infer_root_urlconf(an, settings["settings_module"])
+    elif not root_urlconf:
+        urlconf_source = "unknown"
 
     extractor = RouteExtractor(an, settings)
     if root_urlconf:
@@ -95,7 +97,7 @@ def analyze_source(source: SourceTree, context: dict | None = None, limits: AstL
         "settings_module": settings["settings_module"],
         "settings_module_source": settings["settings_module_source"],
         "root_urlconf": root_urlconf,
-        "root_urlconf_source": urlconf_source if root_urlconf else "unknown",
+        "root_urlconf_source": urlconf_source,
         "status": status,
         "stats": {"parsed_modules": an.parsed, "endpoints": len(endpoints), "operations": operations,
                   "methods": method_counts, "unresolved": len(unresolved), "issues": len(issues),

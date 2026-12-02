@@ -133,7 +133,9 @@ class Analyzer:
             return manages[0].rsplit("/", 1)[0] if "/" in manages[0] else ""
         tops = {p.split("/")[0] for p in self.source.python if "/" in p}
         if len(tops) == 1 and all("/" in p for p in self.source.python):
-            return tops.pop()
+            top = tops.pop()
+            # Tek üst klasör bir Python paketi ise (``__init__.py``) proje kökü değil, paketin kendisidir.
+            return "" if f"{top}/__init__.py" in self.source.python else top
         return ""
 
     def build_index(self) -> None:
@@ -152,6 +154,9 @@ class Analyzer:
             try:
                 tree = ast.parse(self.source.python[path], filename=path)
             except SyntaxError as exc:
+                if "unicode error" in str(exc.msg) or "codec" in str(exc.msg):
+                    self.issue("ENCODING_ERROR", "warning", "Dosya kodlaması çözümlenemedi; dosya atlandı.", path)
+                    continue
                 self.issue("PARSE_ERROR", "warning", f"Python sözdizimi hatası (satır {exc.lineno}); dosya atlandı.",
                            path, exc.lineno)
                 continue

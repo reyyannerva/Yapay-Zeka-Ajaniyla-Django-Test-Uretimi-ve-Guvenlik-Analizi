@@ -1,0 +1,3 @@
+[
+  {"model": "shop.product", "pk": 1, "fields": {"seller": 2, "name": "Kalem", "slug": "kalem", "stock": 3, "is_active": true}}
+]
