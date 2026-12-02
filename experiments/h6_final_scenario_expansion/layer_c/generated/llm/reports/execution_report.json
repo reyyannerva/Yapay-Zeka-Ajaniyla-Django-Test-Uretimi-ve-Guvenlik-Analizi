@@ -1,0 +1,63 @@
+{
+  "summary": {
+    "model": "groq/openai/gpt-oss-120b",
+    "execution": {
+      "PASSED": 0,
+      "KNOWN_FLAW_DETECTED": 0,
+      "KNOWN_FLAW_NOT_DETECTED": 0,
+      "APPLICATION_MISMATCH": 0,
+      "GENERATION_ERROR": 0,
+      "NOT_RUN": 8
+    }
+  },
+  "records": [
+    {
+      "scenario_id": "SC-IDV-010",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-MAS-003",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-TOK-005",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-OBJ-002",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-ADM-003",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-STA-004",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-CFG-003",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    },
+    {
+      "scenario_id": "SC-HTB-001",
+      "classification": "NOT_RUN",
+      "pytest_outcome": null,
+      "detail": "yalnızca üretim"
+    }
+  ]
+}

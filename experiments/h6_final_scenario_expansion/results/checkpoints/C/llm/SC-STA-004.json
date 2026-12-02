@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "llm",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-STA-004",
+ "http_method": "PATCH",
+ "user_role": "user",
+ "secure_status": 403,
+ "is_known_flaw": true,
+ "deviation_kind": "status",
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-STA-004.txt",
+ "artifact_sha256": "4c390517266e88a4e01d30607e0786ed6c137f7f7e1951075d5c8dfc376269f8",
+ "test_function": "test_sc_sta_004",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": "AssertionError",
+ "observed_status": 200,
+ "evidence": "assert 200 == 403",
+ "outcome": "FAIL",
+ "pytest_summary": "FAIL",
+ "confusion_cell": "TP",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 1,
+ "tests": [
+  {
+   "nodeid": "test_sc_sta_004.py::test_sc_sta_004",
+   "status": "FAIL",
+   "exc_type": null
+  }
+ ],
+ "status": "FAIL",
+ "artifacts_hash": "f09629136b5ededefed867bd2dcf1d2442b318e7221ecd78249ba521499838d3",
+ "corrected": false,
+ "not_run_reason": null
+}

@@ -126,3 +126,52 @@ geliştirilmemiştir):
   `method_metrics.json`, `error_analysis_table.{json,csv}`), `aggregate.py` ile üretilir.
 - Kaynak gerçek sonuçlar: H3-06 ve H5-05 `results/`; H6 servis kanıtı `docs/integration/h6-02/evidence/`.
 - Gizli API anahtarı / hassas veri bu rapora dahil edilmemiştir.
+
+---
+
+## 8. Düzeltme notu (Hafta 6 nihai denetimi, 2026-12-02 — yukarıdaki bölümler değiştirilmedi)
+
+- **"H6 backend → 38 test (R-06)" ifadesi (§1, §3, §5):** Bu sayı, H6-06 (#50) öncesindeki kontrollü fixture /
+  `sample_app` yolundan gelir (backend beklenen sonuçları her projede H3-03 ground truth'undan okuyordu). H6-06
+  ile üretim, projenin kendi bağımsız referansından yapılır. Güncel H6-02 provasında R-06 (H5-06 demo projesi +
+  demo referansı) **20 test** üretiyordu; Hafta 6 nihai denetiminde gövdesi zorunlu başarılı POST/PUT
+  beklentileri artık uydurma boş gövdeyle üretilmediği için (gerekçeli `SKIPPED`, `MISSING_SCENARIO_DATA`) bu
+  sayı **15** olur (5 atlanan: 3 × başarılı oluşturma, 2 × başarılı tam güncelleme). 38 test yalnızca
+  referanssız `sample_app` yolunda (H6-06 E-07) geçerlidir.
+- **§6 P1 "Gerçek AST entegrasyonu":** #76 (H6-07) ve #50 (H6-06) ile kapanmıştır.
+- **§1 "Yürütme yok":** Ürün backend'i hâlâ test yürütmez (`GENERATED ≠ COMPLETED`). Aşağıdaki §9 yürütmesi
+  kontrollü deney çalıştırıcısında (`agent.evaluation`, ayrı pytest süreci) yapılmıştır, ürün API'sinde değil.
+
+## 9. 103 benzersiz senaryo genişlemesi (Katman C, 48 yeni senaryo)
+
+Kaynak: `experiments/h6_final_scenario_expansion/` (`results/evaluation.json`). H6-02 §5.2 planı 8 aile ve
+metot dağılımıyla birebir uygulandı; ground truth üretimden önce yazıldı, hedefe karşı bağımsız kehanetle
+**48/48** doğrulandı ve donduruldu (`layer_c/FROZEN.json`; v1.0.0 → v1.1.0 düzeltmesi tarihçede). Mühürlü
+H3-03 test kümesi açılmadı. Tekillik: tam ve anlamsal anahtarda **103/103** benzersiz (`dedup.py`).
+
+| Sayı (ayrı ayrı) | Değer |
+|---|---|
+| Benzersiz değerlendirme senaryosu | **103** = H3-01 38 + H5-05 Katman B 17 + Katman C 48 |
+| Katman C senaryo×yöntem çifti | 64 (kural 48 + LLM 8 + hibrit 8) |
+| Katman C üretilen pytest fonksiyonu | 64 (her çiftte tek fonksiyon) |
+| Statik doğrulamadan (H6-04) geçen | 64/64 `VALID`, 0 onarım |
+| Gerçekten yürütülen (PASS/FAIL) | 63/64 (LLM SC-CFG-003: `NoReverseMatch` → ERROR) |
+
+| Yöntem (Katman C) | Senaryo | Gerçek yürütme | TP / FP / FN / TN | F1 |
+|---|---|---|---|---|
+| Kural tabanlı (tümü) | 48 | 48/48 (%100) | 5 / 0 / 1 / 42 | 0.909 |
+| — geliştirme aileleri | 33 | 33/33 | 3 / 0 / 1 / 29 | 0.857 |
+| — mühürlü test aileleri (OBJ/STA/HTB) | 15 | 15/15 | 2 / 0 / 0 / 13 | 1.000 |
+| Groq LLM (temsilî alt küme) | 8 | 7/8 (%87.5) | 3 / 0 / 0 / 4 (+1 dışlandı) | 1.000 |
+| Hibrit (aynı alt küme) | 8 | 8/8 (%100) | 3 / 0 / 0 / 5 | 1.000 |
+
+**H6-05 kategorileriyle karşılaştırma.** Sözdizimi ve ilk geçiş teknik geçerliliği önceki kümelerle aynı (%100).
+Yeni gözlemler: (1) **statik geçerlilik ≠ yürütme** — LLM testi statik olarak `VALID` (referans uyumu kesin)
+iken koleksiyon ucunda `reverse(..., kwargs={"pk": None})` ile çalışma anında hata verdi; hibrit bu adayı
+kural tabanlıyla değiştirdi. (2) Tek FN yine **içerik düzeyi** kusurdur (SC-CFG-001, taslak ifşası; durum kodu
+200 doğru, gövde yanlış) — §6 P1 önerisi geçerliliğini korur. (3) Kural tabanlı üreticinin rol doğrulaması bir
+**ground truth yazım hatasını** (SC-HTB-001 rol/fixture çelişkisi) yürütmeden önce yakaladı.
+
+**Sınırlılıklar.** 6 kusurun tamamı hedefteki iki gerçek kök nedene (nesne düzeyi yetki yok; filtrelemesiz
+liste) dayanır; bağımsız kusur türü sayısı düşüktür. LLM/hibrit yalnız 8 senaryoluk önceden seçilmiş alt kümede
+koşturuldu (kota). Sonuçlar kontrollü `sample_app` içindir; gerçek projelere genellenemez.

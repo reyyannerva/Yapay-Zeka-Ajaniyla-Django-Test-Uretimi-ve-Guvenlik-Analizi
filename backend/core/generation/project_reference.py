@@ -71,6 +71,35 @@ def _pick_user(role: str, users: list[dict], resource: dict | None, owner_field:
     return pick[0]["fields"]["username"] if pick else None
 
 
+#: Ön koşul gerektirmeyen beklenen durumlar: kimlik doğrulama/yöntem reddi kaynağa veya gövdeye bakmadan oluşur.
+_PRECONDITION_FREE = {401, 405}
+
+
+def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource, role) -> tuple[str, str] | None:
+    """Referans sözleşmesinin karşılayamadığı ön koşulu döndürür (yoksa ``None``). Hafta 6 nihai denetimi, §11–12.
+
+    Referans kaydı istek gövdesi taşımaz ve gövde/kaynak **uydurulmaz**. Bu nedenle:
+
+    * Zorunlu yazılabilir alanı olan uçta başarılı (2xx) POST/PUT beklentisi boş gövdeyle karşılanamaz (DRF 400
+      döner); test üretilmez, gerekçe raporlanır.
+    * Somut yoldaki kaynak fixture'da yoksa yalnızca 404/401/405 beklentisi doğrulanabilir; 2xx/403 için önce
+      kaynağın fixture'da bulunması gerekir.
+    Ön koşul gerektirmeyen (ör. anonim 401, 405) beklentiler engellenmez."""
+    if not isinstance(status, int) or status in _PRECONDITION_FREE or (role == "anonymous" and status >= 400):
+        return None
+    if lookup is not None and resource is None and status != 404:
+        return ("Somut yoldaki kaynak fixture verisinde yok; beklenen sonuç bu ön koşul olmadan doğrulanamaz",
+                f"kaynak={lookup!r}; beklenen={status}; gerekli=fixture kaydı (uydurulmadı)")
+    op = ep.operations.get(method)
+    fields = (raw.get("request") or {}).get("writable_fields") or {}
+    required = sorted(k for k, v in fields.items() if isinstance(v, dict) and v.get("required"))
+    if method in ("POST", "PUT") and 200 <= status < 300 and op is not None \
+            and op.action in ("create", "update") and required:
+        return ("Başarılı POST/PUT beklentisi istek gövdesi gerektirir; referans sözleşmesinde gövde yok ve "
+                "uydurulmadı (boş gövde DRF'de 400 üretir)", f"zorunlu alanlar={required}; beklenen={status}")
+    return None
+
+
 def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict], resources: list[dict]):
     """Referans kurallarını rule_based ``ReferenceCase`` + llm ``Case`` listelerine dönüştürür.
 
@@ -124,6 +153,11 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
             model = (ep.model or "").lower()
             resource = next((r for r in resources if str(r.get("model", "")).lower() == model
                              and r.get("pk") == lookup), None) if lookup is not None else None
+            needs_data = _unsatisfiable_precondition(method, status, ep, raw_by_path.get(ep.path, {}),
+                                                     lookup, resource, role)
+            if needs_data:
+                skip(sid, Code.MISSING_SCENARIO_DATA, needs_data[0], needs_data[1], ep.endpoint_id)
+                continue
             username = None
             if role != "anonymous":
                 username = _pick_user(role, users, resource, ep.owner_field)

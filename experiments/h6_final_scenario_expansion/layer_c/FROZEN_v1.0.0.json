@@ -1,0 +1,32 @@
+{
+ "frozen": "Katman C ground truth, senaryolar, aile ayrımı ve kehanet kanıtı — ÜRETİMDEN ÖNCE donduruldu",
+ "frozen_at_utc": "2026-12-02T20:23:28+00:00",
+ "hash_method": "SHA-256, CRLF→LF normalleştirilmiş içerik (agent.evaluation.manifest.sha256)",
+ "rules": [
+  "Ground truth üretim sonuçları görülmeden yazıldı ve kehanetle doğrulandı.",
+  "Sonuçlar görüldükten sonra ground truth, senaryo kümesi ve ayrım değiştirilmez.",
+  "Mühürlü H3-03 test kümesi (test_set.json) açılmadı/kullanılmadı.",
+  "Test aileleri (split.json) kural tabanlı üreticiyi ayarlamak için kullanılmaz."
+ ],
+ "sha256": {
+  "scenarios.json": "e37dedcf4f831fcc3907b3c4b1bcb027ce4a314d5ebbf53aebd96aeccb11dec6",
+  "ground_truth.json": "e6e148fc5f549d51e66d018513fe7e1e2a725955475f07442e223dabf7976eb6",
+  "split.json": "50d2973531774f510e0440682c2aee497af81946973e18d227663aa6532f9175",
+  "oracle_verification.json": "1577e3449856331c20183b9977873f1590c465652c1222942bb5a24f6f53d2c5",
+  "experiments/h3_04_rule_based_baseline/endpoint_summary.json": "47fa2ed25bd95a89fe93a72f3705c74c05780c2e614c50b7bf380b77d8c4344f",
+  "benchmarks/drf_fixtures/scenarios/scenarios.schema.json": "8ddca198ee2356648f6859111e87e1d73353188248a8c2122af47540b0f247a1",
+  "benchmarks/reference_cases/ground_truth.schema.json": "3642e429bfbee234d7a43caf27f1a8a0d9afb623dc5dd02fad1232a0e4e997ef",
+  "benchmarks/drf_fixtures/sample_app/catalog/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "benchmarks/drf_fixtures/sample_app/catalog/apps.py": "a891a8d75a51044cb80e68603cc8fb4a01296ebc20fa2ab4df1a32623babcd10",
+  "benchmarks/drf_fixtures/sample_app/catalog/fixtures/articles.json": "7d3017e8c4324818b615bc076ab0bd76400f0c3b1472ec95a4fc7d674915989d",
+  "benchmarks/drf_fixtures/sample_app/catalog/fixtures/users.json": "4a976c917b4e5d7ad511bc93a239b6ea6dc0bc4122d58b603bed5ab67a1e4e62",
+  "benchmarks/drf_fixtures/sample_app/catalog/insecure.py": "803e6657fe47f8f0179e0083415395abbc3443168949b02c66524108ae37b0dc",
+  "benchmarks/drf_fixtures/sample_app/catalog/migrations/0001_initial.py": "e4ead3403b3974a13e003bd1cd30a10bf281b946c9dc37fe7cc7c1a863fb6fe7",
+  "benchmarks/drf_fixtures/sample_app/catalog/migrations/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "benchmarks/drf_fixtures/sample_app/catalog/models.py": "ce44fb89c63344369f4bbfe18120c02202c69e4800e899995a5e7314a9181660",
+  "benchmarks/drf_fixtures/sample_app/catalog/permissions.py": "e7685b8858adcacaa1038ada11fb1bd117d9dadb2fb733ab2a00c4d1af2677af",
+  "benchmarks/drf_fixtures/sample_app/catalog/serializers.py": "e8741d834b35bc8d8979761a39f33dc20458e3025b86c7ba6c07962bde73a5d5",
+  "benchmarks/drf_fixtures/sample_app/catalog/urls.py": "d620edd96d0efe605c2b52c41b3f0aa9de469d093387ee8cdaacc6c0fc3ce57f",
+  "benchmarks/drf_fixtures/sample_app/catalog/views.py": "edea20ff59537fe2ca38aeb3b7bd8d3cfbba7c6195a2bd60db547bfcf7aab42d"
+ }
+}

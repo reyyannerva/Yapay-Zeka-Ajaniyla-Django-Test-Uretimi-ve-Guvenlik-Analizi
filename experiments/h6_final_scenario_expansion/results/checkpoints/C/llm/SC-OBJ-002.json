@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "llm",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-OBJ-002",
+ "http_method": "GET",
+ "user_role": "user",
+ "secure_status": 404,
+ "is_known_flaw": true,
+ "deviation_kind": "status",
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-OBJ-002.txt",
+ "artifact_sha256": "637fbf51481dcb17a16556df615757361dee9e12c087231be227733737376928",
+ "test_function": "test_sc_obj_002",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": "AssertionError",
+ "observed_status": 200,
+ "evidence": "assert 200 == 404",
+ "outcome": "FAIL",
+ "pytest_summary": "FAIL",
+ "confusion_cell": "TP",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 1,
+ "tests": [
+  {
+   "nodeid": "test_sc_obj_002.py::test_sc_obj_002",
+   "status": "FAIL",
+   "exc_type": null
+  }
+ ],
+ "status": "FAIL",
+ "artifacts_hash": "f0c2d424b61f74998a956147c75aba1dec0463c83002289daf4d388ce52e1823",
+ "corrected": false,
+ "not_run_reason": null
+}

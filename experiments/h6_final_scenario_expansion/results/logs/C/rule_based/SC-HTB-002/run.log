@@ -1,0 +1,8 @@
+.                                                                        [100%]
+==================================== PASSES ====================================
+_________________________ test_sc_htb_002_get_user_404 _________________________
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Not Found: /api/insecure/articles/999/
+=========================== short test summary info ============================
+PASSED test_sc_htb_002.py::test_sc_htb_002_get_user_404
+1 passed in 0.10s

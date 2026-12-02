@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "rule_based",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-MAS-006",
+ "http_method": "PATCH",
+ "user_role": "user",
+ "secure_status": 403,
+ "is_known_flaw": true,
+ "deviation_kind": "status",
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_mas_006_patch_user_403",
+ "artifact_sha256": "271a1674832ce68d49b6693fe559f8a9e8501e6d63ac9b8f5438a44978a70879",
+ "test_function": "test_sc_mas_006_patch_user_403",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": "AssertionError",
+ "observed_status": 200,
+ "evidence": "[H304] scenario=SC-MAS-006 check=status expected=403 observed=200 | Sahip olmayan kullanıcı sahiplik alanı göndererek başkasının kaydını değiştiremez (403). | yanıt: {\"id\":3,\"owner\":\"bob\",\"title\":\"Ele geçirildi\",\"body\":\"Bob'un yayınlanmış yazısı.\",\"is_published\":true,\"created_at\":\"2026-01-01T09:10:00Z\"}",
+ "outcome": "FAIL",
+ "pytest_summary": "FAIL",
+ "confusion_cell": "TP",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 1,
+ "tests": [
+  {
+   "nodeid": "test_sc_mas_006.py::test_sc_mas_006_patch_user_403",
+   "status": "FAIL",
+   "exc_type": null
+  }
+ ],
+ "status": "FAIL",
+ "artifacts_hash": "88c87024f5de2025de4c7c3312cd3dc5635794e863bc0c65bbe5c3a438b2299d",
+ "corrected": false,
+ "not_run_reason": null
+}

@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "hybrid",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-HTB-001",
+ "http_method": "GET",
+ "user_role": "owner",
+ "secure_status": 405,
+ "is_known_flaw": false,
+ "deviation_kind": null,
+ "artifact_origin": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_htb_001_get_owner_405",
+ "artifact_sha256": "9d208e4ea2ba79ef76fd26b0c21678216a8597dac96c4b9d84efa6f6a15f9bb3",
+ "test_function": "test_sc_htb_001_get_owner_405",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": null,
+ "observed_status": null,
+ "evidence": "",
+ "outcome": "PASS",
+ "pytest_summary": "PASS",
+ "confusion_cell": "TN",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 0,
+ "tests": [
+  {
+   "nodeid": "test_sc_htb_001.py::test_sc_htb_001_get_owner_405",
+   "status": "PASS",
+   "exc_type": null
+  }
+ ],
+ "status": "PASS",
+ "artifacts_hash": "3fb4d10b33576caa3b944edff8a9c9be4ad5074a1bb688dfc50b293b22ef0394",
+ "corrected": false,
+ "not_run_reason": null
+}

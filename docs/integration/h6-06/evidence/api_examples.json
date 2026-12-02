@@ -16,19 +16,19 @@
     }
   },
   "create_run_201": {
-    "id": 67,
+    "id": 90,
     "status": "QUEUED",
     "method": "RULE_BASED",
-    "celery_task_id": "eee7d442-f901-43d3-b75d-f084739f4af8"
+    "celery_task_id": "3774da14-e469-4524-b4d5-753fd02ea668"
   },
   "run_generated_200": {
-    "id": 67,
+    "id": 90,
     "status": "GENERATED",
     "method": "RULE_BASED",
     "error_code": "",
     "generated_test_count": 12,
-    "started_at": "2026-12-02T22:11:06.275854+03:00",
-    "finished_at": "2026-12-02T22:11:06.392659+03:00"
+    "started_at": "2026-12-02T23:35:09.535968+03:00",
+    "finished_at": "2026-12-02T23:35:09.678636+03:00"
   },
   "generated_tests_sample": [
     {
@@ -67,13 +67,13 @@
   ],
   "cross_user_400": {
     "project": [
-      "Geçersiz pk \"73\" - obje bulunamadı."
+      "Geçersiz pk \"91\" - obje bulunamadı."
     ],
     "code": "validation_error",
     "detail": "Gönderilen veriler doğrulanamadı.",
     "errors": {
       "project": [
-        "Geçersiz pk \"73\" - obje bulunamadı."
+        "Geçersiz pk \"91\" - obje bulunamadı."
       ]
     }
   },
@@ -84,34 +84,44 @@
       "status": "SUCCESS",
       "prompt_tokens": 692,
       "completion_tokens": 249,
-      "generated_test_id": 790
+      "generated_test_id": 1056
     },
     {
       "provider": "GROQ",
       "model": "groq/openai/gpt-oss-120b",
       "status": "SUCCESS",
       "prompt_tokens": 692,
-      "completion_tokens": 309,
-      "generated_test_id": 791
+      "completion_tokens": 225,
+      "generated_test_id": 1057
     },
     {
       "provider": "GROQ",
       "model": "groq/openai/gpt-oss-120b",
       "status": "SUCCESS",
       "prompt_tokens": 693,
-      "completion_tokens": 289,
-      "generated_test_id": 792
+      "completion_tokens": 355,
+      "generated_test_id": 1058
     }
   ],
   "run_failed_llm_connection": {
-    "id": 71,
+    "id": 94,
     "status": "FAILED",
     "error_code": "LLM_CONNECTION",
     "error_message": "LLM sağlayıcısına bağlanılamadı."
   },
-  "run_failed_reference_missing": {
-    "status": "FAILED",
-    "error_code": "REFERENCE_MISSING",
-    "error_message": "Projenin bağımsız referans gereksinimi (erişim kuralı) yok; beklenen sonuç uydurulmadan test üretilemez."
+  "run_refused_reference_missing": {
+    "status_code": 400,
+    "body": {
+      "project": [
+        "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test üretilemez. Önce referans gereksinimlerini yükleyin."
+      ],
+      "code": "validation_error",
+      "detail": "Gönderilen veriler doğrulanamadı.",
+      "errors": {
+        "project": [
+          "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test üretilemez. Önce referans gereksinimlerini yükleyin."
+        ]
+      }
+    }
   }
 }

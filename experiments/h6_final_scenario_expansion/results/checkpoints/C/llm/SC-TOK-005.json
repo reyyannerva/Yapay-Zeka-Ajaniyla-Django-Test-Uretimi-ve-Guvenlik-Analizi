@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "llm",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-TOK-005",
+ "http_method": "PATCH",
+ "user_role": "anonymous",
+ "secure_status": 401,
+ "is_known_flaw": false,
+ "deviation_kind": null,
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-TOK-005.txt",
+ "artifact_sha256": "06bb5fcfbf634c4607e18ffa66785d7c49c8b503067f625577f1693ee9e4d0dc",
+ "test_function": "test_sc_tok_005",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": null,
+ "observed_status": null,
+ "evidence": "",
+ "outcome": "PASS",
+ "pytest_summary": "PASS",
+ "confusion_cell": "TN",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 0,
+ "tests": [
+  {
+   "nodeid": "test_sc_tok_005.py::test_sc_tok_005",
+   "status": "PASS",
+   "exc_type": null
+  }
+ ],
+ "status": "PASS",
+ "artifacts_hash": "daec879c4e4a30c5890a14047c61e5e06418dcfd01b63df54d6da54c57ec8bf2",
+ "corrected": false,
+ "not_run_reason": null
+}

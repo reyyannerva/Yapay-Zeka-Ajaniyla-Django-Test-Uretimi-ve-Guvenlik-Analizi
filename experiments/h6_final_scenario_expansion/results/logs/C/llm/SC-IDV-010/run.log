@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_sc_idv_010 ________________________________
+
+seeded_db = None
+api_client = <rest_framework.test.APIClient object at 0x7fed7173c050>
+
+    def test_sc_idv_010(seeded_db, api_client):
+        user = User.objects.get(username="alice")
+        api_client.force_authenticate(user=user)
+        url = reverse("insecure-article-detail", kwargs={"pk": 3})
+        payload = {"title": ""}
+        response = api_client.patch(url, payload, format="json")
+>       assert response.status_code == 403
+E       assert 400 == 403
+E        +  where 400 = <Response status_code=400, "application/json">.status_code
+
+test_sc_idv_010.py:13: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/insecure/articles/3/
+=========================== short test summary info ============================
+FAILED test_sc_idv_010.py::test_sc_idv_010 - assert 400 == 403
+1 failed in 0.12s

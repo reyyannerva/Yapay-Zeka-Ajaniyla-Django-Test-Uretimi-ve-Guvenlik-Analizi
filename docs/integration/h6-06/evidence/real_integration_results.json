@@ -1,6 +1,6 @@
 {
   "issue": 50,
-  "generated_at": "2026-12-02T19:11:38+00:00",
+  "generated_at": "2026-12-02T20:35:42+00:00",
   "real_llm": "groq (HYBRID, limit=3)",
   "passed": 16,
   "total": 16,
@@ -158,11 +158,11 @@
     },
     {
       "id": "E-12",
-      "title": "Referans yok / fixture yok / referans eşleşmiyor → dürüst FAILED (uydurma test yok)",
+      "title": "Referans yok (API 400, kayıt yok) / fixture yok / referans eşleşmiyor → dürüst FAILED",
       "status": "PASS",
       "detail": {
         "error_codes": [
-          "REFERENCE_MISSING",
+          "REFERENCE_MISSING(400)",
           "FIXTURE_DATA_MISSING",
           "REFERENCE_INVALID"
         ]

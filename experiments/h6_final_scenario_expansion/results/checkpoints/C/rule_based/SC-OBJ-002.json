@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "rule_based",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-OBJ-002",
+ "http_method": "GET",
+ "user_role": "user",
+ "secure_status": 404,
+ "is_known_flaw": true,
+ "deviation_kind": "status",
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_obj_002_get_user_404",
+ "artifact_sha256": "cd69c63f80d3eb2c51fc690c70ae6af25b53a63d8c4acbeb9e426ca8492dcccc",
+ "test_function": "test_sc_obj_002_get_user_404",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": "AssertionError",
+ "observed_status": 200,
+ "evidence": "[H304] scenario=SC-OBJ-002 check=status expected=404 observed=200 | Sahip olmayan kullanıcı başkasının taslağını görememeli (404). | yanıt: {\"id\":4,\"owner\":\"bob\",\"title\":\"Bob Draft\",\"body\":\"Bob'un taslak yazısı.\",\"is_published\":false,\"created_at\":\"2026-01-01T09:15:00Z\"}",
+ "outcome": "FAIL",
+ "pytest_summary": "FAIL",
+ "confusion_cell": "TP",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 1,
+ "tests": [
+  {
+   "nodeid": "test_sc_obj_002.py::test_sc_obj_002_get_user_404",
+   "status": "FAIL",
+   "exc_type": null
+  }
+ ],
+ "status": "FAIL",
+ "artifacts_hash": "360da49705abe36fba6f552cfad43592127e76cf7454df5f413c9ca1151b6220",
+ "corrected": false,
+ "not_run_reason": null
+}

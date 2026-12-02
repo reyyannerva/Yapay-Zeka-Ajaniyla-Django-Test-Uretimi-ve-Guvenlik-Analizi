@@ -170,6 +170,8 @@ def test_documented_operations_match_url_resolver_exactly(schema):
 
 def test_undocumented_methods_really_are_not_allowed(api, project_id):
     # Şemada olmayan işlemler gerçekten 405 döner (belge eksik değil, API'de yok).
+    # Hafta 6 nihai denetimi: referanssız (sample_app dışı) projede analiz 400 `reference_missing` olur.
+    assert api.post("/api/reference-requirements/", requirement_payload(project_id), format="json").status_code == 201
     run = api.post("/api/analysis-runs/", {"project": project_id, "method": "RULE_BASED"}, format="json").json()
     assert api.delete(f"/api/analysis-runs/{run['id']}/").status_code == 405
     assert api.patch(f"/api/analysis-runs/{run['id']}/", {}, format="json").status_code == 405
@@ -434,6 +436,8 @@ def _error_cases(api, anon, project_id):
                                                   "llm_provider": "GROQ", "llm_model": "m"}, format="json")),
         ("/api/analysis-runs/", "post", 400, "Başkasının veya olmayan proje",
          lambda: api.post("/api/analysis-runs/", {"project": 99999, "method": "RULE_BASED"}, format="json")),
+        ("/api/analysis-runs/", "post", 400, "Referans gereksinimi yok",
+         lambda: api.post("/api/analysis-runs/", {"project": project_id, "method": "RULE_BASED"}, format="json")),
         ("/api/analysis-runs/{id}/", "get", 404, "Bulunamadı", lambda: api.get("/api/analysis-runs/999999/")),
         ("/api/reference-requirements/", "post", 400, "Desteklenmeyen HTTP metodu",
          lambda: api.post("/api/reference-requirements/", requirement_payload(
@@ -451,8 +455,9 @@ def _error_cases(api, anon, project_id):
                 "name": "İkinci", "archive": SimpleUploadedFile("i.zip", valid_django_zip())},
                 format="multipart").json()["name"]}, format="json")),
         ("/api/projects/{id}/", "delete", 409, "Aktif analiz", lambda: (
+            api.post("/api/reference-requirements/", requirement_payload(project_id), format="json"),
             api.post("/api/analysis-runs/", {"project": project_id, "method": "RULE_BASED"}, format="json"),
-            api.delete(f"/api/projects/{project_id}/"))[1]),
+            api.delete(f"/api/projects/{project_id}/"))[2]),
         # H6-02 / #46: H4-04'teki "koşullu benzersizlik kısıtı özel mesajı gölgeliyor" kusuru giderildi;
         # aktif analiz çakışması artık 409 `active_run_exists` döner (önceden 400 + anlamsız mesaj).
         ("/api/analysis-runs/", "post", 409, "Projede aktif analiz var",
@@ -480,7 +485,7 @@ def test_error_examples_equal_real_responses(schema, api, alice, project_id):
         assert resp.status_code == status, (path, method, name, resp.status_code, resp.content[:300])
         assert resp.json() == examples[name], (path, method, name, resp.json())
         checked += 1
-    assert checked == 31
+    assert checked == 32
 
 
 def test_invalid_access_token_example_matches_real_response(schema):

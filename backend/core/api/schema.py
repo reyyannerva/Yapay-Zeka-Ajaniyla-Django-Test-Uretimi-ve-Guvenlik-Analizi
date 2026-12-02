@@ -542,7 +542,8 @@ def analysis_schemas():
                 "`openai/gpt-oss-120b`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. "
                 "Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif "
                 "referans kuralları çelişkili olmamalıdır.\n\n"
-                "**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`) · 401 kimlik · 409 "
+                "**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`; etkin ACCESS_RULE referansı olmayan ve "
+                "kontrollü `sample_app` olmayan projede `project` alanında `reference_missing` — kayıt/görev oluşmaz) · 401 kimlik · 409 "
                 "`active_run_exists` projede aktif analiz (eş zamanlı isteklerde de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · "
                 "503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya "
                 "`llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\n"
@@ -566,6 +567,9 @@ def analysis_schemas():
                         "'gizli-model' modeli GROQ için izinli değil. İzinli modeller: openai/gpt-oss-120b."]},
                        status=400),
                     ex("Bilinmeyen yöntem", {"method": ["\"MAGIC\" geçerli bir seçim değil."]}, status=400),
+                    ex("Referans gereksinimi yok", {"project": [
+                        "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test "
+                        "üretilemez. Önce referans gereksinimlerini yükleyin."]}, status=400),
                     ex("Kabul edilmeyen alan", {"api_key": ["Bu alan kabul edilmez."]}, status=400),
                     ex("Bozuk JSON", {"detail": ERROR_CATALOG["parse_error"][1]}, status=400, code="parse_error")),
                 401: UNAUTHORIZED,

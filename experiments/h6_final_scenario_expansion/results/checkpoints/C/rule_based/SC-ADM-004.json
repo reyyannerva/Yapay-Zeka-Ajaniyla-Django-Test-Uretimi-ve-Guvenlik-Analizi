@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "rule_based",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-ADM-004",
+ "http_method": "PUT",
+ "user_role": "admin",
+ "secure_status": 200,
+ "is_known_flaw": false,
+ "deviation_kind": null,
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_adm_004_put_admin_200",
+ "artifact_sha256": "ff2b7ca6109d85149ad98176befb0611cf398f060e9e973cb649e02c73444c67",
+ "test_function": "test_sc_adm_004_put_admin_200",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": null,
+ "observed_status": null,
+ "evidence": "",
+ "outcome": "PASS",
+ "pytest_summary": "PASS",
+ "confusion_cell": "TN",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 0,
+ "tests": [
+  {
+   "nodeid": "test_sc_adm_004.py::test_sc_adm_004_put_admin_200",
+   "status": "PASS",
+   "exc_type": null
+  }
+ ],
+ "status": "PASS",
+ "artifacts_hash": "4baa29c43887299b292321e6d3c8b192da6f2526986337b4c4a52538bf6ca733",
+ "corrected": false,
+ "not_run_reason": null
+}

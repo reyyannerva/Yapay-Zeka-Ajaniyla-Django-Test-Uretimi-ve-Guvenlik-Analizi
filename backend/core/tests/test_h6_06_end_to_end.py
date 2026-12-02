@@ -49,6 +49,24 @@ def use_client(monkeypatch):
     return install
 
 
+def _refused_without_reference(api, project):
+    """Hafta 6 nihai denetimi: referanssız, sample_app olmayan projede API 400 `reference_missing` döner;
+    analiz kaydı ve Celery işi oluşmaz."""
+    before = AnalysisRun.objects.count()
+    resp = api.post(LIST, {"project": project.pk, "method": "RULE_BASED"}, format="json")
+    assert resp.status_code == 400, resp.json()
+    body = resp.json()
+    assert body["code"] == "validation_error" and "ACCESS_RULE" in body["errors"]["project"][0]
+    assert AnalysisRun.objects.count() == before
+    return body
+
+
+def _task_defence(project):
+    """API atlanırsa (ör. ORM ile kurulan kayıt) görevdeki kontrol aynı kodla durdurur (savunma katmanı)."""
+    _out, run = _execute(make_run(project, requirements_snapshot=[]).pk)
+    return run
+
+
 def _start(api, project_id, method="RULE_BASED", **extra):
     resp = api.post(LIST, {"project": project_id, "method": method, **extra}, format="json")
     assert resp.status_code == 201, resp.json()
@@ -132,7 +150,9 @@ def test_generated_tests_link_to_second_project_endpoints(no_enqueue):
 
 def test_case1_project_without_reference_fails_reference_missing(no_enqueue):
     owner = make_user("h606_noref")
-    _out, run = _execute(_start(client_for(owner), kutuphane_project(owner).pk))
+    project = kutuphane_project(owner)
+    _refused_without_reference(client_for(owner), project)
+    run = _task_defence(project)
     assert run.status == "FAILED" and run.error_code == "REFERENCE_MISSING"
     assert not GeneratedTest.objects.filter(analysis_run=run).exists()
     assert not LlmCall.objects.filter(analysis_run=run).exists()
@@ -239,7 +259,9 @@ def test_modified_sample_app_is_not_treated_as_benchmark(no_enqueue):
             if info.filename == "catalog/views.py":
                 content += b"\n# degistirildi\n"
             dst.writestr(info, content)
-    _out, run = _execute(_start(client_for(owner), archive_project(owner, buf.getvalue()).pk))
+    project = archive_project(owner, buf.getvalue())
+    _refused_without_reference(client_for(owner), project)
+    run = _task_defence(project)
     assert run.status == "FAILED" and run.error_code == "REFERENCE_MISSING"
 
 
@@ -520,6 +542,39 @@ def test_h5_06_demo_archive_and_reference_generate_through_real_ast(no_enqueue):
 def test_h5_06_demo_archive_without_reference_is_reference_missing(no_enqueue):
     owner = make_user("h606_demo_noref")
     project = archive_project(owner, (DEMO / "ornek-proje.zip").read_bytes())
-    _out, run = _execute(_start(client_for(owner), project.pk))
+    _refused_without_reference(client_for(owner), project)
+    run = _task_defence(project)
     assert run.status == "FAILED" and run.error_code == "REFERENCE_MISSING"
     assert not GeneratedTest.objects.filter(analysis_run=run).exists()
+
+
+def test_early_reference_check_allows_unmodified_sample_app_without_reference(no_enqueue):
+    """Erken kontrol kontrollü sample_app'i (ZIP üst klasörü ne olursa olsun) engellemez."""
+    owner = make_user("h606_early_sample")
+    api = client_for(owner)
+    for prefix in ("", "baska_ad/"):
+        project = archive_project(owner, zip_dir(SAMPLE_APP, prefix), name=f"s{len(prefix)}.zip")
+        _start(api, project.pk)
+
+
+def test_early_reference_check_accepts_project_with_access_rule(no_enqueue):
+    owner, api, project = _kutuphane_with_reference("h606_early_ref")
+    assert AnalysisRun.objects.get(pk=_start(api, project.pk)).status == "QUEUED"
+
+
+def test_early_reference_check_ignores_inactive_and_non_access_rules(no_enqueue):
+    owner = make_user("h606_early_inactive")
+    api = client_for(owner)
+    project = kutuphane_project(owner)
+    upload_references(api, project.pk, reference_items()[:5])
+    ReferenceRequirement.objects.filter(project=project, category="ACCESS_RULE").update(is_active=False)
+    assert ReferenceRequirement.objects.filter(project=project, is_active=True).exists()  # yalnız ROLE kayıtları
+    _refused_without_reference(api, project)
+
+
+def test_early_reference_check_leaves_unreadable_source_to_task(no_enqueue):
+    """Kaynak okunamıyorsa erken kontrol uydurma hata vermez; kesin AST hata kodu görevden gelir."""
+    owner = make_user("h606_early_missing")
+    project = make_project(owner, source_directory="yok_boyle_dizin")
+    run = AnalysisRun.objects.get(pk=_start(client_for(owner), project.pk))
+    assert run.status == "QUEUED"

@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "rule_based",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-MAS-004",
+ "http_method": "PUT",
+ "user_role": "owner",
+ "secure_status": 200,
+ "is_known_flaw": false,
+ "deviation_kind": null,
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_mas_004_put_owner_200",
+ "artifact_sha256": "a03ae4a73bbbb887be7ab1892689ffce0d6c09d286a354a11e7bc9bba368b1db",
+ "test_function": "test_sc_mas_004_put_owner_200",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": null,
+ "observed_status": null,
+ "evidence": "",
+ "outcome": "PASS",
+ "pytest_summary": "PASS",
+ "confusion_cell": "TN",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 0,
+ "tests": [
+  {
+   "nodeid": "test_sc_mas_004.py::test_sc_mas_004_put_owner_200",
+   "status": "PASS",
+   "exc_type": null
+  }
+ ],
+ "status": "PASS",
+ "artifacts_hash": "3b11c033a3d309d070dc14613d67e209cd2a964c61f147fe4f6e0c5911ecf5d3",
+ "corrected": false,
+ "not_run_reason": null
+}

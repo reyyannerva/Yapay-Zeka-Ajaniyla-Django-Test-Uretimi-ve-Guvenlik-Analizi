@@ -1,0 +1,29 @@
+{
+ "exitstatus": 1,
+ "records": [
+  {
+   "nodeid": "test_sc_cfg_004.py::test_sc_cfg_004_delete_user_404",
+   "when": "setup",
+   "outcome": "passed",
+   "xfail": false,
+   "exc_type": null,
+   "message": ""
+  },
+  {
+   "nodeid": "test_sc_cfg_004.py::test_sc_cfg_004_delete_user_404",
+   "when": "call",
+   "outcome": "failed",
+   "xfail": false,
+   "exc_type": "AssertionError",
+   "message": "[H304] scenario=SC-CFG-004 check=status expected=404 observed=204 | Sahip olmayan kullanıcı başkasının taslağını silememeli (güvenli uçta görünmez: 404). | yanıt: \nassert 204 == 404\n +  where 204 = <Response status_code=204>.status_code"
+  },
+  {
+   "nodeid": "test_sc_cfg_004.py::test_sc_cfg_004_delete_user_404",
+   "when": "teardown",
+   "outcome": "passed",
+   "xfail": false,
+   "exc_type": null,
+   "message": ""
+  }
+ ]
+}

@@ -52,6 +52,32 @@ def rooted_digest(tree, root: str) -> str:
     return h.hexdigest()
 
 
+def candidate_roots(tree) -> set[str]:
+    """AST kök tespitinin (``engine._detect_root``) seçebileceği kökler: depo kökü, ``manage.py`` klasörleri ve
+    tek üst klasör. Erken kontrolde aşırı kapsayıcıdır; yanlış eşleşme yalnızca erken reddi atlar, görev düzeyindeki
+    kesin kontrol yine çalışır."""
+    roots = {""}
+    roots |= {p.rsplit("/", 1)[0] for p in tree.python if p.split("/")[-1] == "manage.py" and "/" in p}
+    roots |= {p.split("/")[0] for p in tree.python if "/" in p}
+    return roots
+
+
+def may_use_benchmark_reference(project) -> bool:
+    """Referanssız üretim yalnızca kontrollü ``sample_app`` kaynağında mümkündür (H6-06 kuralı).
+
+    API, analiz kaydı ve Celery işi oluşturmadan önce bu kontrolü yapar. Kaynak okunamıyorsa ``True`` döner:
+    karar (AST hatası kodu ile) görevdeki kesin kontrole bırakılır, istemciye uydurma bir hata verilmez."""
+    from ..ast_analysis import SourceError
+    from ..ast_analysis.source import read_project
+
+    try:
+        tree = read_project(project)
+    except SourceError:
+        return True
+    target = benchmark_source_digest()
+    return any(rooted_digest(tree, root) == target for root in candidate_roots(tree))
+
+
 def build_ast_bundle(summary: dict, fixtures: dict[str, bytes], *, expected_project_id: int | None,
                      summary_project_id: int | None,
                      references: list[dict] | None = None) -> tuple[ControlledBundle, dict]:

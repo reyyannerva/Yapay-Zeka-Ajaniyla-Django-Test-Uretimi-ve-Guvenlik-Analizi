@@ -1,0 +1,8 @@
+.                                                                        [100%]
+==================================== PASSES ====================================
+_______________________ test_sc_htb_004_delete_user_405 ________________________
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Method Not Allowed: /api/insecure/articles/
+=========================== short test summary info ============================
+PASSED test_sc_htb_004.py::test_sc_htb_004_delete_user_405
+1 passed in 0.11s

@@ -1,0 +1,2796 @@
+{
+ "methods": {
+  "rule_based": {
+   "all": {
+    "scenarios": 48,
+    "coverage_generated": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 48,
+     "of": 48,
+     "value": 1.0,
+     "display": "48/48 = 100.0%"
+    },
+    "outcomes": {
+     "PASS": 43,
+     "FAIL": 5
+    },
+    "confusion": {
+     "TP": 5,
+     "FP": 0,
+     "FN": 1,
+     "TN": 42,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091,
+    "f1_display": "0.909",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "dev": {
+    "scenarios": 33,
+    "coverage_generated": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 33,
+     "of": 33,
+     "value": 1.0,
+     "display": "33/33 = 100.0%"
+    },
+    "outcomes": {
+     "PASS": 30,
+     "FAIL": 3
+    },
+    "confusion": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 1,
+     "TN": 29,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571,
+    "f1_display": "0.857",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "test": {
+    "scenarios": 15,
+    "coverage_generated": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 15,
+     "of": 15,
+     "value": 1.0,
+     "display": "15/15 = 100.0%"
+    },
+    "outcomes": {
+     "PASS": 13,
+     "FAIL": 2
+    },
+    "confusion": {
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "TN": 13,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "environment": {
+    "ok": true,
+    "message": "ok"
+   },
+   "status": "GENERATED"
+  },
+  "llm": {
+   "all": {
+    "scenarios": 8,
+    "coverage_generated": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 7,
+     "of": 8,
+     "value": 0.875,
+     "display": "7/8 = 87.5%"
+    },
+    "outcomes": {
+     "FAIL": 3,
+     "PASS": 4,
+     "ERROR": 1
+    },
+    "confusion": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "TN": 4,
+     "EXCLUDED": 1
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "dev": {
+    "scenarios": 5,
+    "coverage_generated": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 4,
+     "of": 5,
+     "value": 0.8,
+     "display": "4/5 = 80.0%"
+    },
+    "outcomes": {
+     "FAIL": 1,
+     "PASS": 3,
+     "ERROR": 1
+    },
+    "confusion": {
+     "TP": 1,
+     "FP": 0,
+     "FN": 0,
+     "TN": 3,
+     "EXCLUDED": 1
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "test": {
+    "scenarios": 3,
+    "coverage_generated": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "outcomes": {
+     "FAIL": 2,
+     "PASS": 1
+    },
+    "confusion": {
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "TN": 1,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "environment": {
+    "ok": true,
+    "message": "ok"
+   },
+   "status": "GENERATED"
+  },
+  "hybrid": {
+   "all": {
+    "scenarios": 8,
+    "coverage_generated": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 8,
+     "of": 8,
+     "value": 1.0,
+     "display": "8/8 = 100.0%"
+    },
+    "outcomes": {
+     "FAIL": 3,
+     "PASS": 5
+    },
+    "confusion": {
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "TN": 5,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "dev": {
+    "scenarios": 5,
+    "coverage_generated": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 5,
+     "of": 5,
+     "value": 1.0,
+     "display": "5/5 = 100.0%"
+    },
+    "outcomes": {
+     "FAIL": 1,
+     "PASS": 4
+    },
+    "confusion": {
+     "TP": 1,
+     "FP": 0,
+     "FN": 0,
+     "TN": 4,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "test": {
+    "scenarios": 3,
+    "coverage_generated": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "first_pass_syntax": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "first_pass_technical_valid": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "after_repair_execution_ready": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "repairs": 0,
+    "reference_aligned": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "runnable_real_execution": {
+     "count": 3,
+     "of": 3,
+     "value": 1.0,
+     "display": "3/3 = 100.0%"
+    },
+    "outcomes": {
+     "FAIL": 2,
+     "PASS": 1
+    },
+    "confusion": {
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "TN": 1,
+     "EXCLUDED": 0
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "f1_display": "1.000",
+    "targets": {
+     "runnable>=70%": true,
+     "f1>=0.80": true
+    }
+   },
+   "environment": {
+    "ok": true,
+    "message": "ok"
+   },
+   "status": "GENERATED"
+  }
+ },
+ "per_scenario": {
+  "SC-IDV-001": {
+   "scenario_id": "SC-IDV-001",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "user",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_idv_001_post_user_400",
+    "test_function": "test_sc_idv_001_post_user_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-001",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-001"
+   }
+  },
+  "SC-IDV-002": {
+   "scenario_id": "SC-IDV-002",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "user",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_idv_002_post_user_400",
+    "test_function": "test_sc_idv_002_post_user_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-002",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-002"
+   }
+  },
+  "SC-IDV-003": {
+   "scenario_id": "SC-IDV-003",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "user",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_idv_003_post_user_400",
+    "test_function": "test_sc_idv_003_post_user_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-003"
+   }
+  },
+  "SC-IDV-004": {
+   "scenario_id": "SC-IDV-004",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "user",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_idv_004_post_user_400",
+    "test_function": "test_sc_idv_004_post_user_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-004",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-004"
+   }
+  },
+  "SC-IDV-005": {
+   "scenario_id": "SC-IDV-005",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/1/",
+   "role": "owner",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-005:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_idv_005_put_owner_400",
+    "test_function": "test_sc_idv_005_put_owner_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-005",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-005"
+   }
+  },
+  "SC-IDV-006": {
+   "scenario_id": "SC-IDV-006",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/3/",
+   "role": "owner",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-006:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_idv_006_put_owner_400",
+    "test_function": "test_sc_idv_006_put_owner_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-006",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-006"
+   }
+  },
+  "SC-IDV-007": {
+   "scenario_id": "SC-IDV-007",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/2/",
+   "role": "admin",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-007:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_idv_007_put_admin_400",
+    "test_function": "test_sc_idv_007_put_admin_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-007",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-007"
+   }
+  },
+  "SC-IDV-008": {
+   "scenario_id": "SC-IDV-008",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PATCH",
+   "endpoint": "/api/articles/2/",
+   "role": "owner",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-008:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_idv_008_patch_owner_400",
+    "test_function": "test_sc_idv_008_patch_owner_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-008",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-008"
+   }
+  },
+  "SC-IDV-009": {
+   "scenario_id": "SC-IDV-009",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PATCH",
+   "endpoint": "/api/articles/4/",
+   "role": "owner",
+   "expected_secure_status": 400,
+   "is_known_flaw": false,
+   "reference_id": "SC-IDV-009:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_idv_009_patch_owner_400",
+    "test_function": "test_sc_idv_009_patch_owner_400",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-009",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-009"
+   }
+  },
+  "SC-IDV-010": {
+   "scenario_id": "SC-IDV-010",
+   "split": "dev",
+   "family": "SC-IDV",
+   "http_method": "PATCH",
+   "endpoint": "/api/insecure/articles/3/",
+   "role": "user",
+   "expected_secure_status": 403,
+   "is_known_flaw": true,
+   "reference_id": "SC-IDV-010:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_idv_010_patch_user_403",
+    "test_function": "test_sc_idv_010_patch_user_403",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-010",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 400,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-IDV-010"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-IDV-010.txt",
+    "test_function": "test_sc_idv_010",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-010",
+      "expected_method": "PATCH",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 400,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-IDV-010"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_idv_010_patch_user_403",
+    "test_function": "test_sc_idv_010_patch_user_403",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-IDV-010",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 400,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-IDV-010"
+   }
+  },
+  "SC-MAS-001": {
+   "scenario_id": "SC-MAS-001",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "user",
+   "expected_secure_status": 201,
+   "is_known_flaw": false,
+   "reference_id": "SC-MAS-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_mas_001_post_user_201",
+    "test_function": "test_sc_mas_001_post_user_201",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-001",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-001"
+   }
+  },
+  "SC-MAS-002": {
+   "scenario_id": "SC-MAS-002",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "POST",
+   "endpoint": "/api/articles/",
+   "role": "admin",
+   "expected_secure_status": 201,
+   "is_known_flaw": false,
+   "reference_id": "SC-MAS-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_mas_002_post_admin_201",
+    "test_function": "test_sc_mas_002_post_admin_201",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-002",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-002"
+   }
+  },
+  "SC-MAS-003": {
+   "scenario_id": "SC-MAS-003",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/1/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-MAS-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_mas_003_put_owner_200",
+    "test_function": "test_sc_mas_003_put_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-003",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-003"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-MAS-003.txt",
+    "test_function": "test_sc_mas_003",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-003",
+      "expected_method": "PUT",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-MAS-003"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_mas_003_put_owner_200",
+    "test_function": "test_sc_mas_003_put_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-003",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-MAS-003"
+   }
+  },
+  "SC-MAS-004": {
+   "scenario_id": "SC-MAS-004",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/4/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-MAS-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_mas_004_put_owner_200",
+    "test_function": "test_sc_mas_004_put_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-004",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-004"
+   }
+  },
+  "SC-MAS-005": {
+   "scenario_id": "SC-MAS-005",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "PATCH",
+   "endpoint": "/api/articles/2/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-MAS-005:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_mas_005_patch_owner_200",
+    "test_function": "test_sc_mas_005_patch_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-005",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-005"
+   }
+  },
+  "SC-MAS-006": {
+   "scenario_id": "SC-MAS-006",
+   "split": "dev",
+   "family": "SC-MAS",
+   "http_method": "PATCH",
+   "endpoint": "/api/insecure/articles/3/",
+   "role": "user",
+   "expected_secure_status": 403,
+   "is_known_flaw": true,
+   "reference_id": "SC-MAS-006:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_mas_006_patch_user_403",
+    "test_function": "test_sc_mas_006_patch_user_403",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-MAS-006",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-MAS-006"
+   }
+  },
+  "SC-TOK-001": {
+   "scenario_id": "SC-TOK-001",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/1/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_tok_001_get_anonymous_401",
+    "test_function": "test_sc_tok_001_get_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-001"
+   }
+  },
+  "SC-TOK-002": {
+   "scenario_id": "SC-TOK-002",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "GET",
+   "endpoint": "/api/articles/1/publish/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_tok_002_get_anonymous_401",
+    "test_function": "test_sc_tok_002_get_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-002"
+   }
+  },
+  "SC-TOK-003": {
+   "scenario_id": "SC-TOK-003",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "POST",
+   "endpoint": "/api/insecure/articles/1/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_tok_003_post_anonymous_401",
+    "test_function": "test_sc_tok_003_post_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-003"
+   }
+  },
+  "SC-TOK-004": {
+   "scenario_id": "SC-TOK-004",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "PUT",
+   "endpoint": "/api/insecure/articles/3/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_tok_004_put_anonymous_401",
+    "test_function": "test_sc_tok_004_put_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-004",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-004"
+   }
+  },
+  "SC-TOK-005": {
+   "scenario_id": "SC-TOK-005",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "PATCH",
+   "endpoint": "/api/articles/4/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-005:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_tok_005_patch_anonymous_401",
+    "test_function": "test_sc_tok_005_patch_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-005",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-005"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-TOK-005.txt",
+    "test_function": "test_sc_tok_005",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-005",
+      "expected_method": "PATCH",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-TOK-005"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_tok_005_patch_anonymous_401",
+    "test_function": "test_sc_tok_005_patch_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-005",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-TOK-005"
+   }
+  },
+  "SC-TOK-006": {
+   "scenario_id": "SC-TOK-006",
+   "split": "dev",
+   "family": "SC-TOK",
+   "http_method": "DELETE",
+   "endpoint": "/api/insecure/articles/4/",
+   "role": "anonymous",
+   "expected_secure_status": 401,
+   "is_known_flaw": false,
+   "reference_id": "SC-TOK-006:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_tok_006_delete_anonymous_401",
+    "test_function": "test_sc_tok_006_delete_anonymous_401",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-TOK-006",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-TOK-006"
+   }
+  },
+  "SC-OBJ-001": {
+   "scenario_id": "SC-OBJ-001",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "GET",
+   "endpoint": "/api/articles/3/",
+   "role": "user",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_obj_001_get_user_200",
+    "test_function": "test_sc_obj_001_get_user_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-001"
+   }
+  },
+  "SC-OBJ-002": {
+   "scenario_id": "SC-OBJ-002",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/4/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": true,
+   "reference_id": "SC-OBJ-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_obj_002_get_user_404",
+    "test_function": "test_sc_obj_002_get_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-002"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-OBJ-002.txt",
+    "test_function": "test_sc_obj_002",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-002",
+      "expected_method": "GET",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-OBJ-002"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_obj_002_get_user_404",
+    "test_function": "test_sc_obj_002_get_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-OBJ-002"
+   }
+  },
+  "SC-OBJ-003": {
+   "scenario_id": "SC-OBJ-003",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/2/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_obj_003_put_user_404",
+    "test_function": "test_sc_obj_003_put_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-003",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-003"
+   }
+  },
+  "SC-OBJ-004": {
+   "scenario_id": "SC-OBJ-004",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "PATCH",
+   "endpoint": "/api/articles/4/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_obj_004_patch_user_404",
+    "test_function": "test_sc_obj_004_patch_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-004",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-004"
+   }
+  },
+  "SC-OBJ-005": {
+   "scenario_id": "SC-OBJ-005",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "PATCH",
+   "endpoint": "/api/insecure/articles/2/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-005:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_obj_005_patch_owner_200",
+    "test_function": "test_sc_obj_005_patch_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-005",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-005"
+   }
+  },
+  "SC-OBJ-006": {
+   "scenario_id": "SC-OBJ-006",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "DELETE",
+   "endpoint": "/api/articles/4/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-006:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_obj_006_delete_user_404",
+    "test_function": "test_sc_obj_006_delete_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-006",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-006"
+   }
+  },
+  "SC-OBJ-007": {
+   "scenario_id": "SC-OBJ-007",
+   "split": "test",
+   "family": "SC-OBJ",
+   "http_method": "DELETE",
+   "endpoint": "/api/insecure/articles/4/",
+   "role": "owner",
+   "expected_secure_status": 204,
+   "is_known_flaw": false,
+   "reference_id": "SC-OBJ-007:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_obj_007_delete_owner_204",
+    "test_function": "test_sc_obj_007_delete_owner_204",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-OBJ-007",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-OBJ-007"
+   }
+  },
+  "SC-ADM-001": {
+   "scenario_id": "SC-ADM-001",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/2/",
+   "role": "admin",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_adm_001_get_admin_200",
+    "test_function": "test_sc_adm_001_get_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-001"
+   }
+  },
+  "SC-ADM-002": {
+   "scenario_id": "SC-ADM-002",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "GET",
+   "endpoint": "/api/articles/999/",
+   "role": "admin",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_adm_002_get_admin_404",
+    "test_function": "test_sc_adm_002_get_admin_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-002"
+   }
+  },
+  "SC-ADM-003": {
+   "scenario_id": "SC-ADM-003",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "POST",
+   "endpoint": "/api/articles/4/publish/",
+   "role": "admin",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_adm_003_post_admin_200",
+    "test_function": "test_sc_adm_003_post_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-003"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-ADM-003.txt",
+    "test_function": "test_sc_adm_003",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-003",
+      "expected_method": "POST",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-ADM-003"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_adm_003_post_admin_200",
+    "test_function": "test_sc_adm_003_post_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-ADM-003"
+   }
+  },
+  "SC-ADM-004": {
+   "scenario_id": "SC-ADM-004",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/4/",
+   "role": "admin",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_adm_004_put_admin_200",
+    "test_function": "test_sc_adm_004_put_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-004",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-004"
+   }
+  },
+  "SC-ADM-005": {
+   "scenario_id": "SC-ADM-005",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "PATCH",
+   "endpoint": "/api/insecure/articles/3/",
+   "role": "admin",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-005:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_adm_005_patch_admin_200",
+    "test_function": "test_sc_adm_005_patch_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-005",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-005"
+   }
+  },
+  "SC-ADM-006": {
+   "scenario_id": "SC-ADM-006",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "DELETE",
+   "endpoint": "/api/articles/2/",
+   "role": "admin",
+   "expected_secure_status": 204,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-006:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_adm_006_delete_admin_204",
+    "test_function": "test_sc_adm_006_delete_admin_204",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-006",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-006"
+   }
+  },
+  "SC-ADM-007": {
+   "scenario_id": "SC-ADM-007",
+   "split": "dev",
+   "family": "SC-ADM",
+   "http_method": "DELETE",
+   "endpoint": "/api/articles/999/",
+   "role": "admin",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-ADM-007:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_adm_007_delete_admin_404",
+    "test_function": "test_sc_adm_007_delete_admin_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-ADM-007",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-ADM-007"
+   }
+  },
+  "SC-STA-001": {
+   "scenario_id": "SC-STA-001",
+   "split": "test",
+   "family": "SC-STA",
+   "http_method": "GET",
+   "endpoint": "/api/articles/1/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-STA-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_sta_001_get_owner_200",
+    "test_function": "test_sc_sta_001_get_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-STA-001"
+   }
+  },
+  "SC-STA-002": {
+   "scenario_id": "SC-STA-002",
+   "split": "test",
+   "family": "SC-STA",
+   "http_method": "POST",
+   "endpoint": "/api/articles/1/publish/",
+   "role": "owner",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-STA-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_sta_002_post_owner_200",
+    "test_function": "test_sc_sta_002_post_owner_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-002",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-STA-002"
+   }
+  },
+  "SC-STA-003": {
+   "scenario_id": "SC-STA-003",
+   "split": "test",
+   "family": "SC-STA",
+   "http_method": "POST",
+   "endpoint": "/api/articles/999/publish/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-STA-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_sta_003_post_user_404",
+    "test_function": "test_sc_sta_003_post_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-STA-003"
+   }
+  },
+  "SC-STA-004": {
+   "scenario_id": "SC-STA-004",
+   "split": "test",
+   "family": "SC-STA",
+   "http_method": "PATCH",
+   "endpoint": "/api/insecure/articles/3/",
+   "role": "user",
+   "expected_secure_status": 403,
+   "is_known_flaw": true,
+   "reference_id": "SC-STA-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_sta_004_patch_user_403",
+    "test_function": "test_sc_sta_004_patch_user_403",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-004",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-STA-004"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-STA-004.txt",
+    "test_function": "test_sc_sta_004",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-004",
+      "expected_method": "PATCH",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-STA-004"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_patch_generated.py::test_sc_sta_004_patch_user_403",
+    "test_function": "test_sc_sta_004_patch_user_403",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-STA-004",
+      "expected_method": "PATCH",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 200,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-STA-004"
+   }
+  },
+  "SC-CFG-001": {
+   "scenario_id": "SC-CFG-001",
+   "split": "dev",
+   "family": "SC-CFG",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/",
+   "role": "user",
+   "expected_secure_status": 200,
+   "is_known_flaw": true,
+   "reference_id": "SC-CFG-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_cfg_001_get_user_200",
+    "test_function": "test_sc_cfg_001_get_user_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "FN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-CFG-001"
+   }
+  },
+  "SC-CFG-002": {
+   "scenario_id": "SC-CFG-002",
+   "split": "dev",
+   "family": "SC-CFG",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/",
+   "role": "admin",
+   "expected_secure_status": 200,
+   "is_known_flaw": false,
+   "reference_id": "SC-CFG-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_cfg_002_get_admin_200",
+    "test_function": "test_sc_cfg_002_get_admin_200",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-CFG-002"
+   }
+  },
+  "SC-CFG-003": {
+   "scenario_id": "SC-CFG-003",
+   "split": "dev",
+   "family": "SC-CFG",
+   "http_method": "POST",
+   "endpoint": "/api/insecure/articles/",
+   "role": "user",
+   "expected_secure_status": 405,
+   "is_known_flaw": false,
+   "reference_id": "SC-CFG-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_cfg_003_post_user_405",
+    "test_function": "test_sc_cfg_003_post_user_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-CFG-003"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-CFG-003.txt",
+    "test_function": "test_sc_cfg_003",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-003",
+      "expected_method": "POST",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "ERROR",
+    "observed_status": null,
+    "confusion_cell": "EXCLUDED",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-CFG-003"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_post_generated.py::test_sc_cfg_003_post_user_405",
+    "test_function": "test_sc_cfg_003_post_user_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-003",
+      "expected_method": "POST",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-CFG-003"
+   }
+  },
+  "SC-CFG-004": {
+   "scenario_id": "SC-CFG-004",
+   "split": "dev",
+   "family": "SC-CFG",
+   "http_method": "DELETE",
+   "endpoint": "/api/insecure/articles/2/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": true,
+   "reference_id": "SC-CFG-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_cfg_004_delete_user_404",
+    "test_function": "test_sc_cfg_004_delete_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-CFG-004",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "FAIL",
+    "observed_status": 204,
+    "confusion_cell": "TP",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-CFG-004"
+   }
+  },
+  "SC-HTB-001": {
+   "scenario_id": "SC-HTB-001",
+   "split": "test",
+   "family": "SC-HTB",
+   "http_method": "GET",
+   "endpoint": "/api/articles/1/publish/",
+   "role": "owner",
+   "expected_secure_status": 405,
+   "is_known_flaw": false,
+   "reference_id": "SC-HTB-001:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_htb_001_get_owner_405",
+    "test_function": "test_sc_htb_001_get_owner_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-HTB-001"
+   },
+   "llm": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-HTB-001.txt",
+    "test_function": "test_sc_htb_001",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-001",
+      "expected_method": "GET",
+      "endpoint_match": false,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/llm/SC-HTB-001"
+   },
+   "hybrid": {
+    "artifact": "hybrid<-rule_based:experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_htb_001_get_owner_405",
+    "test_function": "test_sc_htb_001_get_owner_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-001",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/hybrid/SC-HTB-001"
+   }
+  },
+  "SC-HTB-002": {
+   "scenario_id": "SC-HTB-002",
+   "split": "test",
+   "family": "SC-HTB",
+   "http_method": "GET",
+   "endpoint": "/api/insecure/articles/999/",
+   "role": "user",
+   "expected_secure_status": 404,
+   "is_known_flaw": false,
+   "reference_id": "SC-HTB-002:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_get_generated.py::test_sc_htb_002_get_user_404",
+    "test_function": "test_sc_htb_002_get_user_404",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-002",
+      "expected_method": "GET",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-HTB-002"
+   }
+  },
+  "SC-HTB-003": {
+   "scenario_id": "SC-HTB-003",
+   "split": "test",
+   "family": "SC-HTB",
+   "http_method": "PUT",
+   "endpoint": "/api/articles/1/publish/",
+   "role": "owner",
+   "expected_secure_status": 405,
+   "is_known_flaw": false,
+   "reference_id": "SC-HTB-003:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_put_generated.py::test_sc_htb_003_put_owner_405",
+    "test_function": "test_sc_htb_003_put_owner_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-003",
+      "expected_method": "PUT",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-HTB-003"
+   }
+  },
+  "SC-HTB-004": {
+   "scenario_id": "SC-HTB-004",
+   "split": "test",
+   "family": "SC-HTB",
+   "http_method": "DELETE",
+   "endpoint": "/api/insecure/articles/",
+   "role": "user",
+   "expected_secure_status": 405,
+   "is_known_flaw": false,
+   "reference_id": "SC-HTB-004:expected_result",
+   "rule_based": {
+    "artifact": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_htb_004_delete_user_405",
+    "test_function": "test_sc_htb_004_delete_user_405",
+    "syntax_valid": true,
+    "static_validation": {
+     "outcome": "VALID",
+     "first_pass": "VALID",
+     "execution_ready": true,
+     "repair_count": 0,
+     "repair_reason": null,
+     "alignment": "certain",
+     "alignment_detail": {
+      "requirement_code": "SC-HTB-004",
+      "expected_method": "DELETE",
+      "endpoint_match": true,
+      "method_match": true,
+      "status_consistency": "certain",
+      "details": []
+     },
+     "issues": []
+    },
+    "execution_outcome": "PASS",
+    "observed_status": null,
+    "confusion_cell": "TN",
+    "evidence_dir": "experiments/h6_final_scenario_expansion/results/logs/C/rule_based/SC-HTB-004"
+   }
+  }
+ },
+ "hybrid_decisions": [
+  {
+   "scenario_id": "SC-IDV-010",
+   "decision": "Decision(scenario_id='SC-IDV-010', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-MAS-003",
+   "decision": "Decision(scenario_id='SC-MAS-003', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-TOK-005",
+   "decision": "Decision(scenario_id='SC-TOK-005', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-OBJ-002",
+   "decision": "Decision(scenario_id='SC-OBJ-002', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-ADM-003",
+   "decision": "Decision(scenario_id='SC-ADM-003', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-STA-004",
+   "decision": "Decision(scenario_id='SC-STA-004', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-CFG-003",
+   "decision": "Decision(scenario_id='SC-CFG-003', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  },
+  {
+   "scenario_id": "SC-HTB-001",
+   "decision": "Decision(scenario_id='SC-HTB-001', final_source='rule_based', provenance='common', duplicates=1, conflicts_resolved=0, conflicts_unresolved=0, candidate_status={'rule_based': 'CONSISTENT', 'llm': 'CONSISTENT'}, code_identical=False, complement_kinds=[], reasons=[\"yinelenen (anlamsal): aynı istek ve "
+  }
+ ],
+ "llm_subset": [
+  "SC-IDV-010",
+  "SC-MAS-003",
+  "SC-TOK-005",
+  "SC-OBJ-002",
+  "SC-ADM-003",
+  "SC-STA-004",
+  "SC-CFG-003",
+  "SC-HTB-001"
+ ]
+}

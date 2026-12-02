@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_sc_obj_002_get_user_404 _________________________
+
+seeded_db = None
+api_client = <rest_framework.test.APIClient object at 0x7fbe111082f0>
+
+    def test_sc_obj_002_get_user_404(seeded_db, api_client):
+        """SC-OBJ-002 · GET /api/insecure/articles/4/ · user (carol; fixture ilişkisi: sahip_olmayan) · beklenen 404
+    
+        Beklenen davranış: Sahip olmayan kullanıcı başkasının taslağını görememeli (404).
+        Referans: ground_truth.json (PROJECT_REQUIREMENT, verified); kategori: AUTHORIZATION
+        Endpoint: EP-INSECURE-ARTICLE-DETAIL (insecure-article-detail), işlem: retrieve; yan etki kuralı: none
+        """
+        api_client.force_authenticate(user=User.objects.get(username='carol'))
+        url = reverse('insecure-article-detail', kwargs={'pk': 4})
+        assert url == '/api/insecure/articles/4/', route_message('SC-OBJ-002', '/api/insecure/articles/4/', url)
+        response = api_client.get(url)
+>       assert response.status_code == 404, status_message('SC-OBJ-002', 404, response, 'Sahip olmayan kullanıcı başkasının taslağını görememeli (404).')
+E       AssertionError: [H304] scenario=SC-OBJ-002 check=status expected=404 observed=200 | Sahip olmayan kullanıcı başkasının taslağını görememeli (404). | yanıt: {"id":4,"owner":"bob","title":"Bob Draft","body":"Bob'un taslak yazısı.","is_published":false,"created_at":"2026-01-01T09:15:00Z"}
+E       assert 200 == 404
+E        +  where 200 = <Response status_code=200, "application/json">.status_code
+
+test_sc_obj_002.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED test_sc_obj_002.py::test_sc_obj_002_get_user_404 - AssertionError: [H3...
+1 failed in 0.14s

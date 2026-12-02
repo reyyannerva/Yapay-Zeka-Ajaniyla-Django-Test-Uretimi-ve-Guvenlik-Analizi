@@ -240,6 +240,10 @@ def main() -> int:
 
         # Fixture verisi olmayan gerçek proje (H5-06 demo arşivi): uydurma veri yok, kontrollü hata.
         s, demo = upload(token, "H6-07 demo (fixture yok)", without_fixtures(DEMO_ZIP.read_bytes()))
+        # Hafta 6 nihai denetimi: referanssız proje API'de reddedilir; fixture eksikliğini ölçmek için demo
+        # referansı yüklenir (referans dosyası değiştirilmez).
+        for item in json.loads((DEMO_ZIP.parent / "referans-gereksinimler.json").read_text(encoding="utf-8")):
+            call("POST", "/api/reference-requirements/", token, {**item, "project": demo["id"], "source": "JSON_UPLOAD"})
         s, run3 = call("POST", "/api/analysis-runs/", token, {"project": demo["id"], "method": "RULE_BASED"})
         f3 = poll(token, run3["id"])
         st3 = db_state(run3["id"])
