@@ -18,6 +18,8 @@ export const STATUS_META: Record<AnalysisRunStatus, { label: string; tone: RunTo
   VALIDATING: { label: 'Doğrulanıyor', tone: 'process' },
   EXECUTING: { label: 'Çalıştırılıyor', tone: 'process' },
   SCANNING: { label: 'Taranıyor', tone: 'process' },
+  // GENERATED (H6-01): testler üretildi ama ÇALIŞTIRILMADI. Uç durumdur; başarı (yeşil) tonu almaz.
+  GENERATED: { label: 'Testler üretildi (çalıştırılmadı)', tone: 'muted' },
   COMPLETED: { label: 'Tamamlandı', tone: 'pass' },
   FAILED: { label: 'Başarısız', tone: 'error' },
   CANCELLED: { label: 'İptal edildi', tone: 'muted' },
@@ -79,5 +81,7 @@ export const STAGES: readonly StageNode[] = [
 /** VALIDATING, üretim aşamasının alt adımıdır; şeritte "Üretim" düğümüne bağlanır. */
 export function stageIndex(status: AnalysisRunStatus): number {
   if (status === 'VALIDATING') return STAGES.findIndex((s) => s.key === 'GENERATING');
+  // Üretim bitti, çalıştırma başlamadı: "Üretim" tamamlanmış, sonraki düğüm etkin değil.
+  if (status === 'GENERATED') return STAGES.findIndex((s) => s.key === 'GENERATING') + 1;
   return STAGES.findIndex((s) => s.key === status);
 }

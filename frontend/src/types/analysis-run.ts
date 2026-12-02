@@ -6,6 +6,7 @@ export type AnalysisRunStatus =
   | 'VALIDATING'
   | 'EXECUTING'
   | 'SCANNING'
+  | 'GENERATED'
   | 'COMPLETED'
   | 'FAILED'
   | 'CANCELLED';

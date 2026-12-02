@@ -1,7 +1,7 @@
 // H5-03 / #41 — Gerçek uçtan uca entegrasyon testleri.
-// Gerçek tarayıcı (Chromium) + Vite frontend + Django/DRF backend + PostgreSQL + yerel SMTP yakalayıcı.
-// API yolları taklit EDİLMEZ; tek istisna yoktur. Backend bu betik tarafından başlatılır/durdurulur
-// (bağlantı kesintisi ve yeniden başlatma sonrası kalıcılık senaryoları için).
+// Gerçek tarayıcı (Chromium) + Vite frontend + Django/DRF backend + PostgreSQL + Redis + Celery worker +
+// yerel SMTP yakalayıcı. API yolları taklit EDİLMEZ; tek istisna yoktur. Backend ve Celery worker bu betik
+// tarafından başlatılır/durdurulur (kesinti/yeniden başlatma ve "kuyrukta bekleyen analiz" senaryoları için).
 // Ayrıntı ve çalıştırma: e2e/h5-03/README.md (run.sh).
 'use strict';
 
@@ -28,6 +28,8 @@ const results = [];
 const apiExamples = [];
 const consoleIssues = [];
 let backend = null;
+let worker = null;
+const WORK_DIR = process.env.E2E_WORK_DIR || fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'e2e-'));
 
 // ---------------------------------------------------------------- yardımcılar
 function log(message) {
@@ -86,6 +88,48 @@ async function stopBackend() {
   backend.kill('SIGTERM');
   await new Promise((r) => backend.once('exit', r));
   backend = null;
+}
+
+// Gerçek Celery worker (tek süreç, solo havuz). Hazır olduğu, Celery'nin "ready." satırıyla doğrulanır.
+async function startWorker() {
+  if (worker) return;
+  const logFile = fs.openSync(path.join(WORK_DIR, 'celery-worker.log'), 'a');
+  worker = spawn('celery', ['-A', 'config', 'worker', '--pool=solo', '--loglevel=INFO', '-n', `e2e-${process.pid}@%h`,
+    '--without-gossip', '--without-mingle', '--without-heartbeat'], {
+    cwd: BACKEND,
+    env: BACKEND_ENV,
+    stdio: ['ignore', logFile, 'pipe'],
+  });
+  let ready = false;
+  worker.stderr.on('data', (chunk) => {
+    fs.appendFileSync(path.join(WORK_DIR, 'celery-worker.log'), chunk);
+    if (/\bready\./.test(String(chunk))) ready = true;
+  });
+  for (let i = 0; i < 120 && !ready; i += 1) {
+    if (worker.exitCode !== null) throw new Error(`Celery worker başlamadı (çıkış ${worker.exitCode})`);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  if (!ready) throw new Error('Celery worker 30 sn içinde hazır olmadı');
+}
+
+async function stopWorker() {
+  if (!worker) return;
+  const w = worker;
+  worker = null;
+  if (w.exitCode !== null) return;
+  w.kill('SIGTERM');
+  await new Promise((r) => { w.once('exit', r); setTimeout(r, 10000); });
+}
+
+/** Analiz kaydı uç duruma (GENERATED/COMPLETED/FAILED/CANCELLED) gelene dek PostgreSQL'den izlenir. */
+async function waitRunFinished(runId, timeoutMs = 180000) {
+  const started = Date.now();
+  for (;;) {
+    const run = probe('run', runId);
+    if (!run.exists || run.finished) return run;
+    if (Date.now() - started > timeoutMs) throw new Error(`analiz ${runId} ${timeoutMs} ms içinde bitmedi: ${run.status}`);
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 }
 
 const SENSITIVE = /^(access|refresh|password|new_password|token|uid)$/;
@@ -208,7 +252,10 @@ function latestMail(after) {
   await step('ENV-1', 'Backend veritabanı gerçekten PostgreSQL', async () => {
     const info = probe('backend');
     expect(info.vendor === 'postgresql', `vendor=${info.vendor}`);
-    return info;
+    // Analiz görevleri gerçek broker'a yayınlanır: broker erişilebilir olmalı (H6-01/H6-02).
+    const broker = probe('broker');
+    expect(broker.reachable === true && broker.transport === 'redis', `broker: ${JSON.stringify(broker)}`);
+    return { ...info, broker };
   });
 
   // ---- Ana senaryo (Issue #41 E2E 1–25) ----
@@ -296,7 +343,7 @@ function latestMail(after) {
     expect(probe('requirements', state.projectId).items.length === 2, 'yinelenen kayıt eklenmemeli');
     await page.getByRole('button', { name: 'Vazgeç' }).click();
   });
-  await step('E2E-11-13', 'Gerçek AnalysisRun oluşturulur; liste/detay gerçek durumu (QUEUED) gösterir', async () => {
+  await step('E2E-11-13', 'Gerçek AnalysisRun oluşturulur ve gerçek kuyruğa (Redis) yayınlanır; liste/detay gerçek durumu (QUEUED) gösterir', async () => {
     await page.getByLabel('Yöntem').selectOption('HYBRID');
     await page.getByLabel('LLM sağlayıcı').selectOption('GROQ');
     await page.getByLabel('Model', { exact: true }).fill('openai/gpt-oss-120b');
@@ -306,7 +353,9 @@ function latestMail(after) {
     await page.getByRole('region', { name: 'Analiz özeti' }).getByText('Kuyrukta').first().waitFor();
     await shot(page, '12-gercek-analysisrun');
     const db = probe('run', state.runId);
-    expect(db.exists && db.owner === A.username && db.status === 'QUEUED' && db.snapshot_codes.length === 2, JSON.stringify(db));
+    // Worker henüz çalışmıyor: kayıt gerçekten kuyrukta bekler; görev broker'a yayınlanmış olmalı (celery_task_id).
+    expect(db.exists && db.owner === A.username && db.status === 'QUEUED' && db.snapshot_codes.length === 2
+      && db.has_celery_task_id && db.error_code === '' && !db.finished, JSON.stringify(db));
     await page.goto(`${FRONT}/analyses`);
     await page.getByRole('link', { name: `#${state.runId}` }).waitFor();
     await page.goto(`${FRONT}/analyses/${state.runId}/endpoints`);
@@ -351,7 +400,7 @@ function latestMail(after) {
     expect(statuses.length >= 2 && statuses.every((s) => s === 404), `durumlar: ${statuses}`);
     return { backend_statuses: statuses };
   });
-  await step('E2E-23-25', 'A tekrar girer; aktif analizli silme 409; analiz sonlanınca silinir (CASCADE)', async () => {
+  await step('E2E-23-25', 'A tekrar girer; aktif analizli silme 409; gerçek worker analizi işler (GENERATED, çalıştırılmadı); sonra silinir (CASCADE)', async () => {
     await page.getByRole('button', { name: /Kullanıcı menüsü/ }).click();
     await page.getByRole('menuitem', { name: /Çıkış yap/ }).click();
     await login(page, A);
@@ -364,7 +413,19 @@ function latestMail(after) {
     await page.getByRole('dialog').screenshot({ path: path.join(SHOTS, '11-proje-silme-onayi.png') });
     expect(probe('project', state.projectId).exists, '409 sonrası proje silinmemeli');
     await page.getByRole('dialog').getByRole('button', { name: 'Vazgeç' }).click();
-    probe('finish-run', state.runId);
+    // Analiz simüle edilmez: gerçek Celery worker başlatılır ve kuyruktaki görevi işler.
+    await startWorker();
+    const finished = await waitRunFinished(state.runId);
+    // LLM anahtarı bu ortamda tanımlı değil: HYBRID istek kural tabanlı fallback ile üretilir ve kayda işlenir.
+    // Üretim tamamlandı ≠ testler çalıştırıldı: TestExecution kaydı yoktur.
+    const g = finished.generation || {};
+    expect(finished.status === 'GENERATED' && finished.error_code === '' && finished.generated_tests > 0
+      && finished.test_executions === 0 && g.method_requested === 'HYBRID' && g.method_used === 'RULE_BASED'
+      && g.fallback_applied === true && g.generated_count === finished.generated_tests, JSON.stringify(finished));
+    await page.goto(`${FRONT}/analyses/${state.runId}/summary`);
+    await page.getByRole('region', { name: 'Analiz özeti' }).getByText('Testler üretildi (çalıştırılmadı)').first().waitFor();
+    await shot(page, '12b-analiz-uretildi-calistirilmadi');
+    await page.goto(`${FRONT}/projects/${state.projectId}`);
     await page.getByRole('button', { name: 'Projeyi sil' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Sil' }).click();
     await page.waitForURL(/\/projects$/);
@@ -585,7 +646,11 @@ function latestMail(after) {
   // ---- Temizlik: test verisi kaldırılır ----
   await step('CLEAN', 'E2E test projeleri API ile silinir', async () => {
     if (state.projectId && probe('project', state.projectId).exists) {
-      if (state.runId && probe('run', state.runId).exists) probe('finish-run', state.runId);
+      // Aktif analizli proje silinemez (409): kalan görev gerçek worker ile sonlandırılır.
+      if (state.runId && probe('run', state.runId).exists) {
+        await startWorker();
+        await waitRunFinished(state.runId);
+      }
     }
     for (const [user, id] of [[B, state.bProjectId], [A, state.mobileProjectId], [A, state.projectId]]) {
       if (id && !probe('project', id).exists) continue;
@@ -598,6 +663,7 @@ function latestMail(after) {
 
   await browser.close();
   await stopBackend();
+  await stopWorker();
 
   const relevantConsole = consoleIssues.filter(
     (m) =>
@@ -606,7 +672,8 @@ function latestMail(after) {
   );
   const summary = {
     generated_at: new Date().toISOString(),
-    environment: { frontend: FRONT, api: API, database: 'PostgreSQL (gerçek)', smtp: 'yerel aiosmtpd yakalayıcı', browser: 'Chromium (Playwright)' },
+    environment: { frontend: FRONT, api: API, database: 'PostgreSQL (gerçek)', broker: 'Redis (gerçek, geçici)',
+      worker: 'Celery (gerçek, solo havuz)', llm: 'anahtar tanımsız → kural tabanlı fallback (dış çağrı yok)', smtp: 'yerel aiosmtpd yakalayıcı', browser: 'Chromium (Playwright)' },
     passed: results.filter((r) => r.status === 'PASS').length,
     failed: results.filter((r) => r.status === 'FAIL').length,
     results,
@@ -623,5 +690,6 @@ function latestMail(after) {
 })().catch(async (error) => {
   log(`BEKLENMEYEN HATA: ${error.stack || error}`);
   await stopBackend();
+  await stopWorker();
   process.exit(2);
 });

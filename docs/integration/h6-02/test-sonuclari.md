@@ -1,5 +1,7 @@
 # H6-02 / #46 — Test sonuçları (2026-12-02)
 
+> **Güncelleme (nihai denetim):** Backend 725 geçti/3 atlandı (H6-02: 231), frontend 261, H5-03 E2E **30/30**, gerçek entegrasyon 13/13 (yeniden koşuldu). Ayrıntı: [nihai-denetim.md](nihai-denetim.md). Aşağıdaki tablo PR #102 anındaki sonuçlardır.
+
 Ortam: Linux · Python 3.13 · Django 5.2 · DRF · PostgreSQL 16 · Redis 7 · Celery 5.7 / kombu 5.7 ·
 redis-py 8.2 · Node 22 / Vitest. Bütün sonuçlar bu ortamda gerçekten çalıştırılmış komutların çıktısıdır.
 

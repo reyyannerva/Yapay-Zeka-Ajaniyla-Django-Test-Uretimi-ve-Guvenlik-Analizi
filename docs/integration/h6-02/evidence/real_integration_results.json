@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T14:19:59+00:00",
+  "generated_at": "2026-12-02T15:11:16+00:00",
   "components": [
     "Django/DRF runserver",
     "PostgreSQL",
@@ -52,7 +52,7 @@
       "detail": {
         "status": 201,
         "initial_status": "QUEUED",
-        "elapsed_s": 0.17
+        "elapsed_s": 0.15
       }
     },
     {
@@ -124,7 +124,7 @@
       "status": "PASS",
       "detail": {
         "status": 503,
-        "elapsed_s": 0.58,
+        "elapsed_s": 0.65,
         "run_status": "FAILED"
       }
     },
