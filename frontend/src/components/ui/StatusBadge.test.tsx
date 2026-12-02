@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { FINDING_META, STATUS_META, TEST_STATUS_META } from '../../lib/analysis-status';
 import { FindingBadge, StatusBadge, TestStatusBadge } from './StatusBadge';
 
-test('StatusBadge 9 durumun tümünü eşler', () => {
+test('StatusBadge 10 durumun tümünü eşler (H6-01 GENERATED dahil)', () => {
   (
     [
       'QUEUED',
@@ -13,6 +13,7 @@ test('StatusBadge 9 durumun tümünü eşler', () => {
       'VALIDATING',
       'EXECUTING',
       'SCANNING',
+      'GENERATED',
       'COMPLETED',
       'FAILED',
       'CANCELLED',
@@ -31,6 +32,9 @@ test('AnalysisRun tonları: aktif süreç teal, tamamlandı yeşil, başarısız
   expect(STATUS_META.SCANNING.tone).toBe('process');
   expect(STATUS_META.COMPLETED.tone).toBe('pass');
   expect(STATUS_META.FAILED.tone).toBe('error');
+  // Üretildi ≠ çalıştırıldı: GENERATED başarı (yeşil) tonu almaz.
+  expect(STATUS_META.GENERATED.tone).not.toBe('pass');
+  expect(STATUS_META.GENERATED.label).toMatch(/çalıştırılmadı/);
 });
 
 test("TestStatusBadge ERROR ile TIMEOUT'u farklı tonda gösterir", () => {

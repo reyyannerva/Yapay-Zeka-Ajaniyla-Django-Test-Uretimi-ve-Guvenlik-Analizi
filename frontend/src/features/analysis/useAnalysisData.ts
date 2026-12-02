@@ -30,7 +30,7 @@ export type AnalysisSource = 'api' | 'demo';
 
 /** Gerçek analiz bitmemişse durumu bu aralıkla yeniden sorgulanır; uç durumda yoklama durur. */
 export const RUN_POLL_INTERVAL_MS = 15_000;
-const TERMINAL_RUN_STATUSES = ['COMPLETED', 'FAILED', 'CANCELLED'];
+const TERMINAL_RUN_STATUSES = ['GENERATED', 'COMPLETED', 'FAILED', 'CANCELLED'];
 
 export function useAnalysisRun(runId: number | null, source: AnalysisSource = 'api') {
   return useQuery({

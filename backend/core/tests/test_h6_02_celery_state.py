@@ -236,9 +236,12 @@ def test_redelivered_task_for_in_progress_run_does_not_duplicate_tests(project):
     run = make_run(project)
     tasks.run_test_generation.apply(args=[run.id]).get()
     count = GeneratedTest.objects.filter(analysis_run=run).count()
+    assert count > 0  # boş kümeyle karşılaştırma testi anlamsızlaştırmasın
     AnalysisRun.objects.filter(pk=run.pk).update(status="ANALYZING", finished_at=None)  # worker kesintisi simülasyonu
     tasks.run_test_generation.apply(args=[run.id]).get()
-    assert GeneratedTest.objects.filter(analysis_run=run).count() == count  # doğal anahtarla güncellenir
+    assert GeneratedTest.objects.filter(analysis_run=run).count() == count
+    run.refresh_from_db()
+    assert run.status == "GENERATED" and run.error_code == "" and run.finished_at is not None  # doğal anahtarla güncellenir
 
 
 @pytest.mark.django_db

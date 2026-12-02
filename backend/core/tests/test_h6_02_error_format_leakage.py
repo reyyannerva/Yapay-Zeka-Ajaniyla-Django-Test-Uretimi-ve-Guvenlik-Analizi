@@ -16,7 +16,8 @@ from core.security.redaction import redact, redact_data
 
 from .conftest import make_project
 from .h6_02_helpers import (ALL_CANARIES, CANARY_DB_URL, CANARY_GEMINI, CANARY_GROQ, CANARY_JWT, CANARY_PASSWORD,
-                            CANARY_PATH, LIST, assert_no_canary, client_for, delay_spy, make_user)  # noqa: F401
+                            CANARY_PATH, LIST, assert_no_canary, client_for, delay_spy, make_user,
+                            run_count)  # noqa: F401
 
 
 # ---------------------------------------------------------------- maskeleme (birim)
@@ -111,9 +112,11 @@ def api(owner):
 @pytest.mark.django_db
 def test_user_supplied_secret_is_not_echoed_back(api, owner, delay_spy):
     pid = make_project(owner).id
+    before = run_count()
     resp = api.post(LIST, {"project": pid, "method": CANARY_GROQ}, format="json")
-    assert resp.status_code == 400
+    assert resp.status_code == 400 and "method" in resp.json()["errors"]
     assert_no_canary(resp.content.decode())
+    assert run_count() == before and delay_spy.calls == []
 
 
 @pytest.mark.django_db

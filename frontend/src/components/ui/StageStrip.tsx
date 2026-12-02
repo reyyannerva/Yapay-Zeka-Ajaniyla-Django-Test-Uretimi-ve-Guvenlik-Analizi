@@ -17,11 +17,14 @@ const NODE_CLASSES: Record<NodeState, string> = {
 export function StageStrip({ status, progress }: StageStripProps) {
   const terminalFailure = status === 'FAILED' || status === 'CANCELLED';
   const completed = status === 'COMPLETED';
+  // GENERATED uç durumdur: üretime kadar olan aşamalar tamam, hiçbir aşama "sürüyor" gösterilmez.
+  const generatedOnly = status === 'GENERATED';
   const activeIndex = terminalFailure ? -1 : stageIndex(status);
 
   function stateOf(index: number): NodeState {
     if (completed) return 'done';
     if (index < activeIndex) return 'done';
+    if (generatedOnly) return 'upcoming';
     if (index === activeIndex) return 'current';
     return 'upcoming';
   }
@@ -53,6 +56,12 @@ export function StageStrip({ status, progress }: StageStripProps) {
           role="status"
           className={`text-sm font-medium ${status === 'FAILED' ? 'text-error' : 'text-muted'}`}
         >
+          {STATUS_META[status].label}
+        </p>
+      ) : null}
+
+      {generatedOnly ? (
+        <p role="status" className="text-sm font-medium text-muted">
           {STATUS_META[status].label}
         </p>
       ) : null}

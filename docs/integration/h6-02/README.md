@@ -14,7 +14,8 @@ Celery/LLM hatalarında yanıltıcı başarı oluşmuyor.
 | [test-sonuclari.md](test-sonuclari.md) | Yeni testler, gerçek entegrasyon (Redis/Celery/Groq), regresyon sonuçları |
 | [izlenebilirlik.md](izlenebilirlik.md) | 17 yapılacak / 11 kabul kriteri / 8 ister ↔ kod ↔ test |
 | [test-kapsami-ve-senaryo-sayilari.md](test-kapsami-ve-senaryo-sayilari.md) | Hocanın "38 test" geri bildirimi, 55 benzersiz senaryo, 100 senaryo hedefi |
-| [devir-notlari.md](devir-notlari.md) | H6-03, H6-05, H6-07 için arayüzler ve dağıtım notları |
+| [devir-notlari.md](devir-notlari.md) | H6-03 (doğrulanmış model/metadata envanteri ve boşluklar), H6-05, H6-07 için arayüzler ve dağıtım notları |
+| [nihai-denetim.md](nihai-denetim.md) | PR #102 sonrası nihai denetim: frontend `GENERATED` düzeltmesi, E2E 30/30, test kalite denetimi, Celery tutarlılığı, nihai regresyon |
 | [scripts/real_integration.py](scripts/real_integration.py) · [evidence/](evidence/) | Gerçek bileşenlerle entegrasyon provası ve sonuç kaydı |
 
 ## Teknik yaklaşım (özet)
@@ -69,5 +70,5 @@ Gerçek entegrasyon betiği için ön koşullar: PostgreSQL, `redis-server`, `ba
 - **Eager/geliştirme modunda** görev isteğin içinde çalışır. Görev, hata kodu yazmadan önce bir istisna verirse kayıt `QUEUE_ERROR` olarak işaretlenebilir. Gerçek broker modunda bu yol yoktur.
 - **R-12** (worker log maskelemesi, gerçek koşu): Gemini'nin gerçek hata metni anahtarı içermediğinden bu koşuda maskeleme fiilen tetiklenmedi; sızıntı olmadığı doğrulandı. Maskeleme davranışı birim testleriyle (log filtresi + worker kök logger ayarı) doğrulanır.
 - **Gemini ve Ollama** için başarılı gerçek üretim yapılmadı (geçerli anahtar/yerel servis yok; Gemini'ye sahte anahtarla yapılan gerçek çağrı `LLM_AUTH` olarak sınıflandı, R-12). Bunların doğrulama ve hata yolları mock ile test edildi. Groq gerçek olarak test edildi.
-- **Benzersiz üretim senaryosu 55**; ≈100 hedefi H6-02'nin kapsamı dışında, karşılanmadı (H6-05'e devredildi).
-- **H5-03 tarayıcı E2E betiği** analiz kaydının "Kuyrukta" kalacağını varsayar. H6-01 sonrası görev yayınlandığı için bu betik Redis olmadan analiz adımında 503 alır. Ayrıntı ve karşılaştırma: `test-sonuclari.md`.
+- **Benzersiz üretim senaryosu 55**; ≥100 hedefi karşılanmadı. 48 yeni senaryoluk uygulanabilir plan H6-05'e devredildi (`test-kapsami-ve-senaryo-sayilari.md` §5).
+- **H5-03 tarayıcı E2E** nihai denetimde gerçek Redis + Celery worker ile çalışır hâle getirildi: **30/30** (`nihai-denetim.md`).

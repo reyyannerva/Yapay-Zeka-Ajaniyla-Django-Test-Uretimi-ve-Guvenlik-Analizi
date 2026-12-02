@@ -159,6 +159,8 @@ def pid(owner):
 def test_all_five_methods_are_accepted(api, pid, method):
     resp = api.post(REQS, access_rule(pid, f"ACC-{method}", method=method), format="json")
     assert resp.status_code == 201 and resp.json()["http_method"] == method
+    saved = ReferenceRequirement.objects.get(project_id=pid, requirement_code=f"ACC-{method}")
+    assert saved.http_method == method and saved.specification["method"] == method
 
 
 @pytest.mark.django_db

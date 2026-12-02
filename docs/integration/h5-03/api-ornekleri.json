@@ -31,38 +31,41 @@
     "status": 201,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 17,
+      "project": 60,
       "method": "HYBRID",
       "fallback_enabled": true,
       "llm_provider": "GROQ",
-      "llm_model": "llama-3.3-70b-versatile"
+      "llm_model": "openai/gpt-oss-120b"
     },
     "response": {
-      "id": 6,
-      "project": 17,
+      "id": 53,
+      "project": 60,
       "status": "QUEUED",
       "method": "HYBRID",
       "llm_provider": "GROQ",
-      "llm_model": "llama-3.3-70b-versatile",
+      "llm_model": "openai/gpt-oss-120b",
       "fallback_enabled": true,
-      "celery_task_id": null,
+      "celery_task_id": "430b5a47-4e51-4e6b-9f74-b2bac9bae090",
       "coverage_percent": null,
       "error_code": "",
       "error_message": "",
-      "created_at": "2026-11-26T00:24:50.076525+03:00",
+      "created_at": "2026-12-02T18:11:40.450408+03:00",
       "started_at": null,
       "finished_at": null,
-      "updated_at": "2026-11-26T00:24:50.076537+03:00",
+      "updated_at": "2026-12-02T18:11:40.450425+03:00",
       "requirements_snapshot": [
         {
-          "id": 12,
-          "project": 17,
-          "requirement_code": "ACC-SIPARIS-1",
-          "category": "ACCESS_RULE",
-          "source": "JSON_UPLOAD",
+          "id": 53,
           "title": "Anonim sipariş listesini göremez",
+          "source": "JSON_UPLOAD",
+          "project": 60,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-02T18:11:36.231385+03:00",
+          "updated_at": "2026-12-02T18:11:36.231399+03:00",
           "description": "",
-          "expected_result": "Kimliksiz istek 401 döner.",
+          "http_method": "GET",
           "specification": {
             "method": "GET",
             "endpoint": "/api/siparisler/",
@@ -72,30 +75,27 @@
               "kullanici": 200
             }
           },
-          "is_active": true,
-          "revision": 1,
-          "http_method": "GET",
-          "created_at": "2026-11-26T00:24:47.191687+03:00",
-          "updated_at": "2026-11-26T00:24:47.191704+03:00"
+          "expected_result": "Kimliksiz istek 401 döner.",
+          "requirement_code": "ACC-SIPARIS-1"
         },
         {
-          "id": 13,
-          "project": 17,
-          "requirement_code": "ROL-KULLANICI",
-          "category": "ROLE",
-          "source": "JSON_UPLOAD",
+          "id": 54,
           "title": "Standart kullanıcı rolü",
+          "source": "JSON_UPLOAD",
+          "project": 60,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-02T18:11:36.269931+03:00",
+          "updated_at": "2026-12-02T18:11:36.269951+03:00",
           "description": "",
-          "expected_result": "",
+          "http_method": null,
           "specification": {
             "role": "kullanici",
             "schema_version": 1
           },
-          "is_active": true,
-          "revision": 1,
-          "http_method": null,
-          "created_at": "2026-11-26T00:24:47.212789+03:00",
-          "updated_at": "2026-11-26T00:24:47.212801+03:00"
+          "expected_result": "",
+          "requirement_code": "ROL-KULLANICI"
         }
       ],
       "generated_test_count": 0,
@@ -119,32 +119,32 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "id": 6,
-      "project": 17,
+      "id": 53,
+      "project": 60,
       "status": "QUEUED",
       "method": "HYBRID",
       "llm_provider": "GROQ",
-      "llm_model": "llama-3.3-70b-versatile",
+      "llm_model": "openai/gpt-oss-120b",
       "fallback_enabled": true,
-      "celery_task_id": null,
+      "celery_task_id": "430b5a47-4e51-4e6b-9f74-b2bac9bae090",
       "coverage_percent": null,
       "error_code": "",
       "error_message": "",
-      "created_at": "2026-11-26T00:24:50.076525+03:00",
+      "created_at": "2026-12-02T18:11:40.450408+03:00",
       "started_at": null,
       "finished_at": null,
-      "updated_at": "2026-11-26T00:24:50.076537+03:00",
+      "updated_at": "2026-12-02T18:11:40.450425+03:00",
       "requirements_snapshot": [
         {
-          "id": 12,
+          "id": 53,
           "title": "Anonim sipariş listesini göremez",
           "source": "JSON_UPLOAD",
-          "project": 17,
+          "project": 60,
           "category": "ACCESS_RULE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-11-26T00:24:47.191687+03:00",
-          "updated_at": "2026-11-26T00:24:47.191704+03:00",
+          "created_at": "2026-12-02T18:11:36.231385+03:00",
+          "updated_at": "2026-12-02T18:11:36.231399+03:00",
           "description": "",
           "http_method": "GET",
           "specification": {
@@ -160,15 +160,15 @@
           "requirement_code": "ACC-SIPARIS-1"
         },
         {
-          "id": 13,
+          "id": 54,
           "title": "Standart kullanıcı rolü",
           "source": "JSON_UPLOAD",
-          "project": 17,
+          "project": 60,
           "category": "ROLE",
           "revision": 1,
           "is_active": true,
-          "created_at": "2026-11-26T00:24:47.212789+03:00",
-          "updated_at": "2026-11-26T00:24:47.212801+03:00",
+          "created_at": "2026-12-02T18:11:36.269931+03:00",
+          "updated_at": "2026-12-02T18:11:36.269951+03:00",
           "description": "",
           "http_method": null,
           "specification": {
@@ -200,7 +200,8 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "detail": "No AnalysisRun matches the given query."
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
     }
   },
   {
@@ -227,7 +228,8 @@
       "password": "<redakte>"
     },
     "response": {
-      "detail": "Verilen kimlik bilgileriyle aktif bir hesap bulunamadı"
+      "detail": "Verilen kimlik bilgileriyle aktif bir hesap bulunamadı",
+      "code": "authentication_failed"
     }
   },
   {
@@ -242,7 +244,7 @@
     "response": {
       "detail": "Çok fazla başarısız giriş denemesi. Hesap geçici olarak kilitlendi; lütfen bir süre sonra tekrar deneyin.",
       "code": "account_locked",
-      "locked_until": "2026-11-25T21:41:05.549208+00:00",
+      "locked_until": "2026-12-02T15:28:02.548705+00:00",
       "retry_after_seconds": 900
     },
     "retry_after": "900"
@@ -306,7 +308,12 @@
       "new_password": "<redakte>"
     },
     "response": {
-      "new_password": "<redakte>"
+      "new_password": "<redakte>",
+      "code": "validation_error",
+      "detail": "Gönderilen veriler doğrulanamadı.",
+      "errors": {
+        "new_password": "<redakte>"
+      }
     }
   },
   {
@@ -342,22 +349,22 @@
     "authorization": "Bearer <redakte>",
     "request": "multipart/form-data (name, description, archive=<ZIP dosyası>)",
     "response": {
-      "id": 17,
-      "name": "E2E Sipariş API mwwmt9g6",
+      "id": 60,
+      "name": "E2E Sipariş API mx69k8qw",
       "description": "Uçtan uca test projesi",
       "source_type": "ARCHIVE",
       "validation_status": "VALID",
       "archive": {
         "original_name": "ornek_api.zip",
         "size_bytes": 1417,
-        "sha256": "4d3746e25a237972cac976b0f943957146e8829aa1dbf3a4fc724fe3cb4b51f6",
-        "uploaded_at": "2026-11-26T00:24:43.155988+03:00"
+        "sha256": "1454db36aa78d41cc6b0a78add36881efcedf73eb6a35de7544ff877916c3c82",
+        "uploaded_at": "2026-12-02T18:11:31.307597+03:00"
       },
       "validation_report": {
         "warnings": [
           "bağımlılık dosyası (requirements.txt / pyproject.toml / Pipfile) bulunamadı"
         ],
-        "checked_at": "2026-11-25T21:24:43+00:00",
+        "checked_at": "2026-12-02T15:11:31+00:00",
         "django_apps": [],
         "drf_detected": true,
         "schema_version": 1,
@@ -375,17 +382,9 @@
         ]
       },
       "analysis_run_count": 0,
-      "created_at": "2026-11-26T00:24:43.155988+03:00",
-      "updated_at": "2026-11-26T00:24:43.156004+03:00"
+      "created_at": "2026-12-02T18:11:31.307597+03:00",
+      "updated_at": "2026-12-02T18:11:31.307612+03:00"
     }
-  },
-  {
-    "method": "POST",
-    "endpoint": "/api/projects/",
-    "status": 400,
-    "authorization": "Bearer <redakte>",
-    "request": "multipart/form-data (name, description, archive=<ZIP dosyası>)",
-    "response": null
   },
   {
     "method": "GET",
@@ -433,7 +432,8 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "detail": "Projenin devam eden bir analizi var; analiz bitmeden proje silinemez."
+      "detail": "Projenin devam eden bir analizi var; analiz bitmeden proje silinemez.",
+      "code": "conflict"
     }
   },
   {
@@ -443,22 +443,22 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "id": 17,
-      "name": "E2E Sipariş API mwwmt9g6",
+      "id": 60,
+      "name": "E2E Sipariş API mx69k8qw",
       "description": "Uçtan uca test projesi",
       "source_type": "ARCHIVE",
       "validation_status": "VALID",
       "archive": {
         "original_name": "ornek_api.zip",
         "size_bytes": 1417,
-        "sha256": "4d3746e25a237972cac976b0f943957146e8829aa1dbf3a4fc724fe3cb4b51f6",
-        "uploaded_at": "2026-11-26T00:24:43.155988+03:00"
+        "sha256": "1454db36aa78d41cc6b0a78add36881efcedf73eb6a35de7544ff877916c3c82",
+        "uploaded_at": "2026-12-02T18:11:31.307597+03:00"
       },
       "validation_report": {
         "warnings": [
           "bağımlılık dosyası (requirements.txt / pyproject.toml / Pipfile) bulunamadı"
         ],
-        "checked_at": "2026-11-25T21:24:43+00:00",
+        "checked_at": "2026-12-02T15:11:31+00:00",
         "django_apps": [],
         "drf_detected": true,
         "schema_version": 1,
@@ -476,8 +476,8 @@
         ]
       },
       "analysis_run_count": 0,
-      "created_at": "2026-11-26T00:24:43.155988+03:00",
-      "updated_at": "2026-11-26T00:24:43.156004+03:00"
+      "created_at": "2026-12-02T18:11:31.307597+03:00",
+      "updated_at": "2026-12-02T18:11:31.307612+03:00"
     }
   },
   {
@@ -487,7 +487,8 @@
     "authorization": "Bearer <redakte>",
     "request": null,
     "response": {
-      "detail": "No Project matches the given query."
+      "detail": "No Project matches the given query.",
+      "code": "not_found"
     }
   },
   {
@@ -496,26 +497,26 @@
     "status": 200,
     "authorization": "Bearer <redakte>",
     "request": {
-      "name": "E2E Sipariş API mwwmt9g6",
+      "name": "E2E Sipariş API mx69k8qw",
       "description": "Açıklama güncellendi (E2E)"
     },
     "response": {
-      "id": 17,
-      "name": "E2E Sipariş API mwwmt9g6",
+      "id": 60,
+      "name": "E2E Sipariş API mx69k8qw",
       "description": "Açıklama güncellendi (E2E)",
       "source_type": "ARCHIVE",
       "validation_status": "VALID",
       "archive": {
         "original_name": "ornek_api.zip",
         "size_bytes": 1417,
-        "sha256": "4d3746e25a237972cac976b0f943957146e8829aa1dbf3a4fc724fe3cb4b51f6",
-        "uploaded_at": "2026-11-26T00:24:43.155988+03:00"
+        "sha256": "1454db36aa78d41cc6b0a78add36881efcedf73eb6a35de7544ff877916c3c82",
+        "uploaded_at": "2026-12-02T18:11:31.307597+03:00"
       },
       "validation_report": {
         "warnings": [
           "bağımlılık dosyası (requirements.txt / pyproject.toml / Pipfile) bulunamadı"
         ],
-        "checked_at": "2026-11-25T21:24:43+00:00",
+        "checked_at": "2026-12-02T15:11:31+00:00",
         "django_apps": [],
         "drf_detected": true,
         "schema_version": 1,
@@ -533,8 +534,8 @@
         ]
       },
       "analysis_run_count": 0,
-      "created_at": "2026-11-26T00:24:43.155988+03:00",
-      "updated_at": "2026-11-26T00:24:45.607871+03:00"
+      "created_at": "2026-12-02T18:11:31.307597+03:00",
+      "updated_at": "2026-12-02T18:11:34.250507+03:00"
     }
   },
   {
@@ -551,7 +552,7 @@
     "status": 201,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 17,
+      "project": 60,
       "requirement_code": "ACC-SIPARIS-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
@@ -570,8 +571,8 @@
       "is_active": true
     },
     "response": {
-      "id": 12,
-      "project": 17,
+      "id": 53,
+      "project": 60,
       "requirement_code": "ACC-SIPARIS-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
@@ -590,8 +591,8 @@
       "is_active": true,
       "revision": 1,
       "http_method": "GET",
-      "created_at": "2026-11-26T00:24:47.191687+03:00",
-      "updated_at": "2026-11-26T00:24:47.191704+03:00"
+      "created_at": "2026-12-02T18:11:36.231385+03:00",
+      "updated_at": "2026-12-02T18:11:36.231399+03:00"
     }
   },
   {
@@ -600,7 +601,7 @@
     "status": 400,
     "authorization": "Bearer <redakte>",
     "request": {
-      "project": 17,
+      "project": 60,
       "requirement_code": "ACC-SIPARIS-1",
       "category": "ACCESS_RULE",
       "source": "JSON_UPLOAD",
@@ -621,7 +622,14 @@
     "response": {
       "non_field_errors": [
         "project, requirement_code  alanları benzersiz bir set yapmak gerekir."
-      ]
+      ],
+      "code": "validation_error",
+      "detail": "Gönderilen veriler doğrulanamadı.",
+      "errors": {
+        "non_field_errors": [
+          "project, requirement_code  alanları benzersiz bir set yapmak gerekir."
+        ]
+      }
     }
   }
 ]

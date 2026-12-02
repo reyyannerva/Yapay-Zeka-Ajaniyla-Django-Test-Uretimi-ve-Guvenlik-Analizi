@@ -45,7 +45,7 @@ export function reportScopeFor(status: AnalysisRunStatus): ReportScope {
 
 /** Rapor hazırlanabilecek analiz durumları: tamamlanmış ya da sonuçlanmış (kısmi sonuçlu) analizler. */
 export function canPrepareReport(status: AnalysisRunStatus): boolean {
-  return status === 'COMPLETED' || status === 'FAILED' || status === 'CANCELLED';
+  return status === 'COMPLETED' || status === 'GENERATED' || status === 'FAILED' || status === 'CANCELLED';
 }
 
 /** İndirme dosya adı: yalnızca güvenli karakterler. */

@@ -44,3 +44,15 @@ test('StageStrip FAILED ve CANCELLED durumunu ayrıca belirtir', () => {
   rerender(<StageStrip status="CANCELLED" progress={{ total: 5, percent: 20 }} />);
   expect(screen.getByRole('status')).toHaveTextContent('İptal edildi');
 });
+
+test('StageStrip GENERATED: üretim tamam, çalıştırma ve sonrası tamamlanmış/sürüyor gösterilmez', () => {
+  render(<StageStrip status="GENERATED" progress={{ total: 0, percent: null }} />);
+  const items = screen.getAllByRole('listitem');
+  const state = (label: string) => items.find((li) => li.textContent?.includes(label))?.getAttribute('data-state');
+  expect(state('Kuyruk')).toBe('done');
+  expect(state('Üretim')).toBe('done');
+  expect(state('Çalıştırma')).toBe('upcoming');
+  expect(state('Tamamlandı')).toBe('upcoming');
+  expect(items.some((li) => li.getAttribute('aria-current') === 'step')).toBe(false);
+  expect(screen.getByRole('status')).toHaveTextContent('Testler üretildi (çalıştırılmadı)');
+});

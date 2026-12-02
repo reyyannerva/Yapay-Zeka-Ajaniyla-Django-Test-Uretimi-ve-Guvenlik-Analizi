@@ -3,6 +3,7 @@
 Gerçek geliştirme veritabanını Django ORM ile sorgular ve sonucu JSON olarak yazar. Parola, token veya
 kişisel veri yazdırmaz. ``axes-expire`` ve ``blacklist-refresh`` yalnızca test kullanıcıları için,
 sırasıyla 15 dakikalık kilidin dolmasını ve refresh token'ın sunucuda iptalini simüle eder.
+Analizin sonlanması simüle edilmez: gerçek Celery worker çalıştırır (H6-01/H6-02).
 
     cd backend && python ../e2e/h5-03/db_probe.py project 12
 """
@@ -24,7 +25,7 @@ from django.db import connection  # noqa: E402
 from django.utils import timezone  # noqa: E402
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken  # noqa: E402
 
-from core.models import AnalysisRun, Project, ReferenceRequirement  # noqa: E402
+from core.models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, TestExecution  # noqa: E402
 
 TEST_USER_PREFIX = "e2e_"
 
@@ -39,6 +40,16 @@ def main(argv: list[str]) -> dict:
     if command == "backend":
         return {"vendor": connection.vendor, "engine": connection.settings_dict["ENGINE"],
                 "server_version": connection.cursor().connection.info.server_version}
+    if command == "broker":
+        from django.conf import settings
+        from kombu import Connection
+        with Connection(settings.CELERY_BROKER_URL, connect_timeout=3) as conn:
+            try:
+                conn.ensure_connection(max_retries=1)
+                reachable = True
+            except Exception:  # noqa: BLE001
+                reachable = False
+            return {"reachable": reachable, "transport": conn.transport.driver_type}
     if command == "project":
         project = Project.objects.filter(pk=int(args[0])).select_related("owner").first()
         if project is None:
@@ -53,7 +64,14 @@ def main(argv: list[str]) -> dict:
             return {"exists": False}
         return {"exists": True, "id": run.pk, "status": run.status, "method": run.method, "project": run.project_id,
                 "owner": run.project.owner.username,
-                "snapshot_codes": [r.get("requirement_code") for r in run.requirements_snapshot]}
+                "snapshot_codes": [r.get("requirement_code") for r in run.requirements_snapshot],
+                "has_celery_task_id": bool(run.celery_task_id), "error_code": run.error_code,
+                "finished": run.finished_at is not None,
+                "generation": {k: gen.get(k) for k in ("method_requested", "method_used", "fallback_applied",
+                                                        "error_kind", "generated_count")}
+                if (gen := (run.processing_metadata or {}).get("generation")) else None,
+                "generated_tests": GeneratedTest.objects.filter(analysis_run=run).count(),
+                "test_executions": TestExecution.objects.filter(generated_test__analysis_run=run).count()}
     if command == "requirements":
         rows = ReferenceRequirement.objects.filter(project_id=int(args[0])).order_by("requirement_code")
         return {"items": [{"id": r.pk, "code": r.requirement_code, "category": r.category, "source": r.source,
@@ -74,13 +92,6 @@ def main(argv: list[str]) -> dict:
         exp = getattr(attempt, "expiration", None)
         return {"failures": attempt.failures_since_start,
                 "locked_until": exp.expires_at.isoformat() if exp else None}
-    if command == "finish-run":
-        # Analiz motoru bu sürümde çalışmadığından, testte bir analizin sonlanması simüle edilir
-        # (yalnızca test kullanıcısının kaydı).
-        run = AnalysisRun.objects.select_related("project__owner").get(pk=int(args[0]))
-        _require_test_user(run.project.owner.username)
-        AnalysisRun.objects.filter(pk=run.pk).update(status="CANCELLED", finished_at=timezone.now())
-        return {"id": run.pk, "status": "CANCELLED"}
     if command == "blacklist-refresh":
         _require_test_user(args[0])
         tokens = OutstandingToken.objects.filter(user__username=args[0])
