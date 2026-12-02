@@ -14,6 +14,22 @@ _seq = count(1)
 T0 = timezone.now().replace(microsecond=0)
 
 
+@pytest.fixture(autouse=True)
+def _stub_generation_enqueue(request, monkeypatch):
+    """H6-01/#45: AnalysisRun create artık test üretimini Celery'ye gönderir (``.delay``). Testlerde
+    broker (Redis) yoktur; varsayılan olarak ``.delay`` no-op yapılır — create, #45 öncesindeki gibi
+    QUEUED döner ve senkron üretim/ağ tetiklenmez. Gerçek kuyruğa alma/eager davranışı isteyen testler
+    ``@pytest.mark.real_enqueue`` ile muaftır (ör. uçtan uca eager endpoint testi). Üretim/kalıcılık
+    doğrudan görevle (``.apply()``) ``test_generation_task.py``'de doğrulanır."""
+    if request.node.get_closest_marker("real_enqueue"):
+        return
+    try:
+        from core import tasks
+    except Exception:  # Django hazır değilse (çok nadir) sessiz geç
+        return
+    monkeypatch.setattr(tasks.run_test_generation, "delay", lambda *a, **k: None)
+
+
 def sha(text: str = "x") -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 

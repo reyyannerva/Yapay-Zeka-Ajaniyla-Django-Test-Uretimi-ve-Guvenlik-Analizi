@@ -135,7 +135,7 @@ Amaç: Bir projenin Celery üzerinden yürütülen tek bir analiz çalıştırma
 |---|---|---|---|---|---|---|
 | id | bigint (identity) | `BigAutoField(primary_key=True)` | PK | Evet | Otomatik | Çalıştırma kimliği. |
 | project_id | bigint | `ForeignKey(Project, on_delete=CASCADE, related_name="analysis_runs", db_index=False)` | FK → `projects.id` | Evet | — | Çalıştırmanın ait olduğu proje. İndeks `ix_analysisrun_project_created` tarafından sağlanır. |
-| status | varchar(20) | `CharField(max_length=20, choices=Status)` | — | Evet | `'QUEUED'` | `QUEUED`, `ANALYZING`, `GENERATING`, `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED`, `FAILED`, `CANCELLED` (bkz. bölüm 8). |
+| status | varchar(20) | `CharField(max_length=20, choices=Status)` | — | Evet | `'QUEUED'` | `QUEUED`, `ANALYZING`, `GENERATING`, `VALIDATING`, `GENERATED`, `EXECUTING`, `SCANNING`, `COMPLETED`, `FAILED`, `CANCELLED` (bkz. bölüm 8). |
 | method | varchar(20) | `CharField(max_length=20, choices=Method)` | — | Evet | — | Analiz ayarlarında seçilen test üretim yöntemi (ekran 05): `RULE_BASED`, `DIRECT_LLM`, `HYBRID`. |
 | llm_provider | varchar(20) | `CharField(max_length=20, choices=LlmProvider, null=True, blank=True)` | — | Hayır | `NULL` | Seçilen dil modeli sağlayıcısı: `GROQ`, `GEMINI`, `OLLAMA` (ekran 24). `RULE_BASED` yönteminde `NULL`, diğer yöntemlerde zorunludur. |
 | llm_model | varchar(100) | `CharField(max_length=100, null=True, blank=True)` | — | Hayır | `NULL` | Seçilen model adı (LiteLLM model kimliği). `RULE_BASED` yönteminde `NULL`, diğer yöntemlerde dolu ve boş olmayan metindir. |
@@ -149,7 +149,7 @@ Amaç: Bir projenin Celery üzerinden yürütülen tek bir analiz çalıştırma
 | error_message | varchar(2000) | `CharField(max_length=2000, blank=True, default="")` | — | Evet | `''` | Kullanıcıya gösterilebilir, maskelenmiş hata özeti (ekran 17). Yığın izi (stack trace) ve gizli değer içermez. |
 | created_at | timestamptz | `DateTimeField(auto_now_add=True)` | — | Evet | `now()` | Çalıştırmanın oluşturulup kuyruğa alındığı zaman. |
 | started_at | timestamptz | `DateTimeField(null=True, blank=True)` | — | Hayır | `NULL` | İşçinin (worker) çalıştırmayı ilk kez işlemeye başladığı zaman. `QUEUED` iken `NULL`'dır; başlamadan `FAILED` veya `CANCELLED` olan çalıştırmada `NULL` kalır. |
-| finished_at | timestamptz | `DateTimeField(null=True, blank=True)` | — | Hayır | `NULL` | Çalıştırmanın `COMPLETED`, `FAILED` veya `CANCELLED` durumuna geçtiği zaman. Yalnızca bu üç durumda doludur. |
+| finished_at | timestamptz | `DateTimeField(null=True, blank=True)` | — | Hayır | `NULL` | Çalıştırmanın `GENERATED`, `COMPLETED`, `FAILED` veya `CANCELLED` durumuna geçtiği zaman. Yalnızca bu dört terminal durumda doludur. |
 | updated_at | timestamptz | `DateTimeField(auto_now=True)` | — | Evet | `now()` | Son güncelleme zamanı; takılı kalan çalıştırmaların tespitinde de kullanılır. |
 
 ### 4.5 `generated_tests`
@@ -414,7 +414,7 @@ Endpointler, testler ve denemeler uygulamada tek tek silinmez; bu kayıtlar çal
 | Projede en fazla bir aktif çalıştırma (`QUEUED`…`SCANNING`) | uq_analysis_runs_one_active_per_project | analysis_runs |
 | `QUEUED` iken `started_at` boştur | ck_analysis_runs_queued_not_started | analysis_runs |
 | `ANALYZING`, `GENERATING`, `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` iken `started_at` doludur | ck_analysis_runs_progress_requires_start | analysis_runs |
-| `finished_at` yalnızca ve her zaman `COMPLETED`, `FAILED`, `CANCELLED` durumunda doludur | ck_analysis_runs_finished_iff_terminal | analysis_runs |
+| `finished_at` yalnızca ve her zaman `GENERATED`, `COMPLETED`, `FAILED`, `CANCELLED` durumunda doludur | ck_analysis_runs_finished_iff_terminal | analysis_runs |
 | `finished_at ≥ started_at` | ck_analysis_runs_time_order | analysis_runs |
 | `FAILED` çalıştırmada hata kodu vardır | ck_analysis_runs_failure_has_error_code | analysis_runs |
 | Endpoint çalıştırmada yol+metot olarak tekildir | uq_endpoints_run_path_method | endpoints |
@@ -483,6 +483,7 @@ Durumlar veritabanında BÜYÜK harfle tutulur. Mockup'taki aşama şeridi ve du
 | ANALYZING | İşçi görevi aldı; arşiv veya dizin açılıyor, AST statik analizi yapılıyor, `endpoints` satırları yazılıyor. Hedef proje kodu çalıştırılmaz. | Dolu | NULL |
 | GENERATING | Desteklenen endpointler ve gereksinim anlık görüntüsünden testler üretiliyor; dil modeli çağrıları `llm_calls` tablosuna yazılıyor. | Dolu | NULL |
 | VALIDATING | Üretilen testlerin sözdizimi ve politika doğrulaması yapılıyor (`generated_tests.validation_status`). | Dolu | NULL |
+| GENERATED | Üretim (+ statik doğrulama) tamamlandı; gerçek test **YÜRÜTMESİ yapılmadı** (H6-01/#45 kapsamı: yürütme entegre değil). Terminal durum; `COMPLETED`'ten (gerçek yürütme bitti) bilinçli olarak ayrıdır. | Dolu | Dolu |
 | EXECUTING | `VALID` testler izole Docker sandbox'ta yürütülüyor; gerekiyorsa tek düzeltme yapılıyor (9.3). | Dolu | NULL |
 | SCANNING | Bandit ve `manage.py check --deploy` taramaları yapılıyor; yetkilendirme testi sonuçlarından bulgular yazılıyor. | Dolu | NULL |
 | COMPLETED | Tüm aşamalar sonuçlandı. Bazı testlerin `FAIL` olması çalıştırmanın başarısız olduğu anlamına gelmez. | Dolu | Dolu |
@@ -507,9 +508,11 @@ Durumlar veritabanında BÜYÜK harfle tutulur. Mockup'taki aşama şeridi ve du
 
 `COMPLETED`, `FAILED` ve `CANCELLED` son durumlardır; bu durumdaki bir çalıştırma yeniden açılmaz. Başarısız analiz yeniden başlatıldığında (ekran 17) yeni bir AnalysisRun oluşturulur. Desteklenen endpoint bulunamazsa (ekran 18) çalıştırma test üretmeden kalan aşamalardan geçer ve `COMPLETED` olur; geçiş grafiği doğrusal tutulur.
 
+**H6-01 / #45 (gerçek test yürütmesi henüz entegre değil):** Bu kapsamda akış `QUEUED → ANALYZING → GENERATING → GENERATED` (terminal) biçimindedir; `GENERATED` de bir son durumdur. Üretim aşaması tamamlandığında çalıştırma `EXECUTING`/`SCANNING`/`COMPLETED` durumlarına **geçmez** — bunlar gerçek Pytest yürütmesi ve güvenlik taraması entegre edildiğinde kullanılacaktır. Böylece "üretim tamamlandı" ile "gerçek yürütme tamamlandı" (`COMPLETED`) karıştırılmaz. Hata durumunda `GENERATING → FAILED` geçişi uygulanır.
+
 ### 8.3 Veritabanının garanti ettikleri ve etmedikleri
 
-`CHECK` kısıtları yalnızca satırın o anki durumunu denetler: durumun dokuz değerden biri olduğunu ve durum ile zaman damgalarının tutarlı olduğunu garanti eder. Örneğin `COMPLETED → ANALYZING` gibi geri dönüşü veya `QUEUED → EXECUTING` atlamasını engellemez; çünkü kısıt satırın önceki değerini göremez. Geçiş sırası, 8.2'deki tabloyu kodlayan tek bir servis fonksiyonunda (ör. `transition(run, new_status)`) uygulanmalıdır.
+`CHECK` kısıtları yalnızca satırın o anki durumunu denetler: durumun on değerden biri olduğunu ve durum ile zaman damgalarının tutarlı olduğunu garanti eder. Örneğin `COMPLETED → ANALYZING` gibi geri dönüşü veya `QUEUED → EXECUTING` atlamasını engellemez; çünkü kısıt satırın önceki değerini göremez. Geçiş sırası, 8.2'deki tabloyu kodlayan tek bir servis fonksiyonunda (ör. `transition(run, new_status)`) uygulanmalıdır.
 
 ### 8.4 Analizi durdurma (CANCELLED)
 

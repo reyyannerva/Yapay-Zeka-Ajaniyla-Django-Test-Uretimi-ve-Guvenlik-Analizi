@@ -35,8 +35,10 @@ def test_defaults(project):
 
 def test_issue_33_statuses_are_present_exactly():
     assert set(ISSUE_33_STATUSES) <= set(AnalysisRun.Status.values)
-    assert [s for s in AnalysisRun.Status.values if s not in ISSUE_33_STATUSES] == ["VALIDATING", "SCANNING",
-                                                                                     "CANCELLED"]
+    # VALIDATING/SCANNING/CANCELLED: kanonik revizyon 3 (Figma). GENERATED: H6-01/#45 — üretim-yalnızca
+    # terminal durumu (gerçek yürütme entegre değilken COMPLETED yerine).
+    assert [s for s in AnalysisRun.Status.values if s not in ISSUE_33_STATUSES] == ["VALIDATING", "GENERATED",
+                                                                                     "SCANNING", "CANCELLED"]
 
 
 @pytest.mark.parametrize("status", AnalysisRun.Status.values)

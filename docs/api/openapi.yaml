@@ -1916,6 +1916,7 @@ components:
       - ANALYZING
       - GENERATING
       - VALIDATING
+      - GENERATED
       - EXECUTING
       - SCANNING
       - COMPLETED
@@ -1927,6 +1928,7 @@ components:
         * `ANALYZING` - Analiz ediliyor
         * `GENERATING` - Test üretiliyor
         * `VALIDATING` - Testler doğrulanıyor
+        * `GENERATED` - Üretim tamamlandı
         * `EXECUTING` - Testler çalıştırılıyor
         * `SCANNING` - Güvenlik taraması
         * `COMPLETED` - Tamamlandı
