@@ -707,3 +707,48 @@ class ReferenceRequirementViewSetExtension(OpenApiViewExtension):
 
     def view_replacement(self):
         return extend_schema_view(**requirement_schemas())(_fake_view_guard(self.target))
+
+
+# ============================================================================ üretilen testler (H6-03 / #47)
+
+GEN_ID = OpenApiParameter("id", OpenApiTypes.INT, OpenApiParameter.PATH, description="Üretilen test kimliği.")
+GEN_RUN_FILTER = OpenApiParameter(
+    "analysis_run", OpenApiTypes.INT, OpenApiParameter.QUERY, required=False,
+    description="Belirli bir AnalysisRun'a ait testlerle sınırla.")
+GEN_VALIDATION_FILTER = OpenApiParameter(
+    "validation_status", OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
+    enum=["PENDING", "VALID", "INVALID_SYNTAX", "REJECTED_POLICY", "UNVERIFIABLE"],
+    description="Doğrulama durumuna göre süz (üretim/doğrulama durumu; yürütme durumundan ayrıdır).")
+GEN_DESCRIPTION = (
+    "AI tarafından üretilen testlerin salt-okunur sorgulanması. Yalnızca kullanıcının projelerine ait "
+    "kayıtlar döner. Liste üretim/doğrulama metadata'sını (ağır `source_code` hariç) verir; detay kaynak "
+    "kodu, düzeltme uygulanmışsa ilk üretim kodunu (`original_source_code`), doğrulama ayrıntısını ve "
+    "yürütme denemelerini içerir. Üretim/doğrulama durumu ile test yürütme durumu (PENDING/RUNNING/PASS/"
+    "FAIL/ERROR/TIMEOUT) birbirinden ayrıdır; yürütme yoksa `latest_execution_status` boştur."
+)
+
+
+@lru_cache(maxsize=None)
+def generated_test_schemas():
+    from .serializers import GeneratedTestDetailSerializer, GeneratedTestSerializer
+
+    common = dict(tags=["Analiz İşlemleri"])
+    return dict(
+        list=extend_schema(**common, operation_id="generated_tests_list",
+                           summary="Üretilen testleri listele",
+                           description=GEN_DESCRIPTION,
+                           parameters=[GEN_RUN_FILTER, GEN_VALIDATION_FILTER],
+                           responses={200: GeneratedTestSerializer(many=True), 401: UNAUTHORIZED}),
+        retrieve=extend_schema(**common, operation_id="generated_tests_retrieve",
+                               summary="Üretilen test detayı (kaynak kod + yürütme denemeleri)",
+                               description=GEN_DESCRIPTION, parameters=[GEN_ID],
+                               responses={200: GeneratedTestDetailSerializer, 401: UNAUTHORIZED,
+                                          404: not_found("GeneratedTest")}),
+    )
+
+
+class GeneratedTestViewSetExtension(OpenApiViewExtension):
+    target_class = "core.api.views.GeneratedTestViewSet"
+
+    def view_replacement(self):
+        return extend_schema_view(**generated_test_schemas())(_fake_view_guard(self.target))

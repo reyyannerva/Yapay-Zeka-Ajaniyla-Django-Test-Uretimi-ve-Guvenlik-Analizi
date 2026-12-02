@@ -274,6 +274,9 @@ CREATE TABLE generated_tests (
     is_security_test     boolean       NOT NULL DEFAULT false,
     source_code          text          NOT NULL,
     code_sha256          varchar(64)   NOT NULL,
+    -- H6-03 / #47: repair applied -> the FIRST-pass code (source_code holds the repaired code).
+    -- Empty when no repair happened (then source_code is itself the first pass).
+    original_source_code text          NOT NULL DEFAULT '',
     validation_status    varchar(20)   NOT NULL DEFAULT 'PENDING',
     validation_errors    jsonb         NOT NULL DEFAULT '[]'::jsonb,
     repair_count         smallint      NOT NULL DEFAULT 0,
@@ -301,7 +304,7 @@ CREATE TABLE generated_tests (
         CHECK (expected_status IS NULL OR expected_status BETWEEN 100 AND 599),
     CONSTRAINT ck_generated_tests_validation_status_valid
         CHECK (validation_status IN ('PENDING', 'VALID', 'INVALID_SYNTAX',
-                                     'REJECTED_POLICY')),
+                                     'REJECTED_POLICY', 'UNVERIFIABLE')),
     -- A test is repaired at most once (data_dictionary.md 9.3).
     CONSTRAINT ck_generated_tests_repair_count_range
         CHECK (repair_count BETWEEN 0 AND 1),

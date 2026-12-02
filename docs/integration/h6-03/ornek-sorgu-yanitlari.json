@@ -1,0 +1,125 @@
+{
+  "note": "Gerçek kural tabanlı koşudan (kontrollü fixture) yakalandı; kayıt rollback edildi.",
+  "list_request": "GET /api/generated-tests/?analysis_run=<id>",
+  "list_response_excerpt": [
+    {
+      "id": 42,
+      "analysis_run": 2,
+      "test_module": "test_delete_generated.py",
+      "test_name": "test_sc_aut_004_delete_anonymous_401",
+      "generation_method": "RULE_BASED",
+      "requirement_code": "SC-AUT-004",
+      "role": "anonymous",
+      "expected_status": 401,
+      "is_security_test": false,
+      "http_method": "DELETE",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "has_original_source": false,
+      "latest_execution_status": null,
+      "created_at": "2026-12-02T19:35:04.826412+03:00",
+      "updated_at": "2026-12-02T19:35:04.826412+03:00"
+    },
+    {
+      "id": 46,
+      "analysis_run": 2,
+      "test_module": "test_delete_generated.py",
+      "test_name": "test_sc_auz_003_delete_user_403",
+      "generation_method": "RULE_BASED",
+      "requirement_code": "SC-AUZ-003",
+      "role": "user",
+      "expected_status": 403,
+      "is_security_test": false,
+      "http_method": "DELETE",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "has_original_source": false,
+      "latest_execution_status": null,
+      "created_at": "2026-12-02T19:35:04.848330+03:00",
+      "updated_at": "2026-12-02T19:35:04.848330+03:00"
+    },
+    {
+      "id": 50,
+      "analysis_run": 2,
+      "test_module": "test_delete_generated.py",
+      "test_name": "test_sc_del_001_delete_owner_204",
+      "generation_method": "RULE_BASED",
+      "requirement_code": "SC-DEL-001",
+      "role": "owner",
+      "expected_status": 204,
+      "is_security_test": false,
+      "http_method": "DELETE",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "has_original_source": false,
+      "latest_execution_status": null,
+      "created_at": "2026-12-02T19:35:04.873125+03:00",
+      "updated_at": "2026-12-02T19:35:04.873125+03:00"
+    }
+  ],
+  "detail_request": "GET /api/generated-tests/<id>/",
+  "detail_response": {
+    "id": 42,
+    "analysis_run": 2,
+    "test_module": "test_delete_generated.py",
+    "test_name": "test_sc_aut_004_delete_anonymous_401",
+    "generation_method": "RULE_BASED",
+    "requirement_code": "SC-AUT-004",
+    "role": "anonymous",
+    "expected_status": 401,
+    "is_security_test": false,
+    "http_method": "DELETE",
+    "validation_status": "VALID",
+    "repair_count": 0,
+    "has_original_source": false,
+    "latest_execution_status": null,
+    "created_at": "2026-12-02T19:35:04.826412+03:00",
+    "updated_at": "2026-12-02T19:35:04.826412+03:00",
+    "source_code": "\"\"\"DELETE senaryoları için kural tabanlı üretilmiş Pytest testleri — H3-04 / Issue #30.\n\nBU DOSYA OTOMATİK ÜRETİLMİŞTİR; ELLE DÜZENLEMEYİN. Yeniden üretmek için:\n    python -m agent.test_generation.rule_based generate\n\nÜretici: agent.test_generation.rule_based v1.0.0 (LLM kullanılmaz).\nBeklenen durum kodları bağımsız referanstan (ground_truth.json → secure_status) alınmıştır.\nGirdi özetleri (SHA-256):\n    articles.json: 7d3017e8c4324818b615bc076ab0bd76400f0c3b1472ec95a4fc7d674915989d\n    endpoint_summary.json: 47fa2ed25bd95a89fe93a72f3705c74c05780c2e614c50b7bf380b77d8c4344f\n    ground_truth.json: b5114e74c63d9a60f335bd4984d9896da98d423c41ea87d618f2cca268fd737c\n    ground_truth.schema.json: 3642e429bfbee234d7a43caf27f1a8a0d9afb623dc5dd02fad1232a0e4e997ef\n    scenarios.json: 6970d02ed14f5c66268b367a5cae2d02e753f60de5b8044b98ab53519237158e\n    scenarios.schema.json: 8ddca198ee2356648f6859111e87e1d73353188248a8c2122af47540b0f247a1\n    users.json: 4a976c917b4e5d7ad511bc93a239b6ea6dc0bc4122d58b603bed5ab67a1e4e62\"\"\"\nimport pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\nfrom h304_support import model_count, route_message, side_effect_message, snapshot, status_message\npytestmark = pytest.mark.django_db\n\ndef test_sc_aut_004_delete_anonymous_401(seeded_db, api_client):\n    \"\"\"SC-AUT-004 · DELETE /api/articles/1/ · anonim · beklenen 401\n    \n    Beklenen davranış: Anonim kullanıcı silme yapamaz.\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: AUTHENTICATION\n    Endpoint: EP-ARTICLE-DETAIL (article-detail), işlem: destroy; yan etki kuralı: resource_unchanged\n    \"\"\"\n    url = reverse('article-detail', kwargs={'pk': 1})\n    assert url == '/api/articles/1/', route_message('SC-AUT-004', '/api/articles/1/', url)\n    before = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    response = api_client.delete(url)\n    assert response.status_code == 401, status_message('SC-AUT-004', 401, response, 'Anonim kullanıcı silme yapamaz.')\n    after = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    assert after == before, side_effect_message('SC-AUT-004', 'resource_unchanged', before, after)\n\ndef test_sc_auz_003_delete_user_403(seeded_db, api_client):\n    \"\"\"SC-AUZ-003 · DELETE /api/articles/1/ · user (carol; fixture ilişkisi: sahip_olmayan) · beklenen 403\n    \n    Beklenen davranış: Sahip olmayan kullanıcı başkasının kaydını silemez.\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: AUTHORIZATION\n    Endpoint: EP-ARTICLE-DETAIL (article-detail), işlem: destroy; yan etki kuralı: resource_unchanged\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='carol'))\n    url = reverse('article-detail', kwargs={'pk': 1})\n    assert url == '/api/articles/1/', route_message('SC-AUZ-003', '/api/articles/1/', url)\n    before = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    response = api_client.delete(url)\n    assert response.status_code == 403, status_message('SC-AUZ-003', 403, response, 'Sahip olmayan kullanıcı başkasının kaydını silemez.')\n    after = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    assert after == before, side_effect_message('SC-AUZ-003', 'resource_unchanged', before, after)\n\ndef test_sc_del_001_delete_owner_204(seeded_db, api_client):\n    \"\"\"SC-DEL-001 · DELETE /api/articles/1/ · owner (alice; fixture ilişkisi: kaynak_sahibi) · beklenen 204\n    \n    Beklenen davranış: Sahip kendi kaydını siler (204).\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: HTTP_BEHAVIOR\n    Endpoint: EP-ARTICLE-DETAIL (article-detail), işlem: destroy; yan etki kuralı: resource_deleted\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='alice'))\n    url = reverse('article-detail', kwargs={'pk': 1})\n    assert url == '/api/articles/1/', route_message('SC-DEL-001', '/api/articles/1/', url)\n    before = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    response = api_client.delete(url)\n    assert response.status_code == 204, status_message('SC-DEL-001', 204, response, 'Sahip kendi kaydını siler (204).')\n    after = snapshot('catalog.Article', 1, ['title', 'body', 'is_published'])\n    assert after is None, side_effect_message('SC-DEL-001', 'resource_deleted', None, after)\n\ndef test_sc_del_002_delete_admin_204(seeded_db, api_client):\n    \"\"\"SC-DEL-002 · DELETE /api/articles/3/ · admin (admin; fixture ilişkisi: yonetici) · beklenen 204\n    \n    Beklenen davranış: Yönetici herhangi bir kaydı siler (204).\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: HTTP_BEHAVIOR\n    Endpoint: EP-ARTICLE-DETAIL (article-detail), işlem: destroy; yan etki kuralı: resource_deleted\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='admin'))\n    url = reverse('article-detail', kwargs={'pk': 3})\n    assert url == '/api/articles/3/', route_message('SC-DEL-002', '/api/articles/3/', url)\n    before = snapshot('catalog.Article', 3, ['title', 'body', 'is_published'])\n    response = api_client.delete(url)\n    assert response.status_code == 204, status_message('SC-DEL-002', 204, response, 'Yönetici herhangi bir kaydı siler (204).')\n    after = snapshot('catalog.Article', 3, ['title', 'body', 'is_published'])\n    assert after is None, side_effect_message('SC-DEL-002', 'resource_deleted', None, after)\n\ndef test_sc_flw_002_delete_user_403(seeded_db, api_client):\n    \"\"\"SC-FLW-002 · DELETE /api/insecure/articles/3/ · user (carol; fixture ilişkisi: sahip_olmayan) · beklenen 403\n    \n    Beklenen davranış: Sahip olmayan kullanıcı başkasının kaydını silememeli (403).\n    Referans: ground_truth.json (PROJECT_REQUIREMENT, verified); kategori: AUTHORIZATION\n    Endpoint: EP-INSECURE-ARTICLE-DETAIL (insecure-article-detail), işlem: destroy; yan etki kuralı: resource_unchanged\n    Bilinen güvenlik kusuru: Broken Object Level Authorization (BOLA/IDOR, OWASP API1:2023) — güvensiz uçta gözlenen 204 (status sapması).\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='carol'))\n    url = reverse('insecure-article-detail', kwargs={'pk': 3})\n    assert url == '/api/insecure/articles/3/', route_message('SC-FLW-002', '/api/insecure/articles/3/', url)\n    before = snapshot('catalog.Article', 3, ['title', 'body', 'is_published'])\n    response = api_client.delete(url)\n    assert response.status_code == 403, status_message('SC-FLW-002', 403, response, 'Sahip olmayan kullanıcı başkasının kaydını silememeli (403).')\n    after = snapshot('catalog.Article', 3, ['title', 'body', 'is_published'])\n    assert after == before, side_effect_message('SC-FLW-002', 'resource_unchanged', before, after)\n\ndef test_sc_mna_001_delete_owner_405(seeded_db, api_client):\n    \"\"\"SC-MNA-001 · DELETE /api/articles/ · owner (alice; fixture ilişkisi: kimligi_dogrulanmis) · beklenen 405\n    \n    Beklenen davranış: Koleksiyon ucunda DELETE desteklenmez -> 405.\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: HTTP_BEHAVIOR\n    Endpoint: EP-ARTICLE-LIST (article-list), işlem: method_not_allowed; yan etki kuralı: count_unchanged\n    Uyarı [OWNERSHIP_UNVERIFIABLE]: owner rolünün sahipliği fixture'dan doğrulanamadı; test kimliği doğrulanmış kullanıcı olarak üretildi\n    Uyarı [METHOD_NOT_IN_OPERATIONS]: DELETE bu endpoint'in işlemleri arasında yok; beklenen sonuç referanstan alınır\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='alice'))\n    url = reverse('article-list')\n    assert url == '/api/articles/', route_message('SC-MNA-001', '/api/articles/', url)\n    before_count = model_count('catalog.Article')\n    response = api_client.delete(url)\n    assert response.status_code == 405, status_message('SC-MNA-001', 405, response, 'Koleksiyon ucunda DELETE desteklenmez -> 405.')\n    after_count = model_count('catalog.Article')\n    assert after_count == before_count, side_effect_message('SC-MNA-001', 'count_unchanged', before_count, after_count)\n\ndef test_sc_nf_002_delete_owner_404(seeded_db, api_client):\n    \"\"\"SC-NF-002 · DELETE /api/articles/999/ · owner (alice; fixture ilişkisi: belirlenemez) · beklenen 404\n    \n    Beklenen davranış: Kimliği doğrulanmış kullanıcı mevcut olmayan kaydı silemez -> 404.\n    Referans: ground_truth.json (DRF_SEMANTICS, verified); kategori: HTTP_BEHAVIOR\n    Endpoint: EP-ARTICLE-DETAIL (article-detail), işlem: destroy; yan etki kuralı: resource_still_absent\n    Uyarı [OWNERSHIP_UNVERIFIABLE]: owner rolünün sahipliği fixture'dan doğrulanamadı; test kimliği doğrulanmış kullanıcı olarak üretildi\n    \"\"\"\n    api_client.force_authenticate(user=User.objects.get(username='alice'))\n    url = reverse('article-detail', kwargs={'pk': 999})\n    assert url == '/api/articles/999/', route_message('SC-NF-002', '/api/articles/999/', url)\n    response = api_client.delete(url)\n    assert response.status_code == 404, status_message('SC-NF-002', 404, response, 'Kimliği doğrulanmış kullanıcı mevcut olmayan kaydı silemez -> 404.')\n    after = snapshot('catalog.Article', 999, ['title', 'body', 'is_published'])\n    assert after is None, side_effect_message('SC-NF-002', 'resource_still_absent', None, after)\n",
+    "original_source_code": "",
+    "code_sha256": "de1d45d5de9b36fa1e719171a62b28f5448c9245111f1c5f4467f4abba7708db",
+    "validation_errors": [],
+    "generation_metadata": {
+      "engine": "RULE_BASED",
+      "validation": {
+        "issues": [],
+        "reason": "Statik kontroller geçti; referans uyumu kesin ya da uygulanmıyor.",
+        "outcome": "VALID",
+        "repair_count": 0,
+        "repair_reason": "",
+        "repair_applied": false,
+        "structure_info": {
+          "test_callables": [
+            "test_sc_aut_004_delete_anonymous_401",
+            "test_sc_auz_003_delete_user_403",
+            "test_sc_del_001_delete_owner_204",
+            "test_sc_del_002_delete_admin_204",
+            "test_sc_flw_002_delete_user_403",
+            "test_sc_mna_001_delete_owner_405",
+            "test_sc_nf_002_delete_owner_404"
+          ],
+          "defined_fixtures": [],
+          "requested_fixtures": [
+            "api_client",
+            "seeded_db"
+          ]
+        },
+        "execution_ready": true,
+        "first_pass_outcome": "VALID",
+        "reference_alignment": {
+          "details": [],
+          "method_match": true,
+          "endpoint_match": true,
+          "expected_method": "DELETE",
+          "requirement_code": "SC-AUT-004",
+          "status_consistency": "certain"
+        },
+        "unverifiable_conditions": []
+      },
+      "endpoint_id": "EP-ARTICLE-DETAIL",
+      "http_method": "DELETE"
+    },
+    "executions": []
+  },
+  "total_generated": 38
+}

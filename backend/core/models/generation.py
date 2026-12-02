@@ -12,10 +12,13 @@ class GenerationMethod(models.TextChoices):
 
 
 class TestValidationStatus(models.TextChoices):
-    PENDING = "PENDING", "Bekliyor"
-    VALID = "VALID", "Geçerli"
-    INVALID_SYNTAX = "INVALID_SYNTAX", "Sözdizimi geçersiz"
-    REJECTED_POLICY = "REJECTED_POLICY", "Politika nedeniyle reddedildi"
+    PENDING = "PENDING", "Bekliyor"                               # doğrulama yapılmadı
+    VALID = "VALID", "Geçerli"                                    # doğrulama başarılı
+    INVALID_SYNTAX = "INVALID_SYNTAX", "Sözdizimi geçersiz"       # doğrulama başarısız (sözdizim/yapı)
+    REJECTED_POLICY = "REJECTED_POLICY", "Politika nedeniyle reddedildi"  # doğrulama başarısız (referans/politika)
+    # H6-03 / #47: statik doğrulama engelleyici hata bulmadı ama uyumu KESİNLEŞTİREMEDİ (ör. referans
+    # uyumu yalnızca çalışma zamanında doğrulanabilir). "Geçerli" sayılMAZ; yürütme kesinleştirir.
+    UNVERIFIABLE = "UNVERIFIABLE", "Doğrulanamadı (statik kesinleşmedi)"
 
 
 class GeneratedTest(models.Model):
@@ -45,6 +48,10 @@ class GeneratedTest(models.Model):
     is_security_test = models.BooleanField(default=False)
     source_code = models.TextField()
     code_sha256 = models.CharField(max_length=64)
+    # Düzeltme (H6-04) uygulandığında İLK üretim kodu burada saklanır; ``source_code`` düzeltilmiş koddur.
+    # Düzeltme yoksa boştur (o durumda ``source_code`` zaten ilk üretimdir). H6-03 / #47: ilk üretim ile
+    # düzeltilmiş çıktının ayırt edilebilmesi.
+    original_source_code = models.TextField(blank=True, default="")
     # Yalnızca VALID testler yürütülebilir (uygulama kuralı).
     validation_status = models.CharField(
         max_length=20, choices=TestValidationStatus.choices, default=TestValidationStatus.PENDING

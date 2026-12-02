@@ -21,7 +21,8 @@ from .api.errors import current_request_id
 from .generation.failures import failure_message, llm_error_code
 from .generation.inputs import GenerationInputError
 from .generation.service import generate_tests
-from .models import AnalysisRun, GeneratedTest
+from .models import AnalysisRun, GeneratedTest, LlmCall
+from .models.analysis import LlmProvider
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -33,8 +34,11 @@ def _map_validation(vr):
         return GeneratedTest.ValidationStatus.PENDING, [], 0, None
     from agent.test_generation.validation.contracts import IssueType, ValidationOutcome
 
-    if vr.outcome in (ValidationOutcome.VALID, ValidationOutcome.REPAIRED, ValidationOutcome.UNVERIFIABLE):
+    if vr.outcome in (ValidationOutcome.VALID, ValidationOutcome.REPAIRED):
         status = GeneratedTest.ValidationStatus.VALID
+    elif vr.outcome == ValidationOutcome.UNVERIFIABLE:
+        # H6-03 / #47: statik olarak kesinleşemedi -> "geçerli" sayılMAZ (ayrı durum).
+        status = GeneratedTest.ValidationStatus.UNVERIFIABLE
     elif any(i.type == IssueType.REFERENCE_MISMATCH for i in vr.issues):
         status = GeneratedTest.ValidationStatus.REJECTED_POLICY
     else:
@@ -45,13 +49,20 @@ def _map_validation(vr):
 
 
 def _persist_artifacts(run: AnalysisRun, result) -> None:
+    """Üretilen testleri (ve LLM çağrı kayıtlarını) kalıcılaştırır (H6-01 + H6-03).
+
+    Düzeltme uygulandığında ilk üretim kodu ``original_source_code``'ta saklanır (ilk ↔ düzeltilmiş
+    ayrımı). Doğal anahtar ``(run, modül, ad)`` ile idempotenttir. LLM çağrıları ``LlmCall`` satırlarına
+    yazılır (sır/istem saklanmaz)."""
+    tests_by_req: dict[str, GeneratedTest] = {}
     for a in result.artifacts:
         status, errors, repair_count, repaired = _map_validation(a.validation)
         source = repaired or a.source_code
+        original = a.source_code if repaired else ""  # düzeltme varsa ilk üretim ayrı saklanır
         sha = hashlib.sha256(source.encode("utf-8")).hexdigest()
         engine_method = (GeneratedTest.GenerationMethod.LLM if a.engine is GenerationEngine.LLM
                          else GeneratedTest.GenerationMethod.RULE_BASED)
-        GeneratedTest.objects.update_or_create(
+        gt, _ = GeneratedTest.objects.update_or_create(
             analysis_run=run, test_module=a.test_module, test_name=a.test_name,
             defaults=dict(
                 generation_method=engine_method,
@@ -60,6 +71,7 @@ def _persist_artifacts(run: AnalysisRun, result) -> None:
                 expected_status=a.expected_status,
                 is_security_test=a.is_security_test,
                 source_code=source,
+                original_source_code=original,
                 code_sha256=sha,
                 validation_status=status,
                 validation_errors=errors,
@@ -72,6 +84,63 @@ def _persist_artifacts(run: AnalysisRun, result) -> None:
                 },
             ),
         )
+        if a.requirement_code:
+            tests_by_req.setdefault(a.requirement_code, gt)
+    _persist_llm_calls(run, result, tests_by_req)
+
+
+_LLM_ERROR_STATUS = {"quota": "QUOTA_EXCEEDED", "rate_limit": "QUOTA_EXCEEDED", "timeout": "TIMEOUT"}
+
+
+def _llm_error_status(kind: str) -> str:
+    """LLMProviderError.kind -> LlmCall.Status (quota/rate_limit→QUOTA_EXCEEDED, timeout→TIMEOUT, else ERROR)."""
+    return _LLM_ERROR_STATUS.get(kind, "ERROR")
+
+
+def record_failed_llm_call(run: AnalysisRun, result) -> None:
+    """LLM yolu hata verdiyse (fallback olsun olmasın) tek bir HATA ``LlmCall`` yazar.
+
+    Çağrı durumu ve hata sınıfı saklanır; token/süre sağlayıcı dönmediğinden boş bırakılır (uydurulmaz)."""
+    kind = getattr(result, "error_kind", "")
+    provider = run.llm_provider
+    if not kind or provider not in LlmProvider.values:
+        return
+    LlmCall.objects.create(
+        analysis_run=run, generated_test=None, provider=provider,
+        model=(run.llm_model or getattr(result, "model_used", None) or "bilinmiyor")[:100],
+        purpose=LlmCall.Purpose.GENERATE, status=_llm_error_status(kind),
+        error_message=(redact(getattr(result, "fallback_reason", "") or "")[:2000] or None),
+    )
+
+
+def _persist_llm_calls(run: AnalysisRun, result, tests_by_req: dict[str, GeneratedTest]) -> None:
+    """LLM çağrılarını ``LlmCall`` satırlarına yazar (idempotent; token/gecikme; sır/istem yok).
+
+    Başarılı üretim çağrıları SUCCESS olarak; LLM yolu hata verip fallback uygulandıysa ek bir HATA
+    çağrısı (durum + hata sınıfı) olarak kaydedilir."""
+    provider = run.llm_provider
+    if provider not in LlmProvider.values:
+        return
+    LlmCall.objects.filter(analysis_run=run).delete()  # yeniden kalıcılaştırmada çoğaltma yok
+    rows = []
+    for call in getattr(result, "llm_calls", None) or []:
+        pt, ct = call.get("prompt_tokens"), call.get("completion_tokens")
+        if pt is None or ct is None:
+            continue  # SUCCESS kaydı token gerektirir; eksikse metadata'da kalır (uydurma yapılmaz)
+        rows.append(LlmCall(
+            analysis_run=run,
+            generated_test=tests_by_req.get(call.get("scenario_id")),
+            provider=provider,
+            model=(call.get("model") or "")[:100] or "bilinmiyor",
+            purpose=LlmCall.Purpose.GENERATE,
+            prompt_tokens=pt,
+            completion_tokens=ct,
+            latency_ms=call.get("latency_ms"),
+            status=LlmCall.Status.SUCCESS,
+        ))
+    if rows:
+        LlmCall.objects.bulk_create(rows)
+    record_failed_llm_call(run, result)  # fallback uygulandıysa başarısız çağrıyı da kaydet
 
 
 def mark_run_failed(run_id: int, error_code: str, message: str | None = None, *,
@@ -159,6 +228,13 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
     if result.failed:
         code = llm_error_code(result.error_kind)
         logger.warning("AnalysisRun %s: LLM yolu başarısız (%s), fallback kapalı.", analysis_run_id, code)
+        try:  # başarısız LLM çağrısını (durum + hata sınıfı) kaydet; kayıt hatası FAILED akışını bozmasın
+            with transaction.atomic():
+                run = AnalysisRun.objects.select_for_update().get(pk=analysis_run_id)
+                if run.status not in AnalysisRun.TERMINAL_STATUSES:
+                    record_failed_llm_call(run, result)
+        except Exception:  # noqa: BLE001
+            logger.exception("AnalysisRun %s: başarısız LLM çağrısı kaydedilemedi.", analysis_run_id)
         mark_run_failed(analysis_run_id, code, technical=result.fallback_reason, metadata={"generation": summary})
         return {"status": AnalysisRun.Status.FAILED, "error_code": code}
     if not result.artifacts:

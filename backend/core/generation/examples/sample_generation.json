@@ -16,6 +16,24 @@
     "model_used": null,
     "fallback_applied": false,
     "fallback_reason": "",
+    "error_kind": "",
+    "inputs": {
+      "endpoint_summary": {
+        "status": "OK",
+        "source_kind": "manual_fixture_metadata",
+        "endpoint_count": 5,
+        "operations": {
+          "GET": 4,
+          "POST": 2,
+          "PUT": 2,
+          "PATCH": 2,
+          "DELETE": 2
+        },
+        "warnings": [],
+        "issues": []
+      },
+      "scenario_count": 38
+    },
     "generated_count": 38,
     "diagnostics": [],
     "llm_calls": []
@@ -39,15 +57,15 @@
       "expected_status": 401,
       "is_security_test": false,
       "code_sha256": "87a643e4449c3d77a48d4da05c9c0b412e36fc61afa77abfaba476349be20b7d",
-      "validation_status": "UNVERIFIABLE",
+      "validation_status": "VALID",
       "repair_count": 0
     },
     "validation_metadata": {
-      "outcome": "UNVERIFIABLE",
+      "outcome": "VALID",
       "execution_ready": true,
-      "reason": "Engelleyici hata yok ancak referans uyumu statik olarak kesinleşmedi (otomatik başarılı sayılmaz).",
+      "reason": "Statik kontroller geçti; referans uyumu kesin ya da uygulanmıyor.",
       "issues": [],
-      "first_pass_outcome": "UNVERIFIABLE",
+      "first_pass_outcome": "VALID",
       "repair_applied": false,
       "repair_count": 0,
       "repair_reason": "",
@@ -56,14 +74,10 @@
         "expected_method": "POST",
         "endpoint_match": true,
         "method_match": true,
-        "status_consistency": "partial",
-        "details": [
-          "Asserted [200, 201, 400, 401, 403]; beklenen [401] ile kısmen örtüşüyor."
-        ]
+        "status_consistency": "certain",
+        "details": []
       },
-      "unverifiable_conditions": [
-        "Asserted [200, 201, 400, 401, 403]; beklenen [401] ile kısmen örtüşüyor."
-      ],
+      "unverifiable_conditions": [],
       "structure_info": {
         "test_callables": [
           "test_sc_aut_001_post_anonymous_401",

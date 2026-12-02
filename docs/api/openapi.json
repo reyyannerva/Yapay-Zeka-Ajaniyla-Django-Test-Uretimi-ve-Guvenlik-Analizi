@@ -1142,6 +1142,184 @@
                 }
             }
         },
+        "/api/generated-tests/": {
+            "get": {
+                "operationId": "generated_tests_list",
+                "description": "AI tarafından üretilen testlerin salt-okunur sorgulanması. Yalnızca kullanıcının projelerine ait kayıtlar döner. Liste üretim/doğrulama metadata'sını (ağır `source_code` hariç) verir; detay kaynak kodu, düzeltme uygulanmışsa ilk üretim kodunu (`original_source_code`), doğrulama ayrıntısını ve yürütme denemelerini içerir. Üretim/doğrulama durumu ile test yürütme durumu (PENDING/RUNNING/PASS/FAIL/ERROR/TIMEOUT) birbirinden ayrıdır; yürütme yoksa `latest_execution_status` boştur.",
+                "summary": "Üretilen testleri listele",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "analysis_run",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Belirli bir AnalysisRun'a ait testlerle sınırla."
+                    },
+                    {
+                        "in": "query",
+                        "name": "validation_status",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "INVALID_SYNTAX",
+                                "PENDING",
+                                "REJECTED_POLICY",
+                                "UNVERIFIABLE",
+                                "VALID"
+                            ]
+                        },
+                        "description": "Doğrulama durumuna göre süz (üretim/doğrulama durumu; yürütme durumundan ayrıdır)."
+                    }
+                ],
+                "tags": [
+                    "Analiz İşlemleri"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GeneratedTest"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    }
+                }
+            }
+        },
+        "/api/generated-tests/{id}/": {
+            "get": {
+                "operationId": "generated_tests_retrieve",
+                "description": "AI tarafından üretilen testlerin salt-okunur sorgulanması. Yalnızca kullanıcının projelerine ait kayıtlar döner. Liste üretim/doğrulama metadata'sını (ağır `source_code` hariç) verir; detay kaynak kodu, düzeltme uygulanmışsa ilk üretim kodunu (`original_source_code`), doğrulama ayrıntısını ve yürütme denemelerini içerir. Üretim/doğrulama durumu ile test yürütme durumu (PENDING/RUNNING/PASS/FAIL/ERROR/TIMEOUT) birbirinden ayrıdır; yürütme yoksa `latest_execution_status` boştur.",
+                "summary": "Üretilen test detayı (kaynak kod + yürütme denemeleri)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Üretilen test kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Analiz İşlemleri"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GeneratedTestDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No GeneratedTest matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
+        },
         "/api/projects/": {
             "get": {
                 "operationId": "projects_list",
@@ -3527,6 +3705,27 @@
                     "detail"
                 ]
             },
+            "ErrorOriginEnum": {
+                "enum": [
+                    "TEST_CODE",
+                    "TARGET_APP",
+                    "INFRASTRUCTURE"
+                ],
+                "type": "string",
+                "description": "* `TEST_CODE` - Üretilen test kodu\n* `TARGET_APP` - Hedef uygulama\n* `INFRASTRUCTURE` - Altyapı"
+            },
+            "ErrorTypeEnum": {
+                "enum": [
+                    "IMPORT",
+                    "FIXTURE",
+                    "SYNTAX",
+                    "TIMEOUT",
+                    "OOM",
+                    "OTHER"
+                ],
+                "type": "string",
+                "description": "* `IMPORT` - İçe aktarma hatası\n* `FIXTURE` - Fixture hatası\n* `SYNTAX` - Sözdizimi hatası\n* `TIMEOUT` - Zaman aşımı\n* `OOM` - Bellek aşımı\n* `OTHER` - Diğer"
+            },
             "ExecutionProgress": {
                 "type": "object",
                 "description": "``core.progress.ExecutionProgress.as_dict()`` — sayaçlar test yürütme kayıtlarından türetilir.",
@@ -3581,6 +3780,247 @@
                     "running",
                     "total"
                 ]
+            },
+            "GeneratedTest": {
+                "type": "object",
+                "description": "Üretilen test listesi: üretim/doğrulama metadata'sı (ağır ``source_code`` hariç).",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "analysis_run": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "test_module": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "test_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "generation_method": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GenerationMethodEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "requirement_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "expected_status": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "is_security_test": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "http_method": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "validation_status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TestValidationStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "repair_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "has_original_source": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "latest_execution_status": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "analysis_run",
+                    "created_at",
+                    "expected_status",
+                    "generation_method",
+                    "has_original_source",
+                    "http_method",
+                    "id",
+                    "is_security_test",
+                    "latest_execution_status",
+                    "repair_count",
+                    "requirement_code",
+                    "role",
+                    "test_module",
+                    "test_name",
+                    "updated_at",
+                    "validation_status"
+                ]
+            },
+            "GeneratedTestDetail": {
+                "type": "object",
+                "description": "Tek test detayı: kaynak kod, ilk üretim kodu, doğrulama ayrıntısı ve yürütme denemeleri.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "analysis_run": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "test_module": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "test_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "generation_method": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GenerationMethodEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "requirement_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "role": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "expected_status": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "is_security_test": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "http_method": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "validation_status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TestValidationStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "repair_count": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "has_original_source": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "latest_execution_status": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "source_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "original_source_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "code_sha256": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "validation_errors": {
+                        "readOnly": true
+                    },
+                    "generation_metadata": {
+                        "readOnly": true
+                    },
+                    "executions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TestExecutionSummary"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "analysis_run",
+                    "code_sha256",
+                    "created_at",
+                    "executions",
+                    "expected_status",
+                    "generation_metadata",
+                    "generation_method",
+                    "has_original_source",
+                    "http_method",
+                    "id",
+                    "is_security_test",
+                    "latest_execution_status",
+                    "original_source_code",
+                    "repair_count",
+                    "requirement_code",
+                    "role",
+                    "source_code",
+                    "test_module",
+                    "test_name",
+                    "updated_at",
+                    "validation_errors",
+                    "validation_status"
+                ]
+            },
+            "GenerationMethodEnum": {
+                "enum": [
+                    "LLM",
+                    "RULE_BASED"
+                ],
+                "type": "string",
+                "description": "* `LLM` - LLM\n* `RULE_BASED` - Kural tabanlı"
             },
             "HttpMethodEnum": {
                 "enum": [
@@ -4105,6 +4545,115 @@
                     "role",
                     "schema_version"
                 ]
+            },
+            "TestExecutionSummary": {
+                "type": "object",
+                "description": "Tek yürütme denemesinin güvenli özeti (serbest metinler kayıt sırasında maskelenmiştir).",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "attempt_number": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TestExecutionSummaryStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "observed_status": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "duration_ms": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "error_type": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ErrorTypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "error_origin": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ErrorOriginEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "error_summary": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "attempt_number",
+                    "duration_ms",
+                    "error_origin",
+                    "error_summary",
+                    "error_type",
+                    "finished_at",
+                    "id",
+                    "observed_status",
+                    "started_at",
+                    "status"
+                ]
+            },
+            "TestExecutionSummaryStatusEnum": {
+                "enum": [
+                    "PENDING",
+                    "RUNNING",
+                    "PASS",
+                    "FAIL",
+                    "ERROR",
+                    "TIMEOUT",
+                    "STOPPED",
+                    "NOT_RUN"
+                ],
+                "type": "string",
+                "description": "* `PENDING` - Bekliyor\n* `RUNNING` - Çalışıyor\n* `PASS` - Geçti\n* `FAIL` - Başarısız\n* `ERROR` - Teknik hata\n* `TIMEOUT` - Zaman aşımı\n* `STOPPED` - Durduruldu\n* `NOT_RUN` - Çalıştırılmadı"
+            },
+            "TestValidationStatusEnum": {
+                "enum": [
+                    "PENDING",
+                    "VALID",
+                    "INVALID_SYNTAX",
+                    "REJECTED_POLICY",
+                    "UNVERIFIABLE"
+                ],
+                "type": "string",
+                "description": "* `PENDING` - Bekliyor\n* `VALID` - Geçerli\n* `INVALID_SYNTAX` - Sözdizimi geçersiz\n* `REJECTED_POLICY` - Politika nedeniyle reddedildi\n* `UNVERIFIABLE` - Doğrulanamadı (statik kesinleşmedi)"
             },
             "TokenError": {
                 "type": "object",

@@ -35,7 +35,8 @@ def _reference_for(a: GeneratedArtifact) -> dict | None:
 
 def _validate(a: GeneratedArtifact) -> GeneratedArtifact:
     from agent.test_generation.validation.service import validate_generated_test
-    a.validation = validate_generated_test(a.source_code, _reference_for(a), module_name=a.test_module)
+    a.validation = validate_generated_test(a.source_code, _reference_for(a), module_name=a.test_module,
+                                           test_name=a.test_name)
     return a
 
 

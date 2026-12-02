@@ -337,6 +337,9 @@ SPECTACULAR_SETTINGS = {
         "LlmProviderEnum": "core.models.analysis.LlmProvider",
         "ProjectSourceTypeEnum": "core.models.project.ProjectSourceType",
         "ProjectValidationStatusEnum": "core.models.project.ProjectValidationStatus",
+        # H6-03 / #47: GeneratedTest.validation_status, Project.validation_status ile aynı alan adını
+        # taşıdığından enum adı çakışmasını önlemek için açıkça adlandırılır.
+        "TestValidationStatusEnum": "core.models.generation.TestValidationStatus",
         "RequirementCategoryEnum": "core.models.requirement.RequirementCategory",
         "RequirementSourceEnum": "core.models.requirement.RequirementSource",
         "HttpMethodEnum": "core.choices.HttpMethod",

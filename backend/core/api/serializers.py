@@ -1,9 +1,9 @@
-"""API serializer'ları — H4-04 / Issue #36."""
+"""API serializer'ları — H4-04 / Issue #36, H6-03 / Issue #47."""
 from rest_framework import serializers
 
 from ..generation import policy
 from ..generation.inputs import find_reference_conflict_details, find_reference_conflicts
-from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement
+from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, TestExecution
 from ..progress import execution_progress
 from ..serializers import ReferenceRequirementSerializer
 
@@ -128,6 +128,56 @@ class AnalysisRunCreateSerializer(_OwnedProjectMixin, serializers.ModelSerialize
         return AnalysisRun.objects.create(
             status=AnalysisRun.Status.QUEUED, requirements_snapshot=snapshot, **validated_data
         )
+
+
+# --- GeneratedTest (H6-03 / #47 sorgulama) ---
+class TestExecutionSummarySerializer(serializers.ModelSerializer):
+    """Tek yürütme denemesinin güvenli özeti (serbest metinler kayıt sırasında maskelenmiştir)."""
+
+    class Meta:
+        model = TestExecution
+        fields = ["id", "attempt_number", "status", "observed_status", "started_at", "finished_at",
+                  "duration_ms", "error_type", "error_origin", "error_summary"]
+        read_only_fields = fields
+
+
+class GeneratedTestSerializer(serializers.ModelSerializer):
+    """Üretilen test listesi: üretim/doğrulama metadata'sı (ağır ``source_code`` hariç)."""
+
+    http_method = serializers.SerializerMethodField()
+    has_original_source = serializers.SerializerMethodField()
+    latest_execution_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GeneratedTest
+        fields = ["id", "analysis_run", "test_module", "test_name", "generation_method", "requirement_code",
+                  "role", "expected_status", "is_security_test", "http_method", "validation_status",
+                  "repair_count", "has_original_source", "latest_execution_status", "created_at", "updated_at"]
+        read_only_fields = fields
+
+    def get_http_method(self, obj) -> str | None:
+        return (obj.generation_metadata or {}).get("http_method")
+
+    def get_has_original_source(self, obj) -> bool:
+        return bool(obj.original_source_code)
+
+    def get_latest_execution_status(self, obj) -> str | None:
+        # En yüksek deneme numaralı yürütmenin durumu; yürütme yoksa None (yanıltıcı sonuç üretilmez).
+        ex = max(obj.executions.all(), key=lambda e: e.attempt_number, default=None)
+        return ex.status if ex else None
+
+
+class GeneratedTestDetailSerializer(GeneratedTestSerializer):
+    """Tek test detayı: kaynak kod, ilk üretim kodu, doğrulama ayrıntısı ve yürütme denemeleri."""
+
+    executions = TestExecutionSummarySerializer(many=True, read_only=True)
+
+    class Meta(GeneratedTestSerializer.Meta):
+        fields = GeneratedTestSerializer.Meta.fields + [
+            "source_code", "original_source_code", "code_sha256", "validation_errors",
+            "generation_metadata", "executions",
+        ]
+        read_only_fields = fields
 
 
 # --- ReferenceRequirement ---

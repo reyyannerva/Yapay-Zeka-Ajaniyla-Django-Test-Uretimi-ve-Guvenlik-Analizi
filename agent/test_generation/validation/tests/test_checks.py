@@ -124,6 +124,22 @@ def test_reference_certain_when_method_endpoint_and_status_match():
     assert alignment.status_consistency == AlignmentStatus.CERTAIN
 
 
+def test_reference_certain_when_endpoint_via_reverse():
+    # reverse() ile URL çözen test (literal yol yok) yine de endpoint'i geçerli hedefler -> CERTAIN.
+    code = (
+        "from django.urls import reverse\n"
+        "from rest_framework.test import APIClient\n\n\n"
+        "def test_list():\n"
+        "    client = APIClient()\n"
+        "    response = client.get(reverse('article-list'))\n"
+        "    assert response.status_code == 401\n"
+    )
+    alignment = check_reference_alignment(code, REQ_GET)
+    assert alignment.method_match is True
+    assert alignment.endpoint_match is False  # literal yol yok
+    assert alignment.status_consistency == AlignmentStatus.CERTAIN  # reverse() kanıtı yeterli
+
+
 def test_reference_mismatch_when_status_contradicts_reference():
     # 500 beklenen küme {401,200} içinde değil -> açık çelişki
     code = VALID_TEST.replace("== 401", "== 500")

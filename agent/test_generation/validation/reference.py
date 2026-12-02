@@ -26,6 +26,20 @@ def _string_constants(tree: ast.AST) -> list[str]:
     return [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
 
 
+def _uses_reverse(tree: ast.AST) -> bool:
+    """Test, Django ``reverse(...)`` / ``reverse_lazy(...)`` ile URL çözüyor mu? (Doğru/önerilen yol.)
+
+    Endpoint'i url adıyla hedefleyen testlerde literal yol string olarak bulunmaz; bu çağrı, endpoint'in
+    dolaylı ama geçerli biçimde hedeflendiğinin kanıtıdır (literal string eşleşmesi tek ölçüt değildir)."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else (func.attr if isinstance(func, ast.Attribute) else "")
+            if name in {"reverse", "reverse_lazy"}:
+                return True
+    return False
+
+
 def _is_status_code_attr(node: ast.AST) -> bool:
     return isinstance(node, ast.Attribute) and node.attr == "status_code"
 
@@ -51,8 +65,24 @@ def _asserted_status_codes(tree: ast.AST) -> set[int]:
     return codes
 
 
-def check_reference_alignment(code: str, reference: dict | None) -> ReferenceAlignment | None:
-    """Referans ACCESS_RULE ise uyumu döndürür; değilse ``None`` (uygulanmaz)."""
+def _focus_scope(tree: ast.AST, focus_function: str | None) -> ast.AST:
+    """``focus_function`` verildiyse o test fonksiyonunun alt ağacını döndürür (bir modülde birden fazla
+    test olabilir; referans uyumu yalnızca ilgili fonksiyonun çağrı/assert'lerine bakmalı). Bulunamazsa
+    tüm ağaç kullanılır."""
+    if not focus_function:
+        return tree
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == focus_function:
+            return node
+    return tree
+
+
+def check_reference_alignment(code: str, reference: dict | None,
+                              focus_function: str | None = None) -> ReferenceAlignment | None:
+    """Referans ACCESS_RULE ise uyumu döndürür; değilse ``None`` (uygulanmaz).
+
+    ``focus_function`` verilirse (çok testli modüllerde) uyum yalnızca o test fonksiyonunun kapsamında
+    değerlendirilir."""
     if not reference or reference.get("category") != "ACCESS_RULE":
         return None
     spec = reference.get("specification") or {}
@@ -73,14 +103,19 @@ def check_reference_alignment(code: str, reference: dict | None) -> ReferenceAli
             details=["Sözdizimi hatası nedeniyle referans uyumu statik olarak değerlendirilemedi."],
         )
 
+    scope = _focus_scope(tree, focus_function)
     method = method.upper()
-    called = _called_http_methods(tree)
-    strings = _string_constants(tree)
-    asserted = _asserted_status_codes(tree)
+    called = _called_http_methods(scope)
+    strings = _string_constants(scope)
+    asserted = _asserted_status_codes(scope)
     expected = {v for v in (spec.get("expected_status_by_role") or {}).values() if isinstance(v, int)}
 
     method_match = method in called
     endpoint_match = any(endpoint in s for s in strings)
+    # reverse()/reverse_lazy() ile URL çözen test endpoint'i dolaylı ama geçerli hedefler; literal string
+    # bulunamasa bile endpoint "çözülebilir" sayılır (aksi hâlde doğru yazılmış tüm reverse testleri
+    # haksızca "kesinleşmedi" olurdu).
+    endpoint_resolvable = endpoint_match or _uses_reverse(scope)
     details: list[str] = []
 
     # Durum kodu tutarlılığı (yalnızca metot/endpoint testte varsa anlamlı).
@@ -99,15 +134,15 @@ def check_reference_alignment(code: str, reference: dict | None) -> ReferenceAli
         status_judgment = AlignmentStatus.MISMATCH
         details.append(f"Asserted {sorted(asserted)}, beklenen {sorted(expected)} ile çelişiyor.")
 
-    # Metot/endpoint eşleşmesiyle birleştir.
-    if not method_match and not endpoint_match:
+    # Metot/endpoint eşleşmesiyle birleştir (endpoint için literal VEYA reverse() kanıtı aranır).
+    if not method_match and not endpoint_resolvable:
         status_consistency = AlignmentStatus.MISMATCH
         details.append(f"Test, referans endpoint ({endpoint}) ve metodu ({method}) çağırmıyor.")
     elif not method_match:
         details.append(f"Referans metodu {method} testte çağrılmıyor.")
         status_consistency = AlignmentStatus.MISMATCH if status_judgment == AlignmentStatus.MISMATCH else AlignmentStatus.PARTIAL
-    elif not endpoint_match:
-        details.append(f"Referans endpoint ({endpoint}) test string'lerinde bulunamadı (ters URL olabilir).")
+    elif not endpoint_resolvable:
+        details.append(f"Referans endpoint ({endpoint}) ne literal ne de reverse() ile bulunamadı.")
         status_consistency = AlignmentStatus.MISMATCH if status_judgment == AlignmentStatus.MISMATCH else AlignmentStatus.PARTIAL
     else:
         status_consistency = status_judgment

@@ -23,7 +23,7 @@ from .syntax import check_syntax
 
 
 def _evaluate(
-    code: str, reference: dict | None, module_name: str | None,
+    code: str, reference: dict | None, module_name: str | None, test_name: str | None = None,
 ) -> tuple[list[ValidationIssue], ReferenceAlignment | None, dict | None]:
     """Tek bir kod metnini statik olarak değerlendirir (düzeltme yapmaz)."""
     issues = check_syntax(code)
@@ -33,7 +33,7 @@ def _evaluate(
     issues += check_structure(code)
     issues += check_module_name(module_name)
     structure_info = collect_structure_info(code)
-    alignment = check_reference_alignment(code, reference)
+    alignment = check_reference_alignment(code, reference, focus_function=test_name)
     if alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:
         issues.append(ValidationIssue(
             IssueType.REFERENCE_MISMATCH,
@@ -67,11 +67,13 @@ def _classify(
 
 def validate_generated_test(
     code: str, reference: dict | None = None, module_name: str | None = None,
+    test_name: str | None = None,
 ) -> ValidationResult:
     """Üretilen Pytest kodunu doğrular ve gerekirse en fazla bir kez düzeltir.
 
-    ``module_name`` verilirse ``test_*.py`` dosya adı kuralı da denetlenir."""
-    issues, alignment, structure_info = _evaluate(code, reference, module_name)
+    ``module_name`` verilirse ``test_*.py`` dosya adı kuralı da denetlenir. ``test_name`` verilirse (çok
+    testli modüllerde) referans uyumu yalnızca o test fonksiyonunun kapsamında değerlendirilir."""
+    issues, alignment, structure_info = _evaluate(code, reference, module_name, test_name)
     first_outcome, _ready, _unv, _reason = _classify(issues, alignment, repair_applied=False)
 
     repair_applied = False
@@ -87,7 +89,7 @@ def validate_generated_test(
             repair_applied = True
             repair_count = 1
             # Düzeltilmiş kodu yeniden değerlendir — ikinci düzeltme YOK.
-            issues, alignment, structure_info = _evaluate(repaired_code, reference, module_name)
+            issues, alignment, structure_info = _evaluate(repaired_code, reference, module_name, test_name)
 
     outcome, execution_ready, unverifiable, reason = _classify(issues, alignment, repair_applied)
 
