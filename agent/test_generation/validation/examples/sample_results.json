@@ -1,0 +1,156 @@
+[
+  {
+    "case": "valid_with_reference",
+    "input_code": "import pytest\nfrom rest_framework.test import APIClient\n\n\ndef test_list(api_client):\n    response = api_client.get('/api/articles/')\n    assert response.status_code == 401\n",
+    "reference": {
+      "requirement_code": "REQ-ART-LIST",
+      "category": "ACCESS_RULE",
+      "specification": {
+        "endpoint": "/api/articles/",
+        "method": "GET",
+        "expected_status_by_role": {
+          "anonymous": 401,
+          "user": 200,
+          "owner": 200,
+          "admin": 200
+        }
+      }
+    },
+    "result": {
+      "outcome": "VALID",
+      "execution_ready": true,
+      "reason": "Statik kontroller geçti; referans uyumu kesin ya da uygulanmıyor.",
+      "issues": [],
+      "first_pass_outcome": "VALID",
+      "repair_applied": false,
+      "repair_count": 0,
+      "repair_reason": "",
+      "reference_alignment": {
+        "requirement_code": "REQ-ART-LIST",
+        "expected_method": "GET",
+        "endpoint_match": true,
+        "method_match": true,
+        "status_consistency": "certain",
+        "details": []
+      },
+      "unverifiable_conditions": [],
+      "structure_info": {
+        "test_callables": [
+          "test_list"
+        ],
+        "defined_fixtures": [],
+        "requested_fixtures": [
+          "api_client"
+        ]
+      }
+    }
+  },
+  {
+    "case": "repaired_markdown_fences",
+    "input_code": "```python\nimport pytest\nfrom rest_framework.test import APIClient\n\n\ndef test_list(api_client):\n    response = api_client.get('/api/articles/')\n    assert response.status_code == 401\n```\n",
+    "reference": null,
+    "result": {
+      "outcome": "REPAIRED",
+      "execution_ready": true,
+      "reason": "Teknik biçim hatası bir kez düzeltildi; kontroller geçti.",
+      "issues": [],
+      "first_pass_outcome": "INVALID",
+      "repair_applied": true,
+      "repair_count": 1,
+      "repair_reason": "Markdown kod çitleri (```) kaldırıldı.",
+      "reference_alignment": null,
+      "unverifiable_conditions": [],
+      "structure_info": {
+        "test_callables": [
+          "test_list"
+        ],
+        "defined_fixtures": [],
+        "requested_fixtures": [
+          "api_client"
+        ]
+      }
+    }
+  },
+  {
+    "case": "invalid_reference_mismatch",
+    "input_code": "import pytest\nfrom rest_framework.test import APIClient\n\n\ndef test_list(api_client):\n    response = api_client.get('/api/articles/')\n    assert response.status_code == 500\n",
+    "reference": {
+      "requirement_code": "REQ-ART-LIST",
+      "category": "ACCESS_RULE",
+      "specification": {
+        "endpoint": "/api/articles/",
+        "method": "GET",
+        "expected_status_by_role": {
+          "anonymous": 401,
+          "user": 200,
+          "owner": 200,
+          "admin": 200
+        }
+      }
+    },
+    "result": {
+      "outcome": "INVALID",
+      "execution_ready": false,
+      "reason": "Engelleyici hata(lar): REFERENCE_MISMATCH",
+      "issues": [
+        {
+          "type": "REFERENCE_MISMATCH",
+          "message": "Üretilen test bağımsız referans gereksinimiyle açıkça çelişiyor: Asserted [500], beklenen [200, 401] ile çelişiyor.",
+          "location": null
+        }
+      ],
+      "first_pass_outcome": "INVALID",
+      "repair_applied": false,
+      "repair_count": 0,
+      "repair_reason": "",
+      "reference_alignment": {
+        "requirement_code": "REQ-ART-LIST",
+        "expected_method": "GET",
+        "endpoint_match": true,
+        "method_match": true,
+        "status_consistency": "mismatch",
+        "details": [
+          "Asserted [500], beklenen [200, 401] ile çelişiyor."
+        ]
+      },
+      "unverifiable_conditions": [],
+      "structure_info": {
+        "test_callables": [
+          "test_list"
+        ],
+        "defined_fixtures": [],
+        "requested_fixtures": [
+          "api_client"
+        ]
+      }
+    }
+  },
+  {
+    "case": "invalid_missing_test_function",
+    "input_code": "import pytest\n\n\ndef helper():\n    return 1\n",
+    "reference": null,
+    "result": {
+      "outcome": "INVALID",
+      "execution_ready": false,
+      "reason": "Engelleyici hata(lar): MISSING_TEST_FUNCTION",
+      "issues": [
+        {
+          "type": "MISSING_TEST_FUNCTION",
+          "message": "Toplanabilir test yok: modül düzeyinde `test_` fonksiyonu veya `Test*` sınıfında `test_` metodu bulunamadı.",
+          "location": null
+        }
+      ],
+      "first_pass_outcome": "INVALID",
+      "repair_applied": false,
+      "repair_count": 0,
+      "repair_reason": "",
+      "reference_alignment": null,
+      "unverifiable_conditions": [],
+      "structure_info": {
+        "test_callables": [],
+        "defined_fixtures": [],
+        "requested_fixtures": []
+      }
+    }
+  }
+]
