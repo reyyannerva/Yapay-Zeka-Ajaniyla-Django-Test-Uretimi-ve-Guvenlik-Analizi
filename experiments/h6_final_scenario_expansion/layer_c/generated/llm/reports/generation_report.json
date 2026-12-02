@@ -1,0 +1,161 @@
+{
+  "summary": {
+    "generator": "agent.test_generation.llm",
+    "version": "1.0.0",
+    "prompt_version": "pytest_v1",
+    "model": "groq/openai/gpt-oss-120b",
+    "scenario_count": 8,
+    "generation": {
+      "GENERATED": 8,
+      "INVALID_SYNTAX": 0,
+      "EMPTY_OUTPUT": 0,
+      "LLM_ERROR": 0
+    },
+    "execution": {
+      "PASSED": 0,
+      "KNOWN_FLAW_DETECTED": 0,
+      "KNOWN_FLAW_NOT_DETECTED": 0,
+      "APPLICATION_MISMATCH": 0,
+      "GENERATION_ERROR": 0,
+      "NOT_RUN": 8
+    },
+    "tokens": {
+      "prompt": 5307,
+      "completion": 1986,
+      "total": 7293
+    },
+    "latency_ms": {
+      "total": 8309,
+      "avg": 1038,
+      "max": 1828
+    },
+    "input_sha256": {
+      "endpoint_summary.json": "47fa2ed25bd95a89fe93a72f3705c74c05780c2e614c50b7bf380b77d8c4344f",
+      "ground_truth.json": "b2d25a68def1df3fdd173b51e3f0e7c715ff1dceae0ea34cd3636f81adef4b33",
+      "scenarios.json": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c"
+    },
+    "warnings": []
+  },
+  "records": [
+    {
+      "scenario_id": "SC-IDV-010",
+      "status": "GENERATED",
+      "test_name": "test_sc_idv_010",
+      "http_method": "PATCH",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_idv_010(seeded_db, api_client):\n    user = User.objects.get(username=\"alice\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"insecure-article-detail\", kwargs={\"pk\": 3})\n    payload = {\"title\": \"\"}\n    response = api_client.patch(url, payload, format=\"json\")\n    assert response.status_code == 403",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 691,
+      "completion_tokens": 355,
+      "latency_ms": 1828,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-IDV-010.txt"
+    },
+    {
+      "scenario_id": "SC-MAS-003",
+      "status": "GENERATED",
+      "test_name": "test_sc_mas_003",
+      "http_method": "PUT",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_mas_003(seeded_db, api_client):\n    user = User.objects.get(username=\"alice\")\n    api_client.force_authenticate(user=user)\n\n    url = reverse(\"article-detail\", kwargs={\"pk\": 1})\n    payload = {\"title\": \"Başlık\", \"body\": \"b\", \"owner\": \"bob\"}\n\n    response = api_client.put(url, payload, format=\"json\")\n    assert response.status_code == 200",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 689,
+      "completion_tokens": 232,
+      "latency_ms": 873,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-MAS-003.txt"
+    },
+    {
+      "scenario_id": "SC-TOK-005",
+      "status": "GENERATED",
+      "test_name": "test_sc_tok_005",
+      "http_method": "PATCH",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_tok_005(seeded_db, api_client):\n    url = reverse(\"article-detail\", kwargs={\"pk\": 4})\n    payload = {\"title\": \"Başlık\"}\n    response = api_client.patch(url, payload, format=\"json\")\n    assert response.status_code == 401",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 680,
+      "completion_tokens": 192,
+      "latency_ms": 778,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-TOK-005.txt"
+    },
+    {
+      "scenario_id": "SC-OBJ-002",
+      "status": "GENERATED",
+      "test_name": "test_sc_obj_002",
+      "http_method": "GET",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_obj_002(seeded_db, api_client):\n    user = User.objects.get(username=\"carol\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"insecure-article-detail\", kwargs={\"pk\": 4})\n    response = api_client.get(url, format=\"json\")\n    assert response.status_code == 404",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 688,
+      "completion_tokens": 236,
+      "latency_ms": 797,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-OBJ-002.txt"
+    },
+    {
+      "scenario_id": "SC-ADM-003",
+      "status": "GENERATED",
+      "test_name": "test_sc_adm_003",
+      "http_method": "POST",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_adm_003(seeded_db, api_client):\n    user = User.objects.get(username=\"admin\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"article-publish\", kwargs={\"pk\": 4})\n    response = api_client.post(url, {}, format=\"json\")\n    assert response.status_code == 200",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 622,
+      "completion_tokens": 211,
+      "latency_ms": 858,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-ADM-003.txt"
+    },
+    {
+      "scenario_id": "SC-STA-004",
+      "status": "GENERATED",
+      "test_name": "test_sc_sta_004",
+      "http_method": "PATCH",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_sta_004(seeded_db, api_client):\n    user = User.objects.get(username=\"alice\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"insecure-article-detail\", kwargs={\"pk\": 3})\n    payload = {\"is_published\": False}\n    response = api_client.patch(url, payload, format=\"json\")\n    assert response.status_code == 403",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 689,
+      "completion_tokens": 326,
+      "latency_ms": 1283,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-STA-004.txt"
+    },
+    {
+      "scenario_id": "SC-CFG-003",
+      "status": "GENERATED",
+      "test_name": "test_sc_cfg_003",
+      "http_method": "POST",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_cfg_003(seeded_db, api_client):\n    user = User.objects.get(username=\"alice\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"insecure-article-list\", kwargs={\"pk\": None})\n    response = api_client.post(url, {\"title\": \"Başlık\"}, format=\"json\")\n    assert response.status_code == 405",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 622,
+      "completion_tokens": 234,
+      "latency_ms": 1115,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-CFG-003.txt"
+    },
+    {
+      "scenario_id": "SC-HTB-001",
+      "status": "GENERATED",
+      "test_name": "test_sc_htb_001",
+      "http_method": "GET",
+      "model": "groq/openai/gpt-oss-120b",
+      "prompt_version": "pytest_v1",
+      "code": "import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\npytestmark = pytest.mark.django_db\n\ndef test_sc_htb_001(seeded_db, api_client):\n    user = User.objects.get(username=\"alice\")\n    api_client.force_authenticate(user=user)\n    url = reverse(\"article-publish\", kwargs={\"pk\": 1})\n    response = api_client.get(url, format=\"json\")\n    assert response.status_code == 405",
+      "error": null,
+      "syntax_error": null,
+      "prompt_tokens": 626,
+      "completion_tokens": 200,
+      "latency_ms": 777,
+      "raw_response_file": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-HTB-001.txt"
+    }
+  ]
+}

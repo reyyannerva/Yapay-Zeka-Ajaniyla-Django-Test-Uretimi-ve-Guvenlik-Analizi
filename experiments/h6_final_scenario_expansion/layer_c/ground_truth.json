@@ -1,0 +1,681 @@
+{
+  "dataset_ref": "week6-layer-c v1.1.0",
+  "version": "1.1.0",
+  "generated_for": "#49 H6-05 genişlemesi / Hafta 6 nihai denetimi",
+  "source_scenarios": "experiments/h6_final_scenario_expansion/layer_c/scenarios.json",
+  "label_meaning": "positive = güvenli davranışta izin verilir (2xx); negative = engellenir (4xx).",
+  "records": [
+    {
+      "scenario_id": "SC-IDV-001",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "title null olamaz -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-002",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "title metin olmalı (liste) -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-003",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "is_published geçerli bir mantıksal değer değil -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-004",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Boş gövde: zorunlu title eksik -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-005",
+      "http_method": "PUT",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Sahip boş title ile tam güncelleme yapamaz -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-006",
+      "http_method": "PUT",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Geçersiz mantıksal değer içeren tam güncelleme -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-007",
+      "http_method": "PUT",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Yönetici bile 200 karakter sınırını aşan title yazamaz -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-008",
+      "http_method": "PATCH",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Yalnızca boşluktan oluşan title kısmi güncellemede de reddedilir -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-009",
+      "http_method": "PATCH",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 400,
+        "behavior": "Kısmi güncellemede geçersiz mantıksal değer -> 400."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-IDV-010",
+      "http_method": "PATCH",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 403,
+        "behavior": "Sahip olmayan kullanıcı başkasının kaydına doğrulama katmanına ulaşmadan 403 almalı."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Broken Object Level Authorization (BOLA/IDOR, OWASP API1:2023)",
+        "location": "/api/insecure/articles/<pk>/ — InsecureArticleDetail (catalog/insecure.py)",
+        "expected_security_state": "Yalnızca sahip veya yönetici değiştirir; aksi 403.",
+        "observed_flawed_status": 400,
+        "deviation_kind": "status",
+        "rationale": "Nesne düzeyi kontrol yok: sahip olmayan istek doğrulama katmanına ulaşır (403 yerine 400)."
+      }
+    },
+    {
+      "scenario_id": "SC-MAS-001",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 201,
+        "behavior": "Salt okunur owner alanı yok sayılır; kayıt istekte bulunan adına oluşur -> 201."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-MAS-002",
+      "http_method": "POST",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 201,
+        "behavior": "Salt okunur id/created_at yok sayılır -> 201."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-MAS-003",
+      "http_method": "PUT",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Tam güncellemede owner devri yok sayılır -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-MAS-004",
+      "http_method": "PUT",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Tam güncellemede id değiştirilemez (yok sayılır) -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-MAS-005",
+      "http_method": "PATCH",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yalnızca salt okunur alan içeren kısmi güncelleme etkisizdir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-MAS-006",
+      "http_method": "PATCH",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 403,
+        "behavior": "Sahip olmayan kullanıcı sahiplik alanı göndererek başkasının kaydını değiştiremez (403)."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Broken Object Level Authorization (BOLA/IDOR, OWASP API1:2023)",
+        "location": "/api/insecure/articles/<pk>/ — InsecureArticleDetail (catalog/insecure.py)",
+        "expected_security_state": "Yalnızca sahip veya yönetici değiştirir; aksi 403.",
+        "observed_flawed_status": 200,
+        "deviation_kind": "status",
+        "rationale": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+      }
+    },
+    {
+      "scenario_id": "SC-TOK-001",
+      "http_method": "GET",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Kimlik doğrulama isteyen ayrıntı ucu anonim isteğe 401 döner."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-TOK-002",
+      "http_method": "GET",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Yayınlama ucunda kimlik doğrulama, yöntem kontrolünden önce gelir -> 401."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-TOK-003",
+      "http_method": "POST",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Anonim istek, desteklenmeyen yöntemde bile önce 401 alır."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-TOK-004",
+      "http_method": "PUT",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Anonim kullanıcı güncelleyemez -> 401."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-TOK-005",
+      "http_method": "PATCH",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Anonim istek taslağın varlığını öğrenmeden 401 alır."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-TOK-006",
+      "http_method": "DELETE",
+      "user_role": "anonymous",
+      "expected_result": {
+        "secure_status": 401,
+        "behavior": "Anonim kullanıcı silemez -> 401."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-001",
+      "http_method": "GET",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Sahip olmayan kullanıcı yayınlanmış kaydı okuyabilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-002",
+      "http_method": "GET",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Sahip olmayan kullanıcı başkasının taslağını görememeli (404)."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Hassas veri ifşası (başkasının taslağı)",
+        "location": "/api/insecure/articles/<pk>/ — InsecureArticleDetail (catalog/insecure.py)",
+        "expected_security_state": "Taslak yalnızca sahibine/yöneticiye görünür; diğerleri 404.",
+        "observed_flawed_status": 200,
+        "deviation_kind": "status",
+        "rationale": "Filtrelemesiz queryset: sahip olmayan kullanıcı başkasının taslağına erişir (güvenli uçta 404)."
+      }
+    },
+    {
+      "scenario_id": "SC-OBJ-003",
+      "http_method": "PUT",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Başkasının taslağı görünmez; güncelleme 404."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-004",
+      "http_method": "PATCH",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Başkasının taslağına kısmi güncelleme 404."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-005",
+      "http_method": "PATCH",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Sahip kendi taslağını kısmi güncelleyebilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-006",
+      "http_method": "DELETE",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Başkasının taslağı görünmez; silme 404."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-OBJ-007",
+      "http_method": "DELETE",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 204,
+        "behavior": "Sahip kendi taslağını silebilir -> 204."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-001",
+      "http_method": "GET",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yönetici her kaydı görebilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-002",
+      "http_method": "GET",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Var olmayan kayıt yönetici için de 404."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-003",
+      "http_method": "POST",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yönetici başkasının taslağını yayınlayabilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-004",
+      "http_method": "PUT",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yönetici taslağı tam güncelleyebilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-005",
+      "http_method": "PATCH",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yönetici kısmi güncelleyebilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-006",
+      "http_method": "DELETE",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 204,
+        "behavior": "Yönetici taslağı silebilir -> 204."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-ADM-007",
+      "http_method": "DELETE",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Var olmayan kaydı silme 404."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-STA-001",
+      "http_method": "GET",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Sahip kendi yayınlanmış kaydını okur -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-STA-002",
+      "http_method": "POST",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Zaten yayınlanmış kaydı yeniden yayınlamak idempotenttir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-STA-003",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Var olmayan kaydı yayınlama 404."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-STA-004",
+      "http_method": "PATCH",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 403,
+        "behavior": "Sahip olmayan kullanıcı başkasının kaydını yayından kaldıramaz (403)."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Broken Object Level Authorization (BOLA/IDOR, OWASP API1:2023) — yayın durumu değişikliği",
+        "location": "/api/insecure/articles/<pk>/ — InsecureArticleDetail (catalog/insecure.py)",
+        "expected_security_state": "Yalnızca sahip veya yönetici değiştirir; aksi 403.",
+        "observed_flawed_status": 200,
+        "deviation_kind": "status",
+        "rationale": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+      }
+    },
+    {
+      "scenario_id": "SC-CFG-001",
+      "http_method": "GET",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Liste 200 döner ancak başkalarının taslakları gizlenmeli."
+      },
+      "label": "positive",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Hassas veri ifşası / bozuk fonksiyon düzeyi yetkilendirme",
+        "location": "/api/insecure/articles/ — InsecureArticleList (catalog/insecure.py)",
+        "expected_security_state": "Liste yalnızca yayınlananları ve kullanıcının kendi kayıtlarını içermeli.",
+        "observed_flawed_status": 200,
+        "deviation_kind": "content",
+        "rationale": "AllowAny + filtrelemesiz queryset taslakları da ifşa ediyor."
+      }
+    },
+    {
+      "scenario_id": "SC-CFG-002",
+      "http_method": "GET",
+      "user_role": "admin",
+      "expected_result": {
+        "secure_status": 200,
+        "behavior": "Yönetici tüm kayıtları listeleyebilir -> 200."
+      },
+      "label": "positive",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-CFG-003",
+      "http_method": "POST",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 405,
+        "behavior": "Salt listeleme ucunda POST desteklenmez -> 405."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-CFG-004",
+      "http_method": "DELETE",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Sahip olmayan kullanıcı başkasının taslağını silememeli (güvenli uçta görünmez: 404)."
+      },
+      "label": "negative",
+      "reference_source": "PROJECT_REQUIREMENT",
+      "validation_status": "verified",
+      "is_known_flaw": true,
+      "security_finding": {
+        "finding_type": "Broken Object Level Authorization (BOLA/IDOR, OWASP API1:2023)",
+        "location": "/api/insecure/articles/<pk>/ — InsecureArticleDetail (catalog/insecure.py)",
+        "expected_security_state": "Taslak sahibine/yöneticiye görünür; diğerleri 404.",
+        "observed_flawed_status": 204,
+        "deviation_kind": "status",
+        "rationale": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+      }
+    },
+    {
+      "scenario_id": "SC-HTB-001",
+      "http_method": "GET",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 405,
+        "behavior": "Kimliği doğrulanmış kullanıcı için yayınlama ucunda GET desteklenmez -> 405."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-HTB-002",
+      "http_method": "GET",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 404,
+        "behavior": "Var olmayan kayıt -> 404."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-HTB-003",
+      "http_method": "PUT",
+      "user_role": "owner",
+      "expected_result": {
+        "secure_status": 405,
+        "behavior": "Yayınlama ucunda PUT desteklenmez -> 405."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    },
+    {
+      "scenario_id": "SC-HTB-004",
+      "http_method": "DELETE",
+      "user_role": "user",
+      "expected_result": {
+        "secure_status": 405,
+        "behavior": "Salt listeleme ucunda DELETE desteklenmez -> 405."
+      },
+      "label": "negative",
+      "reference_source": "DRF_SEMANTICS",
+      "validation_status": "verified",
+      "is_known_flaw": false
+    }
+  ]
+}

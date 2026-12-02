@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "llm",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-HTB-001",
+ "http_method": "GET",
+ "user_role": "owner",
+ "secure_status": 405,
+ "is_known_flaw": false,
+ "deviation_kind": null,
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/llm/raw_responses/SC-HTB-001.txt",
+ "artifact_sha256": "7cea21d506cfbef1ced1d365a92f4182f35f95d1237abb96406abb3415aa1322",
+ "test_function": "test_sc_htb_001",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": null,
+ "observed_status": null,
+ "evidence": "",
+ "outcome": "PASS",
+ "pytest_summary": "PASS",
+ "confusion_cell": "TN",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 0,
+ "tests": [
+  {
+   "nodeid": "test_sc_htb_001.py::test_sc_htb_001",
+   "status": "PASS",
+   "exc_type": null
+  }
+ ],
+ "status": "PASS",
+ "artifacts_hash": "3dab175f9a424196abf9b1ccfd4a3209e0d4abb31f1b1a0931ae9fdbe1f86ce0",
+ "corrected": false,
+ "not_run_reason": null
+}

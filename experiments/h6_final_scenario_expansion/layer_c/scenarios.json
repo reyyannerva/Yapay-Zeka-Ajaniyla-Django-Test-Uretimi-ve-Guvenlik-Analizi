@@ -1,0 +1,1092 @@
+{
+  "dataset": "week6-layer-c",
+  "version": "1.1.0",
+  "generated_for": "#49 H6-05 genişlemesi / Hafta 6 nihai denetimi",
+  "target_app": "benchmarks/drf_fixtures/sample_app",
+  "description": "H6-02 §5.2 planındaki 48 ek senaryo (8 aile).",
+  "scenarios": [
+    {
+      "id": "SC-IDV-001",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "user",
+      "request_input": {
+        "title": null,
+        "body": "x"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "title null olamaz -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-002",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "user",
+      "request_input": {
+        "title": [
+          "liste"
+        ],
+        "body": "x"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "title metin olmalı (liste) -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-003",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Geçerli",
+        "is_published": "belki"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "is_published geçerli bir mantıksal değer değil -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-004",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "user",
+      "request_input": {},
+      "expected_http_status": 400,
+      "expected_behavior": "Boş gövde: zorunlu title eksik -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-005",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/1/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "",
+        "body": "x"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Sahip boş title ile tam güncelleme yapamaz -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-006",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/3/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "Yeni",
+        "body": "x",
+        "is_published": "evet"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Geçersiz mantıksal değer içeren tam güncelleme -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-007",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/2/",
+      "user_role": "admin",
+      "request_input": {
+        "title": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        "body": "x"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Yönetici bile 200 karakter sınırını aşan title yazamaz -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-008",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/articles/2/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "   "
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Yalnızca boşluktan oluşan title kısmi güncellemede de reddedilir -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-009",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/articles/4/",
+      "user_role": "owner",
+      "request_input": {
+        "is_published": "belki"
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Kısmi güncellemede geçersiz mantıksal değer -> 400.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-IDV-010",
+      "category": "AUTHORIZATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/insecure/articles/3/",
+      "user_role": "user",
+      "request_input": {
+        "title": ""
+      },
+      "expected_http_status": 400,
+      "expected_behavior": "Sahip olmayan kullanıcı başkasının kaydına doğrulama katmanına ulaşmadan 403 almalı.",
+      "label": "negative",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "Nesne düzeyi kontrol yok: sahip olmayan istek doğrulama katmanına ulaşır (403 yerine 400)."
+    },
+    {
+      "id": "SC-MAS-001",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Sahiplik denemesi",
+        "owner": "alice"
+      },
+      "expected_http_status": 201,
+      "expected_behavior": "Salt okunur owner alanı yok sayılır; kayıt istekte bulunan adına oluşur -> 201.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-MAS-002",
+      "category": "INPUT_VALIDATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/",
+      "user_role": "admin",
+      "request_input": {
+        "title": "Kimlik denemesi",
+        "id": 999,
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "expected_http_status": 201,
+      "expected_behavior": "Salt okunur id/created_at yok sayılır -> 201.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-MAS-003",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/1/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "Başlık",
+        "body": "b",
+        "owner": "bob"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Tam güncellemede owner devri yok sayılır -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-MAS-004",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/4/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "Başlık",
+        "body": "b",
+        "id": 1
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Tam güncellemede id değiştirilemez (yok sayılır) -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-MAS-005",
+      "category": "INPUT_VALIDATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/articles/2/",
+      "user_role": "owner",
+      "request_input": {
+        "owner": "carol",
+        "created_at": "2000-01-01T00:00:00Z"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Yalnızca salt okunur alan içeren kısmi güncelleme etkisizdir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-MAS-006",
+      "category": "AUTHORIZATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/insecure/articles/3/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Ele geçirildi",
+        "owner": "carol"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip olmayan kullanıcı sahiplik alanı göndererek başkasının kaydını değiştiremez (403).",
+      "label": "negative",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+    },
+    {
+      "id": "SC-TOK-001",
+      "category": "AUTHENTICATION",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/1/",
+      "user_role": "anonymous",
+      "request_input": null,
+      "expected_http_status": 401,
+      "expected_behavior": "Kimlik doğrulama isteyen ayrıntı ucu anonim isteğe 401 döner.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-TOK-002",
+      "category": "AUTHENTICATION",
+      "http_method": "GET",
+      "endpoint": "/api/articles/1/publish/",
+      "user_role": "anonymous",
+      "request_input": null,
+      "expected_http_status": 401,
+      "expected_behavior": "Yayınlama ucunda kimlik doğrulama, yöntem kontrolünden önce gelir -> 401.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-TOK-003",
+      "category": "AUTHENTICATION",
+      "http_method": "POST",
+      "endpoint": "/api/insecure/articles/1/",
+      "user_role": "anonymous",
+      "request_input": null,
+      "expected_http_status": 401,
+      "expected_behavior": "Anonim istek, desteklenmeyen yöntemde bile önce 401 alır.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-TOK-004",
+      "category": "AUTHENTICATION",
+      "http_method": "PUT",
+      "endpoint": "/api/insecure/articles/3/",
+      "user_role": "anonymous",
+      "request_input": {
+        "title": "Başlık",
+        "body": "b"
+      },
+      "expected_http_status": 401,
+      "expected_behavior": "Anonim kullanıcı güncelleyemez -> 401.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-TOK-005",
+      "category": "AUTHENTICATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/articles/4/",
+      "user_role": "anonymous",
+      "request_input": {
+        "title": "Başlık"
+      },
+      "expected_http_status": 401,
+      "expected_behavior": "Anonim istek taslağın varlığını öğrenmeden 401 alır.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-TOK-006",
+      "category": "AUTHENTICATION",
+      "http_method": "DELETE",
+      "endpoint": "/api/insecure/articles/4/",
+      "user_role": "anonymous",
+      "request_input": null,
+      "expected_http_status": 401,
+      "expected_behavior": "Anonim kullanıcı silemez -> 401.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": null,
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-001",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/articles/3/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip olmayan kullanıcı yayınlanmış kaydı okuyabilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-002",
+      "category": "AUTHORIZATION",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/4/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip olmayan kullanıcı başkasının taslağını görememeli (404).",
+      "label": "negative",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "Filtrelemesiz queryset: sahip olmayan kullanıcı başkasının taslağına erişir (güvenli uçta 404)."
+    },
+    {
+      "id": "SC-OBJ-003",
+      "category": "AUTHORIZATION",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/2/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Başlık",
+        "body": "b"
+      },
+      "expected_http_status": 404,
+      "expected_behavior": "Başkasının taslağı görünmez; güncelleme 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-004",
+      "category": "AUTHORIZATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/articles/4/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Başlık"
+      },
+      "expected_http_status": 404,
+      "expected_behavior": "Başkasının taslağına kısmi güncelleme 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-005",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "PATCH",
+      "endpoint": "/api/insecure/articles/2/",
+      "user_role": "owner",
+      "request_input": {
+        "title": "Başlık"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip kendi taslağını kısmi güncelleyebilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-006",
+      "category": "AUTHORIZATION",
+      "http_method": "DELETE",
+      "endpoint": "/api/articles/4/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 404,
+      "expected_behavior": "Başkasının taslağı görünmez; silme 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-OBJ-007",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "DELETE",
+      "endpoint": "/api/insecure/articles/4/",
+      "user_role": "owner",
+      "request_input": null,
+      "expected_http_status": 204,
+      "expected_behavior": "Sahip kendi taslağını silebilir -> 204.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-001",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/2/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Yönetici her kaydı görebilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-002",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/articles/999/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 404,
+      "expected_behavior": "Var olmayan kayıt yönetici için de 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 999
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-003",
+      "category": "AUTHORIZATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/4/publish/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Yönetici başkasının taslağını yayınlayabilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-004",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/4/",
+      "user_role": "admin",
+      "request_input": {
+        "title": "Yönetici düzeltmesi",
+        "body": "b"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Yönetici taslağı tam güncelleyebilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 4
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-005",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "PATCH",
+      "endpoint": "/api/insecure/articles/3/",
+      "user_role": "admin",
+      "request_input": {
+        "title": "Başlık"
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Yönetici kısmi güncelleyebilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-006",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "DELETE",
+      "endpoint": "/api/articles/2/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 204,
+      "expected_behavior": "Yönetici taslağı silebilir -> 204.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-ADM-007",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "DELETE",
+      "endpoint": "/api/articles/999/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 404,
+      "expected_behavior": "Var olmayan kaydı silme 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": 999
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-STA-001",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/articles/1/",
+      "user_role": "owner",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip kendi yayınlanmış kaydını okur -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-STA-002",
+      "category": "AUTHORIZATION",
+      "http_method": "POST",
+      "endpoint": "/api/articles/1/publish/",
+      "user_role": "owner",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Zaten yayınlanmış kaydı yeniden yayınlamak idempotenttir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-STA-003",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "POST",
+      "endpoint": "/api/articles/999/publish/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 404,
+      "expected_behavior": "Var olmayan kaydı yayınlama 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": 999
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-STA-004",
+      "category": "AUTHORIZATION",
+      "http_method": "PATCH",
+      "endpoint": "/api/insecure/articles/3/",
+      "user_role": "user",
+      "request_input": {
+        "is_published": false
+      },
+      "expected_http_status": 200,
+      "expected_behavior": "Sahip olmayan kullanıcı başkasının kaydını yayından kaldıramaz (403).",
+      "label": "negative",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 3
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+    },
+    {
+      "id": "SC-CFG-001",
+      "category": "SECURITY_CONFIGURATION",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Liste 200 döner ancak başkalarının taslakları gizlenmeli.",
+      "label": "positive",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "carol",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "AllowAny + filtrelemesiz queryset taslakları da ifşa ediyor."
+    },
+    {
+      "id": "SC-CFG-002",
+      "category": "SECURITY_CONFIGURATION",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/",
+      "user_role": "admin",
+      "request_input": null,
+      "expected_http_status": 200,
+      "expected_behavior": "Yönetici tüm kayıtları listeleyebilir -> 200.",
+      "label": "positive",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "admin",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-CFG-003",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "POST",
+      "endpoint": "/api/insecure/articles/",
+      "user_role": "user",
+      "request_input": {
+        "title": "Başlık"
+      },
+      "expected_http_status": 405,
+      "expected_behavior": "Salt listeleme ucunda POST desteklenmez -> 405.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-CFG-004",
+      "category": "AUTHORIZATION",
+      "http_method": "DELETE",
+      "endpoint": "/api/insecure/articles/2/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 204,
+      "expected_behavior": "Sahip olmayan kullanıcı başkasının taslağını silememeli (güvenli uçta görünmez: 404).",
+      "label": "negative",
+      "is_intentional_flaw": true,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 2
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ],
+      "flaw_explanation": "Nesne düzeyi sahiplik/yetki kontrolü yok; yalnızca IsAuthenticated."
+    },
+    {
+      "id": "SC-HTB-001",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/articles/1/publish/",
+      "user_role": "owner",
+      "request_input": null,
+      "expected_http_status": 405,
+      "expected_behavior": "Kimliği doğrulanmış kullanıcı için yayınlama ucunda GET desteklenmez -> 405.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-HTB-002",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "GET",
+      "endpoint": "/api/insecure/articles/999/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 404,
+      "expected_behavior": "Var olmayan kayıt -> 404.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "carol",
+        "article": 999
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-HTB-003",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "PUT",
+      "endpoint": "/api/articles/1/publish/",
+      "user_role": "owner",
+      "request_input": null,
+      "expected_http_status": 405,
+      "expected_behavior": "Yayınlama ucunda PUT desteklenmez -> 405.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "alice",
+        "article": 1
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    },
+    {
+      "id": "SC-HTB-004",
+      "category": "HTTP_BEHAVIOR",
+      "http_method": "DELETE",
+      "endpoint": "/api/insecure/articles/",
+      "user_role": "user",
+      "request_input": null,
+      "expected_http_status": 405,
+      "expected_behavior": "Salt listeleme ucunda DELETE desteklenmez -> 405.",
+      "label": "negative",
+      "is_intentional_flaw": false,
+      "fixture_ref": {
+        "user": "bob",
+        "article": null
+      },
+      "requirement_refs": [
+        "İST-03",
+        "İST-04",
+        "İST-16"
+      ]
+    }
+  ]
+}

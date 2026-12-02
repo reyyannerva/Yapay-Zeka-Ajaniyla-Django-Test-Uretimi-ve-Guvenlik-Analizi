@@ -1,0 +1,8 @@
+.                                                                        [100%]
+==================================== PASSES ====================================
+________________________ test_sc_idv_005_put_owner_400 _________________________
+------------------------------ Captured log call -------------------------------
+WARNING  django.request:log.py:293 Bad Request: /api/articles/1/
+=========================== short test summary info ============================
+PASSED test_sc_idv_005.py::test_sc_idv_005_put_owner_400
+1 passed in 0.11s

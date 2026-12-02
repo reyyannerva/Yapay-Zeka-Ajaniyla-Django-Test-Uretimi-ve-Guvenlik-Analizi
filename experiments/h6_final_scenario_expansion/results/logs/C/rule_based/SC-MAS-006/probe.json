@@ -1,0 +1,29 @@
+{
+ "exitstatus": 1,
+ "records": [
+  {
+   "nodeid": "test_sc_mas_006.py::test_sc_mas_006_patch_user_403",
+   "when": "setup",
+   "outcome": "passed",
+   "xfail": false,
+   "exc_type": null,
+   "message": ""
+  },
+  {
+   "nodeid": "test_sc_mas_006.py::test_sc_mas_006_patch_user_403",
+   "when": "call",
+   "outcome": "failed",
+   "xfail": false,
+   "exc_type": "AssertionError",
+   "message": "[H304] scenario=SC-MAS-006 check=status expected=403 observed=200 | Sahip olmayan kullanıcı sahiplik alanı göndererek başkasının kaydını değiştiremez (403). | yanıt: {\"id\":3,\"owner\":\"bob\",\"title\":\"Ele geçirildi\",\"body\":\"Bob'un yayınlanmış yazısı.\",\"is_published\":true,\"created_at\":\"2026-01-01T09:10:00Z\"}\nassert 200 == 403\n +  where 200 = <Response status_code=200, \"application/json\">.status_code"
+  },
+  {
+   "nodeid": "test_sc_mas_006.py::test_sc_mas_006_patch_user_403",
+   "when": "teardown",
+   "outcome": "passed",
+   "xfail": false,
+   "exc_type": null,
+   "message": ""
+  }
+ ]
+}

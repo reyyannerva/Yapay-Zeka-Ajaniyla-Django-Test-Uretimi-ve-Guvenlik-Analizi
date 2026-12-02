@@ -1,0 +1,39 @@
+{
+ "layer": "C",
+ "generation_method": "rule_based",
+ "input_hash": "8e12035cf619e3ec017aa1964e8d58e2ea39158a3d5d5033a7eeceac387e701c",
+ "evaluation_eligibility": "eligible",
+ "ineligibility_reason": null,
+ "scenario_id": "SC-CFG-004",
+ "http_method": "DELETE",
+ "user_role": "user",
+ "secure_status": 404,
+ "is_known_flaw": true,
+ "deviation_kind": "status",
+ "artifact_origin": "experiments/h6_final_scenario_expansion/layer_c/generated/rule_based/generated_tests/test_delete_generated.py::test_sc_cfg_004_delete_user_404",
+ "artifact_sha256": "3c2aa00b1c97fc26cad557d8c7d27207dea93cce583af1d34d29dfa5632ee551",
+ "test_function": "test_sc_cfg_004_delete_user_404",
+ "syntax_valid": true,
+ "collected": true,
+ "collected_count": 1,
+ "exc_type": "AssertionError",
+ "observed_status": 204,
+ "evidence": "[H304] scenario=SC-CFG-004 check=status expected=404 observed=204 | Sahip olmayan kullanıcı başkasının taslağını silememeli (güvenli uçta görünmez: 404). | yanıt: ",
+ "outcome": "FAIL",
+ "pytest_summary": "FAIL",
+ "confusion_cell": "TP",
+ "test_count": 1,
+ "executable_tests": 1,
+ "failing_tests": 1,
+ "tests": [
+  {
+   "nodeid": "test_sc_cfg_004.py::test_sc_cfg_004_delete_user_404",
+   "status": "FAIL",
+   "exc_type": null
+  }
+ ],
+ "status": "FAIL",
+ "artifacts_hash": "cb4db3209c5a41485d55cd8509ccc0a7ec683a2ccdb113016201816dd16b5654",
+ "corrected": false,
+ "not_run_reason": null
+}
