@@ -93,8 +93,8 @@
             "additionalProperties": false,
             "properties": {
               "action": {"type": "string", "enum": ["list", "retrieve", "create", "update", "partial_update", "destroy", "custom_action"]},
-              "authentication_required": {"type": "boolean"},
-              "object_permission": {"type": "string", "enum": ["none", "owner_or_admin"]}
+              "authentication_required": {"type": ["boolean", "null"], "description": "null: statik olarak belirlenemedi (AST belirsizliği)."},
+              "object_permission": {"type": "string", "enum": ["none", "owner_or_admin", "unknown"]}
             }
           }
         },
@@ -104,7 +104,7 @@
           "required": ["model", "lookup_field", "owner_field"],
           "additionalProperties": false,
           "properties": {
-            "model": {"type": "string", "pattern": "^[a-z_][a-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$"},
+            "model": {"type": ["string", "null"], "pattern": "^[a-z_][a-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$", "description": "null yalnızca supported=false iken (model statik çözümlenemedi)."},
             "lookup_field": {"type": "string", "minLength": 1},
             "owner_field": {"type": ["string", "null"]}
           }

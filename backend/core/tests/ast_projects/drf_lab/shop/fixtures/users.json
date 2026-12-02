@@ -1,0 +1,4 @@
+[
+  {"model": "auth.user", "pk": 1, "fields": {"username": "lab_admin", "is_staff": true, "is_superuser": true}},
+  {"model": "auth.user", "pk": 2, "fields": {"username": "lab_seller", "is_staff": false, "is_superuser": false}}
+]

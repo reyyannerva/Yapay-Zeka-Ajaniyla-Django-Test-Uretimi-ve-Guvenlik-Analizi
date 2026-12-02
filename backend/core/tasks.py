@@ -16,6 +16,8 @@ from celery.exceptions import SoftTimeLimitExceeded
 from django.db import transaction
 from django.utils import timezone
 
+from django.conf import settings
+
 from .generation.contracts import GenerationEngine, GenerationMethod
 from .api.errors import current_request_id
 from .generation.failures import failure_message, llm_error_code
@@ -48,7 +50,8 @@ def _map_validation(vr):
     return status, errors, vr.repair_count, repaired
 
 
-def _persist_artifacts(run: AnalysisRun, result) -> None:
+def _persist_artifacts(run: AnalysisRun, result, endpoint_ids: dict | None = None,
+                       endpoint_paths: dict | None = None) -> None:
     """Üretilen testleri (ve LLM çağrı kayıtlarını) kalıcılaştırır (H6-01 + H6-03).
 
     Düzeltme uygulandığında ilk üretim kodu ``original_source_code``'ta saklanır (ilk ↔ düzeltilmiş
@@ -62,9 +65,11 @@ def _persist_artifacts(run: AnalysisRun, result) -> None:
         sha = hashlib.sha256(source.encode("utf-8")).hexdigest()
         engine_method = (GeneratedTest.GenerationMethod.LLM if a.engine is GenerationEngine.LLM
                          else GeneratedTest.GenerationMethod.RULE_BASED)
+        endpoint_pk = (endpoint_ids or {}).get(((endpoint_paths or {}).get(a.endpoint_id), a.http_method))
         gt, _ = GeneratedTest.objects.update_or_create(
             analysis_run=run, test_module=a.test_module, test_name=a.test_name,
             defaults=dict(
+                endpoint_id=endpoint_pk,
                 generation_method=engine_method,
                 requirement_code=a.requirement_code or "",
                 role=a.role or "",
@@ -201,14 +206,24 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             run.started_at = timezone.now()
         run.save(update_fields=["status", "started_at", "celery_task_id", "updated_at"])
 
+    endpoint_ids: dict = {}
+    endpoint_paths: dict = {}
     try:
         method = GenerationMethod(run.method)
+        bundle = inputs = None
+        if getattr(settings, "GENERATION_INPUT_SOURCE", "ast") == "ast":
+            # H6-07 / #76: ANALYZING aşamasında gerçek statik AST analizi (hedef kod import/çalıştırılmaz).
+            from .generation.ast_input import prepare_ast_input
+            bundle, inputs, endpoint_ids = prepare_ast_input(run)
+            endpoint_paths = {ep.endpoint_id: ep.path for ep in bundle.summary.endpoints}
         result = generate_tests(
             method=method,
             provider=run.llm_provider or None,
             model=run.llm_model or None,
             fallback_enabled=run.fallback_enabled,
             limit=limit,
+            bundle=bundle,
+            inputs=inputs,
         )
     except GenerationInputError as exc:
         logger.warning("AnalysisRun %s: üretim girdisi kullanılamaz (%s).", analysis_run_id, exc.code)
@@ -248,7 +263,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
                 return {"skipped": True, "status": run.status}
             run.status = AnalysisRun.Status.GENERATING
             run.save(update_fields=["status", "updated_at"])
-            _persist_artifacts(run, result)
+            _persist_artifacts(run, result, endpoint_ids, endpoint_paths)
             meta = dict(run.processing_metadata or {})
             meta["generation"] = redact_data(summary)
             run.processing_metadata = meta

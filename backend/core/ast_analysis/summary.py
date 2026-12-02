@@ -1,0 +1,153 @@
+"""AST raporu → H3-04/H6-01 endpoint özeti uyarlayıcısı — H6-07 / Issue #76.
+
+Ortak rapordaki zengin bilgi, H6-01 üretim servisinin kullandığı H3-04 ``endpoint_summary.schema.json``
+sözleşmesine indirgenir (``source.kind = "ast_analysis"``, ``ast_integration = true``). İlkeler:
+
+* Belirsiz bilgi kesin gibi yazılmaz: kimlik zorunluluğu çözülemediyse ``authentication_required = null``,
+  nesne düzeyi izin doğrulanamadıysa ``object_permission = "unknown"``.
+* Metodu belirlenemeyen uç nokta özete **varsayılan GET ile eklenmez**; raporda kalır, özetten dışlanır.
+* ``intentionally_insecure`` daima ``false``: bilinen açık etiketleri AST'den türetilmez/sızdırılmaz.
+* Ground truth ve senaryolar bu modülde okunmaz/üretilmez.
+"""
+from __future__ import annotations
+
+import json
+import re
+
+_DRF_TYPES = {"ViewSet", "APIView", "GenericAPIView"}
+_PARAM_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
+_MODEL_LABEL = re.compile(r"^[a-z_][a-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$")
+
+
+class SummaryError(Exception):
+    def __init__(self, code: str, reason: str, message: str):
+        super().__init__(message)
+        self.code, self.reason, self.message = code, reason, message
+
+
+def _fixture_records(source_fixtures: dict[str, bytes], path: str) -> list | None:
+    try:
+        data = json.loads(source_fixtures[path].decode("utf-8"))
+    except (KeyError, UnicodeDecodeError, ValueError):
+        return None
+    return data if isinstance(data, list) else None
+
+
+def select_fixtures(report: dict, fixtures: dict[str, bytes]) -> dict:
+    """Kullanıcı ve kaynak fixture dosyalarını kayıtlardaki ``model`` alanına göre seçer (dosya adına göre değil)."""
+    models = {(e.get("resource") or {}).get("model") for e in report["endpoints"]} - {None}
+    users, resources = [], []
+    for path in sorted(fixtures):
+        recs = _fixture_records(fixtures, path)
+        if not recs:
+            continue
+        labels = {str(r.get("model", "")).lower() for r in recs if isinstance(r, dict)}
+        if "auth.user" in labels or any(lbl.endswith(".user") for lbl in labels):
+            users.append(path)
+        if labels & {m.lower() for m in models}:
+            resources.append(path)
+    return {"users": users[0] if users else None, "resources": resources[0] if resources else None,
+            "all": [p for p in sorted(fixtures) if _fixture_records(fixtures, p)]}
+
+
+def _auth_required(op: dict, method: str):
+    auth = op["authentication"]
+    return auth["required_safe"] if method == "GET" else auth["required_unsafe"]
+
+
+def _object_permission(op: dict) -> str:
+    level = op["authorization"]["object_level"]
+    return "none" if level == "none" else "unknown"
+
+
+def _permission_names(ep: dict) -> list[str]:
+    out: list[str] = []
+    for op in ep["operations"].values():
+        for name in op["authorization"].get("permission_classes") or []:
+            short = name.rsplit(".", 1)[-1].lstrip("?")
+            if short and short not in out:
+                out.append(short)
+    return out
+
+
+def _unsupported_reason(ep: dict) -> str | None:
+    view = ep["view"]
+    if "FRAMEWORK_GENERATED_ROOT" in ep["uncertainties"]:
+        return "Çerçevenin ürettiği API kök görünümü (DefaultRouter); kaynak modeli yok."
+    if view["type"] not in _DRF_TYPES:
+        return f"Django view'ı ({view['type']}); kural tabanlı üretici yalnızca DRF view'larını destekler."
+    res = ep.get("resource") or {}
+    if not res.get("model") or not _MODEL_LABEL.match(res["model"]):
+        return "Kaynak modeli statik olarak çözümlenemedi."
+    return None
+
+
+def to_endpoint_summary(report: dict, fixtures: dict[str, bytes], target_path: str) -> tuple[dict, list[dict]]:
+    """Rapordan H3-04 özeti üretir. Dönüş: (özet, özetten dışlanan uç noktalar ve nedenleri)."""
+    if report["status"] == "failed":
+        raise SummaryError("AST_INVALID" if report.get("root_urlconf_source") == "unparseable"
+                           else "AST_NOT_AVAILABLE", "ANALYSIS_FAILED", "AST analizi tamamlanamadı.")
+    excluded: list[dict] = []
+    endpoints = []
+    for ep in report["endpoints"]:
+        if not ep["operations"]:
+            excluded.append({"endpoint_id": ep["endpoint_id"], "path": ep["path"],
+                             "reason": "HTTP_METHODS_UNRESOLVED"})
+            continue
+        if any(not _PARAM_NAME.match(p["name"]) for p in ep["route_params"]):
+            excluded.append({"endpoint_id": ep["endpoint_id"], "path": ep["path"], "reason": "ROUTE_PARAM_NAME"})
+            continue
+        res = ep.get("resource") or {}
+        model = res.get("model") if res.get("model") and _MODEL_LABEL.match(res["model"]) else None
+        lookup = res.get("lookup_field") or "pk"
+        params = []
+        for p in ep["route_params"]:
+            source = (f"fixture_ref.{model.split('.')[-1].lower()}" if model and p["name"] in (lookup, "pk")
+                      else "unknown")
+            params.append({"name": p["name"], "type": p["type"], "source": source})
+        reason = _unsupported_reason(ep)
+        entry = {
+            "endpoint_id": ep["endpoint_id"], "path": ep["path"],
+            "url_name": ep["url_name"] or ep["endpoint_id"].lower(),
+            "route_params": params,
+            "view": {"name": ep["view"]["name"], "module": ep["view"]["module"], "type": ep["view"]["type"]},
+            "operations": {m: {"action": op["action"], "authentication_required": _auth_required(op, m),
+                               "object_permission": _object_permission(op)}
+                           for m, op in ep["operations"].items()},
+            "permissions": _permission_names(ep),
+            "resource": {"model": model, "lookup_field": lookup, "owner_field": res.get("owner_field")},
+            "request": {"content_type": "application/json", "writable_fields": res.get("writable_fields") or {}},
+            "supported": reason is None,
+            "intentionally_insecure": False,
+        }
+        if reason:
+            entry["unsupported_reason"] = reason
+        notes = [f"AST belirsizlikleri: {', '.join(ep['uncertainties'])}"] if ep["uncertainties"] else []
+        if not ep["url_name"]:
+            notes.append("URL adı tanımlı değil; endpoint_id'den türetildi.")
+        if notes:
+            entry["notes"] = " ".join(notes)
+        endpoints.append(entry)
+    if not endpoints:
+        raise SummaryError("AST_NO_ENDPOINTS", "NO_ENDPOINTS", "Kaynak kodda test üretilebilir endpoint bulunamadı.")
+    chosen = select_fixtures(report, fixtures)
+    if not chosen["users"] or not chosen["resources"]:
+        raise SummaryError("FIXTURE_DATA_MISSING", "FIXTURE_DATA_MISSING",
+                           "Projede kullanıcı ve kaynak kayıtlarını içeren fixture JSON'u bulunamadı.")
+    rf = report["settings"]["rest_framework"]
+    mechanisms = sorted(rf["default_authentication_classes"] or []) if rf["source"] == "observed" \
+        and rf["default_authentication_classes"] is not None else (
+        ["BasicAuthentication", "SessionAuthentication"] if rf["source"] == "framework_default" else ["unknown"])
+    derived = sorted({ep["view"]["file"] for ep in report["endpoints"] if ep["view"].get("file")}
+                     | {ep["route_source"]["file"] for ep in report["endpoints"] if ep["route_source"].get("file")})
+    summary = {
+        "schema_version": "1.0.0",
+        "source": {"kind": "ast_analysis", "ast_integration": True, "derived_from": derived or ["<boş>"],
+                   "note": f"Statik AST analizi (import/çalıştırma yok); rapor durumu: {report['status']}."},
+        "target_app": {"path": target_path, "settings_module": report["settings_module"] or "unknown",
+                       "fixtures": [p.rsplit("/", 1)[-1][:-5] for p in chosen["all"]] or ["unknown"],
+                       "fixture_files": {"users": chosen["users"], "resources": chosen["resources"]}},
+        "authentication": {"mechanisms": mechanisms or ["none"], "test_strategy": "force_authenticate"},
+        "endpoints": sorted(endpoints, key=lambda e: e["path"]),
+    }
+    return summary, excluded

@@ -3,7 +3,7 @@
 Seçilen yöntemi (kural/LLM/hibrit) uygular, LLM hatası/erişilemezlik durumunda kontrollü kural tabanlı
 fallback yapar, her üretilen testi #48 doğrulama/düzeltme modülünden geçirir ve tek bir sonuç sözleşmesi
 döndürür. DB erişimi yoktur (kalıcılık `core.tasks`'ta). Üretim girdileri kontrollü fixture'dan gelir
-(gerçek AST entegrasyonu #76'ya bağlı — bu serviste adaptör sınırı ``fixtures`` ile tanımlıdır).
+veya — H6-07 / #76 sonrası varsayılan görev yolunda — gerçek AST analizinden (``ast_input``) gelir.
 """
 from __future__ import annotations
 
@@ -48,11 +48,19 @@ def generate_tests(
     fallback_enabled: bool = True,
     limit: int | None = None,
     bundle: ControlledBundle | None = None,
+    inputs: dict | None = None,
 ) -> GenerationServiceResult:
-    """Kontrollü fixture üzerinde test üretir, doğrular ve sonucu döndürür."""
+    """Verilen paket üzerinde test üretir, doğrular ve sonucu döndürür.
+
+    H6-07 / #76: Celery görevi paketi gerçek AST analizinden kurar (``core.generation.ast_input``) ve
+    ``bundle``/``inputs`` ile verir. ``bundle`` verilmezse açıkça ayrılmış **kontrollü fixture** yolu
+    (H3-04 elle hazırlanmış özet) kullanılır; bu yol yalnızca servis birim testleri ve deney araçları içindir
+    ve sonuçta ``source_kind = manual_fixture_metadata`` olarak raporlanır."""
     result = GenerationServiceResult(method_requested=method, method_used=method)
     if bundle is None:
         bundle, result.inputs = _load_validated_bundle()
+    elif inputs is not None:
+        result.inputs = inputs
 
     if method is GenerationMethod.RULE_BASED:
         result.artifacts = [_validate(a) for a in run_rule_based(bundle)]

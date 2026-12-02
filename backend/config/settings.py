@@ -139,6 +139,19 @@ PROJECT_UPLOAD_LIMITS = {
 # Desteklenen arşiv biçimleri (yalnızca ZIP); uzantı tek başına yeterli değildir, içerik de doğrulanır.
 PROJECT_UPLOAD_ALLOWED_EXTENSIONS = [".zip"]
 
+# H6-07 / #76: statik AST analizi. İzinli dizin kaynağı yalnızca bu kök altında okunur (boşsa kapalı).
+PROJECT_SOURCE_DIRECTORY_ROOT = env_str("PROJECT_SOURCE_DIRECTORY_ROOT", "") or None
+AST_ANALYSIS_LIMITS = {
+    "max_python_files": env_int("AST_MAX_PYTHON_FILES", 3000, minimum=1),
+    "max_file_bytes": env_int("AST_MAX_FILE_BYTES", 1024 * 1024, minimum=1024),
+    "max_total_bytes": env_int("AST_MAX_TOTAL_BYTES", 30 * 1024 * 1024, minimum=1024),
+    "max_fixture_bytes": env_int("AST_MAX_FIXTURE_BYTES", 2 * 1024 * 1024, minimum=1024),
+}
+# Üretim girdisi: "ast" (varsayılan, gerçek analiz) | "controlled_fixture" (yalnızca açıkça ayrılmış test/deney ortamı).
+GENERATION_INPUT_SOURCE = env_str("GENERATION_INPUT_SOURCE", "ast")
+if GENERATION_INPUT_SOURCE not in ("ast", "controlled_fixture"):
+    raise ImproperlyConfigured("GENERATION_INPUT_SOURCE 'ast' veya 'controlled_fixture' olmalıdır.")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",

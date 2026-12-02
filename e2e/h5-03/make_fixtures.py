@@ -1,6 +1,6 @@
 """E2E arşiv fixture'ları — H5-03 / #41.
 
-Küçük ama geçerli bir Django/DRF proje arşivi (ornek_api.zip) ile geçersiz örnekleri üretir. Arşivdeki kod
+Geçerli bir Django/DRF proje arşivi (ornek_api.zip — H6-07'den beri gerçek sample_app) ile geçersiz örnekleri üretir. Arşivdeki kod
 yalnızca backend'in statik arşiv doğrulamasından geçirilir; hiçbir aşamada çalıştırılmaz.
 
     python make_fixtures.py --out /tmp/h5-03-fixtures
@@ -37,7 +37,24 @@ FILES = {
 }
 
 
+#: H6-07 / #76: analiz aşaması artık gerçek statik AST analizi yaptığından E2E arşivi, test verisi (fixture) ve
+#: ORM modeli olan gerçek kontrollü DRF hedefidir (H3-01 sample_app). Kod yine yalnızca okunur, çalıştırılmaz.
+SAMPLE_APP = Path(__file__).resolve().parents[2] / "benchmarks" / "drf_fixtures" / "sample_app"
+_SKIP_PARTS = {"__pycache__", "tests", ".pytest_cache"}
+
+
 def valid_zip() -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for p in sorted(SAMPLE_APP.rglob("*")):
+            rel = p.relative_to(SAMPLE_APP)
+            if p.is_file() and not (_SKIP_PARTS & set(rel.parts)) and p.suffix in (".py", ".json", ".txt", ".ini"):
+                zf.writestr("ornek_api/" + rel.as_posix(), p.read_bytes())
+    return buf.getvalue()
+
+
+def legacy_minimal_zip() -> bytes:
+    """H5-03'ün ilk küçük örneği (yalnızca arşiv doğrulaması gösterimi için; üretim girdisi değildir)."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, content in FILES.items():

@@ -106,9 +106,12 @@ def test_bad_http_method_value_is_invalid(summary):
 
 
 @pytest.mark.django_db
-def test_task_fails_with_ast_invalid_when_summary_is_broken(tmp_path, monkeypatch, summary):
+def test_task_fails_with_ast_invalid_when_summary_is_broken(tmp_path, monkeypatch, summary, settings):
     from core import tasks
     from core.generation import fixtures
+
+    # H6-07: görev varsayılan olarak gerçek AST kullanır; bu test açıkça ayrılmış kontrollü fixture modunu sınar.
+    settings.GENERATION_INPUT_SOURCE = "controlled_fixture"
 
     broken = copy.deepcopy(summary)
     broken["endpoints"][0]["path"] = "yol-slash-ile-baslamiyor"
@@ -134,7 +137,9 @@ def test_successful_generation_records_input_source_kind():
     run.refresh_from_db()
     inputs = run.processing_metadata["generation"]["inputs"]["endpoint_summary"]
     assert run.status == "GENERATED" and inputs["status"] == "OK"
-    assert inputs["source_kind"] == "manual_fixture_metadata" and set(inputs["operations"]) == set(FIVE)
+    # H6-07 / #76: varsayılan görev yolu gerçek statik AST analizidir (elle hazırlanmış özet değil).
+    assert inputs["source_kind"] == "ast_analysis" and set(inputs["operations"]) == set(FIVE)
+    assert run.processing_metadata["generation"]["inputs"]["input_source"] == "ast_analysis"
 
 
 # ---------------------------------------------------------------- bağımsız referans JSON (API)
