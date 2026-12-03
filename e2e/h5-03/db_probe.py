@@ -72,6 +72,25 @@ def main(argv: list[str]) -> dict:
                 if (gen := (run.processing_metadata or {}).get("generation")) else None,
                 "generated_tests": GeneratedTest.objects.filter(analysis_run=run).count(),
                 "test_executions": TestExecution.objects.filter(generated_test__analysis_run=run).count()}
+    if command == "llm-run":
+        # H7-01 AC05: gerçek LLM koşusunun kalıcı kayıtları (LlmCall + üretim özeti). Prompt/yanıt metni, anahtar
+        # veya adres yazdırılmaz; yalnızca sağlayıcı, model, durum ve sayımlar.
+        from core.models import LlmCall
+        run = AnalysisRun.objects.get(pk=int(args[0]))
+        gen = (run.processing_metadata or {}).get("generation") or {}
+        calls = list(LlmCall.objects.filter(analysis_run=run).values("provider", "model", "purpose", "status",
+                                                                       "prompt_tokens", "completion_tokens"))
+        tests = GeneratedTest.objects.filter(analysis_run=run)
+        return {"status": run.status, "llm_provider_requested": run.llm_provider, "llm_model_requested": run.llm_model,
+                "generation": {k: gen.get(k) for k in ("method_requested", "method_used", "fallback_applied",
+                                                        "error_kind", "provider_used", "model_used", "generated_count")},
+                "llm_calls": len(calls), "llm_calls_success": sum(1 for c in calls if c["status"] == "SUCCESS"),
+                "llm_call_models": sorted({f'{c["provider"]}/{c["model"]}' for c in calls}),
+                "completion_tokens": sum(c["completion_tokens"] or 0 for c in calls),
+                "generated_tests": tests.count(),
+                "generated_by_engine": {e: tests.filter(generation_metadata__engine=e).count() for e in ("LLM", "RULE_BASED")},
+                "validation": {v: tests.filter(validation_status=v).count()
+                               for v in tests.values_list("validation_status", flat=True).distinct()}}
     if command == "requirements":
         rows = ReferenceRequirement.objects.filter(project_id=int(args[0])).order_by("requirement_code")
         return {"items": [{"id": r.pk, "code": r.requirement_code, "category": r.category, "source": r.source,

@@ -1,0 +1,141 @@
+# H7-01 (#52) AC05 — gerçek LLM sağlayıcısıyla uçtan uca doğrulama.
+#
+# Sağlayıcı: Ollama (projede desteklenen ve sunucu izin listesine alınan sağlayıcı). Anahtar gerektirmez,
+# ücretli çağrı yapmaz. Model runner'da resmî Ollama container'ında gerçekten çalışır; LLM yanıtı mock DEĞİLDİR.
+# Groq/Gemini anahtarı bu depoda tanımlı değildir; bu iş onları kullanmaz ve "doğrulandı" saymaz.
+#
+# Güvenlik: yalnızca pull_request/workflow_dispatch, izinler salt okunur, depo sırrı yok, kimlik bilgileri geçici.
+name: h7-01-real-llm
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/h7-01-real-llm.yml"
+      - "e2e/h7-01/**"
+      - "e2e/h5-03/db_probe.py"
+      - "backend/core/generation/**"
+      - "backend/core/api/presenters.py"
+      - "frontend/src/features/analysis/live/GenerationPanel.tsx"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama modeli (sunucu izin listesine bu değer yazılır)"
+        default: "qwen2.5-coder:1.5b"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h7-01-real-llm-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  OLLAMA_IMAGE: ollama/ollama:0.9.0
+  OLLAMA_MODEL_NAME: ${{ inputs.model || 'qwen2.5-coder:1.5b' }}
+  POSTGRES_DB: testkalkan_ci
+  POSTGRES_USER: testkalkan_ci
+  POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+  POSTGRES_HOST: 127.0.0.1
+  POSTGRES_PORT: "5432"
+  DJANGO_DEBUG: "true"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+  CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+
+jobs:
+  real-ollama-e2e:
+    name: H7-01 E2E + gerçek Ollama (AC05)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Gerçek Ollama sunucusu ve model (yalnızca 127.0.0.1)
+        run: |
+          set -euo pipefail
+          EVID="$RUNNER_TEMP/ci-evidence"; mkdir -p "$EVID"; echo "EVID=$EVID" >> "$GITHUB_ENV"
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 "$OLLAMA_IMAGE"
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+          docker exec ollama ollama pull "$OLLAMA_MODEL_NAME"
+          curl -sf http://127.0.0.1:11434/api/version > "$EVID/ollama-version.json"
+          curl -sf http://127.0.0.1:11434/api/tags | python -c "import json,sys; d=json.load(sys.stdin); print(json.dumps([{'name':m['name'],'size':m.get('size'),'digest':m.get('digest'),'details':m.get('details')} for m in d['models']], indent=2))" > "$EVID/ollama-models.json"
+          cat "$EVID/ollama-version.json" "$EVID/ollama-models.json"
+      - name: Geçici Django SECRET_KEY (iş başına, maskeli)
+        run: |
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: Bağımlılıklar (backend, frontend, Redis, Playwright Chromium)
+        run: |
+          set -euo pipefail
+          python -m pip install -r backend/requirements.txt
+          (cd frontend && npm ci --no-audit --no-fund)
+          sudo apt-get update -qq && sudo apt-get install -y -qq redis-server && (sudo systemctl stop redis-server || true)
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Veritabanı şeması
+        working-directory: backend
+        run: python manage.py migrate --noinput
+      - name: H7-01 E2E (20 adım) + gerçek Ollama adımı
+        env:
+          E2E_REAL_OLLAMA: "1"
+          E2E_OLLAMA_URL: http://127.0.0.1:11434
+          E2E_OLLAMA_MODEL: ${{ env.OLLAMA_MODEL_NAME }}
+          E2E_EVIDENCE: ${{ env.EVID }}/h7-01
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h7-01
+        run: bash e2e/h7-01/run.sh
+      - name: Hata tanısı (worker log sonu)
+        if: failure()
+        run: tail -n 80 "$RUNNER_TEMP/work-h7-01/celery-worker.log" | sed -E 's/(eyJ[A-Za-z0-9_-]{10,})\.[^ ]*/<jwt>/g' || true
+      - name: Kanıtta sır yok
+        if: always()
+        run: |
+          find "$EVID" -name 'creds*.json' -delete 2>/dev/null || true
+          if grep -rIlE 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|ci-only-ephemeral-db-password|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}' "$EVID"; then
+            echo "::error::kanıt dosyalarında sır benzeri değer var"; exit 1
+          fi
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import json, os
+          p = os.path.join(os.environ["EVID"], "h7-01", "e2e-sonuclari.json")
+          lines = ["### H7-01 + gerçek Ollama", "", f"Commit: `{os.environ['GITHUB_SHA']}`, model: `{os.environ['OLLAMA_MODEL_NAME']}`", ""]
+          if os.path.exists(p):
+              d = json.load(open(p, encoding="utf-8"))
+              lines.append(f"- E2E: {d.get('passed')} PASS / {d.get('failed')} FAIL")
+              for r in d.get("results", []):
+                  if r["id"] == "LLM-OLLAMA":
+                      lines.append(f"- LLM-OLLAMA: {r['status']} — `{json.dumps(r.get('detail'), ensure_ascii=False)[:600]}`")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: h7-01-real-llm-evidence
+          path: ${{ env.EVID }}
+          retention-days: 7
+          if-no-files-found: warn
