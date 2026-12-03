@@ -1,0 +1,35 @@
+[
+  {
+    "model": "talepler.talep",
+    "pk": 1,
+    "fields": {
+      "baslik": "Fatura görüntülenmiyor",
+      "aciklama": "",
+      "oncelik": "yuksek",
+      "durum": "acik",
+      "sahip": 2
+    }
+  },
+  {
+    "model": "talepler.talep",
+    "pk": 2,
+    "fields": {
+      "baslik": "Şifre sıfırlama",
+      "aciklama": "",
+      "oncelik": "normal",
+      "durum": "acik",
+      "sahip": 3
+    }
+  },
+  {
+    "model": "talepler.talep",
+    "pk": 3,
+    "fields": {
+      "baslik": "Hesap kapatma",
+      "aciklama": "",
+      "oncelik": "dusuk",
+      "durum": "acik",
+      "sahip": 2
+    }
+  }
+]

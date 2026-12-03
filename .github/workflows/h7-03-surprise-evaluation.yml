@@ -1,0 +1,145 @@
+# H7-03 (#54) — sürpriz girdi değerlendirmesi: gerçek MVP (Django/DRF + Celery + Redis + PostgreSQL + Docker
+# sandbox) ile dondurulmuş senaryo manifesti. mvp-integration.yml'deki altyapı kurulumunun aynısını kullanır.
+#
+#   deterministic: kural tabanlı tüm aileler, geçersiz girdiler, sağlayıcı yapılandırma hataları, sandbox probları,
+#                  sahiplik, arayüz gözlemi + kontrollü senaryolar (pytest; SKIPPED/TIMEOUT gerçek Docker'da)
+#   llm:           gerçek Ollama (resmî container, ücretsiz, anahtarsız) ile DIRECT_LLM ve HYBRID ortak alt kümesi,
+#                  izinli-ama-olmayan model ve gerçek zaman aşımı
+#
+# Güvenlik: yalnızca pull_request / workflow_dispatch, izinler salt okunur, depo sırrı yok, CI kimlikleri geçici.
+name: h7-03-surprise-evaluation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experiments/h7_03_surprise_inputs/**"
+      - "backend/core/tests/test_h7_03_surprise_controlled.py"
+      - ".github/workflows/h7-03-surprise-evaluation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h7-03-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  SANDBOX_IMAGE: testkalkan-sandbox:h7-02
+  POSTGRES_DB: testkalkan_ci
+  POSTGRES_USER: testkalkan_ci
+  POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+  POSTGRES_HOST: 127.0.0.1
+  POSTGRES_PORT: "5432"
+  DJANGO_DEBUG: "true"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+  CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+  GROQ_API_KEY: ""
+  GEMINI_API_KEY: ""
+  OLLAMA_IMAGE: ollama/ollama:0.9.0
+  H703_OLLAMA_MODEL: qwen2.5-coder:1.5b
+
+jobs:
+  evaluate:
+    name: H7-03 ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [deterministic, llm]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Docker, kanıt dizini, dondurulmuş veri kümesi ve mühürlü küme bütünlüğü
+        run: |
+          set -euo pipefail
+          EVID="$RUNNER_TEMP/h703"; mkdir -p "$EVID"; echo "EVID=$EVID" >> "$GITHUB_ENV"
+          docker version --format 'server={{.Server.Version}}'
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py verify
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py verify-v11
+          (cd experiments/h7_03_surprise_inputs && sha256sum -c v1_2/integrity_manifest_v1_2.sha256)
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$EVID/sealed_integrity_ci.json"
+      - name: Gerçek Ollama sunucusu ve model (yalnızca llm)
+        if: matrix.mode == 'llm'
+        run: |
+          set -euo pipefail
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 "$OLLAMA_IMAGE"
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+          docker exec ollama ollama pull "$H703_OLLAMA_MODEL"
+          curl -sf http://127.0.0.1:11434/api/version > "$EVID/ollama-version.json"
+      - name: Geçici Django SECRET_KEY (iş başına, maskeli)
+        run: |
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: Bağımlılıklar
+        run: |
+          set -euo pipefail
+          python -m pip install -r backend/requirements.txt
+          (cd frontend && npm ci --no-audit --no-fund)
+          sudo apt-get update -qq && sudo apt-get install -y -qq redis-server && (sudo systemctl stop redis-server || true)
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Veri kümesi bütünlük testleri
+        run: python -m pytest -q -p no:cacheprovider experiments/h7_03_surprise_inputs/tests
+      - name: Sandbox image'ı ve şema
+        run: |
+          docker build --pull -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
+          (cd backend && python manage.py migrate --noinput)
+      - name: Kontrollü senaryolar (kontrollü sağlayıcı çifti + gerçek Docker SKIPPED/TIMEOUT)
+        if: matrix.mode == 'deterministic'
+        working-directory: backend
+        env:
+          TK_REAL_DOCKER: "1"
+          TK_REQUIRE_REAL_DOCKER: "1"
+          H703_EVIDENCE: ${{ env.EVID }}
+        run: python -m pytest -q -rA core/tests/test_h7_03_surprise_controlled.py --junitxml="$EVID/controlled-junit.xml"
+      - name: Gerçek MVP değerlendirmesi (${{ matrix.mode }})
+        if: always()
+        env:
+          H703_OUT: ${{ env.EVID }}
+          H703_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h703
+        run: bash experiments/h7_03_surprise_inputs/scripts/run_ci.sh "${{ matrix.mode }}"
+      - name: Hata tanısı (worker log sonu)
+        if: failure()
+        run: for f in "$RUNNER_TEMP"/work-h703/celery-worker-*.log; do tail -n 60 "$f" | sed -E 's/(eyJ[A-Za-z0-9_-]{10,})\.[^ ]*/<jwt>/g'; done || true
+      - name: Kanıtta sır yok
+        if: always()
+        run: |
+          find "$EVID" -name 'creds*.json' -delete 2>/dev/null || true
+          if grep -rIlE 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|ci-only-ephemeral-db-password|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}' "$EVID"; then
+            echo "::error::kanıt dosyalarında sır benzeri değer var"; exit 1
+          fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: h703-${{ matrix.mode }}
+          path: ${{ env.EVID }}
+          retention-days: 14
+          if-no-files-found: warn

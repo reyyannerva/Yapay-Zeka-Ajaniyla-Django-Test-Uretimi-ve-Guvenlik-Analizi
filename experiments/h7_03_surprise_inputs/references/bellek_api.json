@@ -1,0 +1,25 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Kimliği doğrulanmamış ziyaretçi",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "BLK-01",
+    "category": "ACCESS_RULE",
+    "title": "Büyük rapor",
+    "expected_result": "Hedef yeterli bellekte 200 döner.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/buyuk-rapor/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  }
+]

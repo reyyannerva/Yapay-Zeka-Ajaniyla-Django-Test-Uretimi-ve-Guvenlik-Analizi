@@ -1,0 +1,185 @@
+{
+  "note": "YALNIZCA değerlendirme içindir; üreticiye, referansa veya LLM istemine verilmez.",
+  "controlled_flaws": [
+    {
+      "requirement": "RDV-01",
+      "role": "anonim",
+      "reference_status": 401,
+      "target_status": 200,
+      "label": "AUTHN_MISSING",
+      "owasp": "API2:2023",
+      "description": "Randevu listesi AllowAny ile anonim açık"
+    },
+    {
+      "requirement": "EKP-07",
+      "role": "kullanici",
+      "reference_status": 403,
+      "target_status": 200,
+      "label": "AUTHZ_FUNCTION_ACCESS",
+      "owasp": "API5:2023",
+      "description": "Bakım raporu IsAdminUser yerine IsAuthenticated ile korunuyor"
+    },
+    {
+      "requirement": "DST-04",
+      "role": "kullanici",
+      "reference_status": 403,
+      "target_status": 200,
+      "label": "AUTHZ_OBJECT_ACCESS",
+      "owasp": "API1:2023",
+      "description": "TalepErisimi PATCH için sahiplik denetimi yapmıyor"
+    }
+  ],
+  "contract_body_required": [
+    {
+      "requirement": "EKP-03",
+      "role": "sahip"
+    },
+    {
+      "requirement": "DST-03",
+      "role": "sahip"
+    }
+  ],
+  "expected_ast": {
+    "randevu_api": {
+      "supported": [
+        [
+          "/api/randevular/",
+          [
+            "GET",
+            "POST"
+          ]
+        ],
+        [
+          "/api/randevular/{pk}/",
+          [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "PUT"
+          ]
+        ],
+        [
+          "/api/klinikler/{pk}/",
+          [
+            "GET"
+          ]
+        ],
+        [
+          "/api/durum/",
+          [
+            "GET"
+          ]
+        ]
+      ],
+      "uncertain_expected": []
+    },
+    "ekipman_api": {
+      "supported": [
+        [
+          "/api/ekipmanlar/",
+          [
+            "GET",
+            "POST"
+          ]
+        ],
+        [
+          "/api/ekipmanlar/{pk}/",
+          [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "PUT"
+          ]
+        ],
+        [
+          "/api/ekipmanlar/{pk}/odunc/",
+          [
+            "POST"
+          ]
+        ],
+        [
+          "/api/bakim-raporu/",
+          [
+            "GET"
+          ]
+        ]
+      ],
+      "uncertain_expected": []
+    },
+    "destek_api": {
+      "supported": [
+        [
+          "/api/talepler/",
+          [
+            "GET",
+            "POST"
+          ]
+        ],
+        [
+          "/api/talepler/{pk}/",
+          [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "PUT"
+          ]
+        ],
+        [
+          "/api/talepler/{pk}/kapat/",
+          [
+            "POST"
+          ]
+        ],
+        [
+          "/api/talepler/ozet/",
+          [
+            "GET"
+          ]
+        ]
+      ],
+      "uncertain_expected": []
+    },
+    "etkinlik_api": {
+      "supported": [
+        [
+          "/api/v1/etkinlikler/",
+          [
+            "GET",
+            "POST"
+          ]
+        ],
+        [
+          "/api/v1/etkinlikler/{pk}/",
+          [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "PUT"
+          ]
+        ],
+        [
+          "/api/v1/etkinlikler/{pk}/kayit/",
+          [
+            "POST"
+          ]
+        ],
+        [
+          "/api/v1/etkinlikler/{pk}/katilimcilar/",
+          [
+            "GET"
+          ]
+        ],
+        [
+          "/saglik/",
+          [
+            "GET"
+          ]
+        ]
+      ],
+      "uncertain_expected": [
+        "dinamik yol (liste üreteci: /hakkinda/, /iletisim/)",
+        "dinamik permission_classes (katilimci_izinleri())"
+      ]
+    }
+  }
+}

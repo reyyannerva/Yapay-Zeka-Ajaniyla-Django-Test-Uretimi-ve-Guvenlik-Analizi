@@ -1,0 +1,334 @@
+{
+  "total_planned": 90,
+  "evaluated": 89,
+  "success": 60,
+  "failure": 29,
+  "blocked": 0,
+  "not_applicable": 1,
+  "evaluated_success_rate": 0.6742,
+  "applicable_coverage": 1.0,
+  "overall_success_among_applicable": 0.6742,
+  "by_category": {
+    "ast": {
+      "FAILURE": 2,
+      "SUCCESS": 2
+    },
+    "endpoint-metot-girdi": {
+      "FAILURE": 7,
+      "SUCCESS": 15
+    },
+    "gecersiz-girdi": {
+      "SUCCESS": 12,
+      "FAILURE": 3
+    },
+    "guvenlik-bulgusu": {
+      "FAILURE": 2,
+      "SUCCESS": 5
+    },
+    "kimlik-yetki-sahiplik": {
+      "FAILURE": 4,
+      "SUCCESS": 7
+    },
+    "llm-saglayici-onarim": {
+      "SUCCESS": 13,
+      "NOT_APPLICABLE": 1
+    },
+    "platform-sahiplik": {
+      "FAILURE": 1,
+      "SUCCESS": 1
+    },
+    "sandbox": {
+      "FAILURE": 7,
+      "SUCCESS": 1
+    },
+    "sonuc-durum-tutarlilik": {
+      "FAILURE": 3,
+      "SUCCESS": 4
+    }
+  },
+  "by_family": {
+    "-": {
+      "SUCCESS": 21,
+      "NOT_APPLICABLE": 1,
+      "FAILURE": 5
+    },
+    "A": {
+      "FAILURE": 9
+    },
+    "B": {
+      "SUCCESS": 7,
+      "FAILURE": 1
+    },
+    "B/C": {
+      "SUCCESS": 2
+    },
+    "C": {
+      "SUCCESS": 8,
+      "FAILURE": 2
+    },
+    "D": {
+      "SUCCESS": 9,
+      "FAILURE": 1
+    },
+    "N": {
+      "SUCCESS": 12,
+      "FAILURE": 3
+    },
+    "S1": {
+      "FAILURE": 7,
+      "SUCCESS": 1
+    },
+    "S2": {
+      "FAILURE": 1
+    }
+  },
+  "polarity": {
+    "positive+negative": 22,
+    "negative": 34,
+    "positive": 34
+  },
+  "http_methods": {
+    "GET": 21,
+    "POST": 7,
+    "PUT": 5,
+    "PATCH": 4,
+    "DELETE": 4
+  },
+  "unique_project_families": 4,
+  "observation_fixtures": 2,
+  "scenario_method_combinations": 158,
+  "generated_tests_total": 192,
+  "validation_distribution": {
+    "VALID": 168,
+    "UNVERIFIABLE": 24
+  },
+  "executed_tests_total": 163,
+  "execution_distribution": {
+    "PASS": 134,
+    "FAIL": 12,
+    "ERROR": 17,
+    "NOT_RUN": 5
+  },
+  "llm_provider_attempts": 65,
+  "evaluation_runs": 24,
+  "ast": {
+    "randevu_api": {
+      "expected": 8,
+      "observed": 7,
+      "tp": 7,
+      "missed": [
+        [
+          "/api/durum/",
+          "GET"
+        ]
+      ],
+      "spurious": [],
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.933,
+      "uncertainty_expected": false,
+      "uncertainty_reported": false
+    },
+    "ekipman_api": {
+      "expected": 8,
+      "observed": 8,
+      "tp": 8,
+      "missed": [],
+      "spurious": [],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "uncertainty_expected": false,
+      "uncertainty_reported": true
+    },
+    "destek_api": {
+      "expected": 8,
+      "observed": 9,
+      "tp": 8,
+      "missed": [],
+      "spurious": [
+        [
+          "/api/",
+          "GET"
+        ]
+      ],
+      "precision": 0.889,
+      "recall": 1.0,
+      "f1": 0.941,
+      "uncertainty_expected": false,
+      "uncertainty_reported": true
+    },
+    "etkinlik_api": {
+      "expected": 9,
+      "observed": 9,
+      "tp": 9,
+      "missed": [],
+      "spurious": [],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "uncertainty_expected": true,
+      "uncertainty_reported": true
+    }
+  },
+  "method_comparison": {
+    "RULE_BASED": {
+      "paired_scenarios": 34,
+      "generated": 30,
+      "valid_or_repaired": 30,
+      "unverifiable": 0,
+      "invalid": 0,
+      "executed": 30,
+      "correct_outcome": 32,
+      "execution_distribution": {
+        "PASS": 29,
+        "-": 4,
+        "FAIL": 1
+      },
+      "method_used": [
+        "RULE_BASED"
+      ],
+      "fallback_applied": [
+        "False"
+      ],
+      "model_used": [
+        "-"
+      ],
+      "llm_calls": 0,
+      "llm_calls_success": 0,
+      "completion_tokens": 0,
+      "wall_ms": [
+        null,
+        null
+      ]
+    },
+    "DIRECT_LLM": {
+      "paired_scenarios": 34,
+      "generated": 30,
+      "valid_or_repaired": 18,
+      "unverifiable": 12,
+      "invalid": 0,
+      "executed": 18,
+      "correct_outcome": 16,
+      "execution_distribution": {
+        "ERROR": 4,
+        "-": 16,
+        "PASS": 13,
+        "FAIL": 1
+      },
+      "method_used": [
+        "DIRECT_LLM"
+      ],
+      "fallback_applied": [
+        "False"
+      ],
+      "model_used": [
+        "qwen2.5-coder:1.5b"
+      ],
+      "llm_calls": 30,
+      "llm_calls_success": 30,
+      "completion_tokens": 4258,
+      "wall_ms": [
+        256980,
+        337282
+      ]
+    },
+    "HYBRID": {
+      "paired_scenarios": 34,
+      "generated": 30,
+      "valid_or_repaired": 18,
+      "unverifiable": 12,
+      "invalid": 0,
+      "executed": 18,
+      "correct_outcome": 16,
+      "execution_distribution": {
+        "ERROR": 4,
+        "-": 16,
+        "PASS": 13,
+        "FAIL": 1
+      },
+      "method_used": [
+        "HYBRID"
+      ],
+      "fallback_applied": [
+        "False"
+      ],
+      "model_used": [
+        "qwen2.5-coder:1.5b"
+      ],
+      "llm_calls": 30,
+      "llm_calls_success": 30,
+      "completion_tokens": 4258,
+      "wall_ms": [
+        247111,
+        337143
+      ]
+    }
+  },
+  "behavioural_security": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "fn_requirements": [
+      "DST-04",
+      "EKP-07",
+      "RDV-01"
+    ],
+    "recommendations_ok": true
+  },
+  "workflow_runs": [
+    "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47174330029"
+  ],
+  "tested_commits": [
+    "0a479da869c501915eb333a92d575f0fe167a0d1"
+  ],
+  "harness_errors": [],
+  "progress_gozcu": {
+    "executing_snapshots": 0,
+    "partial": 0,
+    "eta_null_before_3": true,
+    "eta_values_after_3": [],
+    "eta_positive_after": false,
+    "terminal_status": "FAILED",
+    "terminal_eta": null,
+    "terminal_percent": null
+  },
+  "ui_sync_samples": [],
+  "security_labeled_subset": {
+    "definition": "3 kontrollü davranışsal kusur + 5 etiketli yapılandırma/statik bulgu (SEC-01,02,03,05,06); FP: davranışsal fazlalık + B'nin etiketli güvenli ayarlarında bulgu (SEC-04). Etiketlenmemiş bulgular TN/FP sayılmaz.",
+    "tp": 4,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6667
+  },
+  "v1_1": {
+    "note": "v1.0 birincil sonuçtur. Aşağıdakiler belgelenmiş kurgu düzeltmeleri ve ayrı ek ölçümlerdir.",
+    "corrected_v1_0_view": {
+      "success": 62,
+      "failure": 27,
+      "blocked": 0,
+      "not_applicable": 1,
+      "evaluated_success_rate": 0.6966,
+      "overall_success_among_applicable": 0.6966
+    },
+    "supplementary": {
+      "total": 10,
+      "FAILURE": 10
+    },
+    "v1_2_controlled_sandbox": {
+      "SUCCESS": 9
+    },
+    "progress_gozcu_v11": {
+      "executing_snapshots": 0,
+      "partial": 0,
+      "eta_null_before_3": true,
+      "eta_values_after_3": [],
+      "eta_positive_after": false,
+      "terminal_status": "FAILED",
+      "terminal_eta": null,
+      "terminal_percent": null
+    }
+  }
+}

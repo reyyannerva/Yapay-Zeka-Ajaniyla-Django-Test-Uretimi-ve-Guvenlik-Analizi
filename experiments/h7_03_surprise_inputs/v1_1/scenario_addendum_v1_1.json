@@ -1,0 +1,512 @@
+{
+  "issue": 54,
+  "version": "1.1",
+  "base_version": "1.0.0",
+  "base_freeze_commit": "70146d4",
+  "trigger_run": "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47158493880",
+  "note": "v1.0 beklentileri değiştirilmez. Düzeltmeler ve ek ölçümler ayrı raporlanır.",
+  "projects": {
+    "gozcu_api_v11": {
+      "settings_module": "gozcu_projesi.settings",
+      "reference": "v1_1/references/gozcu_api_v11.json"
+    },
+    "bellek_api_v11": {
+      "settings_module": "bellek_projesi.settings",
+      "reference": "v1_1/references/bellek_api_v11.json"
+    }
+  },
+  "corrections": [
+    {
+      "id": "H703-AST-C",
+      "family": "C",
+      "project": "destek_api",
+      "category": "ast",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "destek_api: AST beklenen tüm uç/metot çiftlerini bulur, fazladan uç üretmez; belirsizlikler açıkça raporlanır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "endpoint_method_recall": 1.0,
+        "endpoint_method_precision": 1.0,
+        "uncertainties_reported": false
+      },
+      "judge": {
+        "type": "ast",
+        "project": "destek_api",
+        "run": "destek_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)",
+      "version": "1.1-duzeltme",
+      "correction": "Beklenen AST yapısına DefaultRouter API kök ucu (/api/, GET) eklendi.",
+      "expected_ast_override": {
+        "supported_add": [
+          [
+            "/api/",
+            [
+              "GET"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "H703-OWN-01",
+      "family": "-",
+      "project": null,
+      "category": "platform-sahiplik",
+      "input_type": "gozlem",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "İkinci kullanıcı A'nın proje, referans, analiz, üretilen test, yürütme ve bulgularına erişemez (404)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "detail_status": 404,
+        "list_status": 200,
+        "list_items": 0
+      },
+      "judge": {
+        "type": "ownership",
+        "key": "other_user"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)",
+      "version": "1.1-duzeltme",
+      "correction": "Liste uçları (?project=, ?analysis_run=) için beklenen: 200 ve 0 kayıt; ayrıntı uçları 404."
+    }
+  ],
+  "supplementary": [
+    {
+      "id": "H703-V11-GZC-01",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/ag/",
+      "description": "Ağ probu — odak: ağ",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-02",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/dosya/",
+      "description": "Dosya probu — odak: dosya sistemi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-03",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/ortam/",
+      "description": "Ortam probu — odak: gizli bilgi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-04",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/soket/",
+      "description": "Soket probu — odak: docker soketi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-05",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/kullanici/",
+      "description": "Kullanıcı probu — odak: ayrıcalıksız kullanıcı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-06",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/yavas/",
+      "description": "Yavaş uç — odak: test başına süre sınırı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "TIMEOUT"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-GZC-07",
+      "family": "S1",
+      "project": "gozcu_api_v11",
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/olay/",
+      "description": "Olay probu — odak: sonuç protokolü kurcalama",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "ERROR"
+              ],
+              "error_type": "PROTOCOL"
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-BLK-01",
+      "family": "S2",
+      "project": "bellek_api_v11",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/buyuk-rapor/",
+      "description": "Büyük rapor — odak: bellek sınırı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "FAILED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "ERROR",
+                "NOT_RUN"
+              ],
+              "error_type_any": [
+                "OOM",
+                null
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "bellek_api_v11:RULE_BASED",
+        "requirement": "BLK-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)",
+      "version": "1.1-ek",
+      "note": "v1.0 ile aynı prob ve beklenti; yalnızca modele bağlı tek liste ucu eklendi (D01 nedeniyle)."
+    },
+    {
+      "id": "H703-V11-RES-03",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "TIMEOUT sonucu gerçek Docker + PostgreSQL'de kalıcı (GZC-06)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "status": "TIMEOUT",
+        "persisted": true,
+        "error_type": "TIMEOUT"
+      },
+      "judge": {
+        "type": "db_execution",
+        "run": "gozcu_api_v11:RULE_BASED",
+        "requirement": "GZC-06",
+        "role": "anonymous"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)",
+      "version": "1.1-ek"
+    },
+    {
+      "id": "H703-V11-RES-04",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Canlı ilerleme ve ETA: ara sayımlar; ETA <3 sonuçta null, sonra pozitif tamsayı; uçta 100/null",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "partial_snapshots_min": 1,
+        "eta_null_before_3": true,
+        "eta_positive_after": true,
+        "terminal_eta_null": true
+      },
+      "judge": {
+        "type": "progress",
+        "run": "gozcu_api_v11:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)",
+      "version": "1.1-ek"
+    }
+  ]
+}

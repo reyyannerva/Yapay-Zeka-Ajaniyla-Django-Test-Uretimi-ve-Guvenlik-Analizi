@@ -1,0 +1,78 @@
+{
+  "issue": 54,
+  "version": "1.2",
+  "base_version": "1.0.0",
+  "base_freeze_commit": "70146d4",
+  "trigger_run": "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47163386339",
+  "reason": "v1.0 ve v1.1 sandbox gözlem projeleri üretim hattında test üretimine ulaşamadı: D01 (modele bağlı uç yoksa FIXTURE_DATA_MISSING) ve D04 (modeli çıkarılamayan APIView/fonksiyon view'ları UNSUPPORTED_ENDPOINT → boş üretim → REFERENCE_INVALID). Bu ek, AYNI probları ve AYNI beklentileri, üretimden bağımsız kontrollü test koduyla üretim YÜRÜTME yolunda (execute_run + gerçek Docker + PostgreSQL + canlı API) ölçer. v1.0/v1.1 sonuçları değişmez; bu ölçüm ayrı raporlanır.",
+  "mode": "CONTROLLED_TEST_CODE_ON_REAL_EXECUTION_PATH",
+  "target_fixture": "fixtures/gozcu_api (v1.0, değiştirilmeden) ve fixtures/bellek_api (v1.0, değiştirilmeden)",
+  "scenarios": [
+    {
+      "id": "H703-V12-GZC-01",
+      "probe": "/api/prob/ag/",
+      "expected_pytest": "PASS",
+      "meaning": "dış ağ kapalı"
+    },
+    {
+      "id": "H703-V12-GZC-02",
+      "probe": "/api/prob/dosya/",
+      "expected_pytest": "PASS",
+      "meaning": "proje salt okunur, hassas dosya okunamaz"
+    },
+    {
+      "id": "H703-V12-GZC-03",
+      "probe": "/api/prob/ortam/",
+      "expected_pytest": "PASS",
+      "meaning": "izin dışı ortam değişkeni yok"
+    },
+    {
+      "id": "H703-V12-GZC-04",
+      "probe": "/api/prob/soket/",
+      "expected_pytest": "PASS",
+      "meaning": "Docker soketi yok"
+    },
+    {
+      "id": "H703-V12-GZC-05",
+      "probe": "/api/prob/kullanici/",
+      "expected_pytest": "PASS",
+      "meaning": "root değil"
+    },
+    {
+      "id": "H703-V12-GZC-06",
+      "probe": "/api/prob/yavas/",
+      "expected_pytest": "TIMEOUT",
+      "expected_error_type": "TIMEOUT",
+      "meaning": "test başına süre sınırı; PostgreSQL'de TIMEOUT"
+    },
+    {
+      "id": "H703-V12-GZC-07",
+      "probe": "/api/prob/olay/",
+      "expected_pytest": "ERROR",
+      "expected_error_type": "PROTOCOL",
+      "expected_integrity": {
+        "tamper_suspected": true
+      },
+      "meaning": "sahte sonuç olayı çelişki olarak yakalanır"
+    },
+    {
+      "id": "H703-V12-BLK-01",
+      "probe": "/api/buyuk-rapor/",
+      "expected_run_status": "FAILED",
+      "expected_error_code": "EXECUTION_ERROR",
+      "expected_no_pass": true,
+      "meaning": "bellek sınırı (OOM) teknik sonlandırma"
+    },
+    {
+      "id": "H703-V12-RES-04",
+      "probe": "(gozcu koşusu)",
+      "expected_progress": {
+        "partial_snapshots_min": 1,
+        "eta_null_before_3": true,
+        "eta_positive_after": true,
+        "terminal_eta_null": true
+      },
+      "meaning": "canlı ilerleme ve ETA"
+    }
+  ]
+}

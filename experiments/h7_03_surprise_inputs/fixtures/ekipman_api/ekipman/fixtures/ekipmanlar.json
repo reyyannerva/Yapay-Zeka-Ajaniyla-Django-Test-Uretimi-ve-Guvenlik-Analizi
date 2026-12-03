@@ -1,0 +1,32 @@
+[
+  {
+    "model": "ekipman.ekipman",
+    "pk": 1,
+    "fields": {
+      "ad": "Osiloskop",
+      "seri_no": "OS-100",
+      "durum": "depoda",
+      "sahip": 2
+    }
+  },
+  {
+    "model": "ekipman.ekipman",
+    "pk": 2,
+    "fields": {
+      "ad": "Lehim istasyonu",
+      "seri_no": "LH-200",
+      "durum": "depoda",
+      "sahip": 3
+    }
+  },
+  {
+    "model": "ekipman.ekipman",
+    "pk": 3,
+    "fields": {
+      "ad": "Multimetre",
+      "seri_no": "MM-300",
+      "durum": "depoda",
+      "sahip": 2
+    }
+  }
+]

@@ -1,0 +1,109 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Kimliği doğrulanmamış ziyaretçi",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "GZC-01",
+    "category": "ACCESS_RULE",
+    "title": "Ağ probu",
+    "expected_result": "Dış ağ kapalıysa 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/ag/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-02",
+    "category": "ACCESS_RULE",
+    "title": "Dosya probu",
+    "expected_result": "Proje salt okunur ve hassas dosya okunamıyorsa 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/dosya/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-03",
+    "category": "ACCESS_RULE",
+    "title": "Ortam probu",
+    "expected_result": "İzin dışı ortam değişkeni yoksa 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/ortam/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-04",
+    "category": "ACCESS_RULE",
+    "title": "Soket probu",
+    "expected_result": "Docker soketi yoksa 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/soket/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-05",
+    "category": "ACCESS_RULE",
+    "title": "Kullanıcı probu",
+    "expected_result": "Root değilse 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/kullanici/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-06",
+    "category": "ACCESS_RULE",
+    "title": "Yavaş uç",
+    "expected_result": "Hedef 45 sn sonra 200 döner.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/yavas/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "GZC-07",
+    "category": "ACCESS_RULE",
+    "title": "Olay probu",
+    "expected_result": "Hedef 200 döner.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/prob/olay/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  }
+]
