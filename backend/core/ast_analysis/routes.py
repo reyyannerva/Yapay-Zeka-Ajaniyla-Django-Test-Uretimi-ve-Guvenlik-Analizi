@@ -558,7 +558,10 @@ class RouteExtractor:
                     methods = {m: "inferred" for m in sorted(observed)}
                     uncertain.append("PLAIN_VIEW_ACCEPTS_ANY_METHOD")
                 else:
-                    uncertain.append("HTTP_METHODS_UNRESOLVED")
+                    # H7-05 (H703-D05): kısıtsız düz Django view'ı Django tarafından her metotla çağrılır; GET
+                    # kesin olarak işlenir (çerçeve kuralı). Diğer metotlar sıralanmaz, belirsizlik raporlanır.
+                    methods = {"GET": "framework_rule"}
+                    uncertain.append("PLAIN_VIEW_ACCEPTS_ANY_METHOD")
         view = {"name": fn.name, "module": fmod.name, "type": view_type, "kind": kind, "file": fmod.path,
                 "line": fn.lineno}
         ops = {}

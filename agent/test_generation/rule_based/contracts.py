@@ -18,6 +18,9 @@ SUPPORTED_METHODS: tuple[str, ...] = ("GET", "POST", "PUT", "PATCH", "DELETE")
 KNOWN_HTTP_METHODS: frozenset[str] = frozenset(SUPPORTED_METHODS + ("HEAD", "OPTIONS", "TRACE", "CONNECT"))
 SUPPORTED_STATUSES: frozenset[int] = frozenset({200, 201, 204, 400, 401, 403, 404, 405})
 SUPPORTED_VIEW_TYPES: frozenset[str] = frozenset({"ViewSet", "APIView", "GenericAPIView"})
+#: H7-05 (H703-D04): DRF dışı Django view'ları. Kimlik doğrulama ``force_login`` (oturum) ile kurulur; DRF'nin
+#: ``force_authenticate``'i yalnızca DRF Request'inde geçerlidir.
+DJANGO_VIEW_TYPES: frozenset[str] = frozenset({"DjangoFunctionView", "DjangoClassView"})
 SUPPORTED_AUTH_MECHANISMS: frozenset[str] = frozenset(
     {"BasicAuthentication", "SessionAuthentication", "TokenAuthentication"})
 ROLES: frozenset[str] = frozenset({"anonymous", "user", "owner", "admin"})
@@ -210,7 +213,7 @@ class TestPlan:
     reference_source: str
     validation_status: str
     category: str | None
-    model: str
+    model: str | None
     lookup_value: Any
     resource_exists: bool
     writable_fields: tuple[str, ...]
@@ -219,6 +222,8 @@ class TestPlan:
     intentionally_insecure_endpoint: bool
     side_effect_check: str
     warnings: list[Diagnostic] = field(default_factory=list)
+    #: H7-05 (H703-D04): True ise kullanıcı ``force_login`` ile oturum açar (DRF dışı Django view).
+    session_login: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)

@@ -207,7 +207,7 @@ def test_partial_reference_mismatch_is_reported_not_hidden(no_enqueue):
     assert not GeneratedTest.objects.filter(analysis_run=run, requirement_code__startswith="SIP").exists()
 
 
-def test_case3_valid_reference_but_no_fixture_data_fails_fixture_missing(no_enqueue):
+def test_case3_valid_reference_without_fixture_data_generates_only_fixture_free_cases(no_enqueue):
     owner = make_user("h606_nofx")
     api = client_for(owner)
     data = zip_dir(KUTUPHANE)
@@ -221,8 +221,15 @@ def test_case3_valid_reference_but_no_fixture_data_fails_fixture_missing(no_enqu
     project = archive_project(owner, buf.getvalue())
     upload_references(api, project.pk, reference_items())
     _out, run = _execute(_start(api, project.pk))
-    assert run.status == "FAILED" and run.error_code == "FIXTURE_DATA_MISSING"
-    assert not GeneratedTest.objects.filter(analysis_run=run).exists()
+    # H7-05 (#56, H703-D01): fixture'sız projede yalnızca fixture GEREKTİRMEYEN vakalar (anonim, kaynaksız)
+    # üretilir; kullanıcı/kaynak gerektirenler gerekçeli atlanır. Kayıt uydurulmaz. (Önceki beklenti: tüm analiz
+    # FIXTURE_DATA_MISSING ile düşer — fixture'ı olmayan veya model bağlanmamış projeleri hiç sınamıyordu.)
+    tests = GeneratedTest.objects.filter(analysis_run=run)
+    assert run.status == "GENERATED" and tests.exists()
+    assert all(t.role == "anonymous" for t in tests)
+    skipped = {e["code"] for e in run.processing_metadata["generation"]["inputs"]["reference"]["entries"]
+               if e["status"] == "SKIPPED"}
+    assert skipped <= {"MISSING_FIXTURE_USER", "MISSING_SCENARIO_DATA"} and "MISSING_FIXTURE_USER" in skipped
 
 
 def test_case4_sample_app_without_reference_uses_controlled_ground_truth(no_enqueue):

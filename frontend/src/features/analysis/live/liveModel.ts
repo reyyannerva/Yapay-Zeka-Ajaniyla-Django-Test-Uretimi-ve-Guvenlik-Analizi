@@ -142,6 +142,8 @@ const RUN_ERROR_HINT: Record<string, string> = {
   REFERENCE_MISSING: 'Proje sayfasından bağımsız referans gereksinim JSON dosyasını yükleyip yeni analiz başlatın.',
   REFERENCE_INVALID: 'Referans gereksinimlerini kontrol edip düzelttikten sonra yeni analiz başlatın.',
   FIXTURE_DATA_MISSING: 'Projeye kullanıcı/kaynak fixture JSON dosyalarını ekleyip arşivi yeniden yükleyin.',
+  // H7-05 (H703-D07): referans geçerli; vakalar desteklenmeyen uç veya eksik veri nedeniyle üretilemedi.
+  NO_APPLICABLE_CASES: 'Referans geçerli; ancak vakalar bu projede üretilemedi (desteklenmeyen uç veya eksik test verisi). Proje yapısını ve fixture verisini kontrol edin.',
   AST_NOT_AVAILABLE: 'Proje arşivini yeniden yükleyip tekrar deneyin.',
   AST_NO_ENDPOINTS: 'Projede GET/POST/PUT/PATCH/DELETE endpoint’i bulunduğundan emin olun.',
   AST_INVALID: 'Projenin URL yapılandırmasını (ROOT_URLCONF) kontrol edin.',

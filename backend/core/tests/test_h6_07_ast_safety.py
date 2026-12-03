@@ -229,10 +229,13 @@ def test_project_without_endpoints_maps_to_ast_no_endpoints():
 
 
 def test_missing_fixture_data_is_reported_not_faked():
+    # H7-05 (#56, H703-D01): fixture yokluğu artık özet aşamasında tüm projeyi düşürmez. Dosya yoksa null kalır
+    # (uydurulmaz); fixture gerektiren vakalar üretimde gerekçeli atlanır, hiç vaka kalmazsa FIXTURE_DATA_MISSING
+    # raporlanır (test_h7_05_regressions). Önceki beklenti fonksiyon view'lı projeleri tamamen düşürüyordu.
     r = lab("drf_lab")
-    with pytest.raises(SummaryError) as exc:
-        to_endpoint_summary(r, {}, "drf_lab")
-    assert exc.value.code == "FIXTURE_DATA_MISSING"
+    summary, _ex = to_endpoint_summary(r, {}, "drf_lab")
+    assert summary["target_app"]["fixture_files"] == {"users": None, "resources": None}
+    assert summary["target_app"]["fixtures"] == ["unknown"]
 
 
 # ------------------------------------------------------------------ determinizm ve sözleşme
@@ -311,15 +314,17 @@ def test_drf_lab_summary_marks_unsupported_and_excludes_methodless():
     assert len(ids) == len(set(ids))
 
 
-def test_django_views_are_unsupported_for_drf_generator_and_missing_resources_fail():
+def test_django_views_are_supported_and_missing_resources_are_not_faked():
+    # H7-05 (#56, H703-D04): Django view'ları ve modeli çözümlenemeyen uçlar artık kendiliğinden desteklenmeyen
+    # değildir (önceki beklenti: "Django view ... yalnızca DRF"). Kaynak fixture'ı yine uydurulmaz: null kalır.
     from core.ast_analysis.summary import _unsupported_reason
     r = lab("django_lab")
     reasons = {e["path"]: _unsupported_reason(e) for e in r["endpoints"] if e["operations"]}
-    assert all(v and v.startswith("Django view") for v in reasons.values())
+    assert reasons and all(v is None for v in reasons.values())
     users_only = {"x/fixtures/u.json": json.dumps([{"model": "auth.user", "pk": 1, "fields": {}}]).encode()}
-    with pytest.raises(SummaryError) as exc:  # kaynak modeli yok → fixture uydurulmaz
-        to_endpoint_summary(r, users_only, "django_lab")
-    assert exc.value.code == "FIXTURE_DATA_MISSING"
+    summary, _ex = to_endpoint_summary(r, users_only, "django_lab")
+    assert summary["target_app"]["fixture_files"]["users"] == "x/fixtures/u.json"
+    assert summary["target_app"]["fixture_files"]["resources"] is None
 
 
 def test_ground_truth_and_scenarios_are_not_touched_by_analysis():
