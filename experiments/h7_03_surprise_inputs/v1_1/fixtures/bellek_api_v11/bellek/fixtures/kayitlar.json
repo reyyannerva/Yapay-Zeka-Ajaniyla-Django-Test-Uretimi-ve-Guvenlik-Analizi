@@ -1,0 +1,9 @@
+[
+  {
+    "model": "bellek.kayit",
+    "pk": 1,
+    "fields": {
+      "ad": "kayit-1"
+    }
+  }
+]

@@ -63,8 +63,36 @@ def sealed() -> dict:
             "method": "LF-normalize SHA-256 of raw bytes; contents not opened or parsed"}
 
 
+V11 = ROOT / "v1_1"
+V11_MANIFEST = V11 / "integrity_manifest_v1_1.sha256"
+
+
+def _v11_files() -> list[Path]:
+    return sorted(f for f in V11.rglob("*") if f.is_file() and "__pycache__" not in f.parts and f != V11_MANIFEST)
+
+
+def freeze_v11() -> int:
+    lines = [f"{_digest(f)}  {f.relative_to(ROOT).as_posix()}" for f in _v11_files()]
+    V11_MANIFEST.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"v1.1: {len(lines)} dosya donduruldu")
+    return 0
+
+
+def verify_v11() -> int:
+    expected = dict(reversed(ln.split("  ", 1)) for ln in V11_MANIFEST.read_text(encoding="utf-8").splitlines() if ln)
+    current = {f.relative_to(ROOT).as_posix(): _digest(f) for f in _v11_files()}
+    changed = sorted(k for k in expected if current.get(k) != expected[k])
+    added = sorted(set(current) - set(expected))
+    print(json.dumps({"v1_1_frozen_files": len(expected), "changed": changed, "added": added}, ensure_ascii=False))
+    return 1 if changed or added else 0
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else "verify"
+    if cmd == "freeze-v11":
+        return freeze_v11()
+    if cmd == "verify-v11":
+        return verify_v11()
     if cmd == "freeze":
         return freeze()
     if cmd == "sealed":
