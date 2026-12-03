@@ -65,6 +65,14 @@ def main(argv: list[str]) -> dict:
     command, *args = argv
     if command == "run":
         return run_state(int(args[0]))
+    if command == "redeliver":
+        # Aynı yürütme görevini (aynı deneme) gerçek broker'a yeniden yayınlar: acks_late yeniden teslimini
+        # taklit eder. Gerçek worker görevi alır; idempotentlik kuralı çalışmayı/bulguları değiştirmemelidir.
+        from core.tasks import run_test_execution
+        run = AnalysisRun.objects.get(pk=int(args[0]))
+        attempt = ((run.processing_metadata or {}).get("execution") or {}).get("attempt")
+        result = run_test_execution.delay(run.pk, attempt)
+        return {"queued": True, "attempt": attempt, "task_id_present": bool(result.id)}
     raise SystemExit(f"bilinmeyen komut: {command}")
 
 

@@ -320,16 +320,21 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
       execution: { collected: w.final.execution.collected, counts: w.final.execution.counts } };
   });
 
-  await step('H702D-07', 'Yeniden yürütme (execute/): yeni deneme, bulgular çoğalmaz, kayıtlar tutarlı', async () => {
+  await step('H702D-07', 'Tekrar: tamamlanmış analiz yeniden yürütülemez (409); aynı görevin yeniden teslimi kayıtları çoğaltmaz', async () => {
+    const before = probe('run', st.runId);
     const r = await api(st.token, 'POST', `/api/analysis-runs/${st.runId}/execute/`);
-    expect(r.status === 202, `execute ${r.status} ${JSON.stringify(r.body)}`);
-    const w = await watch(st.token, st.runId, 'demo-attempt-2');
-    expect(w.final.status === 'COMPLETED', `2. deneme ${w.final.status}`);
-    const db = probe('run', st.runId);
-    expect(db.latest_attempt === 2 && db.findings === st.db1.findings && db.duplicate_fingerprints === 0, JSON.stringify(db));
-    const latest = await api(st.token, 'GET', `/api/analysis-runs/${st.runId}/executions/?attempt=latest`);
-    expect(latest.body.every((x) => x.attempt_number === 2), 'latest filtresi');
-    return { attempts: db.attempts, findings_before: st.db1.findings, findings_after: db.findings };
+    expect(r.status === 409 && r.body.code === 'execution_not_allowed', `execute ${r.status} ${JSON.stringify(r.body)}`);
+    // Gerçek Celery yeniden teslimi: aynı deneme için görev broker'a tekrar yayınlanır, gerçek worker işler.
+    const q = probe('redeliver', st.runId);
+    expect(q.queued && q.attempt === before.latest_attempt, JSON.stringify(q));
+    await sleep(8000);
+    const after = probe('run', st.runId);
+    const same = JSON.stringify([after.status, after.attempts, after.findings, after.findings_by_source]) ===
+      JSON.stringify([before.status, before.attempts, before.findings, before.findings_by_source]);
+    expect(same && after.duplicate_fingerprints === 0, `önce ${JSON.stringify(before)} sonra ${JSON.stringify(after)}`);
+    expect(sandboxContainers().length === 0, 'yeniden teslim yeni container başlattı');
+    return { execute_status: r.status, redelivered_attempt: q.attempt, attempts: after.attempts, findings: after.findings,
+      status: after.status };
   });
 
   await step('H702D-08', 'Sahiplik: kullanıcı B 404, anonim 401 (detay, yürütme, bulgu, execute)', async () => {

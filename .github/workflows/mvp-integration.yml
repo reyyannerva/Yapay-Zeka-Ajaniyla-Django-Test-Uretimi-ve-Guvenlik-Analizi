@@ -116,6 +116,10 @@ jobs:
                   continue
               for kind, rx in patterns.items():
                   for m in re.finditer(rx, text):
+                      line_text = text[text.rfind(chr(10), 0, m.start()) + 1:text.find(chr(10), m.end())]
+                      # Testlerin bilerek kullandığı sentetik kanarya değerleri (ör. CANARY_JWT) gerçek sır değildir.
+                      if "canary" in line_text.lower():
+                          continue
                       hits.append((name, text.count("\n", 0, m.start()) + 1, kind))
           for name, line, kind in hits:
               print(f"::error file={name},line={line}::olası sır ({kind})")
