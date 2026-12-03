@@ -14,7 +14,7 @@ from .contracts import GeneratedArtifact, GenerationMethod, GenerationServiceRes
 from .engines import run_llm, run_rule_based
 from .fixtures import PATHS, ControlledBundle, load_controlled_bundle
 from .inputs import GenerationInputError, validate_endpoint_summary
-from .providers import LLMProviderError, build_client
+from .providers import LLMProviderError, build_client, native_model_name
 from ..security.redaction import redact
 
 
@@ -75,7 +75,8 @@ def generate_tests(
         return _fallback_or_fail(result, bundle, fallback_enabled, "auth", str(exc))
 
     result.provider_used = (provider or "").upper()
-    result.model_used = client.model
+    # LiteLLM öneki ("groq/", "ollama/") yalnızca çağrı yönlendirmesidir; kayıtta sağlayıcının model adı tutulur.
+    result.model_used = native_model_name(provider, client.model)
     try:
         llm_artifacts, llm_calls = run_llm(bundle, client, limit=limit)
     except LLMProviderError as exc:

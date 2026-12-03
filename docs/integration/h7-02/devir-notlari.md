@@ -66,7 +66,11 @@ cd .. && bash e2e/h7-02/run_sandbox.sh      # gerçek Docker + Celery + Chromium
    ile ayrıca görünür. Bu, H5'ten beri kullanılan ortak frontend tanımıyla (`computeProgress`) aynıdır.
 9. **Migration uygulanmamış DB'de 500** (önceki devirden): dağıtımda `migrate` zorunlu tutulmalıdır. CI bunu
    `migrate --check` ile doğrular.
-10. **Rapor (PDF/JSON):** yapılandırılmış veri hazır. Rapor üretimi H7-03 ve sonrasının kapsamıdır.
+10. **TIMEOUT ve SKIPPED'in gerçek kalıcılığı.** İki kategori gerçek container'da doğru sınıflandırıldı
+    (`real-docker/result_categories.json`). PostgreSQL'e `TestExecution` satırı olarak yazılmaları ise yalnızca kontrollü
+    testlerle doğrulandı. PASS, FAIL ve ERROR ise gerçek akışta da yazıldı. H7-05'te, bu iki kategoriyi üreten
+    kontrollü üretilmiş testlerle `execute_run` üzerinden gerçek kalıcılık kanıtı eklenmeli.
+11. **Rapor (PDF/JSON):** yapılandırılmış veri hazır. Rapor üretimi H7-03 ve sonrasının kapsamıdır.
 
 ## 4. Operasyon
 

@@ -25,7 +25,7 @@ Kanıt kısaltmaları:
 | T04 | GET, POST, PUT, PATCH ve DELETE görüntülenir | Tamamlandı | AST'de 5 metot ve sayaçlar, test listesinde metot filtresi; MVP-09, MVP-03 |
 | T05 | Referans JSON'u ilişkilendirilir; eksik veya geçersizse bilgi verilir | Tamamlandı | Anlık görüntü özette; eksik referans MVP-02 (400, kayıt yok); geçersiz JSON H5-03 E2E-16 |
 | T06 | Kural tabanlı, LLM ve hibrit seçilebilir | Tamamlandı | `StartAnalysisCard`; MVP-06 (kural), MVP-13 (hibrit), MVP-14 (LLM) |
-| T07 | Groq, Gemini ve Ollama sunucu yapılandırmasıyla; varsayılan Groq; kullanılan model gösterilir | Tamamlandı (not) | `generation-options` izin listesi, MVP-04. "Kullanılan" yalnızca başarılı LLM'de gösterilir (BE). Başarılı bir gerçek Groq koşusu bu oturumda kota aşımı nedeniyle alınamadı; bkz. `test-sonuclari.md` |
+| T07 | Groq, Gemini ve Ollama sunucu yapılandırmasıyla; varsayılan Groq; kullanılan model gösterilir | Tamamlandı (gerçek Ollama ile, 2026-12-03) | Gerçek Ollama `qwen2.5-coder:1.5b` HYBRID koşusu: 15/15 LlmCall SUCCESS, istenen = kullanılan, arayüz ekran 17/18 (`evidence/gercek-llm/`, [run 47144138979](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47144138979)). Önceki not: | `generation-options` izin listesi, MVP-04. "Kullanılan" yalnızca başarılı LLM'de gösterilir (BE). Başarılı bir gerçek Groq koşusu bu oturumda kota aşımı nedeniyle alınamadı; bkz. `test-sonuclari.md` |
 | T08 | Celery + Redis asenkron; arayüz bloke olmaz | Tamamlandı | MVP-06 (QUEUED, worker yok), MVP-08 |
 | T09 | QUEUED → … → COMPLETED / FAILED gerçek durumlarla | Tamamlandı (H7-02 ile) | Önce: QUEUED…GENERATED, FAILED (MVP-06/08/14). Şimdi EXECUTING, SCANNING, COMPLETED da gerçek: H702D-01 gözlenen sıra; arayüz SCANNING'de yoklamayı sürdürür. `docs/integration/h7-02/evidence/gercek-docker/` (H702D, CI run 47130332432) |
 | T10 | Pytest kodu, yöntem, model, doğrulama ve düzeltme bilgisi | Tamamlandı | `GeneratedTestsLivePage`; MVP-10, FE |
@@ -48,7 +48,7 @@ Kanıt kısaltmaları:
 | AC02 | Gerçek AST; endpoint, metot, view ve erişim kontrolü | Tamamlandı | MVP-09, ekran 06, 07 ve 14 |
 | AC03 | 5 metot analiz ve test ekranlarında | Tamamlandı | MVP-09, MVP-10 |
 | AC04 | 3 yöntem seçilebilir ve backend ile çalışır | Tamamlandı | MVP-06, MVP-13, MVP-14 |
-| AC05 | Groq, Gemini ve Ollama seçimi yapılandırmayla uyumlu; kullanılan gerçek model gösterilir | Kısmi | Seçim ve izin listesi tamam (MVP-04). Kullanılan model gösterimi BE testiyle doğrulandı. Başarılı bir gerçek LLM koşusunun ekran kanıtı kota nedeniyle yok |
+| AC05 | Groq, Gemini ve Ollama seçimi yapılandırmayla uyumlu; kullanılan gerçek model gösterilir | Tamamlandı | Üç sağlayıcının seçimi, izin listesi ve yapılandırması: MVP-04/05/13/14 (gerçek API). **Gerçek LLM:** Ollama `qwen2.5-coder:1.5b` ile HYBRID analiz; 15/15 gerçek LLM çağrısı SUCCESS, fallback yok, 15 LLM testi PostgreSQL'de, API ve arayüzde istenen = kullanılan sağlayıcı/model (ekran 17, 18; [run 47144138979](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47144138979)). Bu koşu, kullanılan modelin önekli kaydedilmesi kusurunu da ortaya çıkardı ve kusur düzeltildi. Groq ve Gemini'nin başarılı gerçek çağrısı bu depoda **doğrulanmadı** (anahtar tanımlı değil). Groq'un gerçek isteği H7-01'de sağlayıcıya ulaşmış, kota hatasıyla güvenli fallback'e düşmüştü |
 | AC06 | Asenkron görev ve durum takibi gerçek API ile | Tamamlandı | MVP-08 (polling istek sayıları `e2e-sonuclari.json` içinde) |
 | AC07 | Pytest kodu, doğrulama, düzeltme ve fallback görünür | Tamamlandı | MVP-10, MVP-13 |
 | AC08 | H7-02 yürütme sonuçları, ilerleme, log ve ETA | Tamamlandı (H7-02 ile) | H702D-01/02/05/06B, ekran 03/04/06; `docs/integration/h7-02/evidence/gercek-docker/` (H702D, CI run 47130332432) |
@@ -79,6 +79,18 @@ Kanıt kısaltmaları:
 H7-02'ye bağlı T09, T14, T15, T16, AC08 ve AC09, gerçek Docker sandbox ile çalışan uçtan uca akışta doğrulandı.
 Ayrıntı: `docs/integration/h7-02/test-sonuclari.md` §A.
 
-Açık kalan tek kriter **AC05 (Kısmi)**: başarılı bir gerçek LLM (Groq/Gemini/Ollama) koşusunun arayüzde
-"kullanılan model" ekran kanıtı. Bu turda ücretli veya kotalı LLM çağrısı yapılmadı. CI'da sağlayıcı anahtarı
-yoktur ve H7-02 doğrulaması LLM'e bağlı değildir. Bu nedenle #52 açık kalır.
+AC05 daha sonra gerçek Ollama koşusuyla tamamlandı (aşağıda).
+
+## Güncelleme (2026-12-03, AC05 / PR #111)
+
+- **Sağlayıcı ve model:** Ollama 0.9.0 resmî container'ı GitHub Actions runner'ında çalıştı (yalnızca 127.0.0.1). Model `qwen2.5-coder:1.5b` (Q4_K_M, digest `d7372fd8…`). Anahtar gerekmedi, ücretli çağrı yapılmadı. Model sunucu izin listesine yapılandırmayla eklendi (`OLLAMA_ALLOWED_MODELS`).
+- **Akış:** Arayüzden HYBRID + Ollama + model seçildi. Analiz gerçek Celery worker ve PostgreSQL üzerinden yürüdü; LLM yanıtları mock değil.
+- **Kayıt:** 15 `LlmCall`, tümü SUCCESS; sağlayıcı/model `OLLAMA/qwen2.5-coder:1.5b`; 1660 tamamlama token'ı. 15 `GeneratedTest` motor=LLM; statik doğrulamada 12 VALID, 3 UNVERIFIABLE.
+- **API:** `provider_requested = provider_used = OLLAMA`, `model_requested = model_used = qwen2.5-coder:1.5b`, `fallback_applied=false`, hata kodu yok. Yanıtta sunucu adresi yok.
+- **Arayüz:** "İstenen sağlayıcı / model" ve "Kullanılan sağlayıcı / model" ayrı satırlarda gösterilir; "Fallback: Uygulanmadı" (ekran 17, 18).
+- **Bulunan ve düzeltilen kusur:** İlk gerçek koşuda `LlmCall.model` ve `model_used`, LiteLLM yönlendirme önekiyle (`ollama/…`; Groq'ta `groq/…`) kaydediliyordu. Kontrollü test, öneksiz sahte istemci kullandığı için bunu yakalamıyordu. Artık sağlayıcının model adı kaydedilir (`native_model_name`).
+- **Fallback ayrımı:** MVP-13 (fallback uygulandığında "kullanılan" gösterilmez) ve MVP-14 (fallback kapalı → FAILED) aynı koşuda yeniden PASS.
+- **Kanıt:** `evidence/gercek-llm/` (E2E 21/21, Ollama sürümü ve modeli, ekranlar), [run 47144138979](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47144138979), commit `ea302b3`.
+- **Doğrulanmayan:** Groq ve Gemini için başarılı gerçek çağrı yapılamadı (anahtar yok). Bu sağlayıcıların seçim ve izin listesi gerçek API ile doğrulanmıştır.
+
+Sonuç: 14 kabul kriterinin tamamı karşılandı.

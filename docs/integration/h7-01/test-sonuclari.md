@@ -111,3 +111,16 @@ Belgelenen ancak bu kapsamda değiştirilmeyen konu: refresh token rotasyonu ile
 | 16 | `16-gercek-groq-kota-fallback.png` | Gerçek Groq kota aşımı → fallback |
 
 Ekran görüntülerinde parola, token veya anahtar yoktur. Kullanıcı adları test hesaplarıdır (`e2e_kullanici_*`, `example.test`).
+
+
+## 7. Gerçek LLM doğrulaması (AC05, 2026-12-03)
+
+| Kapsam | Komut / iş akışı | Sonuç |
+|---|---|---|
+| H7-01 E2E + gerçek Ollama | `.github/workflows/h7-01-real-llm.yml` → `E2E_REAL_OLLAMA=1 bash e2e/h7-01/run.sh`, [run 47144138979](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47144138979) | **21/21 PASS** (20 ana adım + `LLM-OLLAMA`), konsol hatası 0 |
+| `LLM-OLLAMA` | Ollama 0.9.0, `qwen2.5-coder:1.5b`, HYBRID, fallback açık | Fallback **uygulanmadı**; 15/15 LlmCall SUCCESS; istenen = kullanılan sağlayıcı/model (DB, API, arayüz) |
+| İlk gerçek koşu | run 47141961095 | 20/21: `LlmCall.model` önekli kaydedildi (`ollama/…`). Kusur düzeltildi (`native_model_name`) ve birim testi eklendi |
+| `mvp-integration` (aynı PR başı) | backend, frontend, gerçek Docker + E2E | Başarılı |
+
+Yerelde: `docker run -d -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0 && docker exec <ad> ollama pull qwen2.5-coder:1.5b`
+ardından `E2E_REAL_OLLAMA=1 E2E_OLLAMA_MODEL=qwen2.5-coder:1.5b bash e2e/h7-01/run.sh`.

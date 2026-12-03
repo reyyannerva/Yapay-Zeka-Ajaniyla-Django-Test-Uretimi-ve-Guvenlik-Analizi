@@ -20,6 +20,10 @@ const EVIDENCE = process.env.E2E_EVIDENCE || path.join(ROOT, 'docs/integration/h
 const SHOTS = path.join(EVIDENCE, 'ekran-goruntuleri');
 const BASE_ENV = JSON.parse(process.env.E2E_BACKEND_ENV || '{}');
 const REAL_GROQ = process.env.E2E_REAL_GROQ === '1';
+// AC05: gerçek, yerel Ollama sunucusu (anahtar gerektirmez; ücretli çağrı yok). Model sunucu izin listesindedir.
+const REAL_OLLAMA = process.env.E2E_REAL_OLLAMA === '1';
+const OLLAMA_URL = process.env.E2E_OLLAMA_URL || 'http://127.0.0.1:11434';
+const OLLAMA_MODEL = process.env.E2E_OLLAMA_MODEL || '';
 const WORK_DIR = process.env.E2E_WORK_DIR || fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'e2e-'));
 
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -584,6 +588,60 @@ async function overflowAt(page) {
     });
   }
 
+  // ---- İsteğe bağlı: gerçek Ollama koşusu (AC05) ----
+  if (REAL_OLLAMA) {
+    await step('LLM-OLLAMA', 'Gerçek Ollama (HYBRID): LLM çağrıları başarılı; istenen ve kullanılan sağlayıcı/model kayıt, API ve arayüzde', async () => {
+      expect(OLLAMA_MODEL, 'E2E_OLLAMA_MODEL verilmedi');
+      const tags = await (await fetch(`${OLLAMA_URL}/api/tags`)).json();
+      expect((tags.models || []).some((m) => m.name === OLLAMA_MODEL), `Ollama'da model yok: ${OLLAMA_MODEL}`);
+      await stopWorker();
+      await stopBackend();
+      backendEnv = { ...backendEnv, OLLAMA_BASE_URL: OLLAMA_URL, OLLAMA_MODEL, OLLAMA_ALLOWED_MODELS: OLLAMA_MODEL,
+        LLM_REQUEST_TIMEOUT: '600' };
+      startBackend();
+      await waitForBackend();
+      await startWorker();
+      await login(page, A);
+      // Seçenekler API'si yalnızca izin listesindeki modeli sunar (istemci model adı uyduramaz).
+      const token = await apiToken(A);
+      const opts = await api(token, 'GET', '/api/analysis-runs/generation-options/');
+      const ollama = JSON.stringify(opts.body);
+      expect(opts.status === 200 && ollama.includes(OLLAMA_MODEL), `seçenekler: ${opts.status} ${ollama.slice(0, 300)}`);
+      await startAnalysis(page, state.projectId, { method: 'HYBRID', provider: 'OLLAMA', model: OLLAMA_MODEL, fallback: true });
+      state.ollamaRun = await startedRunId(page);
+      await page.goto(`${FRONT}/analyses/${state.ollamaRun}/summary`);
+      const db = await waitRunFinished(state.ollamaRun, 2400000);
+      const llm = probe('llm-run', state.ollamaRun);
+      const g = llm.generation;
+      // Başarı ölçütü: fallback YOK, hata sınıfı YOK, her LLM çağrısı SUCCESS ve kayıtlı model = istenen model.
+      expect(db.status === 'GENERATED' && g.method_used === 'HYBRID' && g.fallback_applied === false && !g.error_kind,
+        `gerçek Ollama sonucu: ${JSON.stringify(llm)}`);
+      expect(llm.llm_calls > 0 && llm.llm_calls_success === llm.llm_calls && llm.completion_tokens > 0, JSON.stringify(llm));
+      expect(JSON.stringify(llm.llm_call_models) === JSON.stringify([`OLLAMA/${OLLAMA_MODEL}`]), JSON.stringify(llm.llm_call_models));
+      expect(llm.generated_by_engine.LLM > 0, `LLM motorlu test kaydı yok: ${JSON.stringify(llm)}`);
+      const detail = await api(token, 'GET', `/api/analysis-runs/${state.ollamaRun}/`);
+      const gen = detail.body.generation;
+      expect(gen.provider_requested === 'OLLAMA' && gen.model_requested === OLLAMA_MODEL && gen.provider_used === 'OLLAMA'
+        && gen.model_used === OLLAMA_MODEL && gen.fallback_applied === false && !gen.llm_error_code, JSON.stringify(gen));
+      expect(!/11434|127\.0\.0\.1|localhost/.test(JSON.stringify(detail.body)), 'API yanıtında sunucu adresi var');
+      await page.reload();
+      const panel = genPanel(page);
+      await panel.getByText('Kullanılan sağlayıcı / model').waitFor({ timeout: 20000 });
+      await panel.getByText(OLLAMA_MODEL).first().waitFor();
+      await panel.getByText(/Ollama/).first().waitFor();
+      expect(!(await panel.getByText('Dil modeli kullanılmadı').count()), 'başarılı LLM koşusu "kullanılmadı" gösteriyor');
+      await shot(page, '17-gercek-ollama-kullanilan-model');
+      await page.goto(`${FRONT}/analyses/${state.ollamaRun}/tests`);
+      await page.getByText(OLLAMA_MODEL).first().waitFor({ timeout: 20000 });
+      await shot(page, '18-gercek-ollama-uretilen-testler');
+      return { run: state.ollamaRun, requested: { provider: gen.provider_requested, model: gen.model_requested },
+        used: { provider: gen.provider_used, model: gen.model_used }, method_used: gen.method_used,
+        fallback_applied: gen.fallback_applied, llm_calls: llm.llm_calls, llm_calls_success: llm.llm_calls_success,
+        completion_tokens: llm.completion_tokens, generated_tests: llm.generated_tests,
+        generated_by_engine: llm.generated_by_engine, validation: llm.validation };
+    });
+  }
+
   await step('CLEAN', 'E2E projeleri API ile silinir', async () => {
     await startWorker();
     const token = await apiToken(A);
@@ -606,8 +664,10 @@ async function overflowAt(page) {
     environment: {
       frontend: FRONT, api: API, database: 'PostgreSQL (gerçek)', broker: 'Redis (gerçek, geçici)',
       worker: 'Celery (gerçek, solo havuz)', browser: 'Chromium (Playwright)',
-      llm: REAL_GROQ
-        ? 'Groq/Gemini anahtarsız, Ollama erişilemez adres; son adımda tek gerçek Groq koşusu (anahtar proxy tarafından enjekte)'
+      llm: REAL_OLLAMA
+        ? `Groq/Gemini anahtarsız; ana adımlarda Ollama erişilemez adres; son adımda gerçek Ollama sunucusu (${OLLAMA_MODEL}, yerel container, ücretsiz)`
+        : REAL_GROQ
+        ?'Groq/Gemini anahtarsız, Ollama erişilemez adres; son adımda tek gerçek Groq koşusu (anahtar proxy tarafından enjekte)'
         : 'Groq/Gemini anahtarsız (yapılandırılmamış), Ollama erişilemez yerel adres; dış/ücretli LLM çağrısı yok',
       execution: 'Test yürütmesi (H7-02) bu sürümde yok; TestExecution kaydı beklenmez',
     },
