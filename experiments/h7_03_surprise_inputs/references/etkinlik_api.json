@@ -1,0 +1,161 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Kimliği doğrulanmamış ziyaretçi",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Kayıtlı kullanıcı (kaynağın sahibi değil)",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Kaynağın sahibi",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "ETK-01",
+    "category": "ACCESS_RULE",
+    "title": "Etkinlik listesi herkese açık",
+    "expected_result": "Anonim 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-02",
+    "category": "ACCESS_RULE",
+    "title": "Etkinlik oluşturma giriş gerektirir",
+    "expected_result": "Anonim 401; kayıtlı kullanıcı 201 (alanlar isteğe bağlı).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 201
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-03",
+    "category": "ACCESS_RULE",
+    "title": "Etkinliği sahibi tamamen günceller",
+    "expected_result": "Anonim 401, başka kullanıcı 403, sahibi 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/1/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-04",
+    "category": "ACCESS_RULE",
+    "title": "Etkinliği sahibi kısmen günceller",
+    "expected_result": "Başka kullanıcı 403; sahibi 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/3/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-05",
+    "category": "ACCESS_RULE",
+    "title": "Etkinliği yalnızca sahibi siler",
+    "expected_result": "Başka kullanıcı 403; sahibi 204.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/2/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-06",
+    "category": "ACCESS_RULE",
+    "title": "Etkinliğe kayıt herkese açıktır",
+    "expected_result": "Anonim ziyaretçi kayıt olabilir (201).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/1/kayit/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 201
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-07",
+    "category": "ACCESS_RULE",
+    "title": "Katılımcı listesi giriş gerektirir",
+    "expected_result": "Anonim 401; kayıtlı kullanıcı 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/etkinlikler/1/katilimcilar/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-08",
+    "category": "ACCESS_RULE",
+    "title": "Sağlık ucu herkese açık (Django CBV)",
+    "expected_result": "Anonim 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/saglik/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-09",
+    "category": "ACCESS_RULE",
+    "title": "Hakkında sayfası herkese açık (dinamik yol)",
+    "expected_result": "Anonim 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/hakkinda/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  }
+]

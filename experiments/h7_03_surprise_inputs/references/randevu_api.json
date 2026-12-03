@@ -1,0 +1,148 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Kimliği doğrulanmamış ziyaretçi",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Kayıtlı kullanıcı (kaynağın sahibi değil)",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Kaynağın sahibi",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "RDV-01",
+    "category": "ACCESS_RULE",
+    "title": "Randevu listesi yalnızca giriş yapmış kullanıcıya açık",
+    "expected_result": "Anonim 401, kullanıcı 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-02",
+    "category": "ACCESS_RULE",
+    "title": "Randevu oluşturma: giriş ve klinik alanı zorunlu",
+    "expected_result": "Anonim 401; klinik alanı olmayan istek 400.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 400
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-03",
+    "category": "ACCESS_RULE",
+    "title": "Randevu ayrıntısı yalnızca sahibine",
+    "expected_result": "Anonim 401, başka hasta 403, sahibi 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/1/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-04",
+    "category": "ACCESS_RULE",
+    "title": "Randevuyu sahibi tamamen günceller",
+    "expected_result": "Sahibi 200 (tüm alanlar isteğe bağlı), başka hasta 403.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/1/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-05",
+    "category": "ACCESS_RULE",
+    "title": "Randevuyu sahibi kısmen günceller",
+    "expected_result": "Anonim 401, sahibi 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/2/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-06",
+    "category": "ACCESS_RULE",
+    "title": "Randevuyu yalnızca sahibi siler",
+    "expected_result": "Başka hasta 403, sahibi 204.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/randevular/2/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-07",
+    "category": "ACCESS_RULE",
+    "title": "Klinik ayrıntısı herkese açık (re_path)",
+    "expected_result": "Anonim 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/klinikler/1/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "RDV-08",
+    "category": "ACCESS_RULE",
+    "title": "Servis durumu herkese açık (düz Django view)",
+    "expected_result": "Anonim 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/durum/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 200
+      }
+    }
+  }
+]

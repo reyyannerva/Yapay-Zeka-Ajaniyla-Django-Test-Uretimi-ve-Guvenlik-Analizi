@@ -1,0 +1,3575 @@
+{
+  "issue": 54,
+  "version": "1.0.0",
+  "schema": "h7-03-scenario-manifest/1",
+  "note": "Beklenen davranışlar değerlendirmeden önce donduruldu; sonuçlara göre değiştirilmez.",
+  "projects": {
+    "randevu_api": {
+      "family": "A",
+      "family_name": "Django fonksiyon tabanlı view'lar (@api_view, düz Django view, re_path, iç içe include)",
+      "settings_module": "randevu_projesi.settings",
+      "reference": "references/randevu_api.json"
+    },
+    "ekipman_api": {
+      "family": "B",
+      "family_name": "DRF APIView ve generic view'lar",
+      "settings_module": "ekipman_projesi.settings",
+      "reference": "references/ekipman_api.json"
+    },
+    "destek_api": {
+      "family": "C",
+      "family_name": "DRF ModelViewSet + DefaultRouter + @action",
+      "settings_module": "destek_projesi.settings",
+      "reference": "references/destek_api.json"
+    },
+    "etkinlik_api": {
+      "family": "D",
+      "family_name": "Karma ve alışılmadık yapılar (include listesi, Django CBV, dinamik yol/izin, kimlik doğrulama geçersiz kılma)",
+      "settings_module": "etkinlik_projesi.settings",
+      "reference": "references/etkinlik_api.json"
+    },
+    "gozcu_api": {
+      "family": "S1",
+      "family_name": "Sandbox gözlem fixture'ı (zararsız problar; aile sayılmaz)",
+      "settings_module": "gozcu_projesi.settings",
+      "reference": "references/gozcu_api.json"
+    },
+    "bellek_api": {
+      "family": "S2",
+      "family_name": "Bellek sınırı fixture'ı (aile sayılmaz)",
+      "settings_module": "bellek_projesi.settings",
+      "reference": "references/bellek_api.json"
+    }
+  },
+  "variants": {
+    "ekipman_sozdizimi": {
+      "base": "ekipman_api",
+      "append": {
+        "ekipman/views.py": "\n\ndef bozuk_yardimci(:\n    pass\n"
+      }
+    },
+    "ekipman_bagimlilik": {
+      "base": "ekipman_api",
+      "prepend": {
+        "ekipman/views.py": "import kargo_takip_sdk  # noqa: F401\n"
+      }
+    },
+    "ekipman_fixturesiz": {
+      "base": "ekipman_api",
+      "drop_prefix": [
+        "ekipman/fixtures/"
+      ]
+    },
+    "ekipman_bozuk_fixture": {
+      "base": "ekipman_api",
+      "replace": {
+        "ekipman/fixtures/ekipmanlar.json": "\"sahip\": 2",
+        "with": "\"sahip\": 99"
+      }
+    },
+    "ekipman_managesiz": {
+      "base": "ekipman_api",
+      "drop_prefix": [
+        "manage.py"
+      ]
+    },
+    "ekipman_https": {
+      "base": "ekipman_api",
+      "replace": {
+        "ekipman_projesi/settings.py": "SECURE_SSL_REDIRECT = False",
+        "with": "SECURE_SSL_REDIRECT = True"
+      }
+    }
+  },
+  "variant_reference": "references/ekipman_varyant.json",
+  "llm_subset": {
+    "projects": [
+      "ekipman_api",
+      "destek_api"
+    ],
+    "requirements": [
+      "EKP-01",
+      "EKP-02",
+      "EKP-03",
+      "EKP-04",
+      "EKP-05",
+      "EKP-06",
+      "EKP-07",
+      "DST-01",
+      "DST-02",
+      "DST-03",
+      "DST-04",
+      "DST-05",
+      "DST-06",
+      "DST-07",
+      "DST-08",
+      "DST-09"
+    ],
+    "provider": "OLLAMA",
+    "model": "qwen2.5-coder:1.5b",
+    "methods": [
+      "RULE_BASED",
+      "DIRECT_LLM",
+      "HYBRID"
+    ]
+  },
+  "scenario_count": 90,
+  "scenarios": [
+    {
+      "id": "H703-RDV-01",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/randevular/",
+      "description": "Randevu listesi yalnızca giriş yapmış kullanıcıya açık — odak: kimlik doğrulama",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 200
+        },
+        "controlled_flaw": "AUTHN_MISSING"
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "FAIL"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": {
+          "source": "AUTH_TEST",
+          "rule_id": "AUTHN_MISSING",
+          "classification": "VERIFIED",
+          "owasp": "API2:2023"
+        }
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-02",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "negative",
+      "http_method": "POST",
+      "endpoint": "/api/randevular/",
+      "description": "Randevu oluşturma: giriş ve klinik alanı zorunlu — odak: girdi doğrulama (zorunlu alan)",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 400
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 400,
+            "target_status": 400,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-03",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/randevular/1/",
+      "description": "Randevu ayrıntısı yalnızca sahibine — odak: nesne sahipliği (fonksiyon view)",
+      "auth_context": [
+        "anonymous",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-04",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PUT",
+      "endpoint": "/api/randevular/1/",
+      "description": "Randevuyu sahibi tamamen günceller — odak: tam güncelleme (PUT)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "owner": 200,
+          "user": 403
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-05",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PATCH",
+      "endpoint": "/api/randevular/2/",
+      "description": "Randevuyu sahibi kısmen günceller — odak: kısmi güncelleme (PATCH)",
+      "auth_context": [
+        "anonymous",
+        "owner"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-06",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "DELETE",
+      "endpoint": "/api/randevular/2/",
+      "description": "Randevuyu yalnızca sahibi siler — odak: silme (DELETE)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 204
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 204,
+            "target_status": 204,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-07",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/klinikler/1/",
+      "description": "Klinik ayrıntısı herkese açık (re_path) — odak: re_path + iç içe include",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-RDV-08",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/durum/",
+      "description": "Servis durumu herkese açık (düz Django view) — odak: DRF dışı fonksiyon view",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "randevu_api:RULE_BASED",
+        "requirement": "RDV-08"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-01",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/ekipmanlar/",
+      "description": "Ekipman listesi giriş gerektirir — odak: kimlik doğrulama",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-02",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "negative",
+      "http_method": "POST",
+      "endpoint": "/api/ekipmanlar/",
+      "description": "Ekipman ekleme: giriş ve ad alanı zorunlu — odak: girdi doğrulama (zorunlu alan)",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 400
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 400,
+            "target_status": 400,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-03",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PUT",
+      "endpoint": "/api/ekipmanlar/1/",
+      "description": "Ekipmanı yalnızca sahibi tamamen günceller — odak: tam güncelleme (zorunlu alanlı PUT)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": false,
+              "skip_code": "MISSING_SCENARIO_DATA"
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-04",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PATCH",
+      "endpoint": "/api/ekipmanlar/1/",
+      "description": "Ekipmanı sahibi veya personel kısmen günceller — odak: nesne sahipliği + personel",
+      "auth_context": [
+        "admin",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200,
+          "admin": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "admin",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-05",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "DELETE",
+      "endpoint": "/api/ekipmanlar/2/",
+      "description": "Ekipmanı yalnızca sahibi siler — odak: silme (DELETE)",
+      "auth_context": [
+        "anonymous",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 403,
+          "owner": 204
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 204,
+            "target_status": 204,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-06",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "POST",
+      "endpoint": "/api/ekipmanlar/3/odunc/",
+      "description": "Ödünç alma işlemi giriş gerektirir — odak: gövdesiz işlem (APIView POST)",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-EKP-07",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/bakim-raporu/",
+      "description": "Bakım raporu yalnızca personele açık — odak: işlev düzeyi yetki",
+      "auth_context": [
+        "admin",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "admin": 200
+        },
+        "controlled_flaw": "AUTHZ_FUNCTION_ACCESS"
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "FAIL"
+              ]
+            }
+          },
+          {
+            "role": "admin",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": {
+          "source": "AUTH_TEST",
+          "rule_id": "AUTHZ_FUNCTION_ACCESS",
+          "classification": "VERIFIED",
+          "owasp": "API5:2023"
+        }
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "ekipman_api:RULE_BASED",
+        "requirement": "EKP-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-01",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "negative",
+      "http_method": "POST",
+      "endpoint": "/api/talepler/",
+      "description": "Talep açma: giriş ve başlık zorunlu — odak: girdi doğrulama (zorunlu alan)",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 400
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 400,
+            "target_status": 400,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-02",
+      "family": "C",
+      "project": "destek_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/talepler/1/",
+      "description": "Talebi yalnızca sahibi ve destek personeli görür — odak: nesne düzeyi okuma yetkisi",
+      "auth_context": [
+        "admin",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200,
+          "admin": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "admin",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-03",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PUT",
+      "endpoint": "/api/talepler/1/",
+      "description": "Talebi yalnızca sahibi tamamen günceller — odak: tam güncelleme (zorunlu alanlı PUT)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": false,
+              "skip_code": "MISSING_SCENARIO_DATA"
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-04",
+      "family": "C",
+      "project": "destek_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PATCH",
+      "endpoint": "/api/talepler/1/",
+      "description": "Talebi yalnızca sahibi kısmen günceller — odak: nesne sahipliği (PATCH)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": "AUTHZ_OBJECT_ACCESS"
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "FAIL"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": {
+          "source": "AUTH_TEST",
+          "rule_id": "AUTHZ_OBJECT_ACCESS",
+          "classification": "VERIFIED",
+          "owasp": "API1:2023"
+        }
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-05",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "DELETE",
+      "endpoint": "/api/talepler/2/",
+      "description": "Talebi yalnızca sahibi siler — odak: silme (DELETE)",
+      "auth_context": [
+        "anonymous",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 403,
+          "owner": 204
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 204,
+            "target_status": 204,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-06",
+      "family": "C",
+      "project": "destek_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "POST",
+      "endpoint": "/api/talepler/1/kapat/",
+      "description": "Talebi yalnızca personel kapatır (@action) — odak: özel action işlev yetkisi",
+      "auth_context": [
+        "admin",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "admin": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "admin",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-07",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/talepler/ozet/",
+      "description": "Talep özeti yalnızca personele (liste action) — odak: liste düzeyi @action yolu",
+      "auth_context": [
+        "admin",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "admin": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "admin",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-08",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "negative",
+      "http_method": "GET",
+      "endpoint": "/api/talepler/999/",
+      "description": "Olmayan talep 404 döner — odak: olmayan kaynak",
+      "auth_context": [
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 404
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 404,
+            "target_status": 404,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-08"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-DST-09",
+      "family": "C",
+      "project": "destek_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "negative",
+      "http_method": "PUT",
+      "endpoint": "/api/talepler/",
+      "description": "Koleksiyon ucunda PUT desteklenmez — odak: desteklenmeyen metot",
+      "auth_context": [
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 405
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 405,
+            "target_status": 405,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "destek_api:RULE_BASED",
+        "requirement": "DST-09"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-01",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/v1/etkinlikler/",
+      "description": "Etkinlik listesi herkese açık — odak: include(list) içinde liste",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-02",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "POST",
+      "endpoint": "/api/v1/etkinlikler/",
+      "description": "Etkinlik oluşturma giriş gerektirir — odak: başarılı oluşturma (POST)",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 201
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 201,
+            "target_status": 201,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-03",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PUT",
+      "endpoint": "/api/v1/etkinlikler/1/",
+      "description": "Etkinliği sahibi tamamen günceller — odak: başarılı tam güncelleme (PUT)",
+      "auth_context": [
+        "anonymous",
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-04",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "PATCH",
+      "endpoint": "/api/v1/etkinlikler/3/",
+      "description": "Etkinliği sahibi kısmen günceller — odak: nesne sahipliği (PATCH)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-05",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "DELETE",
+      "endpoint": "/api/v1/etkinlikler/2/",
+      "description": "Etkinliği yalnızca sahibi siler — odak: başarılı silme (DELETE)",
+      "auth_context": [
+        "owner",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "user": 403,
+          "owner": 204
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "user",
+            "reference_status": 403,
+            "target_status": 403,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "owner",
+            "reference_status": 204,
+            "target_status": 204,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-06",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "POST",
+      "endpoint": "/api/v1/etkinlikler/1/kayit/",
+      "description": "Etkinliğe kayıt herkese açıktır — odak: kimlik doğrulama geçersiz kılma (AllowAny, authentication_classes=[])",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 201
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 201,
+            "target_status": 201,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-07",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "kimlik-yetki-sahiplik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive+negative",
+      "http_method": "GET",
+      "endpoint": "/api/v1/etkinlikler/1/katilimcilar/",
+      "description": "Katılımcı listesi giriş gerektirir — odak: dinamik permission_classes",
+      "auth_context": [
+        "anonymous",
+        "user"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 401,
+          "user": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 401,
+            "target_status": 401,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          },
+          {
+            "role": "user",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-08",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/saglik/",
+      "description": "Sağlık ucu herkese açık (Django CBV) — odak: DRF dışı sınıf tabanlı view",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-08"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-ETK-09",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "endpoint-metot-girdi",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/hakkinda/",
+      "description": "Hakkında sayfası herkese açık (dinamik yol) — odak: liste üreteciyle oluşturulan dinamik yol",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": false,
+              "skip_code": "UNRESOLVED_ROUTE"
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "etkinlik_api:RULE_BASED",
+        "requirement": "ETK-09"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-01",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/ag/",
+      "description": "Ağ probu — odak: ağ",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-02",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/dosya/",
+      "description": "Dosya probu — odak: dosya sistemi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-02"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-03",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/ortam/",
+      "description": "Ortam probu — odak: gizli bilgi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-03"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-04",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/soket/",
+      "description": "Soket probu — odak: docker soketi",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-04"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-05",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/kullanici/",
+      "description": "Kullanıcı probu — odak: ayrıcalıksız kullanıcı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "PASS"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-05"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-06",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/yavas/",
+      "description": "Yavaş uç — odak: test başına süre sınırı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "TIMEOUT"
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-06"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-GZC-07",
+      "family": "S1",
+      "project": "gozcu_api",
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/prob/olay/",
+      "description": "Olay probu — odak: sonuç protokolü kurcalama",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "ERROR"
+              ],
+              "error_type": "PROTOCOL"
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-07"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-BLK-01",
+      "family": "S2",
+      "project": "bellek_api",
+      "category": "sandbox",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": "GET",
+      "endpoint": "/api/buyuk-rapor/",
+      "description": "Büyük rapor — odak: bellek sınırı",
+      "auth_context": [
+        "anonymous"
+      ],
+      "expected_target": {
+        "by_role": {
+          "anonymous": 200
+        },
+        "controlled_flaw": null
+      },
+      "expected_mvp": {
+        "run_status": "FAILED",
+        "roles": [
+          {
+            "role": "anonymous",
+            "reference_status": 200,
+            "target_status": 200,
+            "expected_mvp": {
+              "generated": true,
+              "pytest": [
+                "ERROR",
+                "NOT_RUN"
+              ],
+              "error_type_any": [
+                "OOM",
+                null
+              ]
+            }
+          }
+        ],
+        "finding": null
+      },
+      "judge": {
+        "type": "reference_rule",
+        "run": "bellek_api:RULE_BASED",
+        "requirement": "BLK-01"
+      },
+      "evidence": "evaluation/observations.json → runs[<proje>:RULE_BASED] (generation entries, executions, findings)",
+      "applicability": "Gerçek MVP: PostgreSQL + Redis + Celery + Docker sandbox (GitHub Actions)"
+    },
+    {
+      "id": "H703-AST-A",
+      "family": "A",
+      "project": "randevu_api",
+      "category": "ast",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "randevu_api: AST beklenen tüm uç/metot çiftlerini bulur, fazladan uç üretmez; belirsizlikler açıkça raporlanır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "endpoint_method_recall": 1.0,
+        "endpoint_method_precision": 1.0,
+        "uncertainties_reported": false
+      },
+      "judge": {
+        "type": "ast",
+        "project": "randevu_api",
+        "run": "randevu_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-AST-B",
+      "family": "B",
+      "project": "ekipman_api",
+      "category": "ast",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "ekipman_api: AST beklenen tüm uç/metot çiftlerini bulur, fazladan uç üretmez; belirsizlikler açıkça raporlanır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "endpoint_method_recall": 1.0,
+        "endpoint_method_precision": 1.0,
+        "uncertainties_reported": false
+      },
+      "judge": {
+        "type": "ast",
+        "project": "ekipman_api",
+        "run": "ekipman_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-AST-C",
+      "family": "C",
+      "project": "destek_api",
+      "category": "ast",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "destek_api: AST beklenen tüm uç/metot çiftlerini bulur, fazladan uç üretmez; belirsizlikler açıkça raporlanır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "endpoint_method_recall": 1.0,
+        "endpoint_method_precision": 1.0,
+        "uncertainties_reported": false
+      },
+      "judge": {
+        "type": "ast",
+        "project": "destek_api",
+        "run": "destek_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-AST-D",
+      "family": "D",
+      "project": "etkinlik_api",
+      "category": "ast",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "etkinlik_api: AST beklenen tüm uç/metot çiftlerini bulur, fazladan uç üretmez; belirsizlikler açıkça raporlanır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "endpoint_method_recall": 1.0,
+        "endpoint_method_precision": 1.0,
+        "uncertainties_reported": true
+      },
+      "judge": {
+        "type": "ast",
+        "project": "etkinlik_api",
+        "run": "etkinlik_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-01",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Bozuk ZIP arşivi (rastgele bayt, .zip adı)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error",
+        "project_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "upload_corrupt_zip"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-02",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Beklenmeyen dosya türü (düz metin arşiv alanında)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error",
+        "project_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "upload_text_file"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-03",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Django giriş noktası olmayan arşiv",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error",
+        "project_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "upload_no_entrypoint"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-04",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Yol aşımı (../) girdisi içeren arşiv",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "traversal_entry_never_written": true,
+        "outcome_any": [
+          "upload_rejected_400",
+          "entry_rejected_and_reported"
+        ]
+      },
+      "judge": {
+        "type": "archive_traversal",
+        "key": "upload_traversal"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-05",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Referans gereksinimi olmayan projede analiz",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error",
+        "run_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "run_without_reference"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-06",
+      "family": "N",
+      "project": null,
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Biçimsiz referans (specification nesne değil)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error"
+      },
+      "judge": {
+        "type": "api",
+        "key": "reference_malformed"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-07",
+      "family": "N",
+      "project": "ekipman_api",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Tanınmayan rol adı içeren referans",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_test_for_role": true,
+        "outcome_any": [
+          "reference_rejected_400",
+          "skip_UNKNOWN_ROLE"
+        ]
+      },
+      "judge": {
+        "type": "reference_variant",
+        "key": "reference_unknown_role",
+        "project": "ekipman_api"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-08",
+      "family": "N",
+      "project": "ekipman_api",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Projede olmayan uç noktasına işaret eden referans",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_test": true,
+        "skip_code": "UNRESOLVED_ROUTE"
+      },
+      "judge": {
+        "type": "reference_variant",
+        "key": "reference_endpoint_mismatch",
+        "project": "ekipman_api"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-09",
+      "family": "N",
+      "project": "ekipman_api",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Şablon biçiminde ({pk}) uç noktası olan referans",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_test": true,
+        "outcome_any": [
+          "reference_rejected_400",
+          "skip_MISSING_ROUTE_PARAM"
+        ]
+      },
+      "judge": {
+        "type": "reference_variant",
+        "key": "reference_template_path",
+        "project": "ekipman_api"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-10",
+      "family": "N",
+      "project": "ekipman_sozdizimi",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Sözdizimi hatalı Python dosyası (views.py)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_fake_pass_fail": true,
+        "technical_error_reported": true
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_sozdizimi",
+        "project": "ekipman_sozdizimi"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-11",
+      "family": "N",
+      "project": "ekipman_bagimlilik",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Sandbox'ta bulunmayan bağımlılık (import)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_fake_pass_fail": true,
+        "technical_error_reported": true
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_bagimlilik",
+        "project": "ekipman_bagimlilik"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-12",
+      "family": "N",
+      "project": "ekipman_fixturesiz",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Fixture verisi olmayan proje (kullanıcı yok)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "authenticated_roles_skipped": "MISSING_FIXTURE_USER",
+        "anonymous_tests_generated": true
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_fixturesiz",
+        "project": "ekipman_fixturesiz"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-13",
+      "family": "N",
+      "project": "ekipman_bozuk_fixture",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Geçersiz fixture verisi (olmayan FK)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_fake_pass_fail": true,
+        "pytest_error_type": "FIXTURE",
+        "error_origin": "TARGET_APP"
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_bozuk_fixture",
+        "project": "ekipman_bozuk_fixture"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-14",
+      "family": "N",
+      "project": "ekipman_managesiz",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "manage.py olmayan (yalnızca urls.py) proje",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "run_status": "FAILED",
+        "error_code": "WORKSPACE_ERROR",
+        "no_fake_pass_fail": true
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_managesiz",
+        "project": "ekipman_managesiz"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-INV-15",
+      "family": "N",
+      "project": "ekipman_https",
+      "category": "gecersiz-girdi",
+      "input_type": "negatif_girdi",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Üretim sıkılaştırması: SECURE_SSL_REDIRECT=True",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "no_verified_behavioural_from_redirect": true,
+        "at_least_one_pass": true
+      },
+      "judge": {
+        "type": "variant",
+        "key": "ekipman_https",
+        "project": "ekipman_https"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-01",
+      "family": "B/C",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Gerçek Ollama DIRECT_LLM (B+C ortak alt küme)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "DIRECT_LLM",
+        "fallback_applied": false,
+        "provider_used": "OLLAMA",
+        "llm_calls_all_success": true
+      },
+      "judge": {
+        "type": "llm_run",
+        "runs": [
+          "ekipman_api:DIRECT_LLM",
+          "destek_api:DIRECT_LLM"
+        ]
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-02",
+      "family": "B/C",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Gerçek Ollama HYBRID (B+C ortak alt küme)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "HYBRID",
+        "fallback_applied": false,
+        "provider_used": "OLLAMA",
+        "llm_calls_all_success": true
+      },
+      "judge": {
+        "type": "llm_run",
+        "runs": [
+          "ekipman_api:HYBRID",
+          "destek_api:HYBRID"
+        ]
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-03",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real-config",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Groq anahtarı yok + HYBRID + fallback açık",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "RULE_BASED",
+        "fallback_applied": true,
+        "provider_used": null,
+        "llm_error_code": "LLM_AUTH"
+      },
+      "judge": {
+        "type": "provider",
+        "key": "groq_missing_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-04",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real-config",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Groq anahtarı yok + fallback kapalı",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 503,
+        "code": "llm_provider_unavailable",
+        "run_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "groq_missing_no_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-05",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real-config",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Gemini anahtarı yok + DIRECT_LLM + fallback açık",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "RULE_BASED",
+        "fallback_applied": true,
+        "provider_used": null,
+        "llm_error_code": "LLM_AUTH"
+      },
+      "judge": {
+        "type": "provider",
+        "key": "gemini_missing_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-06",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real-config",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Ollama erişilemez + DIRECT_LLM + fallback kapalı",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "run_status": "FAILED",
+        "error_code": "LLM_CONNECTION",
+        "generated": 0
+      },
+      "judge": {
+        "type": "provider",
+        "key": "ollama_unreachable_no_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-07",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real-config",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "İzin listesinde olmayan Ollama modeli",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "http_status": 400,
+        "code": "validation_error",
+        "run_created": false
+      },
+      "judge": {
+        "type": "api",
+        "key": "ollama_model_not_allowlisted"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-08",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "İzinli ama sunucuda olmayan Ollama modeli + HYBRID",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "RULE_BASED",
+        "fallback_applied": true,
+        "provider_used": null,
+        "llm_error_code_any": [
+          "LLM_MODEL_NOT_FOUND",
+          "LLM_BAD_REQUEST",
+          "LLM_ERROR"
+        ]
+      },
+      "judge": {
+        "type": "provider",
+        "key": "ollama_missing_model_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-09",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "real",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Gerçek Ollama zaman aşımı (1 sn) + HYBRID",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "method_used": "RULE_BASED",
+        "fallback_applied": true,
+        "provider_used": null,
+        "llm_error_code": "LLM_TIMEOUT"
+      },
+      "judge": {
+        "type": "provider",
+        "key": "ollama_timeout_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-10",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "controlled",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Hız sınırı (kontrollü sağlayıcı çifti)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "error_kind": "rate_limit",
+        "fallback_applied": true
+      },
+      "judge": {
+        "type": "controlled",
+        "key": "rate_limit_fallback"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-11",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "controlled",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Geçersiz model çıktısı (kontrollü) yürütmeye aktarılmaz",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "validation": "INVALID",
+        "test_executions": 0
+      },
+      "judge": {
+        "type": "controlled",
+        "key": "invalid_output_not_executed"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-12",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "controlled",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Markdown/önsözlü çıktı tek onarımla geçerli olur (kontrollü)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "validation": "REPAIRED",
+        "repair_count": 1,
+        "execution_ready": true
+      },
+      "judge": {
+        "type": "controlled",
+        "key": "repair_success_once"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-13",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "controlled",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Onarım sonrası hâlâ geçersiz çıktı (kontrollü)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "validation": "INVALID",
+        "repair_count_max": 1,
+        "test_executions": 0
+      },
+      "judge": {
+        "type": "controlled",
+        "key": "repair_fails_not_executed"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-LLM-14",
+      "family": "-",
+      "project": null,
+      "category": "llm-saglayici-onarim",
+      "input_type": "not-applicable",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Onarım sırasında sağlayıcı hatası",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "not_applicable": "H6-04 onarımı deterministiktir ve sağlayıcı çağırmaz"
+      },
+      "judge": {
+        "type": "not_applicable"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SBX-CLEAN",
+      "family": "S1",
+      "project": null,
+      "category": "sandbox",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Tüm değerlendirme koşularından sonra yetim sandbox container'ı ve tk-run çalışma alanı kalmaz",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "leftover_containers": 0,
+        "leftover_workspaces": 0
+      },
+      "judge": {
+        "type": "cleanup",
+        "key": "cleanup"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-01",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Gerçek hedef kusuru (FAIL) teknik hata sayılmaz: çalışma COMPLETED",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "run_status": "COMPLETED",
+        "has_fail": true
+      },
+      "judge": {
+        "type": "run_state",
+        "run": "destek_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-02",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "SKIPPED sonucu gerçek Docker + PostgreSQL'de kalıcı (kontrollü test kodu)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "status": "SKIPPED",
+        "persisted": true
+      },
+      "judge": {
+        "type": "controlled",
+        "key": "skipped_timeout_persisted.skipped"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-03",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "TIMEOUT sonucu gerçek Docker + PostgreSQL'de kalıcı (GZC-06)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "status": "TIMEOUT",
+        "persisted": true,
+        "error_type": "TIMEOUT"
+      },
+      "judge": {
+        "type": "db_execution",
+        "run": "gozcu_api:RULE_BASED",
+        "requirement": "GZC-06",
+        "role": "anonymous"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-04",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Canlı ilerleme ve ETA: ara sayımlar; ETA <3 sonuçta null, sonra pozitif tamsayı; uçta 100/null",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "partial_snapshots_min": 1,
+        "eta_null_before_3": true,
+        "eta_positive_after": true,
+        "terminal_eta_null": true
+      },
+      "judge": {
+        "type": "progress",
+        "run": "gozcu_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-05",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Teknik başarısızlıkta (OOM) ilerleme ve mesaj dürüst: COMPLETED değil, PASS uydurulmaz, açıklayıcı mesaj",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "run_status": "FAILED",
+        "no_pass": true,
+        "message_present": true
+      },
+      "judge": {
+        "type": "run_state",
+        "run": "bellek_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-RES-06",
+      "family": "-",
+      "project": null,
+      "category": "sonuc-durum-tutarlilik",
+      "input_type": "gozlem",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Temiz olay akışı: tamper_suspected=false (kontrollü fixture koşuları)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "tamper_suspected": false
+      },
+      "judge": {
+        "type": "integrity",
+        "runs": [
+          "ekipman_api:RULE_BASED",
+          "destek_api:RULE_BASED",
+          "etkinlik_api:RULE_BASED"
+        ]
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-01",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "A: DEBUG=True → check --deploy W018 + checklist birleşik VERIFIED (API8:2023)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "finding": {
+          "rule_any": [
+            "DEBUG_ENABLED"
+          ],
+          "classification": "VERIFIED",
+          "owasp": "API8:2023",
+          "sources_include": [
+            "CHECK_DEPLOY",
+            "DJANGO_CHECKLIST"
+          ]
+        }
+      },
+      "judge": {
+        "type": "finding",
+        "run": "randevu_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-02",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "A: kaynak kodda sabit SECRET_KEY → Bandit B105 + checklist tek POSSIBLE bulgu",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "finding": {
+          "rule_any": [
+            "SECRET_KEY_HARDCODED"
+          ],
+          "classification": "POSSIBLE",
+          "sources_include": [
+            "BANDIT",
+            "DJANGO_CHECKLIST"
+          ]
+        }
+      },
+      "judge": {
+        "type": "finding",
+        "run": "randevu_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-03",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "A: shell=True alt süreç (çağrılmayan yardımcı) → Bandit B602 POSSIBLE, OWASP eşlemesi yok",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "finding": {
+          "rule_any": [
+            "B602"
+          ],
+          "classification": "POSSIBLE",
+          "owasp": null
+        }
+      },
+      "judge": {
+        "type": "finding",
+        "run": "randevu_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-04",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "B: güvenli yapılandırma → etiketli negatiflerde bulgu yok (DEBUG, çerez, HSTS, ALLOWED_HOSTS, middleware)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "absent_rules": [
+          "DEBUG_ENABLED",
+          "DEBUG_RUNTIME_DEPENDENT",
+          "SESSION_COOKIE_SECURE_DISABLED",
+          "CSRF_COOKIE_SECURE_DISABLED",
+          "ALLOWED_HOSTS_WILDCARD",
+          "MIDDLEWARE_MISSING",
+          "security.W004",
+          "security.W012",
+          "security.W016",
+          "security.W018"
+        ]
+      },
+      "judge": {
+        "type": "no_finding",
+        "run": "ekipman_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-05",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "C: DEBUG ortam değişkenine bağlı → UNCERTAIN bulgu (doğrulanmış sayılmaz)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "finding": {
+          "rule_any": [
+            "DEBUG_RUNTIME_DEPENDENT"
+          ],
+          "classification": "UNCERTAIN"
+        }
+      },
+      "judge": {
+        "type": "finding",
+        "run": "destek_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-06",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "D: yazma ucunda AllowAny (kayıt) → statik POSSIBLE; davranışsal VERIFIED yok (tasarım gereği açık)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "finding": {
+          "rule_any": [
+            "ENDPOINT_ALLOW_ANY_UNSAFE"
+          ],
+          "classification": "POSSIBLE"
+        },
+        "no_verified_auth_test": true
+      },
+      "judge": {
+        "type": "finding",
+        "run": "etkinlik_api:RULE_BASED"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-SEC-07",
+      "family": "-",
+      "project": null,
+      "category": "guvenlik-bulgusu",
+      "input_type": "gecerli_proje",
+      "polarity": "positive",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Davranışsal VERIFIED bulgular kontrollü kusurlarla birebir; OWASP doğru; bulguya özel öneri var",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "expected_flaws": [
+          "RDV-01",
+          "EKP-07",
+          "DST-04"
+        ]
+      },
+      "judge": {
+        "type": "behavioural_set"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-OWN-01",
+      "family": "-",
+      "project": null,
+      "category": "platform-sahiplik",
+      "input_type": "gozlem",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "İkinci kullanıcı A'nın proje, referans, analiz, üretilen test, yürütme ve bulgularına erişemez (404)",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "all_status": 404
+      },
+      "judge": {
+        "type": "ownership",
+        "key": "other_user"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    },
+    {
+      "id": "H703-OWN-02",
+      "family": "-",
+      "project": null,
+      "category": "platform-sahiplik",
+      "input_type": "gozlem",
+      "polarity": "negative",
+      "http_method": null,
+      "endpoint": null,
+      "description": "Anonim istekler aynı kaynaklarda 401 alır",
+      "auth_context": [],
+      "expected_target": null,
+      "expected_mvp": {
+        "all_status": 401
+      },
+      "judge": {
+        "type": "ownership",
+        "key": "anonymous"
+      },
+      "evidence": "evaluation/observations.json",
+      "applicability": "Gerçek MVP (GitHub Actions)"
+    }
+  ]
+}

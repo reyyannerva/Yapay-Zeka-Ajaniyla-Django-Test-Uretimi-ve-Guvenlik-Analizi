@@ -1,0 +1,145 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Kimliği doğrulanmamış ziyaretçi",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Kayıtlı kullanıcı (kaynağın sahibi değil)",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Kaynağın sahibi",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "ROL-YONETICI",
+    "category": "ROLE",
+    "title": "Personel (is_staff)",
+    "specification": {
+      "schema_version": 1,
+      "role": "yonetici"
+    }
+  },
+  {
+    "requirement_code": "EKP-01",
+    "category": "ACCESS_RULE",
+    "title": "Ekipman listesi giriş gerektirir",
+    "expected_result": "Anonim 401, kullanıcı 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-02",
+    "category": "ACCESS_RULE",
+    "title": "Ekipman ekleme: giriş ve ad alanı zorunlu",
+    "expected_result": "Anonim 401; ad alanı olmayan istek 400.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 400
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-03",
+    "category": "ACCESS_RULE",
+    "title": "Ekipmanı yalnızca sahibi tamamen günceller",
+    "expected_result": "Başka teknisyen 403; sahibi geçerli tam gövdeyle 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/1/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-04",
+    "category": "ACCESS_RULE",
+    "title": "Ekipmanı sahibi veya personel kısmen günceller",
+    "expected_result": "Başka teknisyen 403; sahibi ve personel 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/1/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 200,
+        "yonetici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-05",
+    "category": "ACCESS_RULE",
+    "title": "Ekipmanı yalnızca sahibi siler",
+    "expected_result": "Anonim 401, başka teknisyen 403, sahibi 204.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/2/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 403,
+        "sahip": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-06",
+    "category": "ACCESS_RULE",
+    "title": "Ödünç alma işlemi giriş gerektirir",
+    "expected_result": "Anonim 401; kayıtlı teknisyen 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/3/odunc/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-07",
+    "category": "ACCESS_RULE",
+    "title": "Bakım raporu yalnızca personele açık",
+    "expected_result": "Teknisyen 403; personel 200.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/bakim-raporu/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "yonetici": 200
+      }
+    }
+  }
+]

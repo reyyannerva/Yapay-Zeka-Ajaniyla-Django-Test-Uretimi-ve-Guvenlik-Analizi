@@ -1,0 +1,40 @@
+[
+  {
+    "model": "etkinlik.etkinlik",
+    "pk": 1,
+    "fields": {
+      "baslik": "Açık kaynak buluşması",
+      "kontenjan": 40,
+      "aciklama": "",
+      "sahip": 2
+    }
+  },
+  {
+    "model": "etkinlik.etkinlik",
+    "pk": 2,
+    "fields": {
+      "baslik": "Veri bilimi atölyesi",
+      "kontenjan": 20,
+      "aciklama": "",
+      "sahip": 2
+    }
+  },
+  {
+    "model": "etkinlik.etkinlik",
+    "pk": 3,
+    "fields": {
+      "baslik": "Robotik günü",
+      "kontenjan": 60,
+      "aciklama": "",
+      "sahip": 3
+    }
+  },
+  {
+    "model": "etkinlik.katilim",
+    "pk": 1,
+    "fields": {
+      "etkinlik": 1,
+      "ad": "Katılımcı 1"
+    }
+  }
+]
