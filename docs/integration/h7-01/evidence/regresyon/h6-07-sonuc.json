@@ -1,0 +1,73 @@
+{
+  "script": "docs/integration/h6-07/scripts/real_integration.py",
+  "mode": "çevrimdışı (--groq yok; Groq kotası aşılmış durumda)",
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "id": "A-00",
+      "title": "PostgreSQL + gerçek Redis + gerçek Celery worker; üretim girdisi kaynağı 'ast'",
+      "status": "PASS"
+    },
+    {
+      "id": "A-01",
+      "title": "Kontrollü fixture ZIP'i API ile yüklendi (H4 arşiv doğrulaması)",
+      "status": "PASS"
+    },
+    {
+      "id": "A-02",
+      "title": "Üretim isteği kuyruğa alındı",
+      "status": "PASS"
+    },
+    {
+      "id": "A-03",
+      "title": "Worker ANALYZING aşamasında gerçek AST analizini çalıştırdı; sonuç GENERATED",
+      "status": "PASS"
+    },
+    {
+      "id": "A-04",
+      "title": "AST çıktısı Project/AnalysisRun ile ilişkili",
+      "status": "PASS"
+    },
+    {
+      "id": "A-05",
+      "title": "Endpoint kayıtları (yol×metot) ve beş HTTP metodu",
+      "status": "PASS"
+    },
+    {
+      "id": "A-06",
+      "title": "Kural tabanlı üretim + H6-04 doğrulaması; testler Endpoint kayıtlarına bağlı",
+      "status": "PASS"
+    },
+    {
+      "id": "A-07",
+      "title": "Üretildi ≠ çalıştırıldı: TestExecution yok",
+      "status": "PASS"
+    },
+    {
+      "id": "A-08",
+      "title": "Kaydedilen AST raporunda gizli değer yok",
+      "status": "PASS"
+    },
+    {
+      "id": "A-09",
+      "title": "HYBRID (anahtar yok) → kural tabanlı fallback; AST yine gerçek",
+      "status": "PASS"
+    },
+    {
+      "id": "A-10",
+      "title": "Test verisi olmayan proje: AST çalışır, üretim FIXTURE_DATA_MISSING ile dürüstçe başarısız",
+      "status": "PASS"
+    },
+    {
+      "id": "A-11",
+      "title": "Bağımsız referans, senaryolar, elle özet ve kaynak dosyalar değişmedi",
+      "status": "PASS"
+    },
+    {
+      "id": "A-12",
+      "title": "Worker logunda gizli değer/parola yok",
+      "status": "PASS"
+    }
+  ]
+}

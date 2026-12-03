@@ -346,7 +346,8 @@ function latestMail(after) {
   await step('E2E-11-13', 'Gerçek AnalysisRun oluşturulur ve gerçek kuyruğa (Redis) yayınlanır; liste/detay gerçek durumu (QUEUED) gösterir', async () => {
     await page.getByLabel('Yöntem').selectOption('HYBRID');
     await page.getByLabel('LLM sağlayıcı').selectOption('GROQ');
-    await page.getByLabel('Model', { exact: true }).fill('openai/gpt-oss-120b');
+    // H7-01: model serbest metin değil, sunucu izin listesinden seçilir.
+    await page.getByLabel('Model', { exact: true }).selectOption('openai/gpt-oss-120b');
     await page.getByRole('button', { name: 'Analiz başlat' }).click();
     await page.waitForURL(/\/analyses\/\d+\/summary$/, { timeout: 15000 });
     state.runId = Number(page.url().split('/').slice(-2)[0]);
@@ -359,7 +360,8 @@ function latestMail(after) {
     await page.goto(`${FRONT}/analyses`);
     await page.getByRole('link', { name: `#${state.runId}` }).waitFor();
     await page.goto(`${FRONT}/analyses/${state.runId}/endpoints`);
-    await page.getByText('Kaynak kod analizi sonuçları henüz bağlı değil').waitFor();
+    // H7-01: gerçek AST ekranı; analiz kuyruktayken dürüst "henüz tamamlanmadı" durumu gösterilir.
+    await page.getByText('Kaynak kod analizi henüz tamamlanmadı').waitFor();
     return db;
   });
   await step('E2E-17-18', 'Çıkış yapılır; refresh kara listeye alınır; korumalı sayfa ve geri tuşu önceki veriyi göstermez', async () => {

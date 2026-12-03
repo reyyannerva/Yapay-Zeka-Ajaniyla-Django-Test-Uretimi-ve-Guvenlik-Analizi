@@ -3,7 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { resetMockProjects } from '../../lib/api/mock';
+import { mockAnalysisRuns, resetMockProjects } from '../../lib/api/mock';
+import { patchRun } from '../../test/fake-api';
 import { ROUTER_FUTURE } from '../../test/router-future';
 import { Overview } from './Overview';
 
@@ -66,4 +67,15 @@ test('gerçek analiz satırlarına örnek güvenlik bulgusu eklenmez', async () 
   expect(within(table).queryByText('Doğrulanmış')).not.toBeInTheDocument();
   expect(within(table).queryByText(/Güvenlik bulgusu/)).not.toBeInTheDocument();
   expect(screen.getByText('Tamamlanan analiz')).toBeInTheDocument();
+});
+
+test('GENERATED analizler "tamamlandı" sayılmaz; ayrı "testleri üretilen" sayacında gösterilir (H7-01)', async () => {
+  patchRun(4, { status: 'GENERATED' });
+  renderOverview();
+  const metrics = await screen.findByRole('region', { name: 'Metrikler' });
+  const generated = within(metrics).getByText('Testleri üretilen').nextElementSibling;
+  const completed = within(metrics).getByText('Tamamlanan analiz').nextElementSibling;
+  expect(generated).toHaveTextContent('1');
+  expect(within(metrics).getByText('Henüz çalıştırılmadı')).toBeInTheDocument();
+  expect(Number(completed?.textContent)).toBe(mockAnalysisRuns.filter((r) => r.status === 'COMPLETED' && r.id !== 4).length);
 });

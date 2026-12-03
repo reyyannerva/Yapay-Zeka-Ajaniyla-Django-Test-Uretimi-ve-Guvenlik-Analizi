@@ -76,9 +76,10 @@ describe('yönlendirme ve düzen', () => {
     expect(await screen.findByRole('region', { name: 'Analiz özeti' })).toBeInTheDocument();
   });
 
-  test('gerçek analizde sonuç sekmeleri örnek veri göstermez; servis bağlı değil durumu görünür', async () => {
+  test('gerçek analizde sonuç sekmeleri örnek veri göstermez; AST kaydı yoksa "henüz yok" durumu görünür', async () => {
     renderAt('/analyses/4/endpoints');
-    expect(await screen.findByText('Kaynak kod analizi sonuçları henüz bağlı değil')).toBeInTheDocument();
+    expect(await screen.findByText('Kaynak kod analizi henüz tamamlanmadı')).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/api/analysis-runs/4/ast/'))).toBe(true);
     expect(screen.queryByText('/api/orders/')).not.toBeInTheDocument();
     expect(screen.queryByText(/DEMO akışı/)).not.toBeInTheDocument();
   });
@@ -87,7 +88,8 @@ describe('yönlendirme ve düzen', () => {
     renderAt('/analyses/1/summary');
     const summary = await screen.findByRole('region', { name: 'Analiz özeti' });
     expect(within(summary).getByText('Henüz yürütme kaydı yok')).toBeInTheDocument();
-    expect(within(summary).getByText(/SANDBOX_START_FAILED|GEMINI|Gemini/)).toBeInTheDocument();
+    expect(within(summary).getByText('Hata kodu: ORNEK_HATA')).toBeInTheDocument();
+    expect(within(summary).getByText('Örnek veri: analiz başarısız oldu.')).toBeInTheDocument();
   });
 
   test('sekmeler arasında gezinilir; DEMO etiketi görünür', async () => {

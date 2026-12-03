@@ -1,3 +1,5 @@
+import type { GenerationSummary } from './mvp';
+
 // docs/api/analysis.md + docs/database (kanonik enum değerleri)
 export type AnalysisRunStatus =
   | 'QUEUED'
@@ -67,4 +69,6 @@ export interface AnalysisRunDetail extends AnalysisRun {
   requirements_snapshot: Record<string, unknown>[];
   generated_test_count: number;
   progress: AnalysisProgress;
+  /** H7-01: istenen/kullanılan yöntem-model ve fallback özeti; üretim aşamasına gelinmediyse null/yok. */
+  generation?: GenerationSummary | null;
 }

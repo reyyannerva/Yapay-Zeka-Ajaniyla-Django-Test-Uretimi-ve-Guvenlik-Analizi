@@ -1,0 +1,68 @@
+{
+  "script": "docs/integration/h6-02/scripts/real_integration.py",
+  "mode": "çevrimdışı (--groq yok; Groq kotası aşılmış durumda)",
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": "R-00",
+      "title": "Backend gerçek PostgreSQL'e bağlı; broker gerçek Redis",
+      "status": "PASS"
+    },
+    {
+      "id": "R-01",
+      "title": "İki bağımsız kullanıcı JWT ile giriş yaptı",
+      "status": "PASS"
+    },
+    {
+      "id": "R-01c",
+      "title": "Bağımsız referans JSON'u (5 metot) her iki projeye API ile yüklendi",
+      "status": "PASS"
+    },
+    {
+      "id": "R-02",
+      "title": "B kullanıcısı A'nın projesinde üretim başlatamaz (kayıt/görev yok)",
+      "status": "PASS"
+    },
+    {
+      "id": "R-03",
+      "title": "Geçersiz istekler 400 + standart gövde; veritabanında kayıt oluşmadı",
+      "status": "PASS"
+    },
+    {
+      "id": "R-04",
+      "title": "Geçerli istek 201 (kuyrukta) + celery_task_id + X-Request-ID",
+      "status": "PASS"
+    },
+    {
+      "id": "R-05",
+      "title": "Aynı proje için aktif analiz varken ikinci istek 409",
+      "status": "PASS"
+    },
+    {
+      "id": "R-06",
+      "title": "Gerçek worker görevi işledi: gerçek AST + proje referansı → GENERATED, yürütme durumu yok",
+      "status": "PASS"
+    },
+    {
+      "id": "R-07",
+      "title": "Eş zamanlı iki istek: tam olarak bir kayıt (201 + 409)",
+      "status": "PASS"
+    },
+    {
+      "id": "R-12",
+      "title": "Worker logunda ve hata kaydında sahte Gemini anahtarı (canary) maskelenmiş",
+      "status": "PASS"
+    },
+    {
+      "id": "R-10",
+      "title": "Redis kapalı: 503 queue_unavailable, kayıt FAILED/QUEUE_ERROR, yanıltıcı başarı yok",
+      "status": "PASS"
+    },
+    {
+      "id": "R-11",
+      "title": "API/worker loglarında parola, JWT veya canary anahtar yok",
+      "status": "PASS"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ function Lazy({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<Spinner label="Sayfa yükleniyor" />}>{children}</Suspense>;
 }
 
-// Sonuç sekmeleri: DEMO kaynağında H5-02 ekranları; gerçek analizde servis bağlı değil durumu (demoOnly).
+// Sonuç sekmeleri: DEMO kaynağında H5-02 prototip ekranları, gerçek analizde gerçek API ekranları (bySource, H7-01).
 const analysisResultRoutes = (
   <>
     <Route path="endpoints" element={<Lazy><EndpointsPage /></Lazy>} />

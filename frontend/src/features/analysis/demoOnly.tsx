@@ -27,3 +27,16 @@ export function demoOnly<P extends object>(Component: ComponentType<P>, resultNa
   DemoOnly.displayName = `DemoOnly(${Component.displayName ?? Component.name})`;
   return DemoOnly;
 }
+
+/**
+ * H7-01 / #52: DEMO kaynağında H5-02 prototip ekranı, gerçek analizde gerçek API'ye bağlı ekran.
+ * İki kaynak hiçbir zaman karıştırılmaz; gerçek analiz başarısız olsa bile DEMO verisine düşülmez.
+ */
+export function bySource<P extends object>(Demo: ComponentType<P>, Live: ComponentType<P>) {
+  function BySource(props: P) {
+    const { source } = useAnalysisContext();
+    return source === 'demo' ? <Demo {...props} /> : <Live {...props} />;
+  }
+  BySource.displayName = `BySource(${Live.displayName ?? Live.name})`;
+  return BySource;
+}

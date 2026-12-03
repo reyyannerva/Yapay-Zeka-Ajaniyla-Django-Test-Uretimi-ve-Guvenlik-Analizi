@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-03T10:53:18.271Z",
+  "environment": {
+    "frontend": "http://localhost:5173",
+    "api": "http://127.0.0.1:8000",
+    "database": "PostgreSQL (gerçek)",
+    "broker": "Redis (gerçek, geçici)",
+    "worker": "Celery (gerçek, solo havuz)",
+    "browser": "Chromium (Playwright)",
+    "llm": "Groq/Gemini anahtarsız, Ollama erişilemez adres; son adımda tek gerçek Groq koşusu (anahtar proxy tarafından enjekte)",
+    "execution": "Test yürütmesi (H7-02) bu sürümde yok; TestExecution kaydı beklenmez"
+  },
+  "passed": 20,
+  "failed": 1,
+  "results": [
+    {
+      "id": "ENV-1",
+      "title": "Backend PostgreSQL kullanır; Celery broker (Redis) erişilebilir",
+      "status": "PASS",
+      "detail": {
+        "vendor": "postgresql",
+        "engine": "django.db.backends.postgresql",
+        "server_version": 160015,
+        "broker": {
+          "reachable": true,
+          "transport": "redis"
+        }
+      },
+      "ms": 1544
+    },
+    {
+      "id": "MVP-01",
+      "title": "Gerçek kullanıcı A ile giriş",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1178
+    },
+    {
+      "id": "MVP-02",
+      "title": "Gerçek ZIP yüklenir; referans gereksinimi yokken analiz 400 ile reddedilir, kayıt oluşmaz",
+      "status": "PASS",
+      "detail": {
+        "alert": "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test üretilemez. Önce referans gereksinimlerini yükleyin.",
+        "analysis_runs": 0
+      },
+      "ms": 2373
+    },
+    {
+      "id": "MVP-03",
+      "title": "Demo ZIP + bağımsız referans JSON (5 HTTP metodu) yüklenir ve PostgreSQL'e yazılır",
+      "status": "PASS",
+      "detail": {
+        "requirements": [
+          "POST REQ-ART-CREATE",
+          "DELETE REQ-ART-DELETE",
+          "GET REQ-ART-LIST",
+          "PATCH REQ-ART-PATCH",
+          "PUT REQ-ART-REPLACE"
+        ]
+      },
+      "ms": 2088
+    },
+    {
+      "id": "MVP-04",
+      "title": "Model seçimi sunucu izin listesinden gelir; anahtar/adres dönmez; izinsiz model API'de 400",
+      "status": "PASS",
+      "detail": {
+        "providers": [
+          {
+            "provider": "GROQ",
+            "models": [
+              "openai/gpt-oss-120b"
+            ],
+            "configured": false
+          },
+          {
+            "provider": "GEMINI",
+            "models": [
+              "gemini-1.5-flash"
+            ],
+            "configured": false
+          },
+          {
+            "provider": "OLLAMA",
+            "models": [
+              "llama3"
+            ],
+            "configured": true
+          }
+        ],
+        "invalid_model_status": 400
+      },
+      "ms": 1738
+    },
+    {
+      "id": "MVP-05",
+      "title": "Yapılandırılmamış sağlayıcı + fallback kapalı: sunucu reddeder (503), arayüz güvenli mesaj gösterir",
+      "status": "PASS",
+      "detail": {
+        "alert": "Sunucuda beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+      },
+      "ms": 1232
+    },
+    {
+      "id": "MVP-06",
+      "title": "Kural tabanlı analiz başlatılır; worker yokken gerçek QUEUED durumu görünür",
+      "status": "PASS",
+      "detail": {
+        "exists": true,
+        "id": 103,
+        "status": "QUEUED",
+        "method": "RULE_BASED",
+        "project": 104,
+        "owner": "e2e_kullanici_a",
+        "snapshot_codes": [
+          "REQ-ART-CREATE",
+          "REQ-ART-DELETE",
+          "REQ-ART-LIST",
+          "REQ-ART-PATCH",
+          "REQ-ART-REPLACE"
+        ],
+        "has_celery_task_id": true,
+        "error_code": "",
+        "finished": false,
+        "generation": null,
+        "generated_tests": 0,
+        "test_executions": 0
+      },
+      "ms": 2381
+    },
+    {
+      "id": "MVP-07",
+      "title": "Aktif analiz varken ikinci başlatma 409; arayüz devam eden analize bağlantı verir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1701
+    },
+    {
+      "id": "MVP-08",
+      "title": "Gerçek worker çalışır; özet sayfası yenilenmeden polling ile GENERATED olur; polling durur",
+      "status": "PASS",
+      "detail": {
+        "status": "GENERATED",
+        "generated_tests": 15,
+        "test_executions": 0,
+        "poll_requests_during_run": 1,
+        "poll_requests_after_terminal": 0
+      },
+      "ms": 12130
+    },
+    {
+      "id": "MVP-09",
+      "title": "AST ekranı gerçek kaynak kod analizini gösterir: 5 HTTP metodu, view, kimlik doğrulama/yetkilendirme",
+      "status": "PASS",
+      "detail": {
+        "operations": 7,
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "status": "partial",
+        "settings_findings": 7,
+        "unresolved": 1
+      },
+      "ms": 2752
+    },
+    {
+      "id": "MVP-10",
+      "title": "Üretilen Pytest kodu ve doğrulama bilgisi gösterilir; yürütme \"Çalıştırılmadı\"",
+      "status": "PASS",
+      "detail": {
+        "listed_tests": 15
+      },
+      "ms": 2482
+    },
+    {
+      "id": "MVP-11",
+      "title": "Yürütme/bulgu/rapor sekmeleri sahte sonuç göstermez (H7-02 bağımlılığı açıkça belirtilir)",
+      "status": "PASS",
+      "detail": null,
+      "ms": 2352
+    },
+    {
+      "id": "MVP-12",
+      "title": "Sayfa yenilemede sonuçlar backend'den yeniden okunur; yeni analiz (POST) oluşmaz",
+      "status": "PASS",
+      "detail": null,
+      "ms": 3106
+    },
+    {
+      "id": "MVP-13",
+      "title": "HYBRID + yapılandırılmamış Groq + fallback açık: kural tabanlı fallback kaydedilir ve gösterilir",
+      "status": "PASS",
+      "detail": {
+        "generation": {
+          "method_requested": "HYBRID",
+          "method_used": "RULE_BASED",
+          "fallback_applied": true,
+          "error_kind": "auth",
+          "generated_count": 15
+        }
+      },
+      "ms": 2519
+    },
+    {
+      "id": "MVP-14",
+      "title": "DIRECT_LLM + erişilemeyen Ollama + fallback kapalı: analiz FAILED; güvenli mesaj ve hata kodu",
+      "status": "PASS",
+      "detail": {
+        "status": "FAILED",
+        "error_code": "LLM_CONNECTION"
+      },
+      "ms": 8071
+    },
+    {
+      "id": "MVP-15",
+      "title": "Kullanıcı B, A'nın analizine/AST'ine/testlerine erişemez (404); anonim 401",
+      "status": "PASS",
+      "detail": {
+        "ast": 404,
+        "run": 404,
+        "tests_visible_to_b": 0,
+        "anonymous_ast": 401
+      },
+      "ms": 2522
+    },
+    {
+      "id": "MVP-16",
+      "title": "DEMO rotası \"Örnek veri\" uyarısı taşır; gerçek analiz ekranları taşımaz",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1225
+    },
+    {
+      "id": "MVP-17",
+      "title": "375/768/1024/1440 px: özet, AST ve test ekranlarında yatay sayfa taşması yok",
+      "status": "PASS",
+      "detail": null,
+      "ms": 21810
+    },
+    {
+      "id": "MVP-18",
+      "title": "Çıkış yapılır; korumalı analiz sayfası tekrar açılamaz",
+      "status": "PASS",
+      "detail": null,
+      "ms": 268
+    },
+    {
+      "id": "LLM-REAL",
+      "title": "Gerçek Groq (HYBRID, tek koşu): kullanılan sağlayıcı/model gerçek kayıttan gösterilir",
+      "status": "FAIL",
+      "detail": "gerçek Groq sonucu: {\"exists\":true,\"id\":106,\"status\":\"GENERATED\",\"method\":\"HYBRID\",\"project\":104,\"owner\":\"e2e_kullanici_a\",\"snapshot_codes\":[\"REQ-ART-CREATE\",\"REQ-ART-DELETE\",\"REQ-ART-LIST\",\"REQ-ART-PATCH\",\"REQ-ART-REPLACE\"],\"has_celery_task_id\":true,\"error_code\":\"\",\"finished\":true,\"generation\":{\"method_requested\":\"HYBRID\",\"method_used\":\"RULE_BASED\",\"fallback_applied\":true,\"error_kind\":\"quota\",\"generated_count\":15},\"generated_tests\":15,\"test_executions\":0} [url: http://localhost:5173/analyses/106/summary]",
+      "ms": 23219
+    },
+    {
+      "id": "CLEAN",
+      "title": "E2E projeleri API ile silinir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1897
+    }
+  ],
+  "console_issues": [],
+  "expected_http_error_console_lines": 4
+}

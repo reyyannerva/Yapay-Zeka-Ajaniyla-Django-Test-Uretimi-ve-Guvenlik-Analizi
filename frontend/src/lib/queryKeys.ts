@@ -13,6 +13,13 @@ export const queryKeys = {
     all: () => ['analysis-runs'] as const,
     list: () => ['analysis-runs', 'list'] as const,
     detail: (id: number) => ['analysis-runs', 'detail', id] as const,
+    /** H7-01: gerçek AST sonucu ve üretilen testler (analiz kimliğine göre ayrık önbellek). */
+    ast: (id: number) => ['analysis-runs', 'detail', id, 'ast'] as const,
+    tests: (id: number) => ['analysis-runs', 'detail', id, 'tests'] as const,
+    generationOptions: () => ['analysis-runs', 'generation-options'] as const,
+  },
+  generatedTests: {
+    detail: (id: number) => ['generated-tests', 'detail', id] as const,
   },
   /** Gerçek backend referans gereksinim kayıtları (H5-03 / #41). */
   referenceRequirements: {

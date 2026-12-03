@@ -20,7 +20,8 @@ import {
   useSecurityFindings,
   useTestResults,
 } from './useAnalysisData';
-import { demoOnly } from './demoOnly';
+import { bySource } from './demoOnly';
+import { FindingsLivePage } from './live/PendingResultsPages';
 
 const CLASS_ORDER: readonly SecurityFindingClassification[] = ['VERIFIED', 'POSSIBLE', 'UNCERTAIN'];
 const SEVERITY_ORDER: readonly Severity[] = ['HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'];
@@ -238,4 +239,4 @@ function FindingsPageDemo() {
 }
 
 /** DEMO kaynağında H5-02 ekranı; gerçek analizde "servis bağlı değil" durumu (H5-03 / #41). */
-export const FindingsPage = demoOnly(FindingsPageDemo, 'Güvenlik bulguları');
+export const FindingsPage = bySource(FindingsPageDemo, FindingsLivePage);

@@ -1,0 +1,158 @@
+{
+  "script": "e2e/h5-03/run.sh",
+  "passed": 30,
+  "failed": 0,
+  "console_issues": [],
+  "results": [
+    {
+      "id": "ENV-1",
+      "title": "Backend veritabanı gerçekten PostgreSQL",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-01-02",
+      "title": "Login ekranı açılır, gerçek kullanıcı A ile giriş yapılır",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-03",
+      "title": "Dashboard gerçek API verisiyle görüntülenir",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-04",
+      "title": "Gerçek ZIP arşivi multipart ile yüklenir; PostgreSQL kaydı A kullanıcısına aittir",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-04b",
+      "title": "Geçersiz arşiv (bozuk ZIP) sunucu tarafından reddedilir ve kaydedilmez",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-05-06",
+      "title": "Proje listesinde gerçek proje görünür",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-07",
+      "title": "Proje detayı açılır",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-08-10",
+      "title": "Proje güncellenir; sayfa yenilemede ve PostgreSQL'de korunur",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-14-15",
+      "title": "Geçerli referans JSON kaydedilir; yenilemeden sonra backend'den okunur",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-16",
+      "title": "Geçersiz referans JSON (TRACE metodu) reddedilir; PostgreSQL'e yazılmaz",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-11-13",
+      "title": "Gerçek AnalysisRun oluşturulur ve gerçek kuyruğa (Redis) yayınlanır; liste/detay gerçek durumu (QUEUED) gösterir",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-17-18",
+      "title": "Çıkış yapılır; refresh kara listeye alınır; korumalı sayfa ve geri tuşu önceki veriyi göstermez",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-19-22",
+      "title": "Kullanıcı B, A'nın kayıtlarını göremez; doğrudan URL backend tarafından reddedilir",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-23-25",
+      "title": "A tekrar girer; aktif analizli silme 409; gerçek worker analizi işler (GENERATED, çalıştırılmadı); sonra silinir (CASCADE)",
+      "status": "PASS"
+    },
+    {
+      "id": "AUTH-1",
+      "title": "Access token süresi dolunca refresh ile yenilenir ve istek tamamlanır",
+      "status": "PASS"
+    },
+    {
+      "id": "AUTH-2",
+      "title": "Sayfa yenilemede oturum korunur (refresh token ile)",
+      "status": "PASS"
+    },
+    {
+      "id": "AUTH-3",
+      "title": "Refresh token sunucuda iptal edilirse oturum güvenli biçimde sonlanır",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCK-1",
+      "title": "1. ve 2. hatalı giriş 401 (kilit yok)",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCK-2",
+      "title": "3. hatalı giriş 15 dakikalık kilidi başlatır; kalan süre sunucudan gösterilir",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCK-3",
+      "title": "Kilit süresinde doğru parola reddedilir; sayfa yenilemede ve istemci saati ileri alınsa da kilit sürer",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCK-4",
+      "title": "Kilit süresi dolunca (sunucu zamanı) doğru parolayla giriş yapılır ve sayaç sıfırlanır",
+      "status": "PASS"
+    },
+    {
+      "id": "RESET-1",
+      "title": "Şifremi unuttum talebi gönderilir; genel yanıt gösterilir",
+      "status": "PASS"
+    },
+    {
+      "id": "RESET-2",
+      "title": "Backend e-postayı SMTP ile gönderir; bağlantı frontend /reset-password rotasını gösterir",
+      "status": "PASS"
+    },
+    {
+      "id": "RESET-3",
+      "title": "Bağlantı açılır, token adres çubuğundan silinir; yeni parola belirlenir",
+      "status": "PASS"
+    },
+    {
+      "id": "RESET-4",
+      "title": "Eski parola reddedilir (401), yeni parola ile giriş yapılır",
+      "status": "PASS"
+    },
+    {
+      "id": "RESET-5",
+      "title": "Kullanılmış ve geçersiz bağlantılar reddedilir",
+      "status": "PASS"
+    },
+    {
+      "id": "NET-1",
+      "title": "Backend durunca kullanıcıya bağlantı hatası gösterilir (sahte başarı yok)",
+      "status": "PASS"
+    },
+    {
+      "id": "NET-2",
+      "title": "Backend yeniden başlatılınca oturum ve PostgreSQL kayıtları korunur",
+      "status": "PASS"
+    },
+    {
+      "id": "RESP-1",
+      "title": "1440/1280/1024/768/390 px: yatay taşma yok",
+      "status": "PASS"
+    },
+    {
+      "id": "CLEAN",
+      "title": "E2E test projeleri API ile silinir",
+      "status": "PASS"
+    }
+  ]
+}

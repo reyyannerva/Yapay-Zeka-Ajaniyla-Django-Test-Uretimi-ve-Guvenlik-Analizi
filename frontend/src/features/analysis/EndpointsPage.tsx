@@ -13,7 +13,8 @@ import { Spinner } from '../../components/ui/Spinner';
 import { UNSUPPORTED_REASON_LABEL } from '../../lib/analysis-labels';
 import type { AnalysisRunStatus, EndpointAnalysis, HttpMethod } from '../../types';
 import { useAnalysisContext, useEndpoints } from './useAnalysisData';
-import { demoOnly } from './demoOnly';
+import { bySource } from './demoOnly';
+import { AstResultsPage } from './live/AstResultsPage';
 
 export const HTTP_METHODS: readonly HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
@@ -216,5 +217,5 @@ function EndpointsPageDemo() {
   );
 }
 
-/** DEMO kaynağında H5-02 ekranı; gerçek analizde "servis bağlı değil" durumu (H5-03 / #41). */
-export const EndpointsPage = demoOnly(EndpointsPageDemo, 'Kaynak kod analizi sonuçları');
+/** DEMO kaynağında H5-02 ekranı; gerçek analizde gerçek API verisi (H7-01 / #52). */
+export const EndpointsPage = bySource(EndpointsPageDemo, AstResultsPage);
