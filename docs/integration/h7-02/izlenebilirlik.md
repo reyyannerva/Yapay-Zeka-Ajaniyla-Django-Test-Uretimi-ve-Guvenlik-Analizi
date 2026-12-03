@@ -1,119 +1,127 @@
 # H7-02 İzlenebilirlik (Issue #53)
 
-Durum değerleri:
-- **KARŞILANDI**: kod ve test var; kanıt bu ortamda gerçekten üretildi.
-- **KISMEN**: kod ve test var, ama kanıtın bir kısmı yalnızca mock runner ile üretildi.
-- **ENGELLİ**: gerçek Docker gerekiyor; ortamda daemon yok. Kod hazır ama gerçek kanıt yok.
+Issue #53'te 46 madde (T01–T46) ve 20 kabul kriteri (AC01–AC20) var. Sayılar issue metninden doğrudan sayıldı:
+1. bölüm 11, 2. bölüm 9, 3. bölüm 8, 4. bölüm 8, 5. bölüm 10 madde.
 
-Test kısaltmaları:
-- `X` = `backend/core/tests/test_h7_02_execution.py`, `A` = `…_api.py`, `W` = `…_workspace_runner.py`, `C` = `…_sandbox_config.py`, `P` = `…_protocol.py`, `G` = `…_plugin.py`, `S` = `…_security.py`, `D` = `…_real_docker.py`.
-- E2E adımları: `H702-0x` = `e2e/h7-02`, `MVP-xx` = `e2e/h7-01`.
+Gerçek altyapı kanıtı: GitHub Actions `mvp-integration` iş akışı, run **47130332432** (https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47130332432), commit
+`77ed63e77d96558776f16efe51d4eed88e047d7b`. Ortam: Ubuntu 24.04, Docker 28, cgroup v2, PostgreSQL 16, Redis, Celery, Chromium.
+
+Durum değerleri:
+- **GERÇEK**: gerçek altyapıda (gerçek Docker + PostgreSQL + Redis + Celery + Chromium) doğrulandı.
+- **KONTROLLÜ**: kontrollü otomatik testlerle doğrulandı. Gerçek kod çalışır; Docker çıktısı mock yürütücüden gelir veya statik bir kuraldır.
+- **KISMEN**: bir bölümü doğrulandı; eksik kısım not sütununda yazılı.
+- **ENGELLİ / TAMAMLANMADI**: yok.
+
+Kısaltmalar:
+- Testler: `D` = `backend/core/tests/test_h7_02_real_docker.py` (gerçek Docker, CI'da zorunlu), `X` = `…_execution.py`, `A` = `…_api.py`, `W` = `…_workspace_runner.py`, `C` = `…_sandbox_config.py`, `P` = `…_protocol.py`, `G` = `…_plugin.py`, `S` = `…_security.py`.
+- E2E: `H702D-xx` = `e2e/h7-02/run_e2e_sandbox.cjs` (gerçek Docker), `H702-xx` = `e2e/h7-02/run_e2e.cjs` (sandbox kapalı).
+- Kanıtlar: [evidence/gercek-docker/](evidence/gercek-docker/).
 
 ## 1. Docker sandbox ve güvenli test yürütme
 
-| # | Madde | Uygulama | Test / kanıt | Durum |
+| # | Madde | Uygulama | Kanıt | Durum |
 |---|---|---|---|---|
-| T01 | Mevcut altyapıyı incele, yeniden kullan | H6-03 `TestExecution`/`SecurityFinding` modelleri genişletildi (migration 0007). Repoda çalışan bir runner yoktu, yenisi yazıldı | `X`, migration | KARŞILANDI |
-| T02 | Doğrulanmış testleri runner'a aktar | `test_execution.eligible_tests` (VALID + `execution_ready`) ve `sandbox/workspace.build_workspace` | `X::test_prepare_*`, `W::test_directory_workspace_layout_and_nodeids` | KARŞILANDI |
-| T03 | Backend/worker içinde import veya çalıştırma yok | Worker yalnızca dosya kopyalar ve `docker run` çağırır. Proje kodu yalnızca container içinde import edilir | `W`, `C::test_argv_*` | KARŞILANDI (yapılandırma); gerçek koşu ENGELLİ |
-| T04 | Bağımlılık hazırlığı, collection ve yürütme izole ortamda | Image bağımlılıkları sabit (`sandbox/requirements.txt`). Projeye özgü ek paketler kurulmaz (ağ kapalı), bu durumda collection hatası açıkça raporlanır | `G::test_collection_error_*`, `X::test_total_collection_failure_*` | KISMEN / gerçek ENGELLİ |
-| T05 | CPU, RAM, PID, süre, ağ ve dosya sistemi kısıtları | `config.docker_run_argv` sabit argv kullanır; `HARD_CAPS` aşılamaz | `C::test_argv_applies_every_isolation_constraint`, `C::test_limits_*`, `D` | KISMEN (argv doğrulandı) / gerçek ENGELLİ |
-| T06 | Ayrıcalıksız kullanıcı; yetki, socket, env ve anahtar erişimi yok | uid 10001, `--cap-drop ALL`, no-new-privileges, socket mount yok, env allowlist | `C::test_environment_is_a_fixed_allowlist_*`, `C::test_argv_contains_no_dangerous_option`, `D` | KISMEN / gerçek ENGELLİ |
-| T07 | Çalışma başına çalışma alanı; her sonuçta temizlik | `tk-run-<id>-*` dizini `finally` içinde silinir; container her durumda `rm -f` edilir; `sandbox_cleanup` komutu var; global prune yok | `W::test_resource_limits_*`, `W::test_remove_workspace_only_deletes_sandbox_dirs`, `W::test_runner_removes_container_even_if_callback_raises` | KISMEN (container silme mock) |
-| T08 | 5 HTTP metodu fixture üzerinde yürütülür | Üretim 5 metodu kapsıyor (MVP-09/10). Yürütme sandbox gerektirir | — | ENGELLİ |
-| T09 | Kimlik doğrulama, yetkilendirme, durum kodu ve girdi senaryolarının gerçek sonuçları | `behavioural_candidates` güvenlik testlerinin FAIL çıktısını ayrıştırır | `X::test_behavioural_security_finding_from_real_failure_shape` (mock) | ENGELLİ |
-| T10 | PASS/FAIL/ERROR/TIMEOUT/SKIPPED; FAIL ile teknik hata ayrımı | `tk_pytest_plugin.classify`: AssertionError → FAIL, diğer istisnalar → ERROR, xfail → SKIPPED, xpass(strict) → FAIL | `G::test_real_pytest_outcomes_are_classified` (gerçek pytest; güvenilir sentetik testler, host üzerinde) | KARŞILANDI (sınıflandırma) |
-| T11 | Collection, bağımlılık, başlatma ve kaynak hatalarının yönetimi | `EXECUTION_FAILURE_MESSAGES` ve `WorkspaceError`; OOM/timeout/protokol ayrı kodlarla | `X::test_total_*`, `X::test_protocol_*`, `X::test_sandbox_unavailable_*`, `W::test_missing_manage_py_*` | KARŞILANDI (mock) |
+| T01 | Mevcut altyapıyı incele, yeniden kullan | H6-03 modelleri genişletildi; runner yeni | `X`, migration 0007 | GERÇEK |
+| T02 | Doğrulanmış testleri runner'a aktar | `eligible_tests` (VALID + `execution_ready`), `build_workspace` | H702D-01/06/06B: üretilen 15 + 12 + 38 testin tümü yürütmeye aktarıldı | GERÇEK |
+| T03 | Backend/worker içinde import/çalıştırma yok | Worker yalnızca dosya kopyalar ve sabit argv ile `docker run` çağırır; Bandit yalnızca AST okur | `D::test_full_execution_path_*` (proje kodu container'da), `S::test_bandit_never_imports_or_executes_target_code` | GERÇEK |
+| T04 | Bağımlılık hazırlığı, collection, yürütme izole | Sabit image bağımlılıkları; ağ kapalı; collection container'da | `D::test_real_result_categories_*` (toplama hatası), H702D-06/06B | GERÇEK (sabit bağımlılık kümesi; devir §3.4) |
+| T05 | CPU, RAM, PID, süre, ağ, dosya sistemi | Sabit argv + `HARD_CAPS` | `D::test_real_sandbox_isolation_*` (cgroup `cpu.max`, `memory.max`, `pids.max`, ağ yok, salt okunur kök), `D::test_memory_limit_*` (gerçek OOM), `D::test_total_timeout_*` | GERÇEK |
+| T06 | Ayrıcalıksız kullanıcı; yetki, socket, env, anahtar | uid 10001, cap-drop ALL, no-new-privileges, seccomp filtre modu, socket yok, env allowlist | `D::…isolation…` (CapEff/CapBnd=0, NoNewPrivs=1, Seccomp=2, env allowlist + host kanaryası yok, bind yalnızca `/sandbox/work` ro) | GERÇEK |
+| T07 | Çalışma başına alan; her sonuçta temizlik | `tk-run-*` `finally` ile silinir, container `rm -f` | `D` (her testte yetim container yok), H702D-09, CI "Yetim sandbox container'ı yok" adımı | GERÇEK |
+| T08 | 5 HTTP metodu fixture üzerinde yürütülür | — | H702D-06B: GET 10, POST 9, PUT 8, PATCH 4, DELETE 7 test hedefe ulaştı (sample_app); kutuphane_api'de 5 metot 12/12 PASS | GERÇEK |
+| T09 | Kimlik doğrulama, yetkilendirme, durum kodu, girdi doğrulama sonuçları | Gerçek pytest; davranışsal bulgu | H702D-06B: 36 PASS + 2 gerçek FAIL (BOLA, beklenen 403, gözlenen 2xx) → VERIFIED API1:2023 | GERÇEK |
+| T10 | PASS/FAIL/ERROR/TIMEOUT/SKIPPED; FAIL ↔ teknik hata | `tk_pytest_plugin.classify` | `D::test_real_result_categories_*`: PASS, FAIL, ERROR (call/setup/teardown), TIMEOUT, SKIPPED gerçek container'da | GERÇEK |
+| T11 | Collection, bağımlılık, başlatma, kaynak hataları | Ayrı hata kodları; OOM cgroup v2 düzeltmesi | `D` (toplama hatası, OOM 137, toplam süre), H702D-03 (hedef fixture hatası → ERROR/FIXTURE/TARGET_APP), `X::test_sandbox_unavailable_*` | GERÇEK |
 
 ## 2. Asenkron yürütme, canlı ilerleme ve ETA
 
-| # | Madde | Uygulama | Test / kanıt | Durum |
+| # | Madde | Uygulama | Kanıt | Durum |
 |---|---|---|---|---|
-| T12 | Celery + Redis | `run_test_execution` (`acks_late`) ve `maybe_start_execution` | `A::test_generation_auto_chains_*`; H702-01 (gerçek Celery, sandbox kapalı) | KISMEN (yürütme görevi mock runner ile) |
-| T13 | EXECUTING / COMPLETED / FAILED | GENERATED→EXECUTING→SCANNING→COMPLETED; FAILED yalnızca teknik hata | `X::test_full_mock_execution_*` | KARŞILANDI (mock) |
-| T14 | Test bazında olaylar (kimlik, zamanlar, süre, sonuç) | pytest hook'ları; stdout protokolü (nonce); canlı `_Recorder` | `G`, `P` | KARŞILANDI |
-| T15 | Bekliyor/çalışıyor/…/atlandı takibi | PENDING→RUNNING→terminal | `X::test_full_mock_execution_*` | KARŞILANDI (mock) |
-| T16 | Toplanan/tamamlanan/dağılım ile ilerleme | `presenters.execution_summary` (counts, percent) | `A::test_detail_exposes_*` | KARŞILANDI |
-| T17 | Gerçek sürelerden ETA; belirsizse null | `sandbox/eta.py`: 3'ten az örnekte null | `X::test_eta_uses_real_durations_*` | KARŞILANDI |
-| T18 | Collection hatası, timeout ve erken sonlanmada yanıltıcı ilerleme yok | ETA yalnızca EXECUTING+RUNNING iken hesaplanır; açık satırlar NOT_RUN veya TIMEOUT olarak kapanır | `X::test_total_timeout_*`, `X::test_stale_*` | KARŞILANDI |
-| T19 | DRF API | `execute/`, `executions/`, `findings/` ve detail alanları | `A`; H702-02..07 | KARŞILANDI |
-| T20 | H7-01 ile ortak sözleşme | Frontend tipleri, `useRunExecutions`/`useRunFindings`, polling | `LiveAnalysis.test.tsx` (H7-02 bloğu, 6 test); H702-05/06; MVP-11 | KARŞILANDI |
+| T12 | Celery + Redis | `run_test_execution` (`acks_late`), `maybe_start_execution` | H702D-01/06/06B: gerçek worker, gerçek Redis broker | GERÇEK |
+| T13 | EXECUTING / COMPLETED / FAILED | GENERATED→EXECUTING→SCANNING→COMPLETED; FAILED yalnızca teknik hata | H702D-01 gözlenen sıra `ANALYZING, EXECUTING, SCANNING, COMPLETED`; `X` (FAILED yolları) | GERÇEK |
+| T14 | Test bazında olaylar | pytest hook'ları + doğrulanan protokol | `D`, H702D-03 (başlangıç/bitiş/süre PostgreSQL'de) | GERÇEK |
+| T15 | Bekliyor/çalışıyor/… takibi | PENDING→RUNNING→uç durum | `evidence/gercek-docker/canli-ilerleme-anlik-goruntuleri.json`, `real-docker/live_progress.json` | GERÇEK |
+| T16 | Toplanan/tamamlanan/dağılım ile ilerleme | `execution_summary` (`collected`, `counts`, `percent`) | Aynı anlık görüntüler | GERÇEK |
+| T17 | Gerçek sürelerden ETA; belirsizse null | `sandbox/eta.py` (en az 3 örnek) | `D::test_full_execution_path_*`: tamamlanan < 3 iken null, sonra 4→1 sn; H702D-02 | GERÇEK |
+| T18 | Collection/timeout/erken sonlanmada yanıltıcı ilerleme yok | ETA yalnızca EXECUTING+RUNNING; açık satırlar NOT_RUN/TIMEOUT/ERROR | `D` (zaman aşımı/OOM), `X::test_exit_137_*`, `X::test_total_timeout_*` | GERÇEK + KONTROLLÜ |
+| T19 | DRF API | `execute/`, `executions/`, `findings/`, detay alanları | H702D-01..08, `api-ornekleri-gercek-docker.json` | GERÇEK |
+| T20 | H7-01 ile ortak sözleşme | Frontend tipleri, polling (SCANNING aktif durum) | H702D-05/06B ekranları; `LiveAnalysis.test.tsx` | GERÇEK |
 
 ## 3. Bağımsız güvenlik analizi
 
-| # | Madde | Uygulama | Test / kanıt | Durum |
+| # | Madde | Uygulama | Kanıt | Durum |
 |---|---|---|---|---|
-| T21 | Bandit: tür, dosya, satır, önem, güven, kanıt | `run_bandit`: güvenilir yapılandırma, proje `.bandit`/`setup.cfg` yok sayılır, literaller maskelenir | `S::test_bandit_*` (gerçek Bandit 1.8.6); H702-02/03 | KARŞILANDI |
-| T22 | `check --deploy` izole ortamda; çalışmayan durum ayrı raporlanır | `runner.run_command` ve `parse_check_deploy`; araç durumu `tools.check_deploy` | `X::test_check_deploy_*` (mock), `S::test_parse_check_deploy_*` | KISMEN / gerçek ENGELLİ |
-| T23 | Django checklist (DEBUG, SECRET_KEY, ALLOWED_HOSTS, HTTPS, cookie, CSRF) | `checklist_candidates` (H6-07 settings gözlemleri); değerler yazılmaz | `S::test_checklist_*`; H702-03 (gerçek demo: DEBUG, SECRET_KEY `***`) | KARŞILANDI |
-| T24 | LLM/üretimden bağımsız | Tarama `finally` içinde, üretimden önce çalışır | `S::test_static_scan_with_failed_ast_*`, `A::test_generation_end_to_end_*` | KARŞILANDI |
-| T25 | AST destekleyici kanıt; tek başına kesin değil | AST adayları en fazla POSSIBLE olur | `S::test_ast_access_candidates_*` | KARŞILANDI |
-| T26 | Statik ve davranışsal kanıt ilişkilendirmesi | Fingerprint anahtarı (endpoint/ayar) ortak: kanıtlar ve kaynaklar birleşir | `S::test_persist_deduplicates_*`, `X::test_check_deploy_output_*` | KISMEN (davranışsal taraf mock) |
-| T27 | OWASP; eşleşme yoksa zorla atanmaz | `OWASP_MAP` (API Top 10 2023); B602 ve bilinmeyen kurallar → null | `S::test_owasp_mapping_*`; H702-03 | KARŞILANDI |
-| T28 | Araçlar arası tekilleştirme | Aynı anahtarlı bulgular birleşir (checklist + check --deploy) | `S::test_persist_deduplicates_*` | KISMEN: Bandit B105 ile SECRET_KEY_HARDCODED aynı satırda ayrı kalıyor (devir-notlari §3) |
+| T21 | Bandit | Güvenilir yapılandırma, literal maskeleme | H702D-04 (Bandit 1.8.6, 11 dosya), `S` | GERÇEK |
+| T22 | `check --deploy` izole; çalışmayan durum ayrı | Sandbox içinde `manage.py check --deploy`; TOOL_ERROR ayrı | `D::test_real_check_deploy_inside_sandbox` (ağsız), H702D-04/06/06B (`check_deploy: OK`) | GERÇEK |
+| T23 | Django checklist | `checklist_candidates`; değerler yazılmaz | H702D-04, ekran 05 (`SECRET_KEY = ***`) | GERÇEK |
+| T24 | Üretimden bağımsız | Tarama üretimden önce `finally` içinde | `S::test_static_scan_with_failed_ast_*`, `A::test_generation_end_to_end_*` | KONTROLLÜ |
+| T25 | AST destekleyici; tek başına kesin değil | AST adayı en fazla POSSIBLE | `S::test_ast_access_candidates_*` | KONTROLLÜ |
+| T26 | Statik ↔ davranışsal ilişkilendirme | Ortak fingerprint; davranışsal bulgu `test_execution` bağlantılı | H702D-04 (checklist + check --deploy birleşik VERIFIED), H702D-06B (AUTH_TEST ↔ FAIL satırı) | GERÇEK |
+| T27 | OWASP; eşleşmeyen zorla atanmaz | OWASP API Security Top 10 2023 (proje taksonomisi) | H702D-06B (BOLA → API1:2023, referansla aynı), `S::test_owasp_mapping_*` | GERÇEK |
+| T28 | Araçlar arası tekilleştirme | Ortak anahtarlar (guvenlik-kurallari §2) | H702D-04 (B105+SECRET_KEY tek kayıt, W003+MIDDLEWARE tek kayıt, mükerrer fingerprint 0), `S` | GERÇEK |
 
 ## 4. Sınıflandırma ve düzeltme önerileri
 
-| # | Madde | Uygulama | Test / kanıt | Durum |
-|---|---|---|---|---|
-| T29 | VERIFIED/POSSIBLE/UNCERTAIN kuralları | [guvenlik-kurallari.md §2](guvenlik-kurallari.md) | `S`, `X` | KARŞILANDI |
-| T30 | VERIFIED = güvenilir kanıt | Yalnızca `check --deploy` veya davranışsal FAIL | `X::test_check_deploy_output_becomes_verified_findings` | KARŞILANDI (kural); gerçek VERIFIED üretimi ENGELLİ |
-| T31 | POSSIBLE | Statik gösterge (checklist, AST, Bandit güven HIGH/MEDIUM) | `S::test_checklist_*` | KARŞILANDI |
-| T32 | UNCERTAIN | Çalışma ortamına bağlı ayarlar, düşük güven | `S::test_checklist_*` (DEBUG_RUNTIME_DEPENDENT) | KARŞILANDI |
-| T33 | Önem ve doğrulanma ayrı | `severity`, `confidence` ve `classification` ayrı alanlar | `S`, `A::test_findings_list_*` | KARŞILANDI |
-| T34 | Araç, tür, dosya/satır/endpoint, önem, durum, OWASP, kanıt | `SecurityFinding` alanları ve `details.evidence`/`sources` | `A::test_findings_list_*` | KARŞILANDI |
-| T35 | Bulguya özel Django/DRF önerileri | `RECOMMENDATIONS` kataloğu | `S::test_recommendation_catalogue_*`; H702-06 ekranı | KARŞILANDI |
-| T36 | Öneriler bilgi amaçlı; proje ve referans değişmez | Yalnızca kopya üzerinde çalışılır; özgün arşiv SHA ile korunur | `W::test_archive_unsafe_entries_*_original_upload_unchanged`; H6-06 E-15, H6-07 A-11 | KARŞILANDI |
+| # | Madde | Kanıt | Durum |
+|---|---|---|---|
+| T29 | VERIFIED/POSSIBLE/UNCERTAIN kuralları | [guvenlik-kurallari.md §2](guvenlik-kurallari.md); H702D-04 dağılımı (VERIFIED 7, POSSIBLE 3) | GERÇEK |
+| T30 | VERIFIED = güvenilir kanıt | H702D-04: VERIFIED yalnızca CHECK_DEPLOY/AUTH_TEST kaynaklı; H702D-06B davranışsal | GERÇEK |
+| T31 | POSSIBLE | H702D-04 (SECRET_KEY, DRF AllowAny) | GERÇEK |
+| T32 | UNCERTAIN | `S::test_checklist_*` (DEBUG_RUNTIME_DEPENDENT) | KONTROLLÜ |
+| T33 | Önem ve doğrulanma ayrı | Ekran 05 (VERIFIED + Düşük önem); W009 ayrı bulgu | GERÇEK |
+| T34 | Araç, tür, dosya/satır/endpoint, önem, durum, OWASP, kanıt | `api-ornekleri-gercek-docker.json` | GERÇEK |
+| T35 | Bulguya özel öneriler | Ekran 05/07; `S::test_recommendation_catalogue_*` | GERÇEK |
+| T36 | Proje ve referans değişmez | Yalnızca kopya üzerinde çalışılır; demo fixture kusuru bile düzeltilmedi (devir §3.1) | GERÇEK |
 
 ## 5. Veritabanı, API ve MVP
 
-| # | Madde | Uygulama | Test / kanıt | Durum |
-|---|---|---|---|---|
-| T37 | Sonuçlar Project/AnalysisRun ile ilişkili | `TestExecution(attempt_number)` ve `SecurityFinding(fingerprint)` | `X`, `A`; H702-01 DB sondası | KARŞILANDI |
-| T38 | Üretim, doğrulama, yürütme ve güvenlik ayrı; sahte PASS/FAIL yok | `execution.state=UNAVAILABLE`; satır oluşmaz | H702-02/04/05; MVP-11 | KARŞILANDI |
-| T39 | Test FAIL ≠ çalışma FAILED; kanıt korunur | FAIL satırı ve davranışsal bulgu; çalışma COMPLETED | `X::test_full_mock_execution_*` | KARŞILANDI (mock) |
-| T40 | Rapor altyapısına yapılandırılmış veri | API ve `details` JSON (PDF/JSON raporu H7-03+ kapsamında) | `A` | KARŞILANDI |
-| T41 | JWT, sahiplik, gizli bilgi | Başka kullanıcıya 404, anonime 401; redaksiyon ve literal maskeleme | `A::test_other_users_*`, `S::test_secret_like_*`; H702-07 | KARŞILANDI |
-| T42 | Örnek API yanıtları | [evidence/api-ornekleri.json](evidence/api-ornekleri.json) (gerçek, sandbox kapalı); yürütme satırı şekli OpenAPI'de | H702 | KISMEN (gerçek yürütme yanıtı yok) |
-| T43 | Fixture üzerinde gerçek pytest, Bandit, check, ilerleme, sınıflandırma | Bandit ve checklist gerçek; yürütme mock | — | ENGELLİ |
-| T44 | Kısıt, timeout, collection, teknik hata ve analiz hatası testleri | 117 backend testi (+1 gerçek Docker, atlandı) | [test-sonuclari.md](test-sonuclari.md) | KARŞILANDI (mock) / gerçek ENGELLİ |
-| T45 | Ek sorunları belgele; H7-05'e devret | [devir-notlari.md](devir-notlari.md) | — | KARŞILANDI |
-| T46 | Yapılandırmalar, servisler, testler, kanıtlar ve sınırlılıklar repoda | `sandbox/`, `backend/core/sandbox/`, docs | PR | KISMEN (gerçek yürütme kanıtı yok) |
+| # | Madde | Kanıt | Durum |
+|---|---|---|---|
+| T37 | Sonuçlar Project/AnalysisRun ile ilişkili | `sandbox_probe.py` (PostgreSQL): başka çalışmaya bağlı bulgu 0, kod SHA'sı korunmuş | GERÇEK |
+| T38 | Aşamalar ayrı; sahte PASS/FAIL yok | Demo: 15/15 ERROR (hedef fixture kusuru), PASS/FAIL uydurulmadı; sandbox kapalı E2E 8/8 | GERÇEK |
+| T39 | Test FAIL ≠ çalışma FAILED | H702D-06B: 2 FAIL ile çalışma COMPLETED, kanıt korunur | GERÇEK |
+| T40 | Rapor altyapısına yapılandırılmış veri | API + `details` JSON | GERÇEK |
+| T41 | JWT, sahiplik, gizli bilgi | H702D-08 (B 404, anonim 401), `D` (ikinci kullanıcı 404), kanarya env yok, kanıt sır taraması | GERÇEK |
+| T42 | Örnek API yanıtları | `evidence/gercek-docker/api-ornekleri-gercek-docker.json` | GERÇEK |
+| T43 | Fixture üzerinde gerçek pytest, Bandit, check, ilerleme, sınıflandırma | H702D-01..09, `D` | GERÇEK |
+| T44 | Kısıt, timeout, collection, teknik hata, analiz hatası testleri | `D` (6 gerçek), `X`, `S`, `P` | GERÇEK + KONTROLLÜ |
+| T45 | Ek sorunlar; H7-05'e devir | [devir-notlari.md](devir-notlari.md) | GERÇEK |
+| T46 | Yapılandırmalar, servisler, testler, kanıtlar repoda | `sandbox/`, `backend/core/sandbox/`, `.github/workflows/mvp-integration.yml`, `evidence/gercek-docker/` | GERÇEK |
 
 ## Kabul kriterleri
 
-| AC | Kriter (kısaltılmış) | Durum | Not |
+| AC | Kriter (kısaltılmış) | Durum | Kanıt |
 |---|---|---|---|
-| AC01 | Pytest izole Docker'da çalışır, backend'de çalışmaz | ENGELLİ | Kod hazır; Docker daemon yok |
-| AC02 | CPU, RAM, PID, süre, ağ ve yetki kısıtları izolasyon testleriyle doğrulanmış | ENGELLİ | argv düzeyinde doğrulandı (`C`); `D` probları hazır ama atlandı |
-| AC03 | Hassas veri ve yetkisiz kaynağa erişim yok | ENGELLİ | env allowlist, socket yok (`C`); gerçek prob atlandı |
-| AC04 | Collection ve yürütme izole; kaynaklar temizlenir | KISMEN | Çalışma alanı temizliği gerçek; container silme mock |
-| AC05 | 5 metot fixture testleri yürütülür | ENGELLİ | |
-| AC06 | PASS/FAIL/ERROR/TIMEOUT/SKIPPED doğru ve kayıtla ilişkili | KISMEN | Sınıflandırma gerçek pytest ile; DB ilişkisi mock |
-| AC07 | Celery + Redis asenkron; durumlar doğru | KISMEN | Zincir gerçek Celery; yürütme görevi mock runner |
-| AC08 | Test bazında durum, sayım, ilerleme ve ETA API'de | KISMEN | API gerçek; veriler mock yürütmeden |
-| AC09 | ETA gerçek sürelerden; belirsizse gösterilmez | KARŞILANDI | |
-| AC10 | Bandit ve `check --deploy` | KISMEN | Bandit gerçek; `check --deploy` ENGELLİ |
-| AC11 | Django checklist | KARŞILANDI | |
-| AC12 | Statik analiz üretimden bağımsız | KARŞILANDI | |
-| AC13 | OWASP eşleştirmesi; önem ve doğrulanma ayrı | KARŞILANDI | |
-| AC14 | Kanıta dayalı VERIFIED/POSSIBLE/UNCERTAIN | KARŞILANDI | Gerçek VERIFIED üretimi sandbox gerektirir |
-| AC15 | Öneriler var; proje ve ground truth değişmez | KARŞILANDI | |
-| AC16 | DB'de saklanır; sahiplikle API'de | KARŞILANDI | |
-| AC17 | H7-01 sözleşmesi ve örnekler | KARŞILANDI | |
-| AC18 | Desteklenmeyen veya tamamlanamayan durumlar açıkça belirtilir | KARŞILANDI | UNAVAILABLE, TOOL_ERROR, NOT_AVAILABLE |
-| AC19 | Fixture üzerinde gerçek yürütme ve güvenlik akışının kanıtı | ENGELLİ | Statik güvenlik akışı gerçek E2E ile kanıtlandı |
-| AC20 | Yapılandırmalar, kod, testler, örnekler ve PR repoda | KISMEN | Gerçek yürütme örneği yok |
+| AC01 | Pytest izole Docker'da çalışır, backend'de çalışmaz | GERÇEK | `D::test_full_execution_path_*`, H702D-01/06/06B |
+| AC02 | CPU, RAM, PID, süre, ağ ve yetki kısıtları izolasyon testleriyle doğrulanmış | GERÇEK | `D::…isolation…`, `…oom`, `…total_timeout` |
+| AC03 | Hassas veri ve yetkisiz kaynağa erişim yok | GERÇEK | env allowlist + host kanaryası, socket yok, tek ro bind, ağ yok |
+| AC04 | Collection ve yürütme izole; kaynaklar temizlenir | GERÇEK | H702D-09, `D`, CI temizlik adımı |
+| AC05 | 5 metot fixture testleri yürütülür | GERÇEK | H702D-06B, H702D-06 |
+| AC06 | PASS/FAIL/ERROR/TIMEOUT/SKIPPED doğru ve kayıtla ilişkili | GERÇEK | `D::test_real_result_categories_*`; PostgreSQL ilişkisi H702D-03/06B (PASS, FAIL, ERROR); TIMEOUT ve SKIPPED'in DB'ye yazılması `X` ile KONTROLLÜ |
+| AC07 | Celery + Redis asenkron; durumlar doğru | GERÇEK | H702D-01 (durum sırası), H702D-07 (yeniden teslim idempotent) |
+| AC08 | Test bazında durum, sayım, ilerleme ve ETA yürütme sırasında API'de | GERÇEK | Zaman damgalı anlık görüntüler |
+| AC09 | ETA gerçek sürelerden; belirsizse gösterilmez | GERÇEK | `live_progress.json` (ilk 3 sonuçta null) |
+| AC10 | Bandit ve `check --deploy` | GERÇEK | H702D-04, `D::test_real_check_deploy_*` |
+| AC11 | Django checklist | GERÇEK | H702D-04 |
+| AC12 | Statik analiz üretimden bağımsız | KONTROLLÜ | `S::test_static_scan_with_failed_ast_*`; gerçek akışta tarama üretimden önce çalışır |
+| AC13 | OWASP; önem ve doğrulanma ayrı | GERÇEK | H702D-06B (API1:2023), ekran 05 |
+| AC14 | Kanıta dayalı VERIFIED/POSSIBLE/UNCERTAIN | GERÇEK (UNCERTAIN: KONTROLLÜ) | H702D-04, `S` |
+| AC15 | Öneriler; proje ve ground truth değişmez | GERÇEK | Ekran 05/07; referans ve hedef dosyalar diff dışı |
+| AC16 | DB'de saklanır; sahiplikle API'de | GERÇEK | H702D-03/08, `D` |
+| AC17 | H7-01 sözleşmesi ve örnekler | GERÇEK | API örnekleri, ekranlar |
+| AC18 | Desteklenmeyen/tamamlanamayan durumlar açık | GERÇEK | Demo ERROR/FIXTURE/TARGET_APP; sandbox kapalı UNAVAILABLE (H702-02) |
+| AC19 | Fixture üzerinde gerçek yürütme + güvenlik akışı kanıtı | GERÇEK | H702D-01..09 (3 proje) |
+| AC20 | Yapılandırmalar, kod, testler, örnekler, PR repoda | GERÇEK | PR #110 |
 
-## İlgili isterler (bu issue'daki karşılıkları)
+## İlgili isterler
 
 | İST | H7-02 karşılığı | Durum |
 |---|---|---|
-| İST-06 | Yalnızca statik doğrulamadan geçen testler yürütmeye aktarılır (`eligible_tests`) | KARŞILANDI |
-| İST-07 | İzole yürütme ve test bazında sonuçlar | KISMEN / gerçek ENGELLİ |
-| İST-08 | Güvenlik bulguları: sınıflandırma, önem, kanıt, öneri (ekran H702-06) | KARŞILANDI |
-| İST-09 | Asenkron durum, ilerleme, ETA | KISMEN (mock yürütme) |
-| İST-10 | Gizli değer sızıntısı yok: env aktarılmaz, literaller maskelenir, redaksiyon, host yolu yok | KARŞILANDI |
-| İST-12 | Celery: yeniden teslim, bayat çalışma, kuyruk hatası, yetim kaynaklar | KARŞILANDI (mock) |
-| İST-13 | Ekranlar gerçek API verisiyle; sahte sonuç yok | KARŞILANDI |
-| İST-16 | Sandbox güvenliği ve kaynak sınırları | KISMEN / gerçek ENGELLİ |
+| İST-06 | Yalnızca statik doğrulamadan geçen testler yürütülür | GERÇEK |
+| İST-07 | İzole yürütme ve test bazında sonuçlar | GERÇEK |
+| İST-08 | Bulgular: sınıf, önem, kanıt, öneri | GERÇEK |
+| İST-09 | Asenkron durum, ilerleme, ETA | GERÇEK |
+| İST-10 | Gizli değer sızıntısı yok | GERÇEK |
+| İST-12 | Celery: yeniden teslim, bayat çalışma, kuyruk hatası, yetim kaynak | GERÇEK (yeniden teslim) + KONTROLLÜ (bayatlık, kuyruk hatası) |
+| İST-13 | Ekranlar gerçek API verisiyle | GERÇEK |
+| İST-16 | Sandbox güvenliği ve kaynak sınırları | GERÇEK (güven sınırı: [guvenlik-kurallari.md](guvenlik-kurallari.md)) |

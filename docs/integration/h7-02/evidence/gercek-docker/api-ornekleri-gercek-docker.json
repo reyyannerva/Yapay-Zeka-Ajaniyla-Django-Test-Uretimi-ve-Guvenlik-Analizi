@@ -1,0 +1,897 @@
+[
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 1,
+      "project": 1,
+      "status": "ANALYZING",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "d40c6c99-803c-4b45-97b9-411784c22885",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-03T17:48:00.733461+03:00",
+      "started_at": "2026-12-03T17:48:00.833632+03:00",
+      "finished_at": null,
+      "updated_at": "2026-12-03T17:48:00.854923+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 2,
+          "title": "Makale oluşturma yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 1,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:47:59.948531+03:00",
+          "updated_at": "2026-12-03T17:47:59.948543+03:00",
+          "description": "Kimliği doğrulanmış kullanıcı makale oluşturabilir; anonim oluşturamaz.",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 201,
+              "admin": 201,
+              "owner": 201,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim 401; kullanıcı 201.",
+          "requirement_code": "REQ-ART-CREATE"
+        },
+        {
+          "id": 5,
+          "title": "Makale silme (DELETE) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 1,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:00.120001+03:00",
+          "updated_at": "2026-12-03T17:48:00.120015+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici silebilir.",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 204,
+              "owner": 204,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 204; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-DELETE"
+        },
+        {
+          "id": 1,
+          "title": "Makale listeleme yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 1,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:47:59.891434+03:00",
+          "updated_at": "2026-12-03T17:47:59.891445+03:00",
+          "description": "Yalnızca kimliği doğrulanmış kullanıcı kendi makalelerini listeleyebilir.",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 200,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim istek 401; kullanıcı 200 (yalnızca kendi kayıtları).",
+          "requirement_code": "REQ-ART-LIST"
+        },
+        {
+          "id": 4,
+          "title": "Makale kısmi güncelleme (PATCH) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 1,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:00.062318+03:00",
+          "updated_at": "2026-12-03T17:48:00.062330+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici kısmi güncelleme yapabilir.",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-PATCH"
+        },
+        {
+          "id": 3,
+          "title": "Makale tam güncelleme (PUT) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 1,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:00.005869+03:00",
+          "updated_at": "2026-12-03T17:48:00.005880+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici tam güncelleme yapabilir.",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-REPLACE"
+        }
+      ],
+      "generated_test_count": 0,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": "2026-12-03T14:48:00.833632Z",
+        "percent": null
+      },
+      "generation": null,
+      "execution": null,
+      "security": null
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 1,
+        "generated_test": 2,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_req_art_delete_admin_delete_admin_204",
+        "requirement_code": "REQ-ART-DELETE-ADMIN",
+        "is_security_test": false,
+        "attempt_number": 1,
+        "status": "ERROR",
+        "observed_status": null,
+        "started_at": "2026-12-03T17:48:02.398312+03:00",
+        "finished_at": "2026-12-03T17:48:02.624238+03:00",
+        "duration_ms": 111,
+        "error_type": "FIXTURE",
+        "error_origin": "TARGET_APP",
+        "error_summary": "django.db.utils.IntegrityError: Problem installing fixture '/sandbox/work/project/magaza/fixtures/makaleler.json': Could not load magaza.Article(pk=1): NOT NULL constraint failed: magaza_article.created_at",
+        "skip_reason": null,
+        "pytest_outcome": null
+      },
+      {
+        "id": 2,
+        "generated_test": 3,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_req_art_delete_anonymous_delete_anonymous_401",
+        "requirement_code": "REQ-ART-DELETE-ANONYMOUS",
+        "is_security_test": false,
+        "attempt_number": 1,
+        "status": "ERROR",
+        "observed_status": null,
+        "started_at": "2026-12-03T17:48:02.630283+03:00",
+        "finished_at": "2026-12-03T17:48:02.724906+03:00",
+        "duration_ms": 5,
+        "error_type": "FIXTURE",
+        "error_origin": "TARGET_APP",
+        "error_summary": "django.db.utils.IntegrityError: Problem installing fixture '/sandbox/work/project/magaza/fixtures/makaleler.json': Could not load magaza.Article(pk=1): NOT NULL constraint failed: magaza_article.created_at",
+        "skip_reason": null,
+        "pytest_outcome": null
+      },
+      {
+        "id": 3,
+        "generated_test": 4,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_req_art_delete_owner_delete_owner_204",
+        "requirement_code": "REQ-ART-DELETE-OWNER",
+        "is_security_test": false,
+        "attempt_number": 1,
+        "status": "ERROR",
+        "observed_status": null,
+        "started_at": "2026-12-03T17:48:02.730866+03:00",
+        "finished_at": "2026-12-03T17:48:02.818512+03:00",
+        "duration_ms": 4,
+        "error_type": "FIXTURE",
+        "error_origin": "TARGET_APP",
+        "error_summary": "django.db.utils.IntegrityError: Problem installing fixture '/sandbox/work/project/magaza/fixtures/makaleler.json': Could not load magaza.Article(pk=1): NOT NULL constraint failed: magaza_article.created_at",
+        "skip_reason": null,
+        "pytest_outcome": null
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 2,
+        "analysis_run": 1,
+        "source": "CHECK_DEPLOY",
+        "sources": [
+          "CHECK_DEPLOY",
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "DEBUG_ENABLED",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API8:2023",
+        "title": "check --deploy security.W018",
+        "description": "You should not have DEBUG set to True in deployment.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 8,
+        "evidence_excerpt": "You should not have DEBUG set to True in deployment.",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 8,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "DEBUG = literal True",
+            "rule_id": "DEBUG_ENABLED",
+            "classification": "POSSIBLE"
+          },
+          {
+            "file": null,
+            "line": null,
+            "source": "CHECK_DEPLOY",
+            "excerpt": "You should not have DEBUG set to True in deployment.",
+            "rule_id": "security.W018",
+            "check_id": "security.W018",
+            "classification": "VERIFIED"
+          }
+        ],
+        "recommendation_key": "DEBUG_ENABLED",
+        "recommendation": "Üretimde DEBUG = False kullanın; değeri ortam değişkeninden güvenli varsayılanla okuyun.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T17:48:01.157505+03:00"
+      },
+      {
+        "id": 10,
+        "analysis_run": 1,
+        "source": "CHECK_DEPLOY",
+        "sources": [
+          "CHECK_DEPLOY"
+        ],
+        "rule_id": "security.W009",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API8:2023",
+        "title": "check --deploy security.W009",
+        "description": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "CHECK_DEPLOY",
+            "excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+            "rule_id": "security.W009",
+            "check_id": "security.W009",
+            "classification": "VERIFIED"
+          }
+        ],
+        "recommendation_key": "SECRET_KEY_WEAK",
+        "recommendation": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve ortam değişkeninden okuyun.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T17:48:05.314004+03:00"
+      },
+      {
+        "id": 3,
+        "analysis_run": 1,
+        "source": "CHECK_DEPLOY",
+        "sources": [
+          "CHECK_DEPLOY",
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "MIDDLEWARE_MISSING",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API8:2023",
+        "title": "check --deploy security.W003",
+        "description": "You don't appear to be using Django's built-in cross-site request forgery protection via the middleware ('django.middleware.csrf.CsrfViewMiddleware' is not in your MIDDLEWARE). Enabling the middleware is the safest approach to ensure you don't leave any holes.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 22,
+        "evidence_excerpt": "You don't appear to be using Django's built-in cross-site request forgery protection via the middleware ('django.middleware.csrf.CsrfViewMiddleware' is not in your MIDDLEWARE). Enabling the middleware is the safest approach to ensure you don't leave any holes.",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 22,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "MIDDLEWARE = CsrfViewMiddleware",
+            "rule_id": "MIDDLEWARE_MISSING",
+            "classification": "POSSIBLE"
+          },
+          {
+            "file": null,
+            "line": null,
+            "source": "CHECK_DEPLOY",
+            "excerpt": "You don't appear to be using Django's built-in cross-site request forgery protection via the middleware ('django.middleware.csrf.CsrfViewMiddleware' is not in your MIDDLEWARE). Enabling the middleware is the safest approach to ensure you don't leave any holes.",
+            "rule_id": "security.W003",
+            "check_id": "security.W003",
+            "classification": "VERIFIED"
+          }
+        ],
+        "recommendation_key": "MIDDLEWARE_MISSING",
+        "recommendation": "Eksik güvenlik middleware'ini MIDDLEWARE listesine ekleyin.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T17:48:01.158938+03:00"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/reference-requirements/",
+    "status": 201,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "requirement_code": "ROL-ANONIM",
+      "category": "ROLE",
+      "title": "Kimliği doğrulanmamış ziyaretçi",
+      "specification": {
+        "schema_version": 1,
+        "role": "anonim"
+      },
+      "project": 2,
+      "source": "JSON_UPLOAD"
+    },
+    "response": {
+      "id": 6,
+      "project": 2,
+      "requirement_code": "ROL-ANONIM",
+      "category": "ROLE",
+      "source": "JSON_UPLOAD",
+      "title": "Kimliği doğrulanmamış ziyaretçi",
+      "description": "",
+      "expected_result": "",
+      "specification": {
+        "schema_version": 1,
+        "role": "anonim"
+      },
+      "is_active": true,
+      "revision": 1,
+      "http_method": null,
+      "created_at": "2026-12-03T17:48:07.852273+03:00",
+      "updated_at": "2026-12-03T17:48:07.852281+03:00"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/",
+    "status": 201,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "project": 2,
+      "method": "RULE_BASED"
+    },
+    "response": {
+      "id": 2,
+      "project": 2,
+      "status": "QUEUED",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "1dcc4ea7-3429-4340-9f13-e60c3ed6b0c3",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-03T17:48:08.213811+03:00",
+      "started_at": null,
+      "finished_at": null,
+      "updated_at": "2026-12-03T17:48:08.213822+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 10,
+          "title": "Kitap listesi herkese açık",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:07.989095+03:00",
+          "updated_at": "2026-12-03T17:48:07.989107+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/kitaplar/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "anonim": 200,
+              "kullanici": 200
+            }
+          },
+          "expected_result": "Kitap listesi kimlik doğrulaması olmadan okunabilir (200).",
+          "requirement_code": "KTP-01"
+        },
+        {
+          "id": 11,
+          "title": "Kitap eklemek için giriş gerekir",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.003582+03:00",
+          "updated_at": "2026-12-03T17:48:08.003591+03:00",
+          "description": "",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/kitaplar/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "anonim": 401
+            }
+          },
+          "expected_result": "Anonim ziyaretçinin kitap ekleme isteği 401 ile reddedilir.",
+          "requirement_code": "KTP-02"
+        },
+        {
+          "id": 12,
+          "title": "Kitap ayrıntısı herkese açık",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.059487+03:00",
+          "updated_at": "2026-12-03T17:48:08.059498+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/kitaplar/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "anonim": 200
+            }
+          },
+          "expected_result": "Yayındaki kitabın ayrıntısı herkes tarafından okunabilir (200).",
+          "requirement_code": "KTP-03"
+        },
+        {
+          "id": 13,
+          "title": "Kitabı yalnızca sahibi veya personel kısmen günceller",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.073253+03:00",
+          "updated_at": "2026-12-03T17:48:08.073261+03:00",
+          "description": "",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/kitaplar/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 200,
+              "anonim": 401,
+              "yonetici": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Anonim 401, sahibi olmayan okur 403 alır; sahip ve personel güncelleyebilir (200).",
+          "requirement_code": "KTP-04"
+        },
+        {
+          "id": 14,
+          "title": "Sahibi olmayan okur kitabı tamamen değiştiremez",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.127364+03:00",
+          "updated_at": "2026-12-03T17:48:08.127375+03:00",
+          "description": "",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/kitaplar/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Sahibi olmayan okurun PUT isteği 403 ile reddedilir.",
+          "requirement_code": "KTP-05"
+        },
+        {
+          "id": 15,
+          "title": "Kitabı yalnızca sahibi silebilir",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.140836+03:00",
+          "updated_at": "2026-12-03T17:48:08.140845+03:00",
+          "description": "",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/kitaplar/2/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 204,
+              "anonim": 401,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Anonim 401, sahibi olmayan okur 403; sahip kitabı siler (204).",
+          "requirement_code": "KTP-06"
+        },
+        {
+          "id": 16,
+          "title": "İstatistikler yalnızca personele açık",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:08.194749+03:00",
+          "updated_at": "2026-12-03T17:48:08.194758+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/istatistik/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "anonim": 401,
+              "yonetici": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Anonim 401, okur 403; personel istatistikleri görür (200).",
+          "requirement_code": "KTP-07"
+        },
+        {
+          "id": 6,
+          "title": "Kimliği doğrulanmamış ziyaretçi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:07.852273+03:00",
+          "updated_at": "2026-12-03T17:48:07.852281+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "anonim",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-ANONIM"
+        },
+        {
+          "id": 7,
+          "title": "Kayıtlı okur (kaynağın sahibi değil)",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:07.865180+03:00",
+          "updated_at": "2026-12-03T17:48:07.865188+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "kullanici",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-KULLANICI"
+        },
+        {
+          "id": 8,
+          "title": "Kitap kaydının sahibi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:07.921094+03:00",
+          "updated_at": "2026-12-03T17:48:07.921109+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "sahip",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-SAHIP"
+        },
+        {
+          "id": 9,
+          "title": "Kütüphane personeli (is_staff)",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T17:48:07.934914+03:00",
+          "updated_at": "2026-12-03T17:48:07.934923+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "yonetici",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-YONETICI"
+        }
+      ],
+      "generated_test_count": 0,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": null,
+        "percent": null
+      },
+      "generation": null,
+      "execution": null,
+      "security": null
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/?source=AUTH_TEST",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 30,
+        "analysis_run": 3,
+        "source": "AUTH_TEST",
+        "sources": [
+          "AUTH_TEST"
+        ],
+        "rule_id": "AUTHZ_OBJECT_ACCESS",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API1:2023",
+        "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PUT SC-FLW-001)",
+        "description": "Gereksinim SC-FLW-001 (user) için 403 beklendi; izole yürütmede 200 gözlendi.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "expected=403 observed=200 test=test_put_generated.py::test_sc_flw_001_put_user_403",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "AUTH_TEST",
+            "excerpt": "expected=403 observed=200 test=test_put_generated.py::test_sc_flw_001_put_user_403",
+            "rule_id": "AUTHZ_OBJECT_ACCESS",
+            "actor_relation": "sahip_olmayan",
+            "classification": "VERIFIED",
+            "expected_status": 403,
+            "observed_status": 200,
+            "requirement_code": "SC-FLW-001"
+          }
+        ],
+        "recommendation_key": "AUTHZ_OBJECT_ACCESS",
+        "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol edin.",
+        "endpoint": 25,
+        "test_execution": 60,
+        "created_at": "2026-12-03T17:48:14.056715+03:00"
+      },
+      {
+        "id": 31,
+        "analysis_run": 3,
+        "source": "AUTH_TEST",
+        "sources": [
+          "AUTH_TEST"
+        ],
+        "rule_id": "AUTHZ_OBJECT_ACCESS",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API1:2023",
+        "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (DELETE SC-FLW-002)",
+        "description": "Gereksinim SC-FLW-002 (user) için 403 beklendi; izole yürütmede 204 gözlendi.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "expected=403 observed=204 test=test_delete_generated.py::test_sc_flw_002_delete_user_403",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "AUTH_TEST",
+            "excerpt": "expected=403 observed=204 test=test_delete_generated.py::test_sc_flw_002_delete_user_403",
+            "rule_id": "AUTHZ_OBJECT_ACCESS",
+            "actor_relation": "sahip_olmayan",
+            "classification": "VERIFIED",
+            "expected_status": 403,
+            "observed_status": 204,
+            "requirement_code": "SC-FLW-002"
+          }
+        ],
+        "recommendation_key": "AUTHZ_OBJECT_ACCESS",
+        "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol edin.",
+        "endpoint": 27,
+        "test_execution": 32,
+        "created_at": "2026-12-03T17:48:14.058508+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/?status=FAIL",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 32,
+        "generated_test": 42,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_sc_flw_002_delete_user_403",
+        "requirement_code": "SC-FLW-002",
+        "is_security_test": true,
+        "attempt_number": 1,
+        "status": "FAIL",
+        "observed_status": 204,
+        "started_at": "2026-12-03T17:48:12.816719+03:00",
+        "finished_at": "2026-12-03T17:48:12.841250+03:00",
+        "duration_ms": 6,
+        "error_type": null,
+        "error_origin": null,
+        "error_summary": "AssertionError: [H304] scenario=SC-FLW-002 check=status expected=403 observed=204 | Sahip olmayan kullanıcı başkasının kaydını silememeli (403). | yanıt: \nassert 204 == 403\n +  where 204 = <Response status_code=204>.status_code",
+        "skip_reason": null,
+        "pytest_outcome": null
+      },
+      {
+        "id": 60,
+        "generated_test": 41,
+        "test_module": "test_put_generated.py",
+        "test_name": "test_sc_flw_001_put_user_403",
+        "requirement_code": "SC-FLW-001",
+        "is_security_test": true,
+        "attempt_number": 1,
+        "status": "FAIL",
+        "observed_status": 200,
+        "started_at": "2026-12-03T17:48:13.041182+03:00",
+        "finished_at": "2026-12-03T17:48:13.047717+03:00",
+        "duration_ms": 6,
+        "error_type": null,
+        "error_origin": null,
+        "error_summary": "AssertionError: [H304] scenario=SC-FLW-001 check=status expected=403 observed=200 | Sahip olmayan kullanıcı başkasının kaydını güncelleyememeli (403). | yanıt: {\"id\":1,\"owner\":\"alice\",\"title\":\"Örnek Başlık\",\"body\":\"örnek içerik\",\"is_published\":true,\"created_at\":\"2026-01-01T09:00:00Z\"}\nassert 200 == 403\n +  where 200 = <Response status_code=200, \"application/json\">.status_code",
+        "skip_reason": null,
+        "pytest_outcome": null
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/{id}/execute/",
+    "status": 409,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "Yalnızca üretimi tamamlanmış (GENERATED) analiz yürütülebilir.",
+      "code": "execution_not_allowed"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/{id}/execute/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 401,
+    "authorization": "yok",
+    "request": null,
+    "response": {
+      "detail": "Giriş bilgileri verilmedi.",
+      "code": "not_authenticated"
+    }
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/projects/{id}/",
+    "status": 204,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": null
+  }
+]

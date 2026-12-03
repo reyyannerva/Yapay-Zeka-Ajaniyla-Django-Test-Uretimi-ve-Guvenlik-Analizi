@@ -22,3 +22,28 @@ Altyapı:
 | H702-07 | Kullanıcı B 404, anonim 401 |
 
 Çıktılar `docs/integration/h7-02/evidence/` altına yazılır.
+
+## Gerçek Docker E2E (sandbox AÇIK)
+
+```bash
+docker build -t testkalkan-sandbox:h7-02 -f sandbox/Dockerfile sandbox
+bash e2e/h7-02/run_sandbox.sh
+```
+
+`run_e2e_sandbox.cjs` gerçek Docker daemon, Celery worker, PostgreSQL, Redis, Vite ve Chromium ile çalışır.
+Yürütme üretimden sonra otomatik başlar (`SANDBOX_AUTO_EXECUTE`).
+
+| Adım | Doğrulama |
+|---|---|
+| H702D-00 | Docker daemon, image, sandbox etkin, başlangıçta yetim container yok |
+| H702D-01/02 | Demo ZIP + referans (arayüz) → ANALYZING → EXECUTING → SCANNING → COMPLETED; 200 ms API anlık görüntüleriyle canlı sayım ve ETA (yetersiz veride null) |
+| H702D-03 | Her satır uç durumda; süreler PostgreSQL'de; ERROR satırlarında tür, kaynak ve özet; hedef dosyadan doğan hata TARGET_APP |
+| H702D-04 | Bandit, checklist, AST, `check --deploy` OK; VERIFIED yalnızca yürütme kanıtıyla; tekilleştirme; sır yok |
+| H702D-05 | Sonuç ve bulgu ekranları; yenilemede kalıcı |
+| H702D-06 | `kutuphane_api` (H6-06): gerçek yürütme, PASS |
+| H702D-06B | Orijinal `sample_app`: gerçek PASS + FAIL; davranışsal VERIFIED (BOLA, API1:2023); 5 metot hedefe ulaştı |
+| H702D-07 | Tamamlanmış analiz yeniden yürütülemez (409); görevin gerçek yeniden teslimi kayıt çoğaltmaz |
+| H702D-08 | Kullanıcı B 404, anonim 401 |
+| H702D-09 | Yetim container/çalışma alanı yok |
+
+DB sondası: `sandbox_probe.py` (salt okunur; `redeliver` yalnızca görevi yeniden yayınlar).

@@ -1,0 +1,9 @@
+{
+  "exit_code": 137,
+  "output": [],
+  "oom_killed": true,
+  "oom_reported_by_docker": true,
+  "oom_inferred_from_exit_137": false,
+  "host_killed": false,
+  "memory_bytes": 268435456
+}

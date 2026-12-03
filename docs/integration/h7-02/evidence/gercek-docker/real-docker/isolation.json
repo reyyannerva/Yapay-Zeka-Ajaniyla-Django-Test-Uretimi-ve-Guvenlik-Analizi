@@ -1,0 +1,65 @@
+{
+  "executor": "docker",
+  "docker_inspect": {
+    "available": true,
+    "user": "10001:10001",
+    "network_mode": "none",
+    "privileged": false,
+    "readonly_rootfs": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "cap_add": null,
+    "security_opt": [
+      "no-new-privileges"
+    ],
+    "pid_mode": "private",
+    "ipc_mode": "private",
+    "pids_limit": 64,
+    "memory_bytes": 268435456,
+    "memory_swap_bytes": 268435456,
+    "nano_cpus": 1000000000,
+    "tmpfs": [
+      "/sandbox/home",
+      "/tmp"
+    ],
+    "mounts": [
+      {
+        "destination": "/sandbox/work",
+        "rw": false,
+        "type": "bind"
+      }
+    ],
+    "docker_socket_mounted": false,
+    "oom_killed": false,
+    "exit_code": 1,
+    "executor": "docker",
+    "container_removed": true,
+    "host_killed": false,
+    "oom_reported_by_docker": false,
+    "oom_inferred_from_exit_137": false
+  },
+  "probe_results": {
+    "test_network_is_disabled": "PASS",
+    "test_runs_as_non_root": "PASS",
+    "test_root_filesystem_is_read_only": "PASS",
+    "test_workspace_is_read_only": "PASS",
+    "test_tmp_is_writable_but_noexec": "PASS",
+    "test_no_capabilities": "PASS",
+    "test_no_new_privileges_and_seccomp_filter": "PASS",
+    "test_docker_socket_absent_and_no_host_mounts": "PASS",
+    "test_environment_is_allowlisted_and_has_no_host_secret": "PASS",
+    "test_host_namespaces_not_shared": "PASS",
+    "test_cgroup_limits_visible_inside": "PASS",
+    "test_pid_limit_blocks_process_flood": "PASS",
+    "test_failing_assertion": "FAIL",
+    "test_per_test_timeout": "TIMEOUT"
+  },
+  "violations": [],
+  "exit_code": 1,
+  "wall_ms": 6108,
+  "failures": {
+    "test_failing_assertion": "assert 1 == 2",
+    "test_per_test_timeout": "tk_pytest_plugin.TkTestTimeout: Test başına süre sınırı (5 sn) aşıldı"
+  }
+}

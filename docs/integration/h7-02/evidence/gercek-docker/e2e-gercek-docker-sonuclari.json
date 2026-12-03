@@ -1,0 +1,449 @@
+{
+  "generated_at": "2026-12-03T14:48:26.672Z",
+  "commit": "52dc7cfeef9cda067a8dbbf54794af4e1d4d9ca8",
+  "workflow_run": "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47130332432",
+  "environment": {
+    "database": "PostgreSQL (gerçek)",
+    "broker": "Redis (gerçek)",
+    "worker": "Celery (gerçek, solo)",
+    "browser": "Chromium (Playwright)",
+    "sandbox": "Docker (gerçek) — testkalkan-sandbox:h7-02",
+    "llm": "Kullanılmadı (RULE_BASED)"
+  },
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": "H702D-00",
+      "title": "Ortam: Docker daemon erişilebilir, sandbox image var, sandbox etkin, artık container yok",
+      "status": "PASS",
+      "detail": {
+        "docker_server": "28.0.4",
+        "image": "testkalkan-sandbox:h7-02",
+        "image_id": "sha256:05d22e10080d"
+      },
+      "ms": 71
+    },
+    {
+      "id": "H702D-01",
+      "title": "Kullanıcı A (arayüz): demo ZIP + bağımsız referans JSON → RULE_BASED analiz; canlı izleme",
+      "status": "PASS",
+      "detail": {
+        "run": 1,
+        "statuses": [
+          "ANALYZING",
+          "EXECUTING",
+          "SCANNING",
+          "COMPLETED"
+        ],
+        "snapshots": 21,
+        "ui_live_seen": true
+      },
+      "ms": 6855
+    },
+    {
+      "id": "H702D-02",
+      "title": "Canlı ilerleme: yürütme sırasında ara sayımlar; ETA yetersiz veride null, sonra gerçek; uçta 100/null",
+      "status": "PASS",
+      "detail": {
+        "executing_snapshots": 14,
+        "partial_snapshots": 7,
+        "eta_snapshots": 6,
+        "sample": [
+          {
+            "at": "2026-12-03T14:48:02.802Z",
+            "t_ms": 1811,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 2,
+            "total": 15,
+            "counts": {
+              "ERROR": 2,
+              "PENDING": 12,
+              "RUNNING": 1
+            },
+            "percent": 13.33,
+            "eta_seconds": null
+          },
+          {
+            "at": "2026-12-03T14:48:03.027Z",
+            "t_ms": 2036,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 5,
+            "total": 15,
+            "counts": {
+              "ERROR": 5,
+              "PENDING": 9,
+              "RUNNING": 1
+            },
+            "percent": 33.33,
+            "eta_seconds": 1
+          },
+          {
+            "at": "2026-12-03T14:48:03.254Z",
+            "t_ms": 2263,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 6,
+            "total": 15,
+            "counts": {
+              "ERROR": 6,
+              "PENDING": 8,
+              "RUNNING": 1
+            },
+            "percent": 40,
+            "eta_seconds": 1
+          },
+          {
+            "at": "2026-12-03T14:48:03.478Z",
+            "t_ms": 2487,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 8,
+            "total": 15,
+            "counts": {
+              "ERROR": 8,
+              "PENDING": 6,
+              "RUNNING": 1
+            },
+            "percent": 53.33,
+            "eta_seconds": 1
+          }
+        ],
+        "collected": 15,
+        "isolation": {
+          "executor": "docker",
+          "user": "10001:10001",
+          "network_mode": "none",
+          "privileged": false,
+          "readonly_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges"
+          ],
+          "pid_mode": "private",
+          "ipc_mode": "private",
+          "pids_limit": 256,
+          "memory_bytes": 805306368,
+          "memory_swap_bytes": 805306368,
+          "nano_cpus": 1000000000,
+          "tmpfs": [
+            "/sandbox/home",
+            "/tmp"
+          ],
+          "mounts": [
+            {
+              "rw": false,
+              "type": "bind",
+              "destination": "/sandbox/work"
+            }
+          ],
+          "docker_socket_mounted": false,
+          "container_removed": true,
+          "available": true
+        }
+      },
+      "ms": 1
+    },
+    {
+      "id": "H702D-03",
+      "title": "Test bazında gerçek sonuçlar: her satır uç durumda; yürütülenlerin süresi var; 5 HTTP metodu PostgreSQL'de",
+      "status": "PASS",
+      "detail": {
+        "counts": {
+          "ERROR": 15
+        },
+        "methods": {
+          "DELETE": {
+            "ERROR": 4
+          },
+          "GET": {
+            "ERROR": 4
+          },
+          "PATCH": {
+            "ERROR": 4
+          },
+          "POST": {
+            "ERROR": 1
+          },
+          "PUT": {
+            "ERROR": 2
+          }
+        },
+        "executed": 15,
+        "error_types": [
+          "FIXTURE"
+        ]
+      },
+      "ms": 496
+    },
+    {
+      "id": "H702D-04",
+      "title": "Güvenlik: Bandit, checklist, AST ve gerçek check --deploy OK; VERIFIED yalnızca yürütme kanıtıyla; tekilleştirme",
+      "status": "PASS",
+      "detail": {
+        "tools": {
+          "bandit": {
+            "status": "OK",
+            "findings": 1,
+            "files_scanned": 11,
+            "version": "1.8.6",
+            "parse_errors": 0
+          },
+          "ast_access": {
+            "status": "OK",
+            "findings": 0
+          },
+          "behavioural": {
+            "status": "OK",
+            "findings": 0
+          },
+          "check_deploy": {
+            "status": "OK",
+            "findings": 7,
+            "exit_code": 1
+          },
+          "django_checklist": {
+            "status": "OK",
+            "findings": 8
+          }
+        },
+        "total": 10,
+        "by_classification": {
+          "POSSIBLE": 3,
+          "VERIFIED": 7
+        },
+        "by_source": {
+          "CHECK_DEPLOY": 7,
+          "DJANGO_CHECKLIST": 3
+        },
+        "verified": [
+          {
+            "rule": "DEBUG_ENABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "security.W009",
+            "sources": [
+              "CHECK_DEPLOY"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "MIDDLEWARE_MISSING",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "MIDDLEWARE_MISSING",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "SECURE_SSL_REDIRECT_DISABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "security.W004",
+            "sources": [
+              "CHECK_DEPLOY"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "SESSION_COOKIE_SECURE_DISABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          }
+        ]
+      },
+      "ms": 21
+    },
+    {
+      "id": "H702D-05",
+      "title": "Arayüz: gerçek test satırları (durum, süre) ve bulgular (sınıf, önem, OWASP, öneri); yenilemede kalıcı",
+      "status": "PASS",
+      "detail": {
+        "ui_live_seen": true
+      },
+      "ms": 1783
+    },
+    {
+      "id": "H702D-06",
+      "title": "İkinci kontrollü proje (H6-06 kutuphane_api) API ile: gerçek yürütme + check --deploy; proje koda bağlı değil",
+      "status": "PASS",
+      "detail": {
+        "run": 2,
+        "attempts": {
+          "1": {
+            "PASS": 12
+          }
+        },
+        "methods": {
+          "DELETE": {
+            "PASS": 3
+          },
+          "GET": {
+            "PASS": 3
+          },
+          "PATCH": {
+            "PASS": 4
+          },
+          "POST": {
+            "PASS": 1
+          },
+          "PUT": {
+            "PASS": 1
+          }
+        },
+        "findings": {
+          "CHECK_DEPLOY": 5,
+          "DJANGO_CHECKLIST": 3
+        },
+        "execution": {
+          "collected": 12,
+          "counts": {
+            "PASS": 12
+          }
+        }
+      },
+      "ms": 3409
+    },
+    {
+      "id": "H702D-06B",
+      "title": "Orijinal kontrollü sample_app (H3, bilinen BOLA): gerçek PASS ve FAIL; davranışsal VERIFIED bulgu; 5 metot hedefe ulaştı",
+      "status": "PASS",
+      "detail": {
+        "run": 3,
+        "attempts": {
+          "1": {
+            "PASS": 36,
+            "FAIL": 2
+          }
+        },
+        "methods": {
+          "DELETE": {
+            "PASS": 6,
+            "FAIL": 1
+          },
+          "GET": {
+            "PASS": 10
+          },
+          "PATCH": {
+            "PASS": 4
+          },
+          "POST": {
+            "PASS": 9
+          },
+          "PUT": {
+            "PASS": 7,
+            "FAIL": 1
+          }
+        },
+        "reached_methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "behavioural": [
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "owasp": "API1:2023",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PUT SC-FLW-001)"
+          },
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "owasp": "API1:2023",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (DELETE SC-FLW-002)"
+          }
+        ],
+        "findings": {
+          "AUTH_TEST": 2,
+          "CHECK_DEPLOY": 7,
+          "DJANGO_CHECKLIST": 4
+        }
+      },
+      "ms": 5219
+    },
+    {
+      "id": "H702D-07",
+      "title": "Tekrar: tamamlanmış analiz yeniden yürütülemez (409); aynı görevin yeniden teslimi kayıtları çoğaltmaz",
+      "status": "PASS",
+      "detail": {
+        "execute_status": 409,
+        "redelivered_attempt": 1,
+        "attempts": {
+          "1": {
+            "ERROR": 15
+          }
+        },
+        "findings": 10,
+        "status": "COMPLETED"
+      },
+      "ms": 9531
+    },
+    {
+      "id": "H702D-08",
+      "title": "Sahiplik: kullanıcı B 404, anonim 401 (detay, yürütme, bulgu, execute)",
+      "status": "PASS",
+      "detail": {
+        "detail": 404,
+        "executions/": 404,
+        "findings/": 404,
+        "execute/": 404,
+        "anonymous": 401
+      },
+      "ms": 332
+    },
+    {
+      "id": "H702D-09",
+      "title": "Temizlik: sandbox container ve tk-run çalışma alanı kalmadı",
+      "status": "PASS",
+      "detail": {
+        "containers": 0,
+        "workspaces": 0,
+        "work_root_checked": true
+      },
+      "ms": 14
+    },
+    {
+      "id": "CLEAN",
+      "title": "E2E projeleri API ile silinir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 152
+    }
+  ],
+  "console_issues": []
+}

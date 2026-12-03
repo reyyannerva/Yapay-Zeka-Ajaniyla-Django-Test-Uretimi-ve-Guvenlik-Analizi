@@ -1,10 +1,12 @@
 # H7-02 — Güvenlik Analizi ve Test Yürütme MVP Akışının Entegrasyonu (Issue #53)
 
-> **Durum: kısmen tamamlandı — gerçek Docker kanıtı ENGELLİ.** Kod, yapılandırma, güvenlik analizi, API, frontend
-> bağlantısı ve otomatik testler hazır. Ancak bu geliştirme ortamında Docker daemon yoktu (`/var/run/docker.sock`
-> bulunmuyor, `dockerd` başlatma izni verilmedi). Bu yüzden **gerçek sandbox yürütmesi ve izolasyon testleri bu
-> ortamda çalıştırılamadı**. Mock runner sonuçları gerçek Docker kanıtı olarak sunulmamıştır. Bu nedenle PR `Refs #53`
-> kullanır ve issue açık kalır. Docker bulunan bir ortamda yapılacaklar için bkz. [devir-notlari.md](devir-notlari.md).
+> **Durum: tamamlandı — gerçek Docker kanıtıyla.** İlk teslimde Docker daemon olmadığı için gerçek sandbox
+> kanıtı ENGELLİ kalmıştı. Bu turda gerçek doğrulama GitHub tarafından barındırılan Linux runner'larında, zorunlu
+> (SKIP = FAIL) gerçek Docker testleri ve gerçek Docker + Celery + PostgreSQL + Redis + Chromium E2E'siyle yapıldı:
+> [`mvp-integration`](../../../.github/workflows/mvp-integration.yml), run
+> [47130332432](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47130332432).
+> Bilinen sınırlılıklar (sonuç protokolünün güven sınırı, demo fixture kusuru, sabit bağımlılık kümesi):
+> [devir-notlari.md](devir-notlari.md) §3.
 
 ## Belgeler
 
@@ -14,7 +16,8 @@
 | [test-sonuclari.md](test-sonuclari.md) | Otomatik testler, gerçek E2E, regresyon. Mock ve gerçek sonuçlar ayrı listelenir |
 | [guvenlik-kurallari.md](guvenlik-kurallari.md) | Sandbox kısıtları, sınıflandırma, OWASP eşleştirme, gizlilik kuralları |
 | [devir-notlari.md](devir-notlari.md) | Engelli kriterler, Docker ortamında doğrulama adımları, H7-05'e devredilen sorunlar |
-| [evidence/](evidence/) | Gerçek E2E sonuçları, API örnekleri, ekran görüntüleri, regresyon çıktıları |
+| [evidence/gercek-docker/](evidence/gercek-docker/) | Gerçek Docker kanıtları (CI artifact'ından): izolasyon, sonuç kategorileri, OOM/zaman aşımı, canlı ilerleme, `check --deploy`, E2E, API örnekleri, ekranlar |
+| [evidence/](evidence/) | İlk teslimin (sandbox kapalı) E2E sonuçları, API örnekleri, ekran görüntüleri, regresyon çıktıları |
 
 ## Mimari
 
@@ -56,9 +59,11 @@ Başka kullanıcının çalışması için tüm uçlar **404**, anonim istek **4
 cd backend && python -m pytest core/tests/test_h7_02_*.py
 # gerçek uçtan uca (PostgreSQL + Redis + Celery + Vite + Chromium; sandbox KAPALI)
 bash e2e/h7-02/run.sh
-# GERÇEK Docker izolasyon testleri (Docker bulunan ortamda)
+# GERÇEK Docker izolasyon testleri (Docker bulunan ortamda; CI'da zorunlu)
 docker build -t testkalkan-sandbox:h7-02 -f sandbox/Dockerfile sandbox
-cd backend && TK_REAL_DOCKER=1 python -m pytest core/tests/test_h7_02_real_docker.py -v
+cd backend && TK_REAL_DOCKER=1 TK_REQUIRE_REAL_DOCKER=1 python -m pytest core/tests/test_h7_02_real_docker.py -v
+# GERÇEK Docker uçtan uca (sandbox AÇIK; 3 kontrollü proje)
+bash e2e/h7-02/run_sandbox.sh
 ```
 
 Sandbox'ı etkinleştirme (yalnızca Docker'a yetkili, güvenilir bir worker hostunda): `SANDBOX_ENABLED=true`,
