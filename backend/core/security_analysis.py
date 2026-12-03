@@ -217,9 +217,14 @@ def persist_findings(run_id: int, candidates: list[Candidate]) -> dict:
             details["evidence"] = evidence
             details["sources"] = sorted(set(details.get("sources") or []) | {c.source})
             if _RANK[c.classification] > _RANK[existing.classification]:
+                # Sınıf yükselirse görünen metin de güçlü kanıta ait olmalı: "doğrulanmış açık değildir" diyen
+                # statik açıklama VERIFIED kayıtta kalmaz (önceki kanıt details.evidence'te korunur).
                 existing.classification = c.classification
                 existing.source = c.source
                 existing.title = c.title[:255]
+                existing.description = redact(c.description)[:5000]
+                existing.evidence_excerpt = redact(c.evidence)[:1000] if c.evidence else existing.evidence_excerpt
+                existing.confidence = c.confidence or existing.confidence
                 existing.test_execution_id = c.test_execution_id or existing.test_execution_id
             if _SEV_RANK[c.severity] > _SEV_RANK[existing.severity]:
                 existing.severity = c.severity
@@ -486,7 +491,11 @@ _CHECK_TO_SETTING = {"security.W018": ("CONFIG", "DEBUG", "DEBUG_ENABLED", ""),
                      "security.W008": ("CONFIG", "SECURE_SSL_REDIRECT", "SECURE_SSL_REDIRECT_DISABLED", ""),
                      # W009 = zayıf/"django-insecure-" anahtar. Sabit kodlanmış olmakla aynı sorun değildir;
                      # SECRET_KEY_HARDCODED ile birleştirilirse checklist bulgusu yanlışlıkla VERIFIED olur.
-                     "security.W009": ("CONFIG", "SECRET_KEY", "SECRET_KEY_WEAK", "")}
+                     "security.W009": ("CONFIG", "SECRET_KEY", "SECRET_KEY_WEAK", ""),
+                     # Eksik güvenlik middleware'i: checklist MIDDLEWARE_MISSING ile aynı sorun (aynı anahtar).
+                     "security.W001": ("CONFIG", "MIDDLEWARE", "MIDDLEWARE_MISSING", "SecurityMiddleware"),
+                     "security.W002": ("CONFIG", "MIDDLEWARE", "MIDDLEWARE_MISSING", "XFrameOptionsMiddleware"),
+                     "security.W003": ("CONFIG", "MIDDLEWARE", "MIDDLEWARE_MISSING", "CsrfViewMiddleware")}
 _CHECK_SEVERITY = {"security.W018": "HIGH", "security.W009": "HIGH", "security.W004": "MEDIUM", "security.W008": "MEDIUM",
                    "security.W012": "MEDIUM", "security.W016": "MEDIUM", "security.W020": "MEDIUM"}
 

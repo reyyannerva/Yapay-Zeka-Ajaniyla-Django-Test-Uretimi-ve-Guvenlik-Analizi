@@ -196,7 +196,7 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     await page.goto(`${FRONT}/analyses/${st.runId}/results`);
     const uiLive = (async () => {
       for (let i = 0; i < 600; i += 1) {
-        if (await page.getByText('Tahmini kalan süre').count()) {
+        if (await page.getByText('Tahmini kalan süre', { exact: true }).count()) {
           st.uiLiveSeen = true;
           await shot(page, '03-canli-ilerleme-gercek-docker');
           return;
@@ -268,6 +268,11 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     const secret = f.body.find((x) => x.rule_id === 'SECRET_KEY_HARDCODED');
     expect(secret && secret.sources.includes('BANDIT') && secret.sources.includes('DJANGO_CHECKLIST'), `SECRET_KEY: ${secret && secret.sources}`);
     expect(!f.body.some((x) => x.rule_id === 'B105' && x.file_path === secret.file_path && x.line_number === secret.line_number), 'B105 kopyası kaldı');
+    for (const x of f.body.filter((y) => y.classification === 'VERIFIED')) {
+      expect(!/doğrulanmış açık değildir/.test(x.description), `VERIFIED bulguda statik ifade: ${x.rule_id}`);
+    }
+    const csrf = f.body.filter((x) => /CsrfViewMiddleware|security\.W003/.test(`${x.rule_id} ${x.title} ${x.description}`));
+    expect(csrf.length <= 1, `CSRF middleware bulgusu ${csrf.length} kez`);
     expect(st.db1.duplicate_fingerprints === 0 && st.db1.findings_linked_to_other_run === 0, JSON.stringify(st.db1));
     st.findingCount = f.body.length;
     return { tools: sec.tools, total: f.body.length, by_classification: sec.by_classification, by_source: sec.by_source,

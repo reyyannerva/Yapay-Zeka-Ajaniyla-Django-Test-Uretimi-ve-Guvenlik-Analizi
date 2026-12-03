@@ -210,3 +210,21 @@ def test_bandit_never_imports_or_executes_target_code(tmp_path):
     assert status["status"] == "OK" and status["files_scanned"] == 2
     assert not marker.exists()
     assert any(c.rule_id == "B605" for c in cands)  # os.system statik olarak raporlandı
+
+
+def test_check_deploy_middleware_warning_merges_with_checklist_and_replaces_static_wording(run):
+    """W003 (CSRF middleware yok) ile checklist MIDDLEWARE_MISSING aynı sorundur: tek bulgu. VERIFIED'a yükselen
+    kayıtta statik "doğrulanmış açık değildir" açıklaması kalmaz; statik kanıt details.evidence'te korunur."""
+    from core.security_analysis import check_deploy_candidates
+    cl = Candidate(source="DJANGO_CHECKLIST", rule_id="MIDDLEWARE_MISSING", severity="MEDIUM",
+                   classification="POSSIBLE", title="Güvenlik middleware'i eksik: CsrfViewMiddleware",
+                   description="MIDDLEWARE gözlemi: CsrfViewMiddleware. Bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+                   confidence="HIGH", owasp="API8:2023", key=("CONFIG", "MIDDLEWARE", "MIDDLEWARE_MISSING", "CsrfViewMiddleware"))
+    w003 = check_deploy_candidates([("security.W003", "You don't appear to be using Django's built-in CSRF protection")])
+    persist_findings(run.pk, [cl])
+    persist_findings(run.pk, w003)
+    f = SecurityFinding.objects.get(analysis_run=run)
+    assert f.classification == "VERIFIED" and f.severity == "MEDIUM"
+    assert "doğrulanmış açık değildir" not in f.description and "CSRF" in f.description
+    assert f.details["sources"] == ["CHECK_DEPLOY", "DJANGO_CHECKLIST"] and len(f.details["evidence"]) == 2
+    assert f.recommendation_key == "MIDDLEWARE_MISSING"
