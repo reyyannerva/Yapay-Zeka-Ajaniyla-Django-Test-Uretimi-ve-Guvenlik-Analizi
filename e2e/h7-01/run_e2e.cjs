@@ -574,7 +574,7 @@ async function overflowAt(page) {
       const db = await waitRunFinished(state.groqRun, 600000);
       await summary(page).getByText(/Testler üretildi|Başarısız/).first().waitFor({ timeout: 20000 });
       const g = db.generation || {};
-      await shot(page, '16-gercek-groq-hybrid');
+      await shot(page, '16-gercek-groq-kota-fallback');
       // Gerçek sonuç olduğu gibi raporlanır; LLM başarılı sayılması için fallback uygulanmamış olmalı.
       expect(db.status === 'GENERATED' && g.method_used === 'HYBRID' && g.fallback_applied === false,
         `gerçek Groq sonucu: ${JSON.stringify(db)}`);
