@@ -22,7 +22,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from .models import AnalysisRun, GeneratedTest, TestExecution
-from .sandbox.protocol import check_exit_consistency
+from .sandbox.protocol import check_exit_consistency, check_exit_result_consistency
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -37,6 +37,28 @@ EXECUTION_FAILURE_MESSAGES = {
     "EXECUTION_ERROR": "Test yürütmesi beklenmeyen bir hata nedeniyle tamamlanamadı.",
     "NO_EXECUTABLE_TESTS": "Yürütmeye uygun (doğrulanmış) üretilmiş test yok.",
 }
+
+
+#: H7-05 (H703-D03): yalnızca sandbox conftest'ine eklenir (H3-04 üreteci ve hedef ayarlar değişmez). Hedef
+#: ``SECURE_SSL_REDIRECT=True`` ise uygulama HTTPS arkasında çalışır kabul edilir; ``api_client`` istekleri TLS
+#: üzerinden gelmiş sayar ve uç davranışı ölçülür. Test açıkça ``secure=False`` verirse (ör. http→https yönlendirme
+#: testi) korunur. ``check --deploy`` ve checklist hedefin özgün ayarını görür.
+SANDBOX_HTTPS_CLIENT = '''
+
+from django.conf import settings as _tk_settings
+
+
+class _TkHttpsAwareClient(APIClient):
+    def generic(self, method, path, data="", content_type="application/octet-stream", secure=None, **extra):
+        if secure is None:
+            secure = bool(getattr(_tk_settings, "SECURE_SSL_REDIRECT", False))
+        return super().generic(method, path, data, content_type, secure=secure, **extra)
+
+
+@pytest.fixture
+def api_client():
+    return _TkHttpsAwareClient()
+'''
 
 
 class ExecutionNotAllowed(Exception):
@@ -316,7 +338,8 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             support_source = fh.read()
         ws = build_workspace(run_id=run.pk, project=run.project, project_root=project_root,
                              settings_module=settings_module, modules=modules, fixtures=fixtures,
-                             support_source=support_source, conftest_source=codegen.build_conftest(fixtures))
+                             support_source=support_source,
+                             conftest_source=codegen.build_conftest(fixtures) + SANDBOX_HTTPS_CLIENT)
     except WorkspaceError as exc:
         return _fail(run_id, attempt, "WORKSPACE_ERROR", technical=f"{exc.code}: {exc.message}",
                      running_status=TestExecution.Status.NOT_RUN)
@@ -333,6 +356,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
                             expected=set(ws.nodeids), on_event=recorder.event, on_collected=recorder.collected)
         proto = result.protocol
         check_exit_consistency(proto, result.exit_code, killed=result.timed_out or result.output_truncated)
+        check_exit_result_consistency(proto, result.exit_code, killed=result.timed_out or result.output_truncated)
         summary = {
             "exit_code": result.exit_code, "timed_out": result.timed_out, "oom_killed": result.oom_killed,
             "output_truncated": result.output_truncated, "wall_ms": result.wall_ms,
