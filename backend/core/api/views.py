@@ -29,6 +29,22 @@ from .serializers import (
 logger = logging.getLogger(__name__)
 
 
+def int_query_param(request, name: str) -> int | None:
+    """H7-05 (H703-D09): sayısal liste filtresi. Yoksa ``None``; geçersizse standart 400 ``validation_error``
+    (önceden filtre ya hiç uygulanmıyordu ya da sayısal olmayan değer 500'e yol açabiliyordu)."""
+    raw = request.query_params.get(name)
+    if raw in (None, ""):
+        return None
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        value = -1
+    if value < 1:
+        from rest_framework.exceptions import ValidationError
+        raise ValidationError({name: ["Pozitif bir tamsayı olmalıdır."]})
+    return value
+
+
 class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
                          mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Analiz oluşturma (QUEUED + test üretimi görevi), listeleme ve detay. Güncelleme/silme kapsam dışıdır.
@@ -45,6 +61,14 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
     """
 
     queryset = AnalysisRun.objects.all()
+
+    def get_queryset(self):
+        qs = super().get_queryset()  # yalnızca sahibin kayıtları
+        if self.action == "list":
+            project_id = int_query_param(self.request, "project")  # H7-05 (H703-D09)
+            if project_id is not None:
+                qs = qs.filter(project_id=project_id)
+        return qs
 
     def get_serializer_class(self):
         if self.action == "create":
@@ -254,8 +278,8 @@ class GeneratedTestViewSet(OwnedQuerysetMixin, mixins.ListModelMixin, mixins.Ret
 
     def get_queryset(self):
         qs = super().get_queryset()  # OwnedQuerysetMixin: yalnızca sahibin kayıtları
-        run_id = self.request.query_params.get("analysis_run")
-        if run_id:
+        run_id = int_query_param(self.request, "analysis_run")
+        if run_id is not None:
             qs = qs.filter(analysis_run_id=run_id)
         validation_status = self.request.query_params.get("validation_status")
         if validation_status:
@@ -268,6 +292,14 @@ class ReferenceRequirementViewSet(OwnedQuerysetMixin, viewsets.ModelViewSet):
 
     queryset = ReferenceRequirement.objects.all()
     serializer_class = ReferenceRequirementAPISerializer
+
+    def get_queryset(self):
+        qs = super().get_queryset()  # yalnızca sahibin kayıtları
+        if self.action == "list":
+            project_id = int_query_param(self.request, "project")  # H7-05 (H703-D09)
+            if project_id is not None:
+                qs = qs.filter(project_id=project_id)
+        return qs
 
     def perform_update(self, serializer):
         # Beklenen davranış değiştiğinde revizyon artırılır (model sözleşmesi).

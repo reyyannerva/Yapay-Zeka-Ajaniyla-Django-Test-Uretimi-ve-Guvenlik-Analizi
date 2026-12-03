@@ -51,9 +51,17 @@ export function ExecutionResultsLivePage() {
   if (rows.isLoading) return <Spinner label="Sonuçlar yükleniyor" />;
   if (!rows.data) return <ErrorState title="Sonuçlar alınamadı" description={errorMessage(rows.error)} />;
   if (rows.data.length === 0) return <ExecutionNotRun generated={run.generated_test_count} message={execution?.message} />;
+  // H7-05 (#56): özet sayılar, başlıktaki ilerleme ile AYNI analiz anlık görüntüsünden (run.execution.counts)
+  // alınır; satır listesi ayrı sorgudan geldiği için kısa süre daha yeni olabilir. Anlık görüntü yoksa liste kullanılır.
+  const snapshot = execution?.counts ?? null;
   const counts: Partial<Record<TestExecutionStatus, number>> = {};
-  for (const r of rows.data) counts[r.status] = (counts[r.status] ?? 0) + 1;
-  const done = rows.data.filter((r) => !['PENDING', 'RUNNING'].includes(r.status)).length;
+  if (snapshot) {
+    for (const [k, v] of Object.entries(snapshot)) counts[k as TestExecutionStatus] = v ?? 0;
+  } else {
+    for (const r of rows.data) counts[r.status] = (counts[r.status] ?? 0) + 1;
+  }
+  const total = Object.values(counts).reduce((s, v) => s + (v ?? 0), 0);
+  const done = total - (counts.PENDING ?? 0) - (counts.RUNNING ?? 0);
   const live = run.status === 'EXECUTING';
   return (
     <section aria-label="Test sonuçları" className="flex flex-col gap-4">
@@ -63,7 +71,7 @@ export function ExecutionResultsLivePage() {
         </p>
       ) : null}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard label="Sonuçlanan test" value={`${done} / ${rows.data.length}`} />
+        <MetricCard label="Sonuçlanan test" value={`${done} / ${total}`} />
         {live ? <MetricCard label="Tahmini kalan süre" value={formatEta(execution?.eta_seconds ?? null)} /> : null}
         {EXECUTION_STATUSES.filter((s) => counts[s]).map((s) => (
           <MetricCard key={s} label={TEST_STATUS_META[s].label} value={counts[s] ?? 0} />

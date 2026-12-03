@@ -170,7 +170,11 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,  # başarılı girişte last_login + axes sayaç sıfırlama sinyali
+    # H7-05 (#56): rotasyon yarışı için kısa yeniden kullanım toleransı (core/auth/refresh.py).
+    "TOKEN_REFRESH_SERIALIZER": "core.auth.refresh.GraceTokenRefreshSerializer",
 }
+# Döndürülmüş refresh token'ın aynı çifti yeniden alabileceği süre (sn). 0 = SimpleJWT varsayılanı (tolerans yok).
+JWT_REFRESH_REUSE_GRACE_SECONDS = env_int("JWT_REFRESH_REUSE_GRACE_SECONDS", 10, minimum=0)
 
 # E-posta (şifre sıfırlama). Testte ve varsayılan geliştirmede konsol/locmem; üretimde SMTP (#38).
 EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")

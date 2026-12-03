@@ -285,6 +285,17 @@ describe('H7-02 yürütme ve bulgu ekranları gerçek API verisi gösterir', () 
     expect(screen.getByText('120 ms')).toBeInTheDocument();
   });
 
+  test('H7-05: özet sayılar başlıkla aynı anlık görüntüden gelir; daha yeni liste özeti değiştirmez', async () => {
+    // Başlık (run.execution) 14/15 derken liste sorgusu bir yoklama önde olabilir (15/15). Özet tutarlı kalmalı.
+    patchRun(4, { status: 'EXECUTING', execution: { attempt: 1, state: 'RUNNING', phase: 'RUNNING_TESTS', eligible: 3,
+      collected: 3, outcome: null, queued_at: null, started_at: null, finished_at: null,
+      counts: { PASS: 1, RUNNING: 1, PENDING: 1 }, percent: 33.33, eta_seconds: null, isolation: null } });
+    seedExecutions(4, [execRow(1, 'PASS'), execRow(2, 'PASS'), execRow(3, 'FAIL')]);
+    renderAt('/analyses/4/results');
+    expect(await screen.findByText('1 / 3')).toBeInTheDocument();
+    expect(screen.queryByText('3 / 3')).not.toBeInTheDocument();
+  });
+
   test('ETA belirsizse uydurulmaz', async () => {
     patchRun(4, { status: 'EXECUTING', execution: { attempt: 1, state: 'RUNNING', phase: null, eligible: 2, collected: 2,
       outcome: null, queued_at: null, started_at: null, finished_at: null, counts: null, percent: 0, eta_seconds: null,
