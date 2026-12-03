@@ -36,7 +36,9 @@ env:
   POSTGRES_PASSWORD: ci-only-ephemeral-db-password
   POSTGRES_HOST: 127.0.0.1
   POSTGRES_PORT: "5432"
-  DJANGO_DEBUG: "false"
+  # Yerel geliştirme/test ortamıyla aynı: DEBUG kapalıyken üretim HTTPS yönlendirmesi (SECURE_SSL_REDIRECT)
+  # devreye girer ve http üzerindeki test istemcisi/E2E 301 alır. Üretim ayarları bu iş akışında sınanmaz.
+  DJANGO_DEBUG: "true"
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
   CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
   GROQ_API_KEY: ""
@@ -262,23 +264,35 @@ jobs:
         if: always()
         env:
           E2E_EVIDENCE: ${{ env.EVID }}/h7-02-gercek-docker
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h7-02-gercek-docker
         run: bash e2e/h7-02/run_sandbox.sh
       - name: H7-02 sandbox kapalı E2E (sahte sonuç üretilmez)
         if: always()
         env:
           E2E_EVIDENCE: ${{ env.EVID }}/h7-02-sandbox-kapali
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h7-02-sandbox-kapali
         run: bash e2e/h7-02/run.sh
       - name: H7-01 E2E regresyonu
         if: always()
         env:
           E2E_EVIDENCE: ${{ env.EVID }}/h7-01
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h7-01
         run: bash e2e/h7-01/run.sh
       - name: H5-03 E2E regresyonu
         if: always()
         env:
           E2E_EVIDENCE: ${{ env.EVID }}/h5-03
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h5-03
           E2E_SHOTS: ${{ env.EVID }}/h5-03/ekran-goruntuleri
         run: bash e2e/h5-03/run.sh
+      - name: E2E hata tanısı (backend/worker log sonları; yalnızca başarısızlıkta)
+        if: failure()
+        run: |
+          for d in "$RUNNER_TEMP"/work-*; do
+            for f in backend.log celery-worker.log; do
+              [ -f "$d/$f" ] && { echo "::group::$(basename "$d")/$f"; tail -n 60 "$d/$f" | sed -E 's/(eyJ[A-Za-z0-9_-]{10,})\.[^ ]*/<jwt>/g'; echo "::endgroup::"; }
+            done
+          done
       - name: Yetim sandbox container'ı yok
         if: always()
         run: |

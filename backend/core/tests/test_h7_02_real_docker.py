@@ -76,7 +76,9 @@ ALLOWED_ENV = {"HOME", "PYTHONDONTWRITEBYTECODE", "PYTHONHASHSEED", "PYTHONUNBUF
                "PYTHON_SHA256", "PYTHON_GET_PIP_URL", "PYTHON_GET_PIP_SHA256", "PYTHON_PIP_VERSION",
                "PIP_NO_CACHE_DIR", "PIP_DISABLE_PIP_VERSION_CHECK",
                # pytest'in kendi koyduğu değişkenler
-               "PYTEST_CURRENT_TEST", "PYTEST_VERSION"}
+               "PYTEST_CURRENT_TEST", "PYTEST_VERSION",
+               # süreç içinde ayarlananlar: Python yerel ayar zorlaması (PEP 538) ve Django TIME_ZONE
+               "LC_CTYPE", "TZ"}
 
 PROBES = '''
 import os, socket, subprocess, pytest
@@ -219,8 +221,10 @@ def test_memory_limit_terminates_container_as_oom(project, settings, tmp_path):
             command=["-c", "b = bytearray(600 * 1024 * 1024); print('allocated', len(b))"], timeout_s=60)
     finally:
         ws.cleanup()
-    _evidence("oom", {"exit_code": code, "oom_killed": ev.get("oom_killed"), "output": lines[-3:]})
-    assert code == 137 and ev["oom_killed"] is True
+    _evidence("oom", {"exit_code": code, "output": lines[-3:],
+                      **{k: ev.get(k) for k in ("oom_killed", "oom_reported_by_docker", "oom_inferred_from_exit_137",
+                                                "host_killed", "memory_bytes")}})
+    assert code == 137 and ev["oom_killed"] is True and ev["host_killed"] is False
     assert not any("allocated" in ln for ln in lines)
     assert not _leftovers("testkalkan-run-998-")
 
@@ -379,7 +383,9 @@ def test_full_execution_path_with_live_progress_eta_and_persistence(user, settin
     settings.SANDBOX = {**settings.SANDBOX, "ENABLED": True, "IMAGE": IMAGE, "WORK_ROOT": str(tmp_path / "work"),
                         "LIMITS": {"per_test_timeout_s": 10, "total_timeout_s": 240}}
     project = make_project(user)
-    run = make_run(project, status=AnalysisRun.Status.GENERATED,
+    from django.utils import timezone
+    now = timezone.now()
+    run = make_run(project, status=AnalysisRun.Status.GENERATED, started_at=now, finished_at=now,
                    ast_results={"status": "completed", "project_root": "", "endpoints": [],
                                 "settings": {"settings_module": "config.settings", "findings": [],
                                              "rest_framework": {"source": "observed",

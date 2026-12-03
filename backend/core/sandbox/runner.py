@@ -154,10 +154,29 @@ def isolation_evidence(info: dict | None) -> dict:
     }
 
 
+def _resource_kill(evidence: dict, exit_code: int | None, host_killed: bool) -> None:
+    """Kaynak sınırı sonlandırmasını işaretler.
+
+    cgroup v2'de Docker, container içindeki süreç çekirdek OOM katili tarafından öldürüldüğünde ``OOMKilled``
+    alanını çoğu zaman ``false`` bırakır (gerçek Docker koşusunda gözlendi). Bu yüzden host container'ı
+    kendisi öldürmediyse (süre/çıktı sınırı) 137 (SIGKILL) çıkışı da kaynak sınırı sonlandırması sayılır;
+    teste veya hedefe ait PASS/FAIL olarak yorumlanmaz."""
+    inferred = exit_code == 137 and not host_killed
+    evidence["host_killed"] = host_killed
+    evidence["oom_reported_by_docker"] = bool(evidence.get("oom_killed"))
+    evidence["oom_killed"] = bool(evidence.get("oom_killed")) or inferred
+    evidence["oom_inferred_from_exit_137"] = inferred and not evidence["oom_reported_by_docker"]
+
+
 class SandboxRunner:
     def __init__(self, sandbox: config.SandboxSettings, executor: Executor | None = None):
         self.sandbox = sandbox
         self.executor = executor or DockerExecutor(sandbox.docker_binary)
+        self._host_killed: set[str] = set()
+
+    def _kill(self, name: str) -> None:
+        self._host_killed.add(name)
+        self.executor.kill(name)
 
     def ensure_available(self) -> str:
         if not self.sandbox.enabled:
@@ -190,7 +209,7 @@ class SandboxRunner:
         truncated = timed_out = False
         started = time.monotonic()
         proc = self.executor.start(argv)
-        timer = threading.Timer(limits.total_timeout_s, lambda: self.executor.kill(name))
+        timer = threading.Timer(limits.total_timeout_s, lambda: self._kill(name))
         timer.daemon = True
         timer.start()
         try:
@@ -204,7 +223,7 @@ class SandboxRunner:
                 read_bytes += len(raw)
                 if read_bytes > limits.output_bytes:
                     truncated = True
-                    self.executor.kill(name)
+                    self._kill(name)
                     break
                 events = parse_line(raw, state)
                 if events is None:
@@ -223,7 +242,7 @@ class SandboxRunner:
             try:
                 exit_code = proc.wait(timeout=max(1.0, limits.total_timeout_s - (time.monotonic() - started)) + 10)
             except subprocess.TimeoutExpired:
-                self.executor.kill(name)
+                self._kill(name)
                 proc.kill()
                 exit_code = None
         finally:
@@ -235,6 +254,7 @@ class SandboxRunner:
         evidence = isolation_evidence(info)
         evidence["executor"] = self.executor.name
         evidence["container_removed"] = True
+        _resource_kill(evidence, exit_code, name in self._host_killed or timed_out)
         return SandboxResult(exit_code=exit_code, timed_out=timed_out, oom_killed=bool(evidence.get("oom_killed")),
                              output_truncated=truncated, wall_ms=wall_ms, protocol=state, output_tail=tail,
                              evidence=evidence)
@@ -249,7 +269,7 @@ class SandboxRunner:
             workspace=workspace_root, limits=limits,
             env=config.sandbox_environment(settings_module=settings_module), command=command)
         proc = self.executor.start(argv)
-        timer = threading.Timer(min(timeout_s, limits.total_timeout_s), lambda: self.executor.kill(name))
+        timer = threading.Timer(min(timeout_s, limits.total_timeout_s), lambda: self._kill(name))
         timer.daemon = True
         timer.start()
         lines: list[str] = []
@@ -262,14 +282,14 @@ class SandboxRunner:
             for raw in iter(proc.stdout.readline, b""):
                 read_bytes += len(raw)
                 if read_bytes > 256 * 1024:
-                    self.executor.kill(name)
+                    self._kill(name)
                     break
                 if len(lines) < 400:
                     lines.append(raw.decode("utf-8", errors="replace").rstrip()[:1000])
             try:
                 code = proc.wait(timeout=timeout_s + 10)
             except subprocess.TimeoutExpired:
-                self.executor.kill(name)
+                self._kill(name)
                 proc.kill()
                 code = None
         finally:
@@ -278,4 +298,5 @@ class SandboxRunner:
             self.executor.remove(name)
         evidence = isolation_evidence(info)
         evidence["executor"] = self.executor.name
+        _resource_kill(evidence, code, name in self._host_killed)
         return code, lines, evidence

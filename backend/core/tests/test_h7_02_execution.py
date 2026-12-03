@@ -306,3 +306,26 @@ def test_clean_event_stream_is_marked_trusted(project):
     run.refresh_from_db()
     assert run.processing_metadata["execution"]["integrity"] == {
         "tamper_suspected": False, "authenticated_violations": 0, "conflicted_tests": 0}
+
+
+def test_exit_137_without_host_kill_is_resource_limit_termination(project):
+    """cgroup v2'de Docker OOMKilled=false bildirebilir: host öldürmediyse 137 kaynak sınırı sonlandırmasıdır.
+    Tamamlanan sonuç korunur, yarım kalan test OOM teknik hatası olur, sahte PASS/FAIL üretilmez (mock)."""
+    from .h7_02_helpers import ev
+    run, t = generated_run(project, n_tests=3)
+    attempt = start(run)
+    a, b, c = (nodeid(x) for x in t)
+
+    def build(nonce, argv):
+        return [ev(nonce, "session_start", pid=1), ev(nonce, "collected", nodeids=[a, b, c]),
+                ev(nonce, "test_start", nodeid=a), ev(nonce, "test_result", nodeid=a, status="PASS", duration_ms=3),
+                ev(nonce, "test_start", nodeid=b)]   # süreç burada SIGKILL ile öldü
+    execute_run(run.pk, attempt, runner=mock_runner(FakeExecutor(build, exit_code=137)))
+    r = rows(run)
+    assert r["test_case_0"].status == "PASS"
+    assert (r["test_case_1"].status, r["test_case_1"].error_type) == ("ERROR", "OOM")
+    assert r["test_case_2"].status == "NOT_RUN"
+    run.refresh_from_db()
+    assert run.status == "FAILED" and run.error_code == "EXECUTION_ERROR"
+    evidence = run.processing_metadata["execution"]["evidence"]
+    assert evidence["oom_killed"] is True and evidence["oom_inferred_from_exit_137"] is True
