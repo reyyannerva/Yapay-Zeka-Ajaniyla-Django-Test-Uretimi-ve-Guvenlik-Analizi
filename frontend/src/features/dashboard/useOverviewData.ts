@@ -23,6 +23,8 @@ export interface OverviewMetrics {
   runCount: number;
   inProgressCount: number;
   completedCount: number;
+  /** H7-01: testleri üretilmiş ama gerçek yürütmesi yapılmamış (GENERATED) analizler; "tamamlandı" sayılmaz. */
+  generatedCount: number;
 }
 
 export interface OverviewData {
@@ -70,6 +72,7 @@ export function useOverviewData(): OverviewData {
     runCount: runList.length,
     inProgressCount: activeIds.length,
     completedCount: runList.filter((r) => r.status === 'COMPLETED').length,
+    generatedCount: runList.filter((r) => r.status === 'GENERATED').length,
   };
   const projectNames = Object.fromEntries(projects.data.results.map((p: Project) => [p.id, p.name]));
 

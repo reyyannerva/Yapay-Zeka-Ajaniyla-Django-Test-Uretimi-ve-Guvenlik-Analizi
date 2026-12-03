@@ -61,11 +61,12 @@ export function Overview() {
         <EmptyState title="Veriler alınamadı" description="Sunucuya ulaşılamadı veya bir hata oluştu. Lütfen sayfayı yenileyin." />
       ) : (
         <>
-          <section aria-label="Metrikler" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Metrikler" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <MetricCard label="Toplam proje" value={metrics.projectCount} />
             <MetricCard label="Toplam analiz" value={metrics.runCount} />
             <MetricCard label="Devam eden analiz" value={metrics.inProgressCount} />
-            <MetricCard label="Tamamlanan analiz" value={metrics.completedCount} />
+            <MetricCard label="Testleri üretilen" value={metrics.generatedCount} hint="Henüz çalıştırılmadı" />
+            <MetricCard label="Tamamlanan analiz" value={metrics.completedCount} hint="Gerçek yürütmesi biten" />
           </section>
 
           {activeRuns.length > 0 ? (
