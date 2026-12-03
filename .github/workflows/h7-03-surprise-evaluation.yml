@@ -80,7 +80,6 @@ jobs:
           docker version --format 'server={{.Server.Version}}'
           python experiments/h7_03_surprise_inputs/scripts/freeze.py verify
           python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$EVID/sealed_integrity_ci.json"
-          python -m pytest -q -p no:cacheprovider experiments/h7_03_surprise_inputs/tests
       - name: Gerçek Ollama sunucusu ve model (yalnızca llm)
         if: matrix.mode == 'llm'
         run: |
@@ -104,6 +103,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
           "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Veri kümesi bütünlük testleri
+        run: python -m pytest -q -p no:cacheprovider experiments/h7_03_surprise_inputs/tests
       - name: Sandbox image'ı ve şema
         run: |
           docker build --pull -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
