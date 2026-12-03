@@ -1,0 +1,1298 @@
+[
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 3,
+        "project": 2,
+        "status": "FAILED",
+        "method": "DIRECT_LLM",
+        "llm_provider": "OLLAMA",
+        "llm_model": "llama3",
+        "fallback_enabled": false,
+        "celery_task_id": "d0292c18-0934-4153-ac12-7e98c971a795",
+        "coverage_percent": null,
+        "error_code": "LLM_CONNECTION",
+        "error_message": "LLM sağlayıcısına bağlanılamadı.",
+        "created_at": "2026-12-03T18:57:15.158725+03:00",
+        "started_at": "2026-12-03T18:57:15.171971+03:00",
+        "finished_at": "2026-12-03T18:57:19.443498+03:00",
+        "updated_at": "2026-12-03T18:57:19.443550+03:00"
+      },
+      {
+        "id": 2,
+        "project": 2,
+        "status": "GENERATED",
+        "method": "HYBRID",
+        "llm_provider": "GROQ",
+        "llm_model": "openai/gpt-oss-120b",
+        "fallback_enabled": true,
+        "celery_task_id": "7b8b475c-d6e0-421f-aaed-ea1f04455ef2",
+        "coverage_percent": null,
+        "error_code": "",
+        "error_message": "",
+        "created_at": "2026-12-03T18:57:09.978905+03:00",
+        "started_at": "2026-12-03T18:57:09.991188+03:00",
+        "finished_at": "2026-12-03T18:57:10.335461+03:00",
+        "updated_at": "2026-12-03T18:57:10.339384+03:00"
+      },
+      {
+        "id": 1,
+        "project": 2,
+        "status": "GENERATED",
+        "method": "RULE_BASED",
+        "llm_provider": null,
+        "llm_model": null,
+        "fallback_enabled": true,
+        "celery_task_id": "3f2c7a20-4bd6-46ca-9905-1426ce708f1f",
+        "coverage_percent": null,
+        "error_code": "",
+        "error_message": "",
+        "created_at": "2026-12-03T18:56:47.471183+03:00",
+        "started_at": "2026-12-03T18:56:51.200419+03:00",
+        "finished_at": "2026-12-03T18:56:51.632517+03:00",
+        "updated_at": "2026-12-03T18:56:51.643198+03:00"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/",
+    "status": 201,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "project": 2,
+      "method": "RULE_BASED",
+      "fallback_enabled": true
+    },
+    "response": {
+      "id": 1,
+      "project": 2,
+      "status": "QUEUED",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "3f2c7a20-4bd6-46ca-9905-1426ce708f1f",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-03T18:56:47.471183+03:00",
+      "started_at": null,
+      "finished_at": null,
+      "updated_at": "2026-12-03T18:56:47.471194+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 2,
+          "title": "Makale oluşturma yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.524099+03:00",
+          "updated_at": "2026-12-03T18:56:43.524110+03:00",
+          "description": "Kimliği doğrulanmış kullanıcı makale oluşturabilir; anonim oluşturamaz.",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 201,
+              "admin": 201,
+              "owner": 201,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim 401; kullanıcı 201.",
+          "requirement_code": "REQ-ART-CREATE"
+        },
+        {
+          "id": 5,
+          "title": "Makale silme (DELETE) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.693327+03:00",
+          "updated_at": "2026-12-03T18:56:43.693339+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici silebilir.",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 204,
+              "owner": 204,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 204; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-DELETE"
+        },
+        {
+          "id": 1,
+          "title": "Makale listeleme yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.507358+03:00",
+          "updated_at": "2026-12-03T18:56:43.507371+03:00",
+          "description": "Yalnızca kimliği doğrulanmış kullanıcı kendi makalelerini listeleyebilir.",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 200,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim istek 401; kullanıcı 200 (yalnızca kendi kayıtları).",
+          "requirement_code": "REQ-ART-LIST"
+        },
+        {
+          "id": 4,
+          "title": "Makale kısmi güncelleme (PATCH) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.637212+03:00",
+          "updated_at": "2026-12-03T18:56:43.637223+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici kısmi güncelleme yapabilir.",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-PATCH"
+        },
+        {
+          "id": 3,
+          "title": "Makale tam güncelleme (PUT) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.581245+03:00",
+          "updated_at": "2026-12-03T18:56:43.581256+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici tam güncelleme yapabilir.",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-REPLACE"
+        }
+      ],
+      "generated_test_count": 0,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": null,
+        "percent": null
+      },
+      "generation": null,
+      "execution": null,
+      "security": null
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/",
+    "status": 400,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "project": 1,
+      "method": "RULE_BASED",
+      "fallback_enabled": true
+    },
+    "response": {
+      "project": [
+        "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test üretilemez. Önce referans gereksinimlerini yükleyin."
+      ],
+      "code": "validation_error",
+      "detail": "Gönderilen veriler doğrulanamadı.",
+      "errors": {
+        "project": [
+          "Projenin etkin erişim kuralı (ACCESS_RULE) referansı yok; beklenen sonuç uydurulmadan test üretilemez. Önce referans gereksinimlerini yükleyin."
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/",
+    "status": 409,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "project": 2,
+      "method": "RULE_BASED",
+      "fallback_enabled": true
+    },
+    "response": {
+      "detail": "Bu proje için zaten aktif (sonlanmamış) bir analiz var.",
+      "code": "active_run_exists"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/",
+    "status": 503,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "project": 2,
+      "method": "DIRECT_LLM",
+      "fallback_enabled": false,
+      "llm_provider": "GROQ",
+      "llm_model": "openai/gpt-oss-120b"
+    },
+    "response": {
+      "detail": "GROQ sağlayıcısı sunucuda yapılandırılmamış ve fallback kapalı; test üretimi başlatılamaz.",
+      "code": "llm_provider_unavailable",
+      "request_id": "eb0f5db8651b4b16afcd53a66246c25c"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 1,
+      "project": 2,
+      "status": "QUEUED",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "3f2c7a20-4bd6-46ca-9905-1426ce708f1f",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-03T18:56:47.471183+03:00",
+      "started_at": null,
+      "finished_at": null,
+      "updated_at": "2026-12-03T18:56:47.471194+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 2,
+          "title": "Makale oluşturma yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.524099+03:00",
+          "updated_at": "2026-12-03T18:56:43.524110+03:00",
+          "description": "Kimliği doğrulanmış kullanıcı makale oluşturabilir; anonim oluşturamaz.",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 201,
+              "admin": 201,
+              "owner": 201,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim 401; kullanıcı 201.",
+          "requirement_code": "REQ-ART-CREATE"
+        },
+        {
+          "id": 5,
+          "title": "Makale silme (DELETE) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.693327+03:00",
+          "updated_at": "2026-12-03T18:56:43.693339+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici silebilir.",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 204,
+              "owner": 204,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 204; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-DELETE"
+        },
+        {
+          "id": 1,
+          "title": "Makale listeleme yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.507358+03:00",
+          "updated_at": "2026-12-03T18:56:43.507371+03:00",
+          "description": "Yalnızca kimliği doğrulanmış kullanıcı kendi makalelerini listeleyebilir.",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 200,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim istek 401; kullanıcı 200 (yalnızca kendi kayıtları).",
+          "requirement_code": "REQ-ART-LIST"
+        },
+        {
+          "id": 4,
+          "title": "Makale kısmi güncelleme (PATCH) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.637212+03:00",
+          "updated_at": "2026-12-03T18:56:43.637223+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici kısmi güncelleme yapabilir.",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-PATCH"
+        },
+        {
+          "id": 3,
+          "title": "Makale tam güncelleme (PUT) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 2,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T18:56:43.581245+03:00",
+          "updated_at": "2026-12-03T18:56:43.581256+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici tam güncelleme yapabilir.",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-REPLACE"
+        }
+      ],
+      "generated_test_count": 0,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": null,
+        "percent": null
+      },
+      "generation": null,
+      "execution": null,
+      "security": null
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/ast/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "available": true,
+      "status": "partial",
+      "analyzer": {
+        "name": "testkalkan-django-drf-ast",
+        "version": "1.0.0",
+        "mode": "static_ast_no_import_no_execution"
+      },
+      "root_urlconf": "magaza_projesi.urls",
+      "stats": {
+        "issues": 1,
+        "methods": {
+          "GET": 3,
+          "PUT": 1,
+          "POST": 1,
+          "PATCH": 1,
+          "DELETE": 1
+        },
+        "endpoints": 3,
+        "operations": 7,
+        "unresolved": 1,
+        "parsed_modules": 11,
+        "settings_findings": 7
+      },
+      "error_code": null,
+      "operations": [
+        {
+          "endpoint": 1,
+          "endpoint_id": "EP-API-ROOT",
+          "path": "/api/",
+          "http_method": "GET",
+          "url_name": "api-root",
+          "view": {
+            "name": "APIRootView",
+            "module": "rest_framework.routers",
+            "type": "APIView",
+            "kind": "drf_router_root",
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 6
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 6
+          },
+          "action": "list",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": false
+          },
+          "authorization": {
+            "permission_classes": [
+              "AllowAny"
+            ],
+            "source": "framework_default",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "FRAMEWORK_GENERATED_ROOT"
+          ],
+          "is_supported": false,
+          "unsupported_reason": "UNSUPPORTED_VIEW"
+        },
+        {
+          "endpoint": 2,
+          "endpoint_id": "EP-ARTICLE-LIST",
+          "path": "/api/articles/",
+          "http_method": "GET",
+          "url_name": "article-list",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "list",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 3,
+          "endpoint_id": "EP-ARTICLE-LIST",
+          "path": "/api/articles/",
+          "http_method": "POST",
+          "url_name": "article-list",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "create",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 4,
+          "endpoint_id": "EP-ARTICLE-DETAIL",
+          "path": "/api/articles/{pk}/",
+          "http_method": "GET",
+          "url_name": "article-detail",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "retrieve",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 5,
+          "endpoint_id": "EP-ARTICLE-DETAIL",
+          "path": "/api/articles/{pk}/",
+          "http_method": "PUT",
+          "url_name": "article-detail",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "update",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 6,
+          "endpoint_id": "EP-ARTICLE-DETAIL",
+          "path": "/api/articles/{pk}/",
+          "http_method": "PATCH",
+          "url_name": "article-detail",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "partial_update",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 7,
+          "endpoint_id": "EP-ARTICLE-DETAIL",
+          "path": "/api/articles/{pk}/",
+          "http_method": "DELETE",
+          "url_name": "article-detail",
+          "view": {
+            "name": "ArticleViewSet",
+            "module": "magaza.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "ornek-proje/magaza/views.py",
+            "line": 12
+          },
+          "route_source": {
+            "file": "ornek-proje/magaza/urls.py",
+            "line": 7
+          },
+          "action": "destroy",
+          "authentication": {
+            "classes": [
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": false,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticatedOrReadOnly"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        }
+      ],
+      "settings_findings": [
+        {
+          "rule": "CSRF_COOKIE_SECURE_DISABLED",
+          "setting": "CSRF_COOKIE_SECURE",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "DEBUG_ENABLED",
+          "setting": "DEBUG",
+          "observed": "literal True",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": "ornek-proje/magaza_projesi/settings.py",
+          "line": 8,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "MIDDLEWARE_MISSING",
+          "setting": "MIDDLEWARE",
+          "observed": "CsrfViewMiddleware",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": "ornek-proje/magaza_projesi/settings.py",
+          "line": 22,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "MIDDLEWARE_MISSING",
+          "setting": "MIDDLEWARE",
+          "observed": "XFrameOptionsMiddleware",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": "ornek-proje/magaza_projesi/settings.py",
+          "line": 22,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "SECRET_KEY_HARDCODED",
+          "setting": "SECRET_KEY",
+          "observed": "hardcoded_literal",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": "ornek-proje/magaza_projesi/settings.py",
+          "line": 7,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "SECURE_SSL_REDIRECT_DISABLED",
+          "setting": "SECURE_SSL_REDIRECT",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "SESSION_COOKIE_SECURE_DISABLED",
+          "setting": "SESSION_COOKIE_SECURE",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        }
+      ],
+      "unresolved": [
+        {
+          "kind": "UNRESOLVED_VIEW",
+          "reason": "View çözümlenemedi (dış sembol): django.contrib.admin.site.urls",
+          "file": "ornek-proje/magaza_projesi/urls.py",
+          "line": 6
+        }
+      ],
+      "excluded_count": 0
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": []
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 2,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "DEBUG_ENABLED",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "DEBUG açık (literal True)",
+        "description": "DEBUG gözlemi: literal True. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 8,
+        "evidence_excerpt": "DEBUG = literal True",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 8,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "DEBUG = literal True",
+            "rule_id": "DEBUG_ENABLED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "DEBUG_ENABLED",
+        "recommendation": "Üretimde DEBUG = False kullanın; değeri ortam değişkeninden güvenli varsayılanla okuyun.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.524969+03:00"
+      },
+      {
+        "id": 5,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "BANDIT",
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "SECRET_KEY_HARDCODED",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "SECRET_KEY kaynak kodda sabit",
+        "description": "SECRET_KEY gözlemi: hardcoded_literal. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 7,
+        "evidence_excerpt": "SECRET_KEY = ***",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 7,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "SECRET_KEY = ***",
+            "rule_id": "SECRET_KEY_HARDCODED",
+            "classification": "POSSIBLE"
+          },
+          {
+            "cwe": 259,
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 7,
+            "source": "BANDIT",
+            "excerpt": "6 # Demo amaçlı sabit anahtar; gerçek dağıtımda ortam değişkeninden okunmalıdır.\n7 SECRET_KEY = '***'\n8 DEBUG = True\n",
+            "rule_id": "B105",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "SECRET_KEY_HARDCODED",
+        "recommendation": "SECRET_KEY'i kaynak koddan kaldırın, ortam değişkeni/gizli yöneticisinden okuyun ve anahtarı döndürün (rotate).",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.529583+03:00"
+      },
+      {
+        "id": 8,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "DRF_DEFAULT_ALLOW_ANY",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "DRF varsayılan izni AllowAny",
+        "description": "DRF DEFAULT_PERMISSION_CLASSES açıkça kısıtlanmamış (DRF varsayılanı AllowAny). Kendi permission_classes'ını tanımlamayan her view anonim erişime açıktır.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "DEFAULT_PERMISSION_CLASSES = <tanımsız → AllowAny>",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "DEFAULT_PERMISSION_CLASSES = <tanımsız → AllowAny>",
+            "rule_id": "DRF_DEFAULT_ALLOW_ANY",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "DRF_DEFAULT_ALLOW_ANY",
+        "recommendation": "REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES'] değerini ['rest_framework.permissions.IsAuthenticated'] yapın.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.536139+03:00"
+      },
+      {
+        "id": 3,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "MIDDLEWARE_MISSING",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "Güvenlik middleware'i eksik: CsrfViewMiddleware",
+        "description": "MIDDLEWARE gözlemi: CsrfViewMiddleware. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 22,
+        "evidence_excerpt": "MIDDLEWARE = CsrfViewMiddleware",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 22,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "MIDDLEWARE = CsrfViewMiddleware",
+            "rule_id": "MIDDLEWARE_MISSING",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "MIDDLEWARE_MISSING",
+        "recommendation": "Eksik güvenlik middleware'ini MIDDLEWARE listesine ekleyin.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.526510+03:00"
+      },
+      {
+        "id": 4,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "MIDDLEWARE_MISSING",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "Güvenlik middleware'i eksik: XFrameOptionsMiddleware",
+        "description": "MIDDLEWARE gözlemi: XFrameOptionsMiddleware. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 22,
+        "evidence_excerpt": "MIDDLEWARE = XFrameOptionsMiddleware",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 22,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "MIDDLEWARE = XFrameOptionsMiddleware",
+            "rule_id": "MIDDLEWARE_MISSING",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "MIDDLEWARE_MISSING",
+        "recommendation": "Eksik güvenlik middleware'ini MIDDLEWARE listesine ekleyin.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.527979+03:00"
+      },
+      {
+        "id": 1,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+        "severity": "LOW",
+        "confidence": "MEDIUM",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "CSRF_COOKIE_SECURE kapalı",
+        "description": "CSRF_COOKIE_SECURE gözlemi: not_set (Django varsayılanı False). Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "CSRF_COOKIE_SECURE = not_set (Django varsayılanı False)",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "CSRF_COOKIE_SECURE = not_set (Django varsayılanı False)",
+            "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "CSRF_COOKIE_SECURE_DISABLED",
+        "recommendation": "CSRF_COOKIE_SECURE = True ayarlayın.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.522983+03:00"
+      },
+      {
+        "id": 6,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "SECURE_SSL_REDIRECT_DISABLED",
+        "severity": "LOW",
+        "confidence": "MEDIUM",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "SECURE_SSL_REDIRECT kapalı",
+        "description": "SECURE_SSL_REDIRECT gözlemi: not_set (Django varsayılanı False). Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "SECURE_SSL_REDIRECT = not_set (Django varsayılanı False)",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "SECURE_SSL_REDIRECT = not_set (Django varsayılanı False)",
+            "rule_id": "SECURE_SSL_REDIRECT_DISABLED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "SECURE_SSL_REDIRECT_DISABLED",
+        "recommendation": "SECURE_SSL_REDIRECT = True ayarlayın (veya yönlendirmeyi ters vekilde yapın).",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.531214+03:00"
+      },
+      {
+        "id": 7,
+        "analysis_run": 1,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "SESSION_COOKIE_SECURE_DISABLED",
+        "severity": "LOW",
+        "confidence": "MEDIUM",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "SESSION_COOKIE_SECURE kapalı",
+        "description": "SESSION_COOKIE_SECURE gözlemi: not_set (Django varsayılanı False). Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "SESSION_COOKIE_SECURE = not_set (Django varsayılanı False)",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "SESSION_COOKIE_SECURE = not_set (Django varsayılanı False)",
+            "rule_id": "SESSION_COOKIE_SECURE_DISABLED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "SESSION_COOKIE_SECURE_DISABLED",
+        "recommendation": "SESSION_COOKIE_SECURE = True ayarlayın (yalnızca HTTPS üzerinden çerez).",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T18:56:51.533559+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/generation-options/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "methods": [
+        "RULE_BASED",
+        "DIRECT_LLM",
+        "HYBRID"
+      ],
+      "default_method": "RULE_BASED",
+      "default_provider": "GROQ",
+      "providers": [
+        {
+          "provider": "GROQ",
+          "label": "Groq",
+          "models": [
+            "openai/gpt-oss-120b"
+          ],
+          "default_model": "openai/gpt-oss-120b",
+          "configured": false
+        },
+        {
+          "provider": "GEMINI",
+          "label": "Gemini",
+          "models": [
+            "gemini-1.5-flash"
+          ],
+          "default_model": "gemini-1.5-flash",
+          "configured": false
+        },
+        {
+          "provider": "OLLAMA",
+          "label": "Ollama",
+          "models": [
+            "llama3"
+          ],
+          "default_model": "llama3",
+          "configured": true
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/generated-tests/?analysis_run=…",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": []
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/generated-tests/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 2,
+      "analysis_run": 1,
+      "test_module": "test_delete_generated.py",
+      "test_name": "test_req_art_delete_admin_delete_admin_204",
+      "generation_method": "RULE_BASED",
+      "requirement_code": "REQ-ART-DELETE-ADMIN",
+      "role": "admin",
+      "expected_status": 204,
+      "is_security_test": false,
+      "http_method": "DELETE",
+      "validation_status": "VALID",
+      "repair_count": 0,
+      "has_original_source": false,
+      "latest_execution_status": null,
+      "created_at": "2026-12-03T18:56:51.603662+03:00",
+      "updated_at": "2026-12-03T18:56:51.603669+03:00",
+      "source_code": "\"\"\"DELETE senaryoları için kural tabanlı üretilmiş Pytest testleri — H3-04 / Issue #30.\n\nBU DOSYA OTOMATİK ÜRETİLMİŞTİR; ELLE DÜZENLEMEYİN. Yeniden üretmek için:\n    python -m agent.test_generation.rule_based generate\n\nÜretici: agent.test_generation.rule_based v1.0.0 (LLM kullanılmaz).\nBeklenen durum kodları bağımsız referanstan (ground_truth.json → secure_status) alınmıştır.\nGirdi özetleri (SHA-256):\n    endpoint_summary(ast): e16c25122ec50093672adb3757f03dec85d9e993567c7e93f9dc3e15f97581b8\n    ornek-proje/magaza/fixtures/kullanicilar.json: 84d2de81b5054b2977eb5bc493d1ea9ad6f0e8e6a1b1834e24dd\n… (5610 karakter; kısaltıldı)",
+      "original_source_code": "",
+      "code_sha256": "9e015f6691071a6e91f9fb4c43f68071a5198ce0d6810568b4d612d8faa4d02b",
+      "validation_errors": [],
+      "generation_metadata": {
+        "engine": "RULE_BASED",
+        "validation": {
+          "issues": [],
+          "reason": "Statik kontroller geçti; referans uyumu kesin ya da uygulanmıyor.",
+          "outcome": "VALID",
+          "repair_count": 0,
+          "repair_reason": "",
+          "repair_applied": false,
+          "structure_info": {
+            "test_callables": [
+              "test_req_art_delete_admin_delete_admin_204",
+              "test_req_art_delete_anonymous_delete_anonymous_401",
+              "test_req_art_delete_owner_delete_owner_204",
+              "test_req_art_delete_user_delete_user_403"
+            ],
+            "defined_fixtures": [],
+            "requested_fixtures": [
+              "api_client",
+              "seeded_db"
+            ]
+          },
+          "execution_ready": true,
+          "first_pass_outcome": "VALID",
+          "reference_alignment": {
+            "details": [],
+            "method_match": true,
+            "endpoint_match": true,
+            "expected_method": "DELETE",
+            "requirement_code": "REQ-ART-DELETE-ADMIN",
+            "status_consistency": "certain"
+          },
+          "unverifiable_conditions": []
+        },
+        "endpoint_id": "EP-ARTICLE-DETAIL",
+        "http_method": "DELETE"
+      },
+      "executions": []
+    }
+  }
+]
