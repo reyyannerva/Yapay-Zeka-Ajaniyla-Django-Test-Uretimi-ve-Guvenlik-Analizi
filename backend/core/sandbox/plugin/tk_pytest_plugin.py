@@ -48,6 +48,8 @@ def _read_nonce() -> str:
 # ``core.sandbox.plugin.tk_pytest_plugin`` adıyla import ettiğinde stdin'e dokunulmaz.
 _NONCE = _read_nonce() if __name__ == "tk_pytest_plugin" else ""  # import anı: test modülleri henüz yok
 _TESTS_DIR_MARK = os.sep + "tk_tests" + os.sep
+#: Hedef projenin container içindeki kökü (workspace düzeni: core/sandbox/workspace.py).
+_PROJECT_DIR = "/sandbox/work/project/"
 _PER_TEST_TIMEOUT = 0
 _REPORTS: dict[str, dict] = {}
 _MAX_TEXT = 600
@@ -143,6 +145,10 @@ def pytest_runtest_logreport(report):
         info["summary"] = _short(getattr(report.longrepr, "reprcrash", None) and report.longrepr.reprcrash.message
                                  or str(report.longrepr).splitlines()[-1])
         info["origin"] = _origin(report)
+        # Hata iletisi hedef projedeki bir dosyayı gösteriyorsa (ör. bozuk fixture JSON'u loaddata'da), kusur
+        # üretilen testte değil hedef projededir.
+        if info["origin"] == "TEST_CODE" and _PROJECT_DIR in info["summary"]:
+            info["origin"] = "TARGET_APP"
     if report.skipped:
         reason = report.longrepr[2] if isinstance(report.longrepr, tuple) else getattr(report, "wasxfail", "")
         info["reason"] = _short(str(reason).removeprefix("Skipped: "))

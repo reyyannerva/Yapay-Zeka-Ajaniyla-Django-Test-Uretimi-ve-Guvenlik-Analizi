@@ -20,6 +20,7 @@ const PROBE = path.join(__dirname, 'sandbox_probe.py');
 const DEMO = path.join(ROOT, 'docs/demo/h5-06/demo-verileri');
 const KTP = path.join(BACKEND, 'core/tests/ast_projects/kutuphane_api');
 const KTP_REF = path.join(BACKEND, 'core/tests/ast_projects/references/kutuphane_api.json');
+const SAMPLE_APP = path.join(ROOT, 'benchmarks/drf_fixtures/sample_app');
 const EVIDENCE = process.env.E2E_EVIDENCE || path.join(ROOT, 'docs/integration/h7-02/evidence/gercek-docker');
 const SHOTS = path.join(EVIDENCE, 'ekran-goruntuleri');
 const WORK_DIR = process.env.E2E_WORK_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-'));
@@ -142,13 +143,16 @@ async function shot(page, name) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
 }
-function zipDir(root, prefix) {
+// sampleApp=true: H6-07 `sample_zip` ile aynı içerik (tests/ hariç, yalnızca .py/.json) — kontrollü H3 ground truth
+// eşleşmesi içerik özetine bağlıdır.
+function zipDir(root, prefix, sampleApp = false) {
   const out = path.join(WORK_DIR, `${path.basename(root)}.zip`);
   execFileSync('python', ['-c', [
-    'import sys,zipfile,pathlib', 'root=pathlib.Path(sys.argv[1]); pre=sys.argv[3]',
+    'import sys,zipfile,pathlib', 'root=pathlib.Path(sys.argv[1]); pre=sys.argv[3]; sample=sys.argv[4]=="1"',
     'z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED)',
-    '[z.write(p, pre+p.relative_to(root).as_posix()) for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]',
-    'z.close()'].join('\n'), root, out, prefix]);
+    'ok=lambda p: p.is_file() and "__pycache__" not in p.parts and (not sample or ("tests" not in p.relative_to(root).parts and p.suffix in (".py",".json")))',
+    '[z.write(p, pre+p.relative_to(root).as_posix()) for p in sorted(root.rglob("*")) if ok(p)]',
+    'z.close()'].join('\n'), root, out, prefix, sampleApp ? '1' : '0']);
   return out;
 }
 
@@ -244,6 +248,13 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     expect(db.vendor === 'postgresql' && db.executed_missing_duration === 0 && db.original_code_preserved, JSON.stringify(db));
     const counts = {};
     for (const x of r.body) counts[x.status] = (counts[x.status] || 0) + 1;
+    // Teknik/setup hatası PASS veya FAIL sayılmaz: ERROR satırlarının türü, kaynağı ve güvenli özeti olmalı.
+    const errs = r.body.filter((x) => x.status === 'ERROR');
+    expect(errs.every((x) => x.error_type && x.error_origin && x.error_summary), 'ERROR satırında tür/kaynak/özet eksik');
+    // Hedef projedeki dosyadan (ör. bozuk fixture JSON'u) kaynaklanan setup hatası hedefe atfedilir.
+    expect(errs.filter((x) => x.error_summary.includes('/sandbox/work/project/')).every((x) => x.error_origin === 'TARGET_APP'),
+      'hedef proje kaynaklı hata TEST_CODE olarak işaretlendi');
+    expect(!SECRETISH.test(JSON.stringify(r.body)), 'yürütme satırlarında sır/host yolu benzeri değer');
     return { counts, methods: db.methods_latest, executed: executed.length, error_types: [...new Set(r.body.map((x) => x.error_type).filter(Boolean))] };
   });
 
@@ -319,10 +330,49 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     const db = probe('run', st.run2);
     st.db2 = db;
     expect(db.executed_latest > 0 && db.duplicate_fingerprints === 0, JSON.stringify(db));
-    const methods = new Set([...Object.keys(st.db1.methods_latest), ...Object.keys(db.methods_latest)]);
-    for (const m of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) expect(methods.has(m), `HTTP metodu yürütülmedi: ${m}`);
+    expect((db.attempts['1'] || {}).PASS > 0, `kutuphane PASS yok: ${JSON.stringify(db.attempts)}`);
     return { run: st.run2, attempts: db.attempts, methods: db.methods_latest, findings: db.findings_by_source,
       execution: { collected: w.final.execution.collected, counts: w.final.execution.counts } };
+  });
+
+  await step('H702D-06B', 'Orijinal kontrollü sample_app (H3, bilinen BOLA): gerçek PASS ve FAIL; davranışsal VERIFIED bulgu; 5 metot hedefe ulaştı', async () => {
+    const zip = zipDir(SAMPLE_APP, 'sample_app/', true);
+    const form = new FormData();
+    form.append('name', `H7-02 Docker sample_app ${tag}`);
+    form.append('archive', new Blob([fs.readFileSync(zip)], { type: 'application/zip' }), 'sample_app.zip');
+    const up = await api(st.token, 'POST', '/api/projects/', form, true);
+    expect(up.status === 201, `yükleme ${up.status} ${JSON.stringify(up.body)}`);
+    st.project3 = up.body.id;
+    const run = await api(st.token, 'POST', '/api/analysis-runs/', { project: st.project3, method: 'RULE_BASED' });
+    expect(run.status === 201, `analiz ${run.status} ${JSON.stringify(run.body)}`);
+    st.run3 = run.body.id;
+    const w = await watch(st.token, st.run3, 'sample_app');
+    expect(w.final.status === 'COMPLETED', `sample_app son durum ${w.final.status} ${JSON.stringify(w.final.execution)}`);
+    const db = probe('run', st.run3);
+    const a1 = db.attempts['1'] || {};
+    expect(a1.PASS > 0 && a1.FAIL > 0, `gerçek PASS ve FAIL beklenir: ${JSON.stringify(a1)}`);
+    expect(db.duplicate_fingerprints === 0 && db.findings_linked_to_other_run === 0, JSON.stringify(db));
+    const f = await api(st.token, 'GET', `/api/analysis-runs/${st.run3}/findings/?source=AUTH_TEST`);
+    expect(f.status === 200 && f.body.length > 0 && f.body.every((x) => x.classification === 'VERIFIED' && x.owasp_category),
+      `davranışsal bulgu ${f.status} ${JSON.stringify(f.body).slice(0, 300)}`);
+    const ex = await api(st.token, 'GET', `/api/analysis-runs/${st.run3}/executions/?status=FAIL`);
+    expect(ex.status === 200 && ex.body.length === a1.FAIL && ex.body.every((x) => x.error_summary), 'FAIL satırları');
+    // HTTP metot kapsamı: yalnızca hedef uygulamaya ulaşıp PASS/FAIL ile sonuçlanan testler sayılır.
+    const reached = new Set();
+    for (const d of [st.db2, db]) {
+      for (const [m, c] of Object.entries(d.methods_latest)) if ((c.PASS || 0) + (c.FAIL || 0) > 0) reached.add(m);
+    }
+    for (const m of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) expect(reached.has(m), `HTTP metodu hedefe ulaşmadı: ${m}`);
+    await page.goto(`${FRONT}/analyses/${st.run3}/results`);
+    await page.getByText('Sonuçlanan test').first().waitFor({ timeout: 15000 });
+    await page.getByText('Kaldı', { exact: true }).first().waitFor();
+    await shot(page, '06-sample-app-pass-fail-gercek-docker');
+    await page.goto(`${FRONT}/analyses/${st.run3}/findings`);
+    await page.getByText(/API1:2023|API2:2023|API5:2023/).first().waitFor({ timeout: 15000 });
+    await shot(page, '07-sample-app-davranissal-bulgu');
+    return { run: st.run3, attempts: db.attempts, methods: db.methods_latest, reached_methods: [...reached].sort(),
+      behavioural: f.body.map((x) => ({ rule: x.rule_id, owasp: x.owasp_category, title: x.title })),
+      findings: db.findings_by_source };
   });
 
   await step('H702D-07', 'Tekrar: tamamlanmış analiz yeniden yürütülemez (409); aynı görevin yeniden teslimi kayıtları çoğaltmaz', async () => {
@@ -363,7 +413,7 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
   });
 
   await step('CLEAN', 'E2E projeleri API ile silinir', async () => {
-    for (const p of [st.projectId, st.project2].filter(Boolean)) {
+    for (const p of [st.projectId, st.project2, st.project3].filter(Boolean)) {
       const r = await api(st.token, 'DELETE', `/api/projects/${p}/`);
       expect(r.status === 204, `silme ${r.status}`);
     }
