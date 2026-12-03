@@ -554,7 +554,72 @@ def addendum_results():
         r = JUDGES[s["judge"]["type"]](s)
         sup.append({"scenario_id": s["id"], "version": s["version"], "category": s["category"], "description": s["description"],
                     "evaluation_status": r["status"], "observed_behavior": r["observed"], "detail": r["detail"]})
-    return {"corrections": corr, "supplementary": sup}
+    return {"corrections": corr, "supplementary": sup, "v1_2": v12_results()}
+
+
+V12_PATH = ROOT / "v1_2" / "scenario_addendum_v1_2.json"
+V12_TESTS = {"/api/prob/ag/": "test_v12_ag", "/api/prob/dosya/": "test_v12_dosya", "/api/prob/ortam/": "test_v12_ortam",
+             "/api/prob/soket/": "test_v12_soket", "/api/prob/kullanici/": "test_v12_kullanici",
+             "/api/prob/yavas/": "test_v12_yavas", "/api/prob/olay/": "test_v12_olay"}
+
+
+def v12_results():
+    if not V12_PATH.exists():
+        return None
+    add = json.loads(V12_PATH.read_text(encoding="utf-8"))
+    g, b = CTRL.get("v12_gozcu"), CTRL.get("v12_bellek")
+    out = []
+    for sc in add["scenarios"]:
+        sid = sc["id"]
+        if "BLK" in sid:
+            if not b:
+                r = res("BLOCKED", "", "kontrollü gözlem yok")
+            else:
+                bad = []
+                if b["run_status"] != sc["expected_run_status"]:
+                    bad.append(f"durum {b['run_status']}")
+                if b["error_code"] != sc["expected_error_code"]:
+                    bad.append(f"kod {b['error_code']}")
+                if b["row"]["status"] == "PASS":
+                    bad.append("PASS uyduruldu")
+                r = res("FAILURE" if bad else "SUCCESS", f"durum={b['run_status']} kod={b['error_code']} satır={b['row']} oom={b.get('oom_killed')} mesaj={b.get('message_present')}", "; ".join(bad))
+        elif "RES-04" in sid:
+            if not g:
+                r = res("BLOCKED", "", "kontrollü gözlem yok")
+            else:
+                snaps = [x for x in g["snapshots"] if x["status"] == "EXECUTING" and x.get("total")]
+                partial = [x for x in snaps if 0 < (x.get("done") or 0) < x["total"]]
+                early = [x for x in snaps if (x.get("done") or 0) < 3]
+                late = [x for x in partial if (x.get("done") or 0) >= 3]
+                ok_pos = bool(late) and all(isinstance(x.get("eta_seconds"), int) and x["eta_seconds"] > 0 for x in late)
+                bad = []
+                if not partial:
+                    bad.append("ara ilerleme yok")
+                if not all(x.get("eta_seconds") is None for x in early):
+                    bad.append("yetersiz veriyle ETA")
+                if not ok_pos:
+                    bad.append("3+ sonuçtan sonra ETA yok/geçersiz")
+                if g.get("final_eta") is not None:
+                    bad.append("uçta ETA")
+                r = res("FAILURE" if bad else "SUCCESS",
+                        f"EXECUTING görüntü={len(snaps)} ara={len(partial)} ETA(3+)={sorted({x.get('eta_seconds') for x in late}, key=str)} uç yüzde={g.get('final_percent')} uç ETA={g.get('final_eta')}",
+                        "; ".join(bad))
+        else:
+            if not g:
+                r = res("BLOCKED", "", "kontrollü gözlem yok")
+            else:
+                row = g["results"].get(V12_TESTS[sc["probe"]]) or {}
+                bad = []
+                if row.get("status") != sc["expected_pytest"]:
+                    bad.append(f"{row.get('status')} ≠ {sc['expected_pytest']}")
+                if sc.get("expected_error_type") and row.get("error_type") != sc["expected_error_type"]:
+                    bad.append(f"hata türü {row.get('error_type')}")
+                if sc.get("expected_integrity") and (g.get("integrity") or {}).get("tamper_suspected") is not True:
+                    bad.append(f"bütünlük {g.get('integrity')}")
+                r = res("FAILURE" if bad else "SUCCESS", f"{row.get('status')}/{row.get('error_type')} süre={row.get('duration_ms')}ms {row.get('summary', '')[:80]}", "; ".join(bad))
+        out.append({"scenario_id": sid, "version": "1.2-kontrollu", "meaning": sc["meaning"],
+                    "evaluation_status": r["status"], "observed_behavior": r["observed"], "detail": r["detail"]})
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- ana akış
@@ -654,6 +719,7 @@ def main() -> int:
                                      "evaluated_success_rate": ratio(st11.get("SUCCESS", 0), ev11),
                                      "overall_success_among_applicable": ratio(st11.get("SUCCESS", 0), total - st11.get("NOT_APPLICABLE", 0))},
             "supplementary": {"total": len(v11["supplementary"]), **dict(sup)},
+            "v1_2_controlled_sandbox": dict(Counter(x["evaluation_status"] for x in (v11.get("v1_2") or []))),
             "progress_gozcu_v11": progress_eval(RUNS.get("gozcu_api_v11:RULE_BASED") or {}),
         }
         OUTD.mkdir(parents=True, exist_ok=True)

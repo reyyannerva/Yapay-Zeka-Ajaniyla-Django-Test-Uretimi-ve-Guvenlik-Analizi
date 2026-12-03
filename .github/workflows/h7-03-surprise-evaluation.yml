@@ -80,6 +80,7 @@ jobs:
           docker version --format 'server={{.Server.Version}}'
           python experiments/h7_03_surprise_inputs/scripts/freeze.py verify
           python experiments/h7_03_surprise_inputs/scripts/freeze.py verify-v11
+          (cd experiments/h7_03_surprise_inputs && sha256sum -c v1_2/integrity_manifest_v1_2.sha256)
           python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$EVID/sealed_integrity_ci.json"
       - name: Gerçek Ollama sunucusu ve model (yalnızca llm)
         if: matrix.mode == 'llm'
