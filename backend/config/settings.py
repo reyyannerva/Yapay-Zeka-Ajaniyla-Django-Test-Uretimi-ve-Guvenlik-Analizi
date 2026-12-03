@@ -235,6 +235,25 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 # Bayat aktif analiz (hard time limit, worker çökmesi, kaybolan mesaj): bu süreden uzun süredir
 # güncellenmeyen aktif kayıt, yeni istek geldiğinde TASK_LOST ile sonlandırılır (kalıcı 409 önlenir).
 ANALYSIS_STALE_AFTER_SECONDS = env_int("ANALYSIS_STALE_AFTER_SECONDS", CELERY_TASK_TIME_LIMIT + 300, minimum=60)
+
+# --- H7-02 / #53: izole test yürütme (Docker sandbox) ve güvenlik analizi ---
+# Sandbox varsayılan KAPALIDIR: Docker daemon erişimi olmayan ortamda testler çalıştırılmaz, sahte sonuç
+# üretilmez (kayıt GENERATED kalır, nedeni processing_metadata["execution"]'da). Image/komut/mount/ortam API'den
+# belirlenemez; sınırlar yalnızca daraltılabilir (core.sandbox.config.HARD_CAPS).
+SANDBOX = {
+    "ENABLED": env_bool("SANDBOX_ENABLED", False),
+    "AUTO_EXECUTE": env_bool("SANDBOX_AUTO_EXECUTE", True),
+    "IMAGE": env_str("SANDBOX_IMAGE", "testkalkan-sandbox:h7-02"),
+    "DOCKER_BINARY": env_str("SANDBOX_DOCKER_BINARY", "docker"),
+    "WORK_ROOT": env_str("SANDBOX_WORK_ROOT", ""),
+    "LIMITS": {
+        "total_timeout_s": env_int("SANDBOX_TOTAL_TIMEOUT_S", 300, minimum=10),
+        "per_test_timeout_s": env_int("SANDBOX_PER_TEST_TIMEOUT_S", 30, minimum=1),
+        "memory_mb": env_int("SANDBOX_MEMORY_MB", 768, minimum=128),
+        "pids": env_int("SANDBOX_PIDS", 256, minimum=32),
+    },
+}
+SECURITY_STATIC_SCAN = env_bool("SECURITY_STATIC_SCAN", True)
 CELERY_TASK_PUBLISH_RETRY = True
 CELERY_TASK_PUBLISH_RETRY_POLICY = {
     "max_retries": env_int("CELERY_PUBLISH_MAX_RETRIES", 2, minimum=0),
@@ -358,6 +377,9 @@ SPECTACULAR_SETTINGS = {
         "HttpMethodEnum": "core.choices.HttpMethod",
         "ArchiveErrorCodeEnum": "core.api.schema.ARCHIVE_ERROR_CODES",
         "ArchiveEntryReasonEnum": "core.api.schema.ARCHIVE_ENTRY_REASONS",
+        # H7-02 / #53: yürütme durumu ve bulgu önem/güven seviyeleri (Severity ile Confidence aynı değer kümesi).
+        "TestExecutionStatusEnum": "core.models.execution.ExecutionStatus",
+        "FindingLevelEnum": "core.models.security.Severity",
     },
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",

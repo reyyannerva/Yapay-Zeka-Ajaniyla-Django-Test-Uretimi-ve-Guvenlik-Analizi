@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from ..generation import policy
 from ..generation.inputs import find_reference_conflict_details, find_reference_conflicts
-from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, TestExecution
+from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, SecurityFinding, TestExecution
 from ..progress import execution_progress
 from ..serializers import ReferenceRequirementSerializer
 
@@ -40,10 +40,13 @@ class AnalysisRunDetailSerializer(AnalysisRunListSerializer):
     requirements_snapshot = serializers.JSONField(read_only=True)
     # H7-01 / #52: istenen/kullanılan yöntem-sağlayıcı-model ve fallback özeti (üretim çalışmadıysa null).
     generation = serializers.SerializerMethodField()
+    # H7-02 / #53: yürütme durumu/ETA/izolasyon kanıtı ve güvenlik araç durumları (yoksa null).
+    execution = serializers.SerializerMethodField()
+    security = serializers.SerializerMethodField()
 
     class Meta(AnalysisRunListSerializer.Meta):
         fields = AnalysisRunListSerializer.Meta.fields + [
-            "requirements_snapshot", "generated_test_count", "progress", "generation",
+            "requirements_snapshot", "generated_test_count", "progress", "generation", "execution", "security",
         ]
         read_only_fields = fields
 
@@ -54,6 +57,16 @@ class AnalysisRunDetailSerializer(AnalysisRunListSerializer):
         from .presenters import generation_summary
 
         return generation_summary(obj)
+
+    def get_execution(self, obj) -> dict | None:
+        from .presenters import execution_summary
+
+        return execution_summary(obj)
+
+    def get_security(self, obj) -> dict | None:
+        from .presenters import security_summary
+
+        return security_summary(obj)
 
     def get_progress(self, obj) -> dict:
         # Henüz yürütme kaydı yoksa percent None döner; yanıltıcı 0 ilerleme üretilmez.
@@ -162,6 +175,55 @@ class TestExecutionSummarySerializer(serializers.ModelSerializer):
         fields = ["id", "attempt_number", "status", "observed_status", "started_at", "finished_at",
                   "duration_ms", "error_type", "error_origin", "error_summary"]
         read_only_fields = fields
+
+
+class TestExecutionListSerializer(serializers.ModelSerializer):
+    """H7-02 / #53: çalıştırmanın yürütme satırları (test kimliğiyle). Tam log/çıktı dönmez."""
+    __test__ = False
+    generated_test = serializers.IntegerField(source="generated_test_id", read_only=True)
+    test_module = serializers.CharField(source="generated_test.test_module", read_only=True)
+    test_name = serializers.CharField(source="generated_test.test_name", read_only=True)
+    requirement_code = serializers.CharField(source="generated_test.requirement_code", read_only=True)
+    is_security_test = serializers.BooleanField(source="generated_test.is_security_test", read_only=True)
+    skip_reason = serializers.SerializerMethodField()
+    pytest_outcome = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TestExecution
+        fields = ["id", "generated_test", "test_module", "test_name", "requirement_code", "is_security_test",
+                  "attempt_number", "status", "observed_status", "started_at", "finished_at", "duration_ms",
+                  "error_type", "error_origin", "error_summary", "skip_reason", "pytest_outcome"]
+        read_only_fields = fields
+
+    def get_skip_reason(self, obj) -> str | None:
+        return (obj.result_details or {}).get("skip_reason") or None
+
+    def get_pytest_outcome(self, obj) -> str | None:
+        return (obj.result_details or {}).get("pytest_outcome") or None
+
+
+class SecurityFindingSerializer(serializers.ModelSerializer):
+    """H7-02 / #53: güvenlik bulgusu. Sınıf (VERIFIED/POSSIBLE/UNCERTAIN), önem ve güven ayrı alanlardır."""
+    recommendation = serializers.SerializerMethodField()
+    evidence = serializers.SerializerMethodField()
+    sources = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SecurityFinding
+        fields = ["id", "analysis_run", "source", "sources", "rule_id", "severity", "confidence", "classification",
+                  "owasp_category", "title", "description", "file_path", "line_number", "evidence_excerpt",
+                  "evidence", "recommendation_key", "recommendation", "endpoint", "test_execution", "created_at"]
+        read_only_fields = fields
+
+    def get_recommendation(self, obj) -> str | None:
+        from ..security_analysis import RECOMMENDATIONS
+        return RECOMMENDATIONS.get(obj.recommendation_key or "")
+
+    def get_evidence(self, obj) -> list[dict]:
+        return list((obj.details or {}).get("evidence") or [])[:20]
+
+    def get_sources(self, obj) -> list[str]:
+        return list((obj.details or {}).get("sources") or [obj.source])
 
 
 class GeneratedTestSerializer(serializers.ModelSerializer):

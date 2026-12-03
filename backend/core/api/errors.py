@@ -59,6 +59,10 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     "method_not_allowed": (405, "Bu HTTP yöntemi desteklenmiyor."),
     "conflict": (409, "İstek mevcut kaynak durumuyla çakışıyor."),
     "active_run_exists": (409, "Bu proje için zaten aktif (sonlanmamış) bir analiz var."),
+    # H7-02 / #53: test yürütme başlatma.
+    "execution_not_allowed": (409, "Yalnızca üretimi tamamlanmış (GENERATED) analiz yürütülebilir."),
+    "no_executable_tests": (409, "Yürütmeye uygun (doğrulanmış) üretilmiş test yok."),
+    "sandbox_unavailable": (503, "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor."),
     "payload_too_large": (413, "İstek gövdesi izin verilen boyutu aşıyor."),
     "unsupported_media_type": (415, "İstek içerik türü desteklenmiyor."),
     "throttled": (429, "Kısa sürede çok fazla istek gönderildi."),

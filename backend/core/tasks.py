@@ -159,6 +159,10 @@ def mark_run_failed(run_id: int, error_code: str, message: str | None = None, *,
         run = AnalysisRun.objects.select_for_update().get(pk=run_id)
         if run.status in AnalysisRun.TERMINAL_STATUSES:
             return
+        if run.status in (AnalysisRun.Status.EXECUTING, AnalysisRun.Status.SCANNING):
+            # H7-02 / #53: bayat/yarım yürütmede açık (PENDING/RUNNING) test satırı bırakılmaz.
+            from .test_execution import close_open_executions_for_failed_run
+            close_open_executions_for_failed_run(run, error_code)
         run.status = AnalysisRun.Status.FAILED
         run.error_code = error_code
         run.error_message = redact(message or failure_message(error_code))[:2000]
@@ -214,7 +218,10 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
         if getattr(settings, "GENERATION_INPUT_SOURCE", "ast") == "ast":
             # H6-07 / #76: ANALYZING aşamasında gerçek statik AST analizi (hedef kod import/çalıştırılmaz).
             from .generation.ast_input import prepare_ast_input
-            bundle, inputs, endpoint_ids = prepare_ast_input(run)
+            try:
+                bundle, inputs, endpoint_ids = prepare_ast_input(run)
+            finally:
+                _static_security_scan(analysis_run_id)  # H7-02: üretim sonucundan bağımsız
             endpoint_paths = {ep.endpoint_id: ep.path for ep in bundle.summary.endpoints}
         result = generate_tests(
             method=method,
@@ -275,9 +282,78 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
                      exc_info=exc)
         mark_run_failed(analysis_run_id, "TASK_ERROR", technical=f"{type(exc).__name__}: {exc}")
         raise
+    try:
+        auto = maybe_start_execution(analysis_run_id)
+    except Exception as exc:  # noqa: BLE001 — yürütme başlatılamaması üretim sonucunu bozmaz
+        logger.error("AnalysisRun %s: yürütme başlatılamadı (%s).", analysis_run_id, type(exc).__name__, exc_info=exc)
+        auto = "not_started:error"
     return {
         "status": AnalysisRun.Status.GENERATED,
+        "execution": auto,
         "generated": len(result.artifacts),
         "method_used": result.method_used.value,
         "fallback_applied": result.fallback_applied,
     }
+
+
+# ---------------------------------------------------------------------------------------------- H7-02 / #53
+
+def _static_security_scan(run_id: int) -> None:
+    """Bandit + Django checklist + AST erişim kanıtı. Hata üretim akışını etkilemez; araç durumu kaydedilir."""
+    if not getattr(settings, "SECURITY_STATIC_SCAN", True):
+        return
+    from .security_analysis import static_scan
+    try:
+        static_scan(run_id)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("AnalysisRun %s: statik güvenlik taraması başarısız (%s).", run_id, type(exc).__name__,
+                     exc_info=exc)
+        try:
+            from .security_analysis import _store_security_meta
+            _store_security_meta(run_id, tools={"static_scan": {"status": "TOOL_ERROR", "detail": type(exc).__name__}})
+        except Exception:  # noqa: BLE001
+            logger.exception("AnalysisRun %s: araç durumu kaydedilemedi.", run_id)
+
+
+def maybe_start_execution(run_id: int) -> str:
+    """Üretim bitince, sandbox etkinse ve ``SANDBOX.AUTO_EXECUTE`` açıksa yürütmeyi otomatik başlatır.
+
+    Sandbox kapalıysa kayıt GENERATED kalır ve nedeni ``processing_metadata["execution"]``'a yazılır (sahte
+    yürütme yok). Dönüş: ``"queued"``, ``"disabled"`` veya ``"not_started:<kod>"``."""
+    from .test_execution import ExecutionNotAllowed, prepare_execution, revert_unqueued
+    conf = getattr(settings, "SANDBOX", {}) or {}
+    if not conf.get("ENABLED", False):
+        with transaction.atomic():
+            run = AnalysisRun.objects.select_for_update().get(pk=run_id)
+            meta = dict(run.processing_metadata or {})
+            meta["execution"] = {"state": "UNAVAILABLE", "reason": "SANDBOX_DISABLED"}
+            run.processing_metadata = meta
+            run.save(update_fields=["processing_metadata", "updated_at"])
+        return "disabled"
+    if not conf.get("AUTO_EXECUTE", True):
+        return "manual"
+    try:
+        _, attempt = prepare_execution(run_id, sandbox_enabled=True)
+    except ExecutionNotAllowed as exc:
+        return f"not_started:{exc.code}"
+    try:
+        run_test_execution.delay(run_id, attempt)
+    except Exception as exc:  # noqa: BLE001
+        logger.error("AnalysisRun %s yürütme görevi kuyruğa alınamadı (%s).", run_id, type(exc).__name__)
+        revert_unqueued(run_id, attempt)
+        return "not_started:queue_unavailable"
+    return "queued"
+
+
+@shared_task(bind=True, ignore_result=True, acks_late=True)
+def run_test_execution(self, analysis_run_id: int, attempt: int) -> dict:
+    """Üretilmiş testleri Docker sandbox'ında yürütür (``core.test_execution.execute_run``).
+
+    Görev idempotenttir: yalnızca ``EXECUTING`` + aynı deneme + ``QUEUED`` durumunda işi üstlenir."""
+    from .test_execution import execute_run
+    task_id = getattr(getattr(self, "request", None), "id", None)
+    try:
+        return execute_run(analysis_run_id, attempt, task_id=task_id)
+    except SoftTimeLimitExceeded:
+        from .test_execution import _fail
+        return _fail(analysis_run_id, attempt, "EXECUTION_TIMEOUT")

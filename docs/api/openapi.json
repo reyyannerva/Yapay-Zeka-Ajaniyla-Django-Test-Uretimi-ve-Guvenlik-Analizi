@@ -9,7 +9,7 @@
         "/api/analysis-runs/": {
             "get": {
                 "operationId": "analysis_runs_list",
-                "description": "Yalnızca kullanıcının projelerine ait analizler (sayfasız dizi).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
+                "description": "Yalnızca kullanıcının projelerine ait analizler (sayfasız dizi).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi). Docker sandbox etkinse (H7-02 / #53) üretimden sonra yürütme otomatik başlar: `EXECUTING` → `SCANNING` → `COMPLETED`; sandbox kapalıysa kayıt `GENERATED` kalır ve nedeni `execution.state = UNAVAILABLE` ile görünür (sahte yürütme yapılmaz). Bir testin FAIL olması analizi `FAILED` yapmaz; `FAILED` yalnızca teknik hatadır (`SANDBOX_UNAVAILABLE`, `WORKSPACE_ERROR`, `EXECUTION_COLLECTION_FAILED`, `EXECUTION_PROTOCOL`, `EXECUTION_TIMEOUT`, `EXECUTION_INTERRUPTED`, `EXECUTION_ERROR`, üretim hataları). Model ayrıca `VALIDATING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
                 "summary": "Analizlerimi listele",
                 "tags": [
                     "Analiz İşlemleri"
@@ -70,7 +70,7 @@
             },
             "post": {
                 "operationId": "analysis_runs_create",
-                "description": "Sahip olunan bir proje için analiz kaydı oluşturur ve test üretimini (kural tabanlı, LLM veya hibrit) **arka plan görevine** (Celery + Redis) gönderir; 201 yanıtı görevin kabul edildiğini gösterir, üretimin bittiğini değil.\n\n**Doğrulama (H6-02 / #46):** yalnızca `project`, `method`, `llm_provider`, `llm_model`, `fallback_enabled` alanları kabul edilir (`owner`, `status`, `api_key`, `base_url` gibi alanlar reddedilir). `method`: `RULE_BASED` | `DIRECT_LLM` | `HYBRID`. `RULE_BASED`'de `llm_provider`/`llm_model` verilmez; LLM yöntemlerinde ikisi de zorunludur. `llm_provider`: `GROQ` | `GEMINI` | `OLLAMA`; `llm_model` sunucu tarafı izin listesinde olmalıdır (`GROQ_ALLOWED_MODELS`, `GEMINI_ALLOWED_MODELS`, `OLLAMA_ALLOWED_MODELS`; varsayılan Groq: `openai/gpt-oss-120b`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif referans kuralları çelişkili olmamalıdır.\n\n**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`; etkin ACCESS_RULE referansı olmayan ve kontrollü `sample_app` olmayan projede `project` alanında `reference_missing` — kayıt/görev oluşmaz) · 401 kimlik · 409 `active_run_exists` projede aktif analiz (eş zamanlı isteklerde de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · 503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya `llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
+                "description": "Sahip olunan bir proje için analiz kaydı oluşturur ve test üretimini (kural tabanlı, LLM veya hibrit) **arka plan görevine** (Celery + Redis) gönderir; 201 yanıtı görevin kabul edildiğini gösterir, üretimin bittiğini değil.\n\n**Doğrulama (H6-02 / #46):** yalnızca `project`, `method`, `llm_provider`, `llm_model`, `fallback_enabled` alanları kabul edilir (`owner`, `status`, `api_key`, `base_url` gibi alanlar reddedilir). `method`: `RULE_BASED` | `DIRECT_LLM` | `HYBRID`. `RULE_BASED`'de `llm_provider`/`llm_model` verilmez; LLM yöntemlerinde ikisi de zorunludur. `llm_provider`: `GROQ` | `GEMINI` | `OLLAMA`; `llm_model` sunucu tarafı izin listesinde olmalıdır (`GROQ_ALLOWED_MODELS`, `GEMINI_ALLOWED_MODELS`, `OLLAMA_ALLOWED_MODELS`; varsayılan Groq: `openai/gpt-oss-120b`). Sağlayıcı öneki (`groq/…`) isteğe bağlıdır. Başkasının projesi var olmayan proje gibi 400 döner (varlık ifşa edilmez); projenin aktif referans kuralları çelişkili olmamalıdır.\n\n**Durum kodları:** 400 doğrulama (`validation_error`, `parse_error`; etkin ACCESS_RULE referansı olmayan ve kontrollü `sample_app` olmayan projede `project` alanında `reference_missing` — kayıt/görev oluşmaz) · 401 kimlik · 409 `active_run_exists` projede aktif analiz (eş zamanlı isteklerde de tek kayıt oluşur) · 415 içerik türü · 429 başlatma sınırı (`ANALYSIS_CREATE_THROTTLE_RATE`) · 503 `queue_unavailable` (görev kuyruğa alınamadı; kayıt `FAILED`/`QUEUE_ERROR`) veya `llm_provider_unavailable` (sağlayıcı yapılandırılmamış ve fallback kapalı; kayıt oluşmaz).\n\nDurum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi). Docker sandbox etkinse (H7-02 / #53) üretimden sonra yürütme otomatik başlar: `EXECUTING` → `SCANNING` → `COMPLETED`; sandbox kapalıysa kayıt `GENERATED` kalır ve nedeni `execution.state = UNAVAILABLE` ile görünür (sahte yürütme yapılmaz). Bir testin FAIL olması analizi `FAILED` yapmaz; `FAILED` yalnızca teknik hatadır (`SANDBOX_UNAVAILABLE`, `WORKSPACE_ERROR`, `EXECUTION_COLLECTION_FAILED`, `EXECUTION_PROTOCOL`, `EXECUTION_TIMEOUT`, `EXECUTION_INTERRUPTED`, `EXECUTION_ERROR`, üretim hataları). Model ayrıca `VALIDATING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog mesajıdır; ham istisna metni dönmez.",
                 "summary": "Analiz çalıştırması / test üretimi başlat",
                 "tags": [
                     "Analiz İşlemleri"
@@ -166,7 +166,9 @@
                                                 "run_started_at": null,
                                                 "percent": null
                                             },
-                                            "generation": null
+                                            "generation": null,
+                                            "execution": null,
+                                            "security": null
                                         },
                                         "summary": "Oluşturulan analiz (görev kuyrukta)"
                                     }
@@ -429,7 +431,9 @@
                                                     "run_started_at": null,
                                                     "percent": null
                                                 },
-                                                "generation": null
+                                                "generation": null,
+                                                "execution": null,
+                                                "security": null
                                             },
                                             "code": "queue_unavailable",
                                             "detail": "Test üretimi görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin."
@@ -575,6 +579,397 @@
                             }
                         },
                         "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
+        },
+        "/api/analysis-runs/{id}/execute/": {
+            "post": {
+                "operationId": "analysis_runs_execute",
+                "description": "`GENERATED` analizin yürütmeye uygun (doğrulanmış, `execution_ready`) testlerini Docker sandbox'ında çalıştırma görevini kuyruğa alır (202). **İstek gövdesi kabul edilmez**: image, komut, mount, ortam değişkeni veya kaynak sınırı API'den belirlenemez (sunucu sabitleri). Akış: `GENERATED → EXECUTING → SCANNING → COMPLETED`; bir testin FAIL olması analizi FAILED yapmaz, FAILED yalnızca teknik hatadır.\n\n**Durum kodları:** 202 kabul · 400 gövde gönderildi · 401 · 404 (yok veya başkasının) · 409 `execution_not_allowed` (GENERATED değil) / `no_executable_tests` / `active_run_exists` · 429 · 503 `sandbox_unavailable` (Docker sandbox bu ortamda kapalı/erişilemez; durum değişmez, sahte sonuç üretilmez) veya `queue_unavailable` (kayıt GENERATED'e döner).",
+                "summary": "Üretilmiş testleri izole sandbox'ta yürüt (H7-02)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Analiz çalıştırması kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Analiz İşlemleri"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnalysisRunDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "GENERATEDDeğil": {
+                                        "value": {
+                                            "detail": "Yalnızca üretimi tamamlanmış (GENERATED) analiz yürütülebilir.",
+                                            "code": "execution_not_allowed"
+                                        },
+                                        "summary": "GENERATED değil"
+                                    },
+                                    "UygunTestYok": {
+                                        "value": {
+                                            "detail": "Yürütmeye uygun (doğrulanmış) üretilmiş test yok.",
+                                            "code": "no_executable_tests"
+                                        },
+                                        "summary": "Uygun test yok"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "SandboxYok": {
+                                        "value": {
+                                            "detail": "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor.",
+                                            "code": "sandbox_unavailable"
+                                        },
+                                        "summary": "Sandbox yok"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/analysis-runs/{id}/executions/": {
+            "get": {
+                "operationId": "analysis_runs_executions",
+                "description": "Testlerin yürütme satırları: `PENDING`, `RUNNING`, `PASS`, `FAIL`, `ERROR`, `TIMEOUT`, `SKIPPED`, `NOT_RUN` (toplanamayan testler `error_type: COLLECTION`). `error_origin` hatanın kaynağını (`TEST_CODE`/`TARGET_APP`/`INFRASTRUCTURE`) ayırır. Tam log dönmez; `error_summary` maskelenmiştir.",
+                "summary": "Test yürütme sonuçları (H7-02)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "attempt",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Deneme numarası veya `latest` (varsayılan)."
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Analiz çalıştırması kimliği.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Yürütme durumu filtresi."
+                    }
+                ],
+                "tags": [
+                    "Analiz İşlemleri"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TestExecutionList"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
+        },
+        "/api/analysis-runs/{id}/findings/": {
+            "get": {
+                "operationId": "analysis_runs_findings",
+                "description": "Bandit, Django checklist, AST erişim kanıtı, sandbox'ta `check --deploy` ve davranışsal (gerçek yürütmede 401/403 beklenip 2xx gözlenen) bulgular. `classification` (VERIFIED/POSSIBLE/UNCERTAIN), `severity` ve `confidence` **ayrı** alanlardır. `owasp_category` yalnızca OWASP API Security Top 10 2023 kategorisidir; eşleşme yoksa `null`. Aynı sorun farklı kaynaklardan gelirse tek kayıt olur (`sources`, `evidence`). Araç hatası bulgu yokluğu değildir: bkz. analiz detayındaki `security.tools`.",
+                "summary": "Güvenlik bulguları (H7-02)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "classification",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "VERIFIED | POSSIBLE | UNCERTAIN"
+                    },
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Analiz çalıştırması kimliği.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "severity",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "HIGH | MEDIUM | LOW | UNKNOWN"
+                    },
+                    {
+                        "in": "query",
+                        "name": "source",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "BANDIT | DJANGO_CHECKLIST | AST_ANALYSIS | CHECK_DEPLOY | AUTH_TEST"
+                    }
+                ],
+                "tags": [
+                    "Analiz İşlemleri"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/SecurityFinding"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
                     },
                     "401": {
                         "content": {
@@ -3575,6 +3970,18 @@
                         "readOnly": true,
                         "nullable": true,
                         "description": "Üretim özeti (H7-01): istenen/kullanılan yöntem, sağlayıcı, model ve fallback. Üretim aşamasına gelinmediyse null."
+                    },
+                    "execution": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "security": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "nullable": true,
+                        "readOnly": true
                     }
                 },
                 "required": [
@@ -3583,6 +3990,7 @@
                     "created_at",
                     "error_code",
                     "error_message",
+                    "execution",
                     "fallback_enabled",
                     "finished_at",
                     "generated_test_count",
@@ -3594,6 +4002,7 @@
                     "progress",
                     "project",
                     "requirements_snapshot",
+                    "security",
                     "started_at",
                     "status",
                     "updated_at"
@@ -4179,6 +4588,15 @@
                     ""
                 ]
             },
+            "ClassificationEnum": {
+                "enum": [
+                    "VERIFIED",
+                    "POSSIBLE",
+                    "UNCERTAIN"
+                ],
+                "type": "string",
+                "description": "* `VERIFIED` - Doğrulanmış\n* `POSSIBLE` - Olası\n* `UNCERTAIN` - Belirsiz"
+            },
             "DeployExpectationSpecification": {
                 "type": "object",
                 "properties": {
@@ -4235,7 +4653,7 @@
                 "properties": {
                     "code": {
                         "type": "string",
-                        "description": "Makine tarafından okunabilir hata kodu (ör. `active_run_exists`, `authentication_failed`, `bad_request`, `conflict`, `internal_error`, `llm_provider_unavailable`, `method_not_allowed`, `not_authenticated`, `not_found`, `parse_error`, `payload_too_large`, `permission_denied`, `queue_unavailable`, `service_unavailable`, `throttled`, `unsupported_media_type`, `validation_error`, `token_not_valid`, `account_locked`)."
+                        "description": "Makine tarafından okunabilir hata kodu (ör. `active_run_exists`, `authentication_failed`, `bad_request`, `conflict`, `execution_not_allowed`, `internal_error`, `llm_provider_unavailable`, `method_not_allowed`, `no_executable_tests`, `not_authenticated`, `not_found`, `parse_error`, `payload_too_large`, `permission_denied`, `queue_unavailable`, `sandbox_unavailable`, `service_unavailable`, `throttled`, `unsupported_media_type`, `validation_error`, `token_not_valid`, `account_locked`)."
                     },
                     "detail": {
                         "type": "string",
@@ -4267,10 +4685,12 @@
                     "SYNTAX",
                     "TIMEOUT",
                     "OOM",
-                    "OTHER"
+                    "OTHER",
+                    "COLLECTION",
+                    "PROTOCOL"
                 ],
                 "type": "string",
-                "description": "* `IMPORT` - İçe aktarma hatası\n* `FIXTURE` - Fixture hatası\n* `SYNTAX` - Sözdizimi hatası\n* `TIMEOUT` - Zaman aşımı\n* `OOM` - Bellek aşımı\n* `OTHER` - Diğer"
+                "description": "* `IMPORT` - İçe aktarma hatası\n* `FIXTURE` - Fixture hatası\n* `SYNTAX` - Sözdizimi hatası\n* `TIMEOUT` - Zaman aşımı\n* `OOM` - Bellek aşımı\n* `OTHER` - Diğer\n* `COLLECTION` - Toplama hatası\n* `PROTOCOL` - Runner protokol hatası"
             },
             "ExecutionProgress": {
                 "type": "object",
@@ -4326,6 +4746,16 @@
                     "running",
                     "total"
                 ]
+            },
+            "FindingLevelEnum": {
+                "enum": [
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW",
+                    "UNKNOWN"
+                ],
+                "type": "string",
+                "description": "* `HIGH` - Yüksek\n* `MEDIUM` - Orta\n* `LOW` - Düşük\n* `UNKNOWN` - Bilinmiyor"
             },
             "GeneratedTest": {
                 "type": "object",
@@ -5268,6 +5698,159 @@
                     "schema_version"
                 ]
             },
+            "SecurityFinding": {
+                "type": "object",
+                "description": "H7-02 / #53: güvenlik bulgusu. Sınıf (VERIFIED/POSSIBLE/UNCERTAIN), önem ve güven ayrı alanlardır.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "analysis_run": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "source": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/SecurityFindingSourceEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "sources": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "readOnly": true
+                    },
+                    "rule_id": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "severity": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FindingLevelEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "confidence": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FindingLevelEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "classification": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClassificationEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "owasp_category": {
+                        "type": "string",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "file_path": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "line_number": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "evidence_excerpt": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "evidence": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "readOnly": true
+                    },
+                    "recommendation_key": {
+                        "type": "string",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "recommendation": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "endpoint": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "test_execution": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "analysis_run",
+                    "classification",
+                    "confidence",
+                    "created_at",
+                    "description",
+                    "endpoint",
+                    "evidence",
+                    "evidence_excerpt",
+                    "file_path",
+                    "id",
+                    "line_number",
+                    "owasp_category",
+                    "recommendation",
+                    "recommendation_key",
+                    "rule_id",
+                    "severity",
+                    "source",
+                    "sources",
+                    "test_execution",
+                    "title"
+                ]
+            },
+            "SecurityFindingSourceEnum": {
+                "enum": [
+                    "AUTH_TEST",
+                    "BANDIT",
+                    "CHECK_DEPLOY",
+                    "DJANGO_CHECKLIST",
+                    "AST_ANALYSIS"
+                ],
+                "type": "string",
+                "description": "* `AUTH_TEST` - Yetkilendirme testi\n* `BANDIT` - Bandit\n* `CHECK_DEPLOY` - manage.py check --deploy\n* `DJANGO_CHECKLIST` - Django güvenlik checklist'i\n* `AST_ANALYSIS` - AST analizi"
+            },
             "SkippedScenario": {
                 "type": "object",
                 "properties": {
@@ -5284,6 +5867,142 @@
                     "scenario_id"
                 ]
             },
+            "TestExecutionList": {
+                "type": "object",
+                "description": "H7-02 / #53: çalıştırmanın yürütme satırları (test kimliğiyle). Tam log/çıktı dönmez.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "generated_test": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "test_module": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "test_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "requirement_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "is_security_test": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "attempt_number": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TestExecutionStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "observed_status": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "started_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "finished_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "duration_ms": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "error_type": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ErrorTypeEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "error_origin": {
+                        "readOnly": true,
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ErrorOriginEnum"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "error_summary": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "skip_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "pytest_outcome": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "attempt_number",
+                    "duration_ms",
+                    "error_origin",
+                    "error_summary",
+                    "error_type",
+                    "finished_at",
+                    "generated_test",
+                    "id",
+                    "is_security_test",
+                    "observed_status",
+                    "pytest_outcome",
+                    "requirement_code",
+                    "skip_reason",
+                    "started_at",
+                    "status",
+                    "test_module",
+                    "test_name"
+                ]
+            },
+            "TestExecutionStatusEnum": {
+                "enum": [
+                    "PENDING",
+                    "RUNNING",
+                    "PASS",
+                    "FAIL",
+                    "ERROR",
+                    "TIMEOUT",
+                    "STOPPED",
+                    "NOT_RUN",
+                    "SKIPPED"
+                ],
+                "type": "string",
+                "description": "* `PENDING` - Bekliyor\n* `RUNNING` - Çalışıyor\n* `PASS` - Geçti\n* `FAIL` - Başarısız\n* `ERROR` - Teknik hata\n* `TIMEOUT` - Zaman aşımı\n* `STOPPED` - Durduruldu\n* `NOT_RUN` - Çalıştırılmadı\n* `SKIPPED` - Atlandı"
+            },
             "TestExecutionSummary": {
                 "type": "object",
                 "description": "Tek yürütme denemesinin güvenli özeti (serbest metinler kayıt sırasında maskelenmiştir).",
@@ -5299,7 +6018,7 @@
                     "status": {
                         "allOf": [
                             {
-                                "$ref": "#/components/schemas/TestExecutionSummaryStatusEnum"
+                                "$ref": "#/components/schemas/TestExecutionStatusEnum"
                             }
                         ],
                         "readOnly": true
@@ -5367,20 +6086,6 @@
                     "started_at",
                     "status"
                 ]
-            },
-            "TestExecutionSummaryStatusEnum": {
-                "enum": [
-                    "PENDING",
-                    "RUNNING",
-                    "PASS",
-                    "FAIL",
-                    "ERROR",
-                    "TIMEOUT",
-                    "STOPPED",
-                    "NOT_RUN"
-                ],
-                "type": "string",
-                "description": "* `PENDING` - Bekliyor\n* `RUNNING` - Çalışıyor\n* `PASS` - Geçti\n* `FAIL` - Başarısız\n* `ERROR` - Teknik hata\n* `TIMEOUT` - Zaman aşımı\n* `STOPPED` - Durduruldu\n* `NOT_RUN` - Çalıştırılmadı"
             },
             "TestValidationStatusEnum": {
                 "enum": [

@@ -21,6 +21,8 @@ class ExecutionStatus(models.TextChoices):
     TIMEOUT = "TIMEOUT", "Zaman aşımı"
     STOPPED = "STOPPED", "Durduruldu"
     NOT_RUN = "NOT_RUN", "Çalıştırılmadı"
+    # H7-02 / #53: pytest skip (setup/çağrı aşamasında atlandı). Başarı veya başarısızlık sayılmaz.
+    SKIPPED = "SKIPPED", "Atlandı"
 
 
 class ErrorType(models.TextChoices):
@@ -30,6 +32,9 @@ class ErrorType(models.TextChoices):
     TIMEOUT = "TIMEOUT", "Zaman aşımı"
     OOM = "OOM", "Bellek aşımı"
     OTHER = "OTHER", "Diğer"
+    # H7-02 / #53: toplama (collection) hatası ve runner sonuç protokolü ihlali ayrı izlenir.
+    COLLECTION = "COLLECTION", "Toplama hatası"
+    PROTOCOL = "PROTOCOL", "Runner protokol hatası"
 
 
 class ErrorOrigin(models.TextChoices):
@@ -39,9 +44,9 @@ class ErrorOrigin(models.TextChoices):
 
 
 #: Sonuçlanmış (ilerleme hesabında "tamamlanan") durumlar; bu durumdaki deneme değiştirilmez.
-TERMINAL_EXECUTION_STATUSES = ["PASS", "FAIL", "ERROR", "TIMEOUT", "STOPPED", "NOT_RUN"]
+TERMINAL_EXECUTION_STATUSES = ["PASS", "FAIL", "ERROR", "TIMEOUT", "STOPPED", "NOT_RUN", "SKIPPED"]
 #: finished_at zorunlu olan durumlar (NOT_RUN hiç başlamadığı için hariç).
-FINISHED_EXECUTION_STATUSES = ["PASS", "FAIL", "ERROR", "TIMEOUT", "STOPPED"]
+FINISHED_EXECUTION_STATUSES = ["PASS", "FAIL", "ERROR", "TIMEOUT", "STOPPED", "SKIPPED"]
 #: Sonuç üreten (başlamış olması gereken) durumlar.
 OUTCOME_EXECUTION_STATUSES = ["PASS", "FAIL", "TIMEOUT"]
 

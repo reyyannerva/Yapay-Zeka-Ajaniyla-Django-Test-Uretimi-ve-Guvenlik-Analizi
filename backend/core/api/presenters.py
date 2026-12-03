@@ -146,3 +146,76 @@ def generation_options() -> dict:
     default_provider = _provider(getattr(settings, "LLM_DEFAULT_PROVIDER", "")) or "GROQ"
     return {"methods": list(policy.METHODS), "default_method": "RULE_BASED",
             "default_provider": default_provider, "providers": providers}
+
+
+# ------------------------------------------------------------------------------------------ H7-02 / #53
+_EXEC_SAFE_KEYS = ("attempt", "state", "phase", "eligible", "collected", "outcome", "queued_at", "started_at",
+                   "finished_at", "reason", "timed_out", "oom_killed", "output_truncated", "wall_ms", "results")
+_EVIDENCE_KEYS = ("executor", "user", "network_mode", "privileged", "readonly_rootfs", "cap_drop", "cap_add",
+                  "security_opt", "pid_mode", "ipc_mode", "pids_limit", "memory_bytes", "memory_swap_bytes",
+                  "nano_cpus", "tmpfs", "mounts", "docker_socket_mounted", "container_removed", "available")
+
+
+def execution_summary(run) -> dict | None:
+    """Canlı yürütme durumu + gerçek sürelerden ETA (belirsizse ``None``). Yürütme hiç istenmediyse ``None``."""
+    from django.utils import timezone
+
+    from ..models import TestExecution
+    from ..sandbox.eta import estimate_remaining_seconds
+
+    meta = (run.processing_metadata or {}).get("execution")
+    if not isinstance(meta, dict) or not meta:
+        return None
+    out = {k: meta.get(k) for k in _EXEC_SAFE_KEYS}
+    attempt = meta.get("attempt")
+    out["counts"] = None
+    out["eta_seconds"] = None
+    out["percent"] = None
+    if attempt:
+        rows = list(TestExecution.objects.filter(generated_test__analysis_run=run, attempt_number=attempt)
+                    .values("status", "duration_ms", "started_at"))
+        counts: dict[str, int] = {}
+        for r in rows:
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+        out["counts"] = dict(sorted(counts.items()))
+        total = len(rows)
+        done = sum(v for k, v in counts.items() if k in TestExecution.TERMINAL_STATUSES)
+        out["percent"] = round(100 * done / total, 2) if total else None
+        if run.status == "EXECUTING" and meta.get("state") == "RUNNING":
+            durations = [r["duration_ms"] for r in rows if r["status"] in ("PASS", "FAIL", "ERROR", "SKIPPED", "TIMEOUT")
+                         and r["duration_ms"] is not None]
+            running = [r["started_at"] for r in rows if r["status"] == "RUNNING" and r["started_at"]]
+            elapsed = int((timezone.now() - running[0]).total_seconds() * 1000) if running else 0
+            out["eta_seconds"] = estimate_remaining_seconds(durations, total - done, running_elapsed_ms=elapsed)
+        elif run.status != "EXECUTING":
+            out["eta_seconds"] = None
+    if out.get("outcome") and out["outcome"] not in ("COMPLETED",):
+        from ..test_execution import EXECUTION_FAILURE_MESSAGES
+        out["message"] = EXECUTION_FAILURE_MESSAGES.get(out["outcome"])
+    if meta.get("state") == "UNAVAILABLE":
+        from ..test_execution import EXECUTION_FAILURE_MESSAGES
+        out["message"] = EXECUTION_FAILURE_MESSAGES["SANDBOX_UNAVAILABLE"]
+    ev = meta.get("evidence")
+    out["isolation"] = {k: ev.get(k) for k in _EVIDENCE_KEYS} if isinstance(ev, dict) else None
+    return out
+
+
+def security_summary(run) -> dict | None:
+    """Araç durumları + bulgu sayıları. Araç hatası "bulgu yok" olarak gösterilmez (``tools[*].status``)."""
+    from django.db.models import Count
+
+    from ..models import SecurityFinding
+
+    sec = (run.processing_metadata or {}).get("security")
+    qs = SecurityFinding.objects.filter(analysis_run=run)
+    total = qs.count()
+    if not isinstance(sec, dict) and not total:
+        return None
+    tools = {}
+    for name, info in ((sec or {}).get("tools") or {}).items():
+        if isinstance(info, dict):
+            tools[name] = {k: info.get(k) for k in ("status", "findings", "files_scanned", "version", "exit_code",
+                                                      "parse_errors", "reason") if k in info}
+    by = lambda field: dict(sorted((r[field], r["n"]) for r in qs.values(field).annotate(n=Count("id"))))  # noqa: E731
+    return {"tools": tools, "total": total, "by_classification": by("classification"), "by_severity": by("severity"),
+            "by_source": by("source")}

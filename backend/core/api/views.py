@@ -54,7 +54,7 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         return AnalysisRunListSerializer
 
     def get_throttles(self):
-        if self.action == "create":
+        if self.action in ("create", "execute"):
             self.throttle_scope = "analysis_create"
             return [ScopedRateThrottle()]
         return super().get_throttles()
@@ -65,6 +65,98 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         from .presenters import ast_view
 
         return Response(ast_view(self.get_object()))
+
+    @action(detail=True, methods=["post"], url_path="execute")
+    def execute(self, request, pk=None):
+        """H7-02 / #53: GENERATED analizin testlerini Docker sandbox'ında yürütmeyi başlatır (202).
+
+        İstek gövdesi kullanılmaz: image, komut, mount, ortam değişkeni veya sınır API'den belirlenemez.
+        Sandbox kapalı/erişilemezse 503 ``sandbox_unavailable`` (durum değişmez, sahte sonuç yok)."""
+        from django.conf import settings
+
+        from ..tasks import run_test_execution
+        from ..test_execution import ExecutionNotAllowed, prepare_execution, revert_unqueued
+        run = self.get_object()
+        if request.data:
+            raise ApiError("validation_error", "Bu uç nokta istek gövdesi kabul etmez.")
+        with transaction.atomic():
+            active = AnalysisRun.objects.filter(project_id=run.project_id, status__in=AnalysisRun.ACTIVE_STATUSES)
+            self._expire_stale(active)
+        try:
+            run, attempt = prepare_execution(run.pk, sandbox_enabled=bool((settings.SANDBOX or {}).get("ENABLED")))
+        except ExecutionNotAllowed as exc:
+            raise ApiError(exc.code) from None
+        except IntegrityError as exc:
+            if "uq_analysis_runs_one_active_per_project" in str(exc):
+                raise ApiError("active_run_exists") from None
+            raise
+        try:
+            run_test_execution.delay(run.pk, attempt)
+        except Exception as exc:  # noqa: BLE001
+            run.refresh_from_db()
+            if run.status in AnalysisRun.TERMINAL_STATUSES and run.status != AnalysisRun.Status.GENERATED:
+                return self._accepted(run)  # eager modda görev kendi sonucunu kaydetti
+            logger.error("AnalysisRun %s yürütme görevi kuyruğa alınamadı (%s)", run.pk, type(exc).__name__)
+            revert_unqueued(run.pk, attempt)
+            raise ApiError("queue_unavailable", "Test yürütme görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin.") \
+                from None
+        run.refresh_from_db()
+        return self._accepted(run)
+
+    def _accepted(self, run):
+        detail = AnalysisRunDetailSerializer(run, context=self.get_serializer_context())
+        return Response(detail.data, status=status.HTTP_202_ACCEPTED)
+
+    @action(detail=True, methods=["get"], url_path="executions")
+    def executions(self, request, pk=None):
+        """H7-02 / #53: yürütme satırları. ``?attempt=<n>`` (varsayılan: son deneme), ``?status=<DURUM>``."""
+        from ..models import TestExecution
+        from .serializers import TestExecutionListSerializer
+        run = self.get_object()
+        qs = TestExecution.objects.filter(generated_test__analysis_run=run).select_related("generated_test")
+        attempt = request.query_params.get("attempt")
+        if attempt in (None, "", "latest"):
+            latest = qs.order_by("-attempt_number").values_list("attempt_number", flat=True).first()
+            qs = qs.filter(attempt_number=latest or 0)
+        elif attempt.isdigit() and 0 < int(attempt) < 10**6:
+            qs = qs.filter(attempt_number=int(attempt))
+        else:
+            raise ApiError("validation_error", "attempt pozitif tam sayı veya 'latest' olmalı.")
+        st = request.query_params.get("status")
+        if st:
+            if st not in TestExecution.Status.values:
+                raise ApiError("validation_error", "Geçersiz yürütme durumu filtresi.")
+            qs = qs.filter(status=st)
+        qs = qs.order_by("generated_test__test_module", "generated_test__test_name")
+        page = self.paginate_queryset(qs)
+        if page is not None:
+            return self.get_paginated_response(TestExecutionListSerializer(page, many=True).data)
+        return Response(TestExecutionListSerializer(qs, many=True).data)
+
+    @action(detail=True, methods=["get"], url_path="findings")
+    def findings(self, request, pk=None):
+        """H7-02 / #53: güvenlik bulguları. Filtreler: ``classification``, ``severity``, ``source``."""
+        from ..models import SecurityFinding
+        from .serializers import SecurityFindingSerializer
+        run = self.get_object()
+        qs = SecurityFinding.objects.filter(analysis_run=run)
+        for param, choices in (("classification", SecurityFinding.Classification.values),
+                               ("severity", SecurityFinding.Severity.values),
+                               ("source", SecurityFinding.Source.values)):
+            value = request.query_params.get(param)
+            if value:
+                if value not in choices:
+                    raise ApiError("validation_error", f"Geçersiz {param} filtresi.")
+                qs = qs.filter(**{param: value})
+        from django.db.models import Case, IntegerField, Value, When
+        rank = lambda field, order: Case(*[When(**{field: v}, then=Value(i)) for i, v in enumerate(order)],  # noqa: E731
+                                         default=Value(99), output_field=IntegerField())
+        qs = qs.order_by(rank("classification", ["VERIFIED", "POSSIBLE", "UNCERTAIN"]),
+                         rank("severity", ["HIGH", "MEDIUM", "LOW", "UNKNOWN"]), "rule_id", "id")
+        page = self.paginate_queryset(qs)
+        if page is not None:
+            return self.get_paginated_response(SecurityFindingSerializer(page, many=True).data)
+        return Response(SecurityFindingSerializer(qs, many=True).data)
 
     @action(detail=False, methods=["get"], url_path="generation-options")
     def generation_options(self, request):
