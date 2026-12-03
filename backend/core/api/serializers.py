@@ -38,15 +38,22 @@ class AnalysisRunDetailSerializer(AnalysisRunListSerializer):
     # Üretilmiş test sayısı (TestExecution bazlı ilerlemeden ayrı; henüz çalıştırılmamış testleri de sayar).
     generated_test_count = serializers.SerializerMethodField()
     requirements_snapshot = serializers.JSONField(read_only=True)
+    # H7-01 / #52: istenen/kullanılan yöntem-sağlayıcı-model ve fallback özeti (üretim çalışmadıysa null).
+    generation = serializers.SerializerMethodField()
 
     class Meta(AnalysisRunListSerializer.Meta):
         fields = AnalysisRunListSerializer.Meta.fields + [
-            "requirements_snapshot", "generated_test_count", "progress",
+            "requirements_snapshot", "generated_test_count", "progress", "generation",
         ]
         read_only_fields = fields
 
     def get_generated_test_count(self, obj) -> int:
         return GeneratedTest.objects.filter(analysis_run=obj).count()
+
+    def get_generation(self, obj) -> dict | None:
+        from .presenters import generation_summary
+
+        return generation_summary(obj)
 
     def get_progress(self, obj) -> dict:
         # Henüz yürütme kaydı yoksa percent None döner; yanıltıcı 0 ilerleme üretilmez.

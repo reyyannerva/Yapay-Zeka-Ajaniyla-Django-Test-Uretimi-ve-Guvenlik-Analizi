@@ -487,6 +487,141 @@ class ExecutionProgressSerializer(serializers.Serializer):
     percent = serializers.FloatField(allow_null=True, help_text="Henüz yürütme kaydı yoksa null (0 değil).")
 
 
+class SkippedScenarioSerializer(serializers.Serializer):
+    scenario_id = serializers.CharField()
+    code = serializers.CharField(help_text="Atlanma nedeni (ör. `MISSING_SCENARIO_DATA`).")
+
+
+class GenerationAstStatsSerializer(serializers.Serializer):
+    status = serializers.CharField(allow_null=True)
+    endpoints = serializers.IntegerField(allow_null=True)
+    operations = serializers.IntegerField(allow_null=True)
+    unresolved = serializers.IntegerField(allow_null=True)
+    excluded = serializers.IntegerField(allow_null=True)
+
+
+class GenerationSummarySerializer(serializers.Serializer):
+    """H7-01 / #52 — ``processing_metadata["generation"]`` güvenli özeti (ham sağlayıcı hata metni dönmez)."""
+
+    method_requested = serializers.CharField()
+    method_used = serializers.CharField(allow_null=True, help_text="Fallback uygulandıysa `RULE_BASED`.")
+    provider_requested = serializers.CharField(allow_null=True)
+    model_requested = serializers.CharField(allow_null=True)
+    provider_used = serializers.CharField(allow_null=True, help_text="LLM gerçekten yanıt verdiyse dolu.")
+    model_used = serializers.CharField(allow_null=True)
+    fallback_applied = serializers.BooleanField()
+    llm_error_code = serializers.CharField(help_text="LLM yolunun hata kodu (`LLM_QUOTA`, `LLM_TIMEOUT`…); boşsa yok.")
+    llm_error_message = serializers.CharField(help_text="Güvenli katalog mesajı.")
+    generated_count = serializers.IntegerField()
+    scenario_count = serializers.IntegerField(allow_null=True)
+    input_source = serializers.CharField(allow_null=True)
+    skipped_scenarios = SkippedScenarioSerializer(many=True)
+    ast = GenerationAstStatsSerializer(allow_null=True)
+
+
+class AstAuthenticationSerializer(serializers.Serializer):
+    classes = serializers.ListField(child=serializers.CharField(), allow_null=True,
+                                    help_text="null = statik olarak bilinmiyor (boş liste ile aynı değildir).")
+    classes_source = serializers.CharField(allow_null=True)
+    evidence = serializers.CharField(allow_null=True)
+    required_safe = serializers.BooleanField(allow_null=True)
+    required_unsafe = serializers.BooleanField(allow_null=True)
+
+
+class AstAuthorizationSerializer(serializers.Serializer):
+    permission_classes = serializers.ListField(child=serializers.CharField(), allow_null=True,
+                                               help_text="null = bilinmiyor; herkese açık anlamına gelmez.")
+    source = serializers.CharField(allow_null=True)
+    evidence = serializers.CharField(allow_null=True)
+    object_level = serializers.CharField(allow_null=True)
+    staff_only = serializers.BooleanField(allow_null=True)
+    django_permissions = serializers.ListField(child=serializers.CharField(), allow_null=True)
+
+
+class AstViewInfoSerializer(serializers.Serializer):
+    name = serializers.CharField(allow_null=True)
+    module = serializers.CharField(allow_null=True)
+    type = serializers.CharField(allow_null=True, help_text="ör. `ViewSet`, `APIView`, `GenericAPIView`, `function`.")
+    kind = serializers.CharField(allow_null=True)
+    file = serializers.CharField(allow_null=True)
+    line = serializers.IntegerField(allow_null=True)
+
+
+class AstSourceSerializer(serializers.Serializer):
+    file = serializers.CharField(allow_null=True)
+    line = serializers.IntegerField(allow_null=True)
+
+
+class AstOperationSerializer(serializers.Serializer):
+    endpoint = serializers.IntegerField(allow_null=True, help_text="Endpoint kaydı kimliği.")
+    endpoint_id = serializers.CharField(allow_null=True)
+    path = serializers.CharField()
+    http_method = serializers.CharField()
+    url_name = serializers.CharField(allow_null=True)
+    view = AstViewInfoSerializer()
+    route_source = AstSourceSerializer()
+    action = serializers.CharField(allow_null=True)
+    authentication = AstAuthenticationSerializer()
+    authorization = AstAuthorizationSerializer()
+    csrf_exempt = serializers.BooleanField(allow_null=True)
+    uncertainties = serializers.ListField(child=serializers.CharField())
+    is_supported = serializers.BooleanField(allow_null=True)
+    unsupported_reason = serializers.CharField(allow_null=True)
+
+
+class AstSettingsFindingSerializer(serializers.Serializer):
+    rule = serializers.CharField(allow_null=True)
+    setting = serializers.CharField(allow_null=True)
+    observed = serializers.CharField(allow_null=True)
+    context = serializers.CharField(allow_null=True)
+    file = serializers.CharField(allow_null=True)
+    line = serializers.IntegerField(allow_null=True)
+    verified_vulnerability = serializers.BooleanField(help_text="AST gözlemi; doğrulanmış açık değildir.")
+
+
+class AstUnresolvedSerializer(serializers.Serializer):
+    kind = serializers.CharField(allow_null=True)
+    reason = serializers.CharField(allow_null=True)
+    file = serializers.CharField(allow_null=True)
+    line = serializers.IntegerField(allow_null=True)
+
+
+class AstAnalyzerSerializer(serializers.Serializer):
+    name = serializers.CharField(allow_null=True)
+    version = serializers.CharField(allow_null=True)
+    mode = serializers.CharField(allow_null=True)
+
+
+@extend_schema_serializer(component_name="AnalysisRunAst")
+class AnalysisRunAstSerializer(serializers.Serializer):
+    available = serializers.BooleanField(help_text="false: AST analizi henüz çalışmadı.")
+    status = serializers.CharField(allow_null=True, help_text="`complete` | `partial` | `failed`.")
+    analyzer = AstAnalyzerSerializer(allow_null=True)
+    root_urlconf = serializers.CharField(allow_null=True)
+    stats = serializers.DictField(allow_null=True)
+    error_code = serializers.CharField(allow_null=True)
+    operations = AstOperationSerializer(many=True)
+    settings_findings = AstSettingsFindingSerializer(many=True)
+    unresolved = AstUnresolvedSerializer(many=True)
+    excluded_count = serializers.IntegerField()
+
+
+class ProviderOptionSerializer(serializers.Serializer):
+    provider = serializers.CharField()
+    label = serializers.CharField()
+    models = serializers.ListField(child=serializers.CharField())
+    default_model = serializers.CharField(allow_null=True)
+    configured = serializers.BooleanField(help_text="Sunucuda yapılandırma var; erişilebilirlik garanti değildir.")
+
+
+@extend_schema_serializer(component_name="GenerationOptions")
+class GenerationOptionsSerializer(serializers.Serializer):
+    methods = serializers.ListField(child=serializers.CharField())
+    default_method = serializers.CharField()
+    default_provider = serializers.CharField()
+    providers = ProviderOptionSerializer(many=True)
+
+
 @lru_cache(maxsize=None)
 def _analysis_detail_doc():
     from .serializers import AnalysisRunDetailSerializer
@@ -496,6 +631,9 @@ def _analysis_detail_doc():
         progress = ExecutionProgressSerializer(read_only=True)
         requirements_snapshot = serializers.ListField(child=serializers.DictField(), read_only=True, help_text=(
             "Analiz oluşturulduğunda projenin aktif referans gereksinimlerinin anlık görüntüsü."))
+        generation = GenerationSummarySerializer(read_only=True, allow_null=True, help_text=(
+            "Üretim özeti (H7-01): istenen/kullanılan yöntem, sağlayıcı, model ve fallback. Üretim aşamasına "
+            "gelinmediyse null."))
 
     return AnalysisRunDetailDocSerializer
 
@@ -517,7 +655,7 @@ EX_RUN = {"id": 1, "project": 1, "status": "QUEUED", "method": "DIRECT_LLM", "ll
           "updated_at": "2026-11-18T15:13:34.314850+03:00", "requirements_snapshot": [], "generated_test_count": 0,
           "progress": {"total": 0, "completed": 0, "running": 0, "pending": 0, "by_status": {},
                        "completed_duration_ms_total": 0, "completed_with_duration": 0, "run_started_at": None,
-                       "percent": None}}
+                       "percent": None}, "generation": None}
 
 
 @lru_cache(maxsize=None)
@@ -604,6 +742,24 @@ def analysis_schemas():
             description="Durum, görev kimliği, zaman damgaları ve test yürütme kayıtlarından türetilen ilerleme.",
             parameters=[RUN_ID],
             responses={200: detail, 401: UNAUTHORIZED, 404: not_found("AnalysisRun")}),
+        ast=extend_schema(
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_ast", summary="Gerçek AST analiz sonucu",
+            description=(
+                "H6-07 statik AST motorunun bu analiz için kaydettiği sonuç (H7-01 / #52): her endpoint × HTTP "
+                "metodu için yol, view (tür/dosya/satır), kimlik doğrulama ve yetkilendirme bilgisi ile "
+                "belirsizlikler. `null` değerler **bilinmiyor** demektir; `permission_classes: null` herkese açık "
+                "anlamına gelmez. Ayar gözlemleri (`settings_findings`) doğrulanmış açık değildir. Analiz henüz "
+                "çalışmadıysa `available: false`."),
+            parameters=[RUN_ID],
+            responses={200: AnalysisRunAstSerializer, 401: UNAUTHORIZED, 404: not_found("AnalysisRun")}),
+        generation_options=extend_schema(
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_generation_options",
+            summary="Üretim yöntemi ve model seçenekleri",
+            description=(
+                "Arayüzün seçim listeleri için sunucu tarafı izin listesi (H7-01 / #52). API anahtarı veya adres "
+                "dönmez. `configured` yalnızca sunucuda yapılandırma bulunduğunu belirtir; sağlayıcının erişilebilir "
+                "olduğunu garanti etmez."),
+            responses={200: GenerationOptionsSerializer, 401: UNAUTHORIZED}),
     )
 
 

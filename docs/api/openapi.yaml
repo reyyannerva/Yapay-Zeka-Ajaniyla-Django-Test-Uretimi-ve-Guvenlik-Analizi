@@ -133,6 +133,7 @@ paths:
                       completed_with_duration: 0
                       run_started_at: null
                       percent: null
+                    generation: null
                   summary: Oluşturulan analiz (görev kuyrukta)
           description: ''
         '400':
@@ -326,6 +327,7 @@ paths:
                         completed_with_duration: 0
                         run_started_at: null
                         percent: null
+                      generation: null
                     code: queue_unavailable
                     detail: Test üretimi görevi kuyruğa alınamadı; lütfen daha sonra
                       tekrar deneyin.
@@ -398,6 +400,107 @@ paths:
                   summary: Bulunamadı
           description: Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci;
             varlığı ifşa edilmez).
+  /api/analysis-runs/{id}/ast/:
+    get:
+      operationId: analysis_runs_ast
+      description: 'H6-07 statik AST motorunun bu analiz için kaydettiği sonuç (H7-01
+        / #52): her endpoint × HTTP metodu için yol, view (tür/dosya/satır), kimlik
+        doğrulama ve yetkilendirme bilgisi ile belirsizlikler. `null` değerler **bilinmiyor**
+        demektir; `permission_classes: null` herkese açık anlamına gelmez. Ayar gözlemleri
+        (`settings_findings`) doğrulanmış açık değildir. Analiz henüz çalışmadıysa
+        `available: false`.'
+      summary: Gerçek AST analiz sonucu
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Analiz çalıştırması kimliği.
+        required: true
+      tags:
+      - Analiz İşlemleri
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisRunAst'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenError'
+              examples:
+                TokenYok:
+                  value:
+                    detail: Giriş bilgileri verilmedi.
+                    code: not_authenticated
+                  summary: Token yok
+                GeçersizVeyaSüresiDolmuşToken:
+                  value:
+                    detail: Verilen token hiçbir token tipi için geçerli değil
+                    code: token_not_valid
+                    messages:
+                    - token_class: AccessToken
+                      token_type: access
+                      message: Token is invalid
+                  summary: Geçersiz veya süresi dolmuş token
+          description: Kimlik doğrulama yok, token geçersiz veya süresi dolmuş.
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailError'
+              examples:
+                Bulunamadı:
+                  value:
+                    detail: No AnalysisRun matches the given query.
+                    code: not_found
+                  summary: Bulunamadı
+          description: Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci;
+            varlığı ifşa edilmez).
+  /api/analysis-runs/generation-options/:
+    get:
+      operationId: analysis_runs_generation_options
+      description: 'Arayüzün seçim listeleri için sunucu tarafı izin listesi (H7-01
+        / #52). API anahtarı veya adres dönmez. `configured` yalnızca sunucuda yapılandırma
+        bulunduğunu belirtir; sağlayıcının erişilebilir olduğunu garanti etmez.'
+      summary: Üretim yöntemi ve model seçenekleri
+      tags:
+      - Analiz İşlemleri
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerationOptions'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenError'
+              examples:
+                TokenYok:
+                  value:
+                    detail: Giriş bilgileri verilmedi.
+                    code: not_authenticated
+                  summary: Token yok
+                GeçersizVeyaSüresiDolmuşToken:
+                  value:
+                    detail: Verilen token hiçbir token tipi için geçerli değil
+                    code: token_not_valid
+                    messages:
+                    - token_class: AccessToken
+                      token_type: access
+                      message: Token is invalid
+                  summary: Geçersiz veya süresi dolmuş token
+          description: Kimlik doğrulama yok, token geçersiz veya süresi dolmuş.
   /api/auth/login/:
     post:
       operationId: auth_login
@@ -2217,6 +2320,55 @@ components:
         * `RULE_BASED` - Kural tabanlı
         * `DIRECT_LLM` - Doğrudan LLM
         * `HYBRID` - Hibrit
+    AnalysisRunAst:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: 'false: AST analizi henüz çalışmadı.'
+        status:
+          type: string
+          nullable: true
+          description: '`complete` | `partial` | `failed`.'
+        analyzer:
+          allOf:
+          - $ref: '#/components/schemas/AstAnalyzer'
+          nullable: true
+        root_urlconf:
+          type: string
+          nullable: true
+        stats:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        error_code:
+          type: string
+          nullable: true
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AstOperation'
+        settings_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/AstSettingsFinding'
+        unresolved:
+          type: array
+          items:
+            $ref: '#/components/schemas/AstUnresolved'
+        excluded_count:
+          type: integer
+      required:
+      - analyzer
+      - available
+      - error_code
+      - excluded_count
+      - operations
+      - root_urlconf
+      - settings_findings
+      - stats
+      - status
+      - unresolved
     AnalysisRunCreateRequest:
       type: object
       description: |-
@@ -2328,6 +2480,13 @@ components:
           allOf:
           - $ref: '#/components/schemas/ExecutionProgress'
           readOnly: true
+        generation:
+          allOf:
+          - $ref: '#/components/schemas/GenerationSummary'
+          readOnly: true
+          nullable: true
+          description: 'Üretim özeti (H7-01): istenen/kullanılan yöntem, sağlayıcı,
+            model ve fallback. Üretim aşamasına gelinmediyse null.'
       required:
       - celery_task_id
       - coverage_percent
@@ -2337,6 +2496,7 @@ components:
       - fallback_enabled
       - finished_at
       - generated_test_count
+      - generation
       - id
       - llm_model
       - llm_provider
@@ -2634,6 +2794,231 @@ components:
       - sha256
       - size_bytes
       - uploaded_at
+    AstAnalyzer:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        version:
+          type: string
+          nullable: true
+        mode:
+          type: string
+          nullable: true
+      required:
+      - mode
+      - name
+      - version
+    AstAuthentication:
+      type: object
+      properties:
+        classes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: null = statik olarak bilinmiyor (boş liste ile aynı değildir).
+        classes_source:
+          type: string
+          nullable: true
+        evidence:
+          type: string
+          nullable: true
+        required_safe:
+          type: boolean
+          nullable: true
+        required_unsafe:
+          type: boolean
+          nullable: true
+      required:
+      - classes
+      - classes_source
+      - evidence
+      - required_safe
+      - required_unsafe
+    AstAuthorization:
+      type: object
+      properties:
+        permission_classes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: null = bilinmiyor; herkese açık anlamına gelmez.
+        source:
+          type: string
+          nullable: true
+        evidence:
+          type: string
+          nullable: true
+        object_level:
+          type: string
+          nullable: true
+        staff_only:
+          type: boolean
+          nullable: true
+        django_permissions:
+          type: array
+          items:
+            type: string
+          nullable: true
+      required:
+      - django_permissions
+      - evidence
+      - object_level
+      - permission_classes
+      - source
+      - staff_only
+    AstOperation:
+      type: object
+      properties:
+        endpoint:
+          type: integer
+          nullable: true
+          description: Endpoint kaydı kimliği.
+        endpoint_id:
+          type: string
+          nullable: true
+        path:
+          type: string
+        http_method:
+          type: string
+        url_name:
+          type: string
+          nullable: true
+        view:
+          $ref: '#/components/schemas/AstViewInfo'
+        route_source:
+          $ref: '#/components/schemas/AstSource'
+        action:
+          type: string
+          nullable: true
+        authentication:
+          $ref: '#/components/schemas/AstAuthentication'
+        authorization:
+          $ref: '#/components/schemas/AstAuthorization'
+        csrf_exempt:
+          type: boolean
+          nullable: true
+        uncertainties:
+          type: array
+          items:
+            type: string
+        is_supported:
+          type: boolean
+          nullable: true
+        unsupported_reason:
+          type: string
+          nullable: true
+      required:
+      - action
+      - authentication
+      - authorization
+      - csrf_exempt
+      - endpoint
+      - endpoint_id
+      - http_method
+      - is_supported
+      - path
+      - route_source
+      - uncertainties
+      - unsupported_reason
+      - url_name
+      - view
+    AstSettingsFinding:
+      type: object
+      properties:
+        rule:
+          type: string
+          nullable: true
+        setting:
+          type: string
+          nullable: true
+        observed:
+          type: string
+          nullable: true
+        context:
+          type: string
+          nullable: true
+        file:
+          type: string
+          nullable: true
+        line:
+          type: integer
+          nullable: true
+        verified_vulnerability:
+          type: boolean
+          description: AST gözlemi; doğrulanmış açık değildir.
+      required:
+      - context
+      - file
+      - line
+      - observed
+      - rule
+      - setting
+      - verified_vulnerability
+    AstSource:
+      type: object
+      properties:
+        file:
+          type: string
+          nullable: true
+        line:
+          type: integer
+          nullable: true
+      required:
+      - file
+      - line
+    AstUnresolved:
+      type: object
+      properties:
+        kind:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+        file:
+          type: string
+          nullable: true
+        line:
+          type: integer
+          nullable: true
+      required:
+      - file
+      - kind
+      - line
+      - reason
+    AstViewInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        module:
+          type: string
+          nullable: true
+        type:
+          type: string
+          nullable: true
+          description: ör. `ViewSet`, `APIView`, `GenericAPIView`, `function`.
+        kind:
+          type: string
+          nullable: true
+        file:
+          type: string
+          nullable: true
+        line:
+          type: integer
+          nullable: true
+      required:
+      - file
+      - kind
+      - line
+      - module
+      - name
+      - type
     BlankEnum:
       enum:
       - ''
@@ -2945,6 +3330,30 @@ components:
       - updated_at
       - validation_errors
       - validation_status
+    GenerationAstStats:
+      type: object
+      properties:
+        status:
+          type: string
+          nullable: true
+        endpoints:
+          type: integer
+          nullable: true
+        operations:
+          type: integer
+          nullable: true
+        unresolved:
+          type: integer
+          nullable: true
+        excluded:
+          type: integer
+          nullable: true
+      required:
+      - endpoints
+      - excluded
+      - operations
+      - status
+      - unresolved
     GenerationMethodEnum:
       enum:
       - LLM
@@ -2953,6 +3362,90 @@ components:
       description: |-
         * `LLM` - LLM
         * `RULE_BASED` - Kural tabanlı
+    GenerationOptions:
+      type: object
+      properties:
+        methods:
+          type: array
+          items:
+            type: string
+        default_method:
+          type: string
+        default_provider:
+          type: string
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProviderOption'
+      required:
+      - default_method
+      - default_provider
+      - methods
+      - providers
+    GenerationSummary:
+      type: object
+      description: 'H7-01 / #52 — ``processing_metadata["generation"]`` güvenli özeti
+        (ham sağlayıcı hata metni dönmez).'
+      properties:
+        method_requested:
+          type: string
+        method_used:
+          type: string
+          nullable: true
+          description: Fallback uygulandıysa `RULE_BASED`.
+        provider_requested:
+          type: string
+          nullable: true
+        model_requested:
+          type: string
+          nullable: true
+        provider_used:
+          type: string
+          nullable: true
+          description: LLM gerçekten yanıt verdiyse dolu.
+        model_used:
+          type: string
+          nullable: true
+        fallback_applied:
+          type: boolean
+        llm_error_code:
+          type: string
+          description: LLM yolunun hata kodu (`LLM_QUOTA`, `LLM_TIMEOUT`…); boşsa
+            yok.
+        llm_error_message:
+          type: string
+          description: Güvenli katalog mesajı.
+        generated_count:
+          type: integer
+        scenario_count:
+          type: integer
+          nullable: true
+        input_source:
+          type: string
+          nullable: true
+        skipped_scenarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkippedScenario'
+        ast:
+          allOf:
+          - $ref: '#/components/schemas/GenerationAstStats'
+          nullable: true
+      required:
+      - ast
+      - fallback_applied
+      - generated_count
+      - input_source
+      - llm_error_code
+      - llm_error_message
+      - method_requested
+      - method_used
+      - model_requested
+      - model_used
+      - provider_requested
+      - provider_used
+      - scenario_count
+      - skipped_scenarios
     HttpMethodEnum:
       enum:
       - GET
@@ -3210,6 +3703,29 @@ components:
         * `PENDING` - Bekliyor
         * `VALID` - Geçerli
         * `INVALID` - Geçersiz
+    ProviderOption:
+      type: object
+      properties:
+        provider:
+          type: string
+        label:
+          type: string
+        models:
+          type: array
+          items:
+            type: string
+        default_model:
+          type: string
+          nullable: true
+        configured:
+          type: boolean
+          description: Sunucuda yapılandırma var; erişilebilirlik garanti değildir.
+      required:
+      - configured
+      - default_model
+      - label
+      - models
+      - provider
     ReferenceRequirementAPI:
       type: object
       description: |-
@@ -3358,6 +3874,17 @@ components:
       required:
       - role
       - schema_version
+    SkippedScenario:
+      type: object
+      properties:
+        scenario_id:
+          type: string
+        code:
+          type: string
+          description: Atlanma nedeni (ör. `MISSING_SCENARIO_DATA`).
+      required:
+      - code
+      - scenario_id
     TestExecutionSummary:
       type: object
       description: Tek yürütme denemesinin güvenli özeti (serbest metinler kayıt sırasında

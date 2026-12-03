@@ -9,6 +9,7 @@ import logging
 
 from django.db import IntegrityError, transaction
 from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
@@ -57,6 +58,20 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
             self.throttle_scope = "analysis_create"
             return [ScopedRateThrottle()]
         return super().get_throttles()
+
+    @action(detail=True, methods=["get"], url_path="ast")
+    def ast(self, request, pk=None):
+        """H7-01 / #52: kaydedilmiş gerçek AST sonucu (H6-07). Sahiplik ``get_object`` ile (başkasınınki 404)."""
+        from .presenters import ast_view
+
+        return Response(ast_view(self.get_object()))
+
+    @action(detail=False, methods=["get"], url_path="generation-options")
+    def generation_options(self, request):
+        """H7-01 / #52: yöntem/sağlayıcı/model seçenekleri (sunucu izin listesi; anahtar/adres içermez)."""
+        from .presenters import generation_options
+
+        return Response(generation_options())
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
