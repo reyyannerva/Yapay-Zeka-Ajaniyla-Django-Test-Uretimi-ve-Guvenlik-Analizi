@@ -3,25 +3,36 @@ import { MetricCard } from '../../components/ui/MetricCard';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { PROVIDER_LABEL } from '../../lib/analysis-labels';
 import { formatDate } from '../projects/ProjectValidationBadge';
-import { useAnalysisContext } from './useAnalysisData';
+import { GenerationPanel, PipelineStages } from './live/GenerationPanel';
+import { isActive, pipelineStages, runErrorHint } from './live/liveModel';
+import { useAnalysisContext, useRunTests } from './useAnalysisData';
 
 /**
- * Gerçek analiz kaydının özeti (H5-03 / #41). Yalnızca backend'in döndürdüğü alanlar gösterilir.
- * Analiz oluşturma bu sürümde yalnızca QUEUED bir kayıt açar; analiz motoru otomatik tetiklenmez.
+ * Gerçek analiz kaydının özeti (H5-03 / #41, H7-01 / #52). Yalnızca backend'in döndürdüğü alanlar gösterilir:
+ * istenen/kullanılan yöntem-model, fallback ve üretim → statik doğrulama → yürütme ayrımı.
  */
 export function RunSummaryPage() {
   const { run } = useAnalysisContext();
+  const tests = useRunTests(run);
   const snapshot = run.requirements_snapshot;
   const percent = run.progress.percent;
+  const hint = run.error_code ? runErrorHint(run.error_code) : null;
 
   return (
     <section aria-label="Analiz özeti" className="flex flex-col gap-4">
-      {run.status === 'QUEUED' ? (
-        <p role="note" className="rounded-md border border-process bg-process-bg p-3 text-sm text-fg">
-          Analiz kaydı oluşturuldu ve kuyrukta bekliyor. Bu sürümde analiz motoru (AST, test üretimi, sandbox,
-          güvenlik taraması) otomatik başlatılmaz; durum backend tarafından güncellendikçe bu sayfa yenilenir.
+      {isActive(run.status) ? (
+        <p role="status" className="rounded-md border border-process bg-process-bg p-3 text-sm text-fg">
+          Analiz arka planda sürüyor (kaynak kod analizi → test üretimi → doğrulama). Bu sayfa durumu otomatik izler;
+          başka sayfalara geçebilirsiniz.
         </p>
       ) : null}
+      {run.status === 'GENERATED' ? (
+        <p role="note" className="rounded-md border border-border-strong bg-surface-2 p-3 text-sm text-fg">
+          Testler üretildi ve statik olarak doğrulandı; gerçek sandbox yürütmesi henüz yapılmadı. Bu nedenle başarı
+          oranı veya PASS/FAIL sonucu yoktur.
+        </p>
+      ) : null}
+      <PipelineStages stages={pipelineStages(run, tests.data)} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MetricCard label="Durum" value={<StatusBadge status={run.status} />} />
         <MetricCard label="Üretilen test" value={run.generated_test_count} />
@@ -49,7 +60,7 @@ export function RunSummaryPage() {
             <dd className="text-sm text-fg">{run.finished_at ? formatDate(run.finished_at) : 'Henüz bitmedi'}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Model</dt>
+            <dt className="text-xs text-muted">İstenen model</dt>
             <dd className="text-sm text-fg">
               {run.llm_provider ? (
                 <>
@@ -66,12 +77,15 @@ export function RunSummaryPage() {
           </div>
         </dl>
         {run.error_code ? (
-          <p role="alert" className="rounded-md border border-error bg-error-bg p-3 text-sm">
-            <strong className="font-semibold">{run.error_code}</strong>
-            {run.error_message ? ` — ${run.error_message}` : ''}
-          </p>
+          <div role="alert" className="flex flex-col gap-1 rounded-md border border-error bg-error-bg p-3 text-sm">
+            <p>{run.error_message || 'Analiz tamamlanamadı.'}</p>
+            {hint ? <p className="text-muted">{`Ne yapabilirsiniz: ${hint}`}</p> : null}
+            <p className="text-xs text-muted">{`Hata kodu: ${run.error_code}`}</p>
+          </div>
         ) : null}
       </Card>
+
+      <GenerationPanel run={run} />
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-display text-lg font-semibold text-fg">Referans gereksinim anlık görüntüsü</h2>

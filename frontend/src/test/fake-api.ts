@@ -6,7 +6,10 @@
 // e2e/h5-03 altındaki tarayıcı testleri ve backend pytest testleridir.
 import type {
   AnalysisRun,
+  AnalysisRunAst,
   AnalysisRunDetail,
+  ApiGeneratedTestDetail,
+  GenerationOptions,
   Project,
   ReferenceRequirement,
 } from '../types';
@@ -31,6 +34,10 @@ interface FakeState {
   nextRequirementId: number;
   nextRunId: number;
   createdRuns: AnalysisRunDetail[];
+  /** H7-01: analiz kimliği → kaydedilmiş AST sonucu / üretilen testler (tohumlanmazsa "henüz yok"). */
+  ast: Record<number, AnalysisRunAst>;
+  tests: Record<number, ApiGeneratedTestDetail[]>;
+  runPatches: Record<number, Partial<AnalysisRunDetail>>;
   calls: { method: string; path: string; body: unknown; headers: Headers }[];
 }
 
@@ -40,8 +47,41 @@ const state: FakeState = {
   nextRequirementId: 1,
   nextRunId: 100,
   createdRuns: [],
+  ast: {},
+  tests: {},
+  runPatches: {},
   calls: [],
 };
+
+/** Sunucu izin listesi (backend `generation-options` biçimi; değerler test verisidir). */
+export const FAKE_GENERATION_OPTIONS: GenerationOptions = {
+  methods: ['RULE_BASED', 'DIRECT_LLM', 'HYBRID'],
+  default_method: 'RULE_BASED',
+  default_provider: 'GROQ',
+  providers: [
+    { provider: 'GROQ', label: 'Groq', models: ['openai/gpt-oss-120b'], default_model: 'openai/gpt-oss-120b', configured: true },
+    { provider: 'GEMINI', label: 'Gemini', models: ['gemini-1.5-flash'], default_model: 'gemini-1.5-flash', configured: false },
+    { provider: 'OLLAMA', label: 'Ollama', models: ['llama3', 'qwen2.5-coder'], default_model: 'llama3', configured: true },
+  ],
+};
+
+export const EMPTY_AST: AnalysisRunAst = {
+  available: false, status: null, analyzer: null, root_urlconf: null, stats: null, error_code: null,
+  operations: [], settings_findings: [], unresolved: [], excluded_count: 0,
+};
+
+export function seedAst(runId: number, ast: AnalysisRunAst): void {
+  state.ast[runId] = ast;
+}
+
+export function seedTests(runId: number, tests: ApiGeneratedTestDetail[]): void {
+  state.tests[runId] = tests;
+}
+
+/** Bir analiz kaydının yanıtını test için değiştirir (paylaşılan mock nesnesi değiştirilmez; reset ile silinir). */
+export function patchRun(runId: number, patch: Partial<AnalysisRunDetail>): void {
+  state.runPatches[runId] = { ...state.runPatches[runId], ...patch };
+}
 
 export function resetFakeApi(): void {
   resetMockProjects();
@@ -50,6 +90,9 @@ export function resetFakeApi(): void {
   state.nextRequirementId = 1;
   state.nextRunId = 100;
   state.createdRuns = [];
+  state.ast = {};
+  state.tests = {};
+  state.runPatches = {};
   state.calls = [];
 }
 
@@ -87,11 +130,11 @@ function json(status: number, body?: unknown, headers: Record<string, string> = 
 const notFound = (model: string) => json(404, { detail: `No ${model} matches the given query.` });
 
 function allRuns(): AnalysisRunDetail[] {
-  return [...state.createdRuns, ...mockAnalysisRuns];
+  return [...state.createdRuns, ...mockAnalysisRuns].map((r) => (state.runPatches[r.id] ? { ...r, ...state.runPatches[r.id] } : r));
 }
 
 function toListItem(detail: AnalysisRunDetail): AnalysisRun {
-  const { requirements_snapshot: _s, generated_test_count: _g, progress: _p, ...row } = detail;
+  const { requirements_snapshot: _s, generated_test_count: _g, progress: _p, generation: _gen, ...row } = detail;
   return row;
 }
 
@@ -252,6 +295,20 @@ async function handle(method: string, path: string, init: RequestInit | undefine
     };
     state.createdRuns.unshift(run);
     return json(201, run);
+  }
+  if (path === '/api/analysis-runs/generation-options/' && method === 'GET') return json(200, FAKE_GENERATION_OPTIONS);
+  if ((m = path.match(/^\/api\/analysis-runs\/(\d+)\/ast\/$/)) && method === 'GET') {
+    const id = Number(m[1]);
+    if (!allRuns().some((r) => r.id === id)) return notFound('AnalysisRun');
+    return json(200, state.ast[id] ?? EMPTY_AST);
+  }
+  if ((m = path.match(/^\/api\/generated-tests\/\?analysis_run=(\d+)$/)) && method === 'GET') {
+    const rows = state.tests[Number(m[1])] ?? [];
+    return json(200, rows.map(({ source_code: _c, original_source_code: _o, code_sha256: _h, validation_errors: _v, generation_metadata: _g, executions: _e, ...row }) => row));
+  }
+  if ((m = path.match(/^\/api\/generated-tests\/(\d+)\/$/)) && method === 'GET') {
+    const found = Object.values(state.tests).flat().find((t) => t.id === Number(m![1]));
+    return found ? json(200, found) : notFound('GeneratedTest');
   }
   if ((m = path.match(/^\/api\/analysis-runs\/(\d+)\/$/)) && method === 'GET') {
     const run = allRuns().find((r) => r.id === Number(m![1]));

@@ -12,7 +12,8 @@ import { METHOD_LABEL, TEST_METHOD_LABEL, VALIDATION_META } from '../../lib/anal
 import type { EndpointAnalysis, GeneratedTest, TestGenerationMethod } from '../../types';
 import { ModelInfo } from './ModelInfo';
 import { useAnalysisContext, useEndpoints, useGeneratedTests } from './useAnalysisData';
-import { demoOnly } from './demoOnly';
+import { bySource } from './demoOnly';
+import { GeneratedTestsLivePage } from './live/GeneratedTestsLivePage';
 
 type MethodFilter = 'ALL' | TestGenerationMethod;
 
@@ -158,5 +159,5 @@ function GeneratedTestsPageDemo() {
   );
 }
 
-/** DEMO kaynağında H5-02 ekranı; gerçek analizde "servis bağlı değil" durumu (H5-03 / #41). */
-export const GeneratedTestsPage = demoOnly(GeneratedTestsPageDemo, 'Pytest üretimi sonuçları');
+/** DEMO kaynağında H5-02 ekranı; gerçek analizde gerçek API verisi (H7-01 / #52). */
+export const GeneratedTestsPage = bySource(GeneratedTestsPageDemo, GeneratedTestsLivePage);

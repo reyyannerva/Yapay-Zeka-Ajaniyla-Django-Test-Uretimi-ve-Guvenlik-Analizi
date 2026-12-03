@@ -17,7 +17,8 @@ import {
 import type { ReportFormat, ReportRecord, ReportSection, ReportStatus } from '../../types';
 import { EvaluationPanel } from './EvaluationPanel';
 import { useAnalysisContext, useEndpoints, useEvaluation, useGeneratedTests, useSecurityFindings } from './useAnalysisData';
-import { demoOnly } from './demoOnly';
+import { bySource } from './demoOnly';
+import { ReportLivePage } from './live/PendingResultsPages';
 
 const DEFAULT_SECTIONS: ReportSection[] = ['ANALYSIS_SUMMARY', 'EXECUTION_RESULTS', 'SECURITY_FINDINGS'];
 
@@ -249,4 +250,4 @@ function ReportPageDemo({ delayMs }: { delayMs?: number }) {
 }
 
 /** DEMO kaynağında H5-02 ekranı; gerçek analizde "servis bağlı değil" durumu (H5-03 / #41). */
-export const ReportPage = demoOnly(ReportPageDemo, 'Rapor üretimi');
+export const ReportPage = bySource(ReportPageDemo, ReportLivePage);

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 
@@ -10,10 +10,12 @@ import {
   listTestResults,
   subscribeExecution,
 } from '../../lib/api/analysis-results';
-import { getAnalysisRun } from '../../lib/api/analysis-runs';
+import { getAnalysisRun, getAnalysisRunAst } from '../../lib/api/analysis-runs';
+import { isApiError } from '../../lib/api/client';
+import { getGeneratedTest, listRunGeneratedTests } from '../../lib/api/generated-tests';
 import { getDemoAnalysisRun } from '../../lib/api/demo-analysis';
 import { queryKeys } from '../../lib/queryKeys';
-import type { AnalysisRunDetail, ApiError, ExecutionSnapshot } from '../../types';
+import type { AnalysisRunDetail, AnalysisRunStatus, ApiError, ExecutionSnapshot } from '../../types';
 
 /** URL'deki :id değerini doğrular; geçersizse null. */
 export function useRunId(): number | null {
@@ -28,20 +30,66 @@ export function useRunId(): number | null {
  */
 export type AnalysisSource = 'api' | 'demo';
 
-/** Gerçek analiz bitmemişse durumu bu aralıkla yeniden sorgulanır; uç durumda yoklama durur. */
-export const RUN_POLL_INTERVAL_MS = 15_000;
-const TERMINAL_RUN_STATUSES = ['GENERATED', 'COMPLETED', 'FAILED', 'CANCELLED'];
+/** Gerçek analiz bitmemişse durumu bu aralıkla yeniden sorgulanır; uç durumda yoklama durur (H7-01). */
+export const RUN_POLL_INTERVAL_MS = 3_000;
+export const TERMINAL_RUN_STATUSES: readonly AnalysisRunStatus[] = ['GENERATED', 'COMPLETED', 'FAILED', 'CANCELLED'];
+/** Geçici bağlantı/sunucu hatasında GET yoklaması en fazla bu kadar yeniden denenir (POST asla). */
+export const POLL_RETRY_LIMIT = 2;
+
+/** Yalnızca geçici hatalar (bağlantı yok, 5xx) sınırlı sayıda yeniden denenir; 401/403/404/429 denenmez. */
+export function shouldRetryPoll(failureCount: number, error: unknown): boolean {
+  if (failureCount >= POLL_RETRY_LIMIT) return false;
+  return isApiError(error) && (error.status === 0 || error.status >= 500);
+}
 
 export function useAnalysisRun(runId: number | null, source: AnalysisSource = 'api') {
   return useQuery({
     queryKey: source === 'api' ? queryKeys.analysisRuns.detail(runId ?? 0) : queryKeys.demo.analysisRuns.detail(runId ?? 0),
     queryFn: ({ signal }) => (source === 'api' ? getAnalysisRun(runId as number, signal) : getDemoAnalysisRun(runId as number)),
     enabled: runId !== null,
+    retry: source === 'api' ? shouldRetryPoll : false,
+    // Arka planda (sekme gizliyken) yoklanmaz; bileşen ayrılınca/oturum kapanınca sorgu iptal edilir.
+    refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       if (source !== 'api') return false;
       const status = query.state.data?.status;
       return status && !TERMINAL_RUN_STATUSES.includes(status) ? RUN_POLL_INTERVAL_MS : false;
     },
+  });
+}
+
+/**
+ * Gerçek AST sonucu (H6-07). Anahtar analiz kimliği + durumdur: aşama değişince yeniden alınır, farklı
+ * analizlerin sonuçları birbirine karışmaz; yenileme sırasında önceki (aynı analize ait) veri korunur.
+ */
+export function useRunAst(run: AnalysisRunDetail) {
+  return useQuery({
+    queryKey: [...queryKeys.analysisRuns.ast(run.id), run.status] as const,
+    queryFn: ({ signal }) => getAnalysisRunAst(run.id, signal),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === run.id ? keepPreviousData(previous) : undefined,
+    retry: shouldRetryPoll,
+  });
+}
+
+/** Analizin üretilen testleri (H6-03). Aynı anahtar/önbellek ilkesi. */
+export function useRunTests(run: AnalysisRunDetail) {
+  return useQuery({
+    queryKey: [...queryKeys.analysisRuns.tests(run.id), run.status, run.generated_test_count] as const,
+    queryFn: ({ signal }) => listRunGeneratedTests(run.id, signal),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === run.id ? keepPreviousData(previous) : undefined,
+    retry: shouldRetryPoll,
+  });
+}
+
+/** Tek test detayı (kaynak kod, ilk üretim, doğrulama, yürütmeler). */
+export function useGeneratedTestDetail(testId: number | null) {
+  return useQuery({
+    queryKey: queryKeys.generatedTests.detail(testId ?? 0),
+    queryFn: ({ signal }) => getGeneratedTest(testId as number, signal),
+    enabled: testId !== null,
+    retry: shouldRetryPoll,
   });
 }
 

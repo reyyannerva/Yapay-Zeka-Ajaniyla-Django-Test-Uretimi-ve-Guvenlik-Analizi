@@ -14,6 +14,7 @@ import { METHOD_LABEL, PROVIDER_LABEL } from '../../lib/analysis-labels';
 import { queryKeys } from '../../lib/queryKeys';
 import { formatDate } from '../projects/ProjectValidationBadge';
 import { DemoNotice } from './DemoNotice';
+import { StaleNotice } from './live/StaleNotice';
 import { useAnalysisRun, useRunId } from './useAnalysisData';
 import type { AnalysisOutletContext, AnalysisSource } from './useAnalysisData';
 
@@ -71,11 +72,13 @@ export function AnalysisLayout({ source = 'api' }: { source?: AnalysisSource }) 
   });
 
   const runError = run.error as { status?: number } | null;
-  if (run.isError && runError && (runError.status === 0 || (runError.status ?? 0) >= 500)) {
+  // Geçici yoklama hatası: daha önce yüklenmiş geçerli kayıt silinmez (aşağıda "güncel değil" uyarısı gösterilir).
+  const transient = runError !== null && (runError.status === 0 || (runError.status ?? 0) >= 500);
+  if (run.isError && transient && !run.data) {
     // Bağlantı/sunucu hatası "bulunamadı" ile karıştırılmaz.
     return <ErrorState title="Analiz alınamadı" description={errorMessage(run.error)} />;
   }
-  if (runId === null || run.isError) return <NotFoundRun source={source} />;
+  if (runId === null || (run.isError && !transient)) return <NotFoundRun source={source} />;
   if (run.isLoading || !run.data) return <Spinner label="Analiz yükleniyor" />;
 
   const data = run.data;
@@ -107,13 +110,19 @@ export function AnalysisLayout({ source = 'api' }: { source?: AnalysisSource }) 
           <StatusBadge status={data.status} />
         </div>
         {source === 'demo' ? <DemoNotice /> : null}
+        {run.isError && transient ? <StaleNotice /> : null}
       </header>
 
       <Card className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <Meta label="Proje">{projectLabel}</Meta>
-          <Meta label="Yöntem">{METHOD_LABEL[data.method]}</Meta>
-          <Meta label="LLM sağlayıcı">
+          <Meta label="Yöntem">
+            {METHOD_LABEL[data.method]}
+            {data.generation?.method_used && data.generation.method_used !== data.method
+              ? ` → ${METHOD_LABEL[data.generation.method_used]} (fallback)`
+              : ''}
+          </Meta>
+          <Meta label="İstenen LLM sağlayıcı">
             {data.llm_provider ? PROVIDER_LABEL[data.llm_provider] : data.method === 'RULE_BASED' ? 'Gerekmez' : 'Bilinmiyor'}
           </Meta>
           <Meta label="Fallback">{data.fallback_enabled ? 'Açık' : 'Kapalı'}</Meta>

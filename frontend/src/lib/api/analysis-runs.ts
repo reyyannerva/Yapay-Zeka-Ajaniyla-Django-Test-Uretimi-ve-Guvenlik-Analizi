@@ -1,6 +1,13 @@
 // Analiz çalıştırması servisi (H5-03 / #41) — backend/core/api (AnalysisRunViewSet).
-// Oluşturma yalnızca QUEUED durumunda bir kayıt açar; analiz motoru bu sürümde tetiklenmez.
-import type { AnalysisMethod, AnalysisRun, AnalysisRunDetail, LlmProvider } from '../../types';
+// Oluşturma QUEUED kaydı açar ve test üretimini Celery görevine gönderir (H6-01); durum yoklamayla izlenir.
+import type {
+  AnalysisMethod,
+  AnalysisRun,
+  AnalysisRunAst,
+  AnalysisRunDetail,
+  GenerationOptions,
+  LlmProvider,
+} from '../../types';
 import { apiFetch } from './client';
 
 /** GET /api/analysis-runs/ — 200, kullanıcının tüm analizleri (sayfalama yok), en yeni önce. */
@@ -34,4 +41,14 @@ export function createAnalysisRun(input: AnalysisRunCreateInput): Promise<Analys
     body.llm_model = input.llm_model ?? null;
   }
   return apiFetch<AnalysisRunDetail>('/api/analysis-runs/', { method: 'POST', body });
+}
+
+/** GET /api/analysis-runs/{id}/ast/ — kaydedilmiş gerçek AST sonucu (H6-07; H7-01 / #52). */
+export function getAnalysisRunAst(id: number, signal?: AbortSignal): Promise<AnalysisRunAst> {
+  return apiFetch<AnalysisRunAst>(`/api/analysis-runs/${id}/ast/`, { signal });
+}
+
+/** GET /api/analysis-runs/generation-options/ — yöntem/sağlayıcı/model izin listesi (anahtar içermez). */
+export function getGenerationOptions(signal?: AbortSignal): Promise<GenerationOptions> {
+  return apiFetch<GenerationOptions>('/api/analysis-runs/generation-options/', { signal });
 }

@@ -14,7 +14,8 @@ import { TestStatusChart } from './charts';
 import { LiveOutput } from './LiveOutput';
 import { LiveProgressPanel } from './LiveProgressPanel';
 import { useAnalysisContext, useEndpoints, useExecutionStream, useGeneratedTests } from './useAnalysisData';
-import { demoOnly } from './demoOnly';
+import { bySource } from './demoOnly';
+import { ExecutionResultsLivePage } from './live/PendingResultsPages';
 
 type StatusFilter = 'ALL' | TestExecutionStatus;
 const FILTERS: readonly TestExecutionStatus[] = ['PASS', 'FAIL', 'ERROR', 'TIMEOUT', 'RUNNING', 'PENDING', 'NOT_RUN', 'STOPPED'];
@@ -156,4 +157,4 @@ function ResultsPageDemo({ intervalMs }: { intervalMs?: number }) {
 }
 
 /** DEMO kaynağında H5-02 ekranı; gerçek analizde "servis bağlı değil" durumu (H5-03 / #41). */
-export const ResultsPage = demoOnly(ResultsPageDemo, 'Test yürütme sonuçları');
+export const ResultsPage = bySource(ResultsPageDemo, ExecutionResultsLivePage);

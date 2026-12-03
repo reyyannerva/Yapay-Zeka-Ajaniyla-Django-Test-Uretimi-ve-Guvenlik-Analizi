@@ -1,0 +1,95 @@
+import { describe, expect, test } from 'vitest';
+
+import { mockAnalysisRuns } from '../../../lib/api/mock';
+import { FIVE_METHOD_AST, op, tests } from '../../../test/h7-fixtures';
+import type { AnalysisRunDetail } from '../../../types';
+import { shouldRetryPoll } from '../useAnalysisData';
+import {
+  authenticationLabel,
+  executionTally,
+  filterOperations,
+  isActive,
+  methodCounts,
+  objectLevelLabel,
+  permissionLabel,
+  pipelineStages,
+  runErrorHint,
+  supportLabel,
+  tallyTests,
+  viewTypeLabel,
+} from './liveModel';
+
+const run = (patch: Partial<AnalysisRunDetail>): AnalysisRunDetail => ({ ...mockAnalysisRuns[0]!, ...patch });
+
+describe('liveModel', () => {
+  test('metot dağılımı gerçek satırlardan; boş metot 0', () => {
+    expect(methodCounts(FIVE_METHOD_AST.operations, (o) => o.http_method)).toEqual({ GET: 2, POST: 1, PUT: 1, PATCH: 1, DELETE: 1 });
+    expect(methodCounts([], (o: { m: null }) => o.m)).toEqual({ GET: 0, POST: 0, PUT: 0, PATCH: 0, DELETE: 0 });
+  });
+
+  test('izin: null → Bilinmiyor, [] → İzin sınıfı yok, liste → adlar', () => {
+    expect(permissionLabel(op('GET', '/x/', { authorization: { ...op('GET', '/').authorization, permission_classes: null } }))).toBe('Bilinmiyor');
+    expect(permissionLabel(op('GET', '/x/', { authorization: { ...op('GET', '/').authorization, permission_classes: [] } }))).toBe('İzin sınıfı yok');
+    expect(permissionLabel(op('GET', '/x/'))).toBe('IsAuthenticated');
+  });
+
+  test('kimlik doğrulama ve yetkilendirme ayrı yorumlanır', () => {
+    const o = op('GET', '/x/', { authentication: { ...op('GET', '/').authentication, classes: null } });
+    expect(authenticationLabel(o)).toBe('Bilinmiyor');
+    expect(permissionLabel(o)).toBe('IsAuthenticated');
+    expect(objectLevelLabel(op('GET', '/x/'))).toBe('Nesne düzeyi kontrol yok');
+    expect(objectLevelLabel(op('GET', '/x/', { authorization: { ...op('GET', '/').authorization, object_level: 'unknown' } }))).toBe('Bilinmiyor');
+  });
+
+  test('view türü ve test üretim kapsamı', () => {
+    expect(viewTypeLabel(op('GET', '/x/', { view: { ...op('GET', '/').view, type: 'function' } }))).toBe('Fonksiyon (FBV)');
+    expect(viewTypeLabel(op('GET', '/x/', { view: { ...op('GET', '/').view, type: null } }))).toBe('Bilinmiyor');
+    expect(supportLabel(op('GET', '/x/', { is_supported: null }))).toBe('Bilinmiyor');
+    expect(supportLabel(op('GET', '/x/', { is_supported: false, unsupported_reason: 'DYNAMIC_ROUTE' }))).toBe('Kapsam dışı · Dinamik rota');
+  });
+
+  test('filtre: metot + arama + belirsizlik birlikte', () => {
+    const rows = FIVE_METHOD_AST.operations;
+    expect(filterOperations(rows, { methods: ['PUT', 'DELETE'], query: '', uncertainOnly: false })).toHaveLength(2);
+    expect(filterOperations(rows, { methods: [], query: 'INSECURE', uncertainOnly: false })).toHaveLength(1);
+    expect(filterOperations(rows, { methods: [], query: '', uncertainOnly: true })).toHaveLength(1);
+  });
+
+  test('doğrulama sayımı yürütmeden ayrıdır', () => {
+    expect(tallyTests(tests())).toEqual({ total: 3, valid: 2, invalid: 1, pending: 0, repaired: 1, executed: 0 });
+    expect(executionTally(tests())).toEqual({ executed: 0, byStatus: {} });
+  });
+
+  test('aşamalar: GENERATED yürütme "not_available"; COMPLETED yürütme "done"', () => {
+    const generated = pipelineStages(run({ status: 'GENERATED', generated_test_count: 3 }), tests());
+    expect(generated.map((s) => s.state)).toEqual(['done', 'done', 'not_available']);
+    const completed = pipelineStages(
+      run({ status: 'COMPLETED', generated_test_count: 3, progress: { ...mockAnalysisRuns[0]!.progress, total: 3, completed: 3, percent: 100 } }),
+      tests(),
+    );
+    expect(completed[2]!.state).toBe('done');
+    expect(completed[2]!.detail).toBe('3 / 3 test yürütüldü.');
+  });
+
+  test('aşamalar: kuyrukta üretim bekliyor; testsiz başarısızlıkta doğrulama atlandı', () => {
+    expect(pipelineStages(run({ status: 'QUEUED' }), undefined)[0]!.state).toBe('waiting');
+    expect(pipelineStages(run({ status: 'ANALYZING' }), undefined)[0]!.state).toBe('active');
+    const failed = pipelineStages(run({ status: 'FAILED', generated_test_count: 0 }), []);
+    expect(failed.map((s) => s.state)).toEqual(['failed', 'skipped', 'not_available']);
+  });
+
+  test('aktif durumlar ve hata önerileri', () => {
+    expect(isActive('GENERATING')).toBe(true);
+    expect(isActive('GENERATED')).toBe(false);
+    expect(runErrorHint('REFERENCE_MISSING')).toMatch(/referans/);
+    expect(runErrorHint('BILINMEYEN')).toBeNull();
+  });
+
+  test('yoklama yalnızca geçici hatalarda ve sınırlı sayıda yeniden dener', () => {
+    expect(shouldRetryPoll(0, { status: 0, body: {} })).toBe(true);
+    expect(shouldRetryPoll(1, { status: 503, body: {} })).toBe(true);
+    expect(shouldRetryPoll(2, { status: 503, body: {} })).toBe(false);
+    for (const status of [401, 403, 404, 409, 429]) expect(shouldRetryPoll(0, { status, body: {} })).toBe(false);
+    expect(shouldRetryPoll(0, new Error('x'))).toBe(false);
+  });
+});
