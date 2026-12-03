@@ -289,6 +289,10 @@ jobs:
           E2E_WORK_DIR: ${{ runner.temp }}/work-h5-03
           E2E_SHOTS: ${{ env.EVID }}/h5-03/ekran-goruntuleri
         run: bash e2e/h5-03/run.sh
+      - name: H6-02 / H6-06 / H6-07 gerçek entegrasyon betikleri (değiştirilmeden; Groq çağrısı yok)
+        if: always()
+        timeout-minutes: 40
+        run: python e2e/h7-05/run_h6_scripts.py "$EVID/h6-scripts"
       - name: E2E hata tanısı (backend/worker log sonları; yalnızca başarısızlıkta)
         if: failure()
         run: |
