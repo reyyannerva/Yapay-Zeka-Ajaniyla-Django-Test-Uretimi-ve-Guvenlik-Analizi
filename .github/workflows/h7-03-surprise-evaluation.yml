@@ -79,6 +79,7 @@ jobs:
           EVID="$RUNNER_TEMP/h703"; mkdir -p "$EVID"; echo "EVID=$EVID" >> "$GITHUB_ENV"
           docker version --format 'server={{.Server.Version}}'
           python experiments/h7_03_surprise_inputs/scripts/freeze.py verify
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py verify-v11
           python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$EVID/sealed_integrity_ci.json"
       - name: Gerçek Ollama sunucusu ve model (yalnızca llm)
         if: matrix.mode == 'llm'

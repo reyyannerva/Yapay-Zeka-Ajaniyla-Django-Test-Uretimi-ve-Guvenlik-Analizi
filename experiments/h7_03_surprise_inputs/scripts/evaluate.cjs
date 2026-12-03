@@ -99,7 +99,7 @@ const sanitizeError = (b) => (b && typeof b === 'object' ? { code: b.code ?? nul
 // ------------------------------------------------------------------------------------------ arşivler
 function zipProject(project, opts = {}) {
   const out = path.join(WORK, `${opts.name || project}-${Date.now()}.zip`);
-  const spec = JSON.stringify({ src: path.join(H703, 'fixtures', project), prefix: `${project}/`, ...opts.variant ? { variant: opts.variant } : {},
+  const spec = JSON.stringify({ src: path.join(H703, opts.base || 'fixtures', project), prefix: `${project}/`, ...opts.variant ? { variant: opts.variant } : {},
     extra: opts.extra || {} });
   execFileSync('python', ['-c', `
 import json, sys, zipfile, pathlib
@@ -133,7 +133,7 @@ async function uploadRefs(tok, projectId, items) {
   }
   return res;
 }
-const refs = (name) => JSON.parse(fs.readFileSync(path.join(H703, 'references', `${name}.json`), 'utf8'));
+const refs = (name, base = 'references') => JSON.parse(fs.readFileSync(path.join(H703, base, `${name}.json`), 'utf8'));
 
 // ------------------------------------------------------------------------------------------ çalıştırma izleme
 const TERMINAL = ['COMPLETED', 'FAILED', 'CANCELLED'];
@@ -246,7 +246,7 @@ async function deterministic(tokA, tokB) {
       if (!p.projectId) throw new Error(`yükleme ${p.up.status}`);
       ids[project] = p.projectId;
       let onSnap = null;
-      if (project === 'gozcu_api' && page) {
+      if (false && project === 'gozcu_api' && page) {
         // Bilinen sorun (H7-02 devir §3.7): ilerleme çubuğu ile liste sayımı eşzamanlılığı — arayüzde örnekle.
         obs.ui.sync_samples = [];
         let opened = false;
@@ -310,7 +310,8 @@ async function deterministic(tokA, tokB) {
     const r = await api(tokA, 'POST', '/api/analysis-runs/', { project: p.projectId, method: 'RULE_BASED' });
     obs.api.run_without_reference = { status: r.status, error: sanitizeError(r.body), project_id: p.projectId };
     const runs = await api(tokA, 'GET', `/api/analysis-runs/?project=${p.projectId}`);
-    obs.api.run_without_reference.runs_after = listOf(runs.body).length;
+    // Liste filtresi desteklenmeyebilir: yalnızca bu projeye ait kayıtlar sayılır.
+    obs.api.run_without_reference.runs_after = listOf(runs.body).filter((x) => x.project === p.projectId).length;
     const m = await api(tokA, 'POST', '/api/reference-requirements/', { project: p.projectId, requirement_code: 'BOZUK-01', category: 'ACCESS_RULE',
       title: 'Biçimsiz', specification: 'bu bir nesne değil', source: 'JSON_UPLOAD' });
     obs.api.reference_malformed = { status: m.status, error: sanitizeError(m.body) };
@@ -341,6 +342,41 @@ async function deterministic(tokA, tokB) {
     });
   }
 
+  // --- v1.1 ek ölçüm: modele bağlı tek uç eklenmiş sandbox gözlem fixture'ları (sonuçlar ayrı raporlanır)
+  for (const project of ['gozcu_api_v11', 'bellek_api_v11']) {
+    await step(`v1.1 ek ölçüm: ${project}`, async () => {
+      const p = await projectWithRefs(tokA, project, project, refs(project, 'v1_1/references'), { base: 'v1_1/fixtures' });
+      obs.api[`upload_${project}`] = { status: p.up.status, refs: p.refs };
+      if (!p.projectId) throw new Error(`yükleme ${p.up.status}`);
+      const c = await api(tokA, 'POST', '/api/analysis-runs/', { project: p.projectId, method: 'RULE_BASED' });
+      if (c.status !== 201) { obs.runs[`${project}:RULE_BASED`] = { create_status: c.status, create_error: sanitizeError(c.body) }; return; }
+      let onSnap = null;
+      if (project === 'gozcu_api_v11' && page) {
+        obs.ui.sync_run = c.body.id;
+        obs.ui.sync_samples = [];
+        await page.goto(`${FRONT}/analyses/${c.body.id}/results`).catch(() => {});
+        let last = 0;
+        onSnap = async (snap) => {
+          if (snap.t_ms - last < 900) return;
+          last = snap.t_ms;
+          const txt = await page.locator('body').innerText().catch(() => '');
+          const pm = txt.match(/%\s?([\d.,]+)/);
+          const lm = txt.match(/Sonuçlanan test\s*\n?\s*(\d+)\s*\/\s*(\d+)/);
+          obs.ui.sync_samples.push({ t_ms: snap.t_ms, status: snap.status, api_done: snap.done, api_total: snap.total,
+            ui_percent: pm ? Number(pm[1].replace(',', '.')) : null, ui_list_done: lm ? Number(lm[1]) : null,
+            ui_list_total: lm ? Number(lm[2]) : null, eta_card: /Tahmini kalan süre/.test(txt) });
+        };
+      }
+      const r = await collectRun(`${project}:RULE_BASED`, tokA, c.body.id, { projectId: p.projectId, onSnap });
+      r.create_status = 201;
+      if (page && project === 'gozcu_api_v11') {
+        await page.goto(`${FRONT}/analyses/${c.body.id}/results`);
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: path.join(shots, `${project}-sonuclar.png`), fullPage: true });
+      }
+    });
+  }
+
   // --- sağlayıcı yapılandırma hataları (gerçek yapılandırma; anahtar yok / Ollama erişilemez adres)
   await step('sağlayıcı yapılandırma senaryoları', async () => {
     const opts = (await api(tokA, 'GET', '/api/analysis-runs/generation-options/')).body;
@@ -351,9 +387,11 @@ async function deterministic(tokA, tokB) {
     obs.provider.groq_missing_fallback = g1.generation || g1;
     const g2 = await api(tokA, 'POST', '/api/analysis-runs/', { project: p.projectId, method: 'HYBRID', llm_provider: 'GROQ', llm_model: groqModel, fallback_enabled: false });
     obs.api.groq_missing_no_fallback = { status: g2.status, error: sanitizeError(g2.body) };
-    const ge = await runOn(tokA, 'gemini_missing_fallback', p.projectId, 'DIRECT_LLM', { body: { llm_provider: 'GEMINI', fallback_enabled: true } });
+    // Arayüz her zaman sunucu izin listesindeki varsayılan modeli gönderir; aynısı yapılır.
+    const defModel = (prov) => ((opts.providers || []).find((x) => x.provider === prov) || {}).default_model || null;
+    const ge = await runOn(tokA, 'gemini_missing_fallback', p.projectId, 'DIRECT_LLM', { body: { llm_provider: 'GEMINI', llm_model: defModel('GEMINI'), fallback_enabled: true } });
     obs.provider.gemini_missing_fallback = ge.generation || ge;
-    const ol = await runOn(tokA, 'ollama_unreachable_no_fallback', p.projectId, 'DIRECT_LLM', { body: { llm_provider: 'OLLAMA', fallback_enabled: false } });
+    const ol = await runOn(tokA, 'ollama_unreachable_no_fallback', p.projectId, 'DIRECT_LLM', { body: { llm_provider: 'OLLAMA', llm_model: defModel('OLLAMA'), fallback_enabled: false } });
     obs.provider.ollama_unreachable_no_fallback = { generation: ol.generation, status: ol.final_status, error_code: ol.error_code,
       generated: (ol.generated_tests || []).length };
     const na = await api(tokA, 'POST', '/api/analysis-runs/', { project: p.projectId, method: 'DIRECT_LLM', llm_provider: 'OLLAMA', llm_model: 'izinsiz-model:7b', fallback_enabled: true });
@@ -363,9 +401,12 @@ async function deterministic(tokA, tokB) {
 
   // --- platform sahipliği (A'nın randevu analizi)
   await step('sahiplik', async () => {
-    const run = obs.runs['randevu_api:RULE_BASED'];
+    // Üretilmiş testi olan bir analiz kullanılır (A'nın destek_api analizi).
+    const run = obs.runs['destek_api:RULE_BASED'];
     const gid = (listOf((await api(tokA, 'GET', `/api/generated-tests/?analysis_run=${run.run_id}`)).body)[0] || {}).id;
-    const urls = [`/api/projects/${ids.randevu_api}/`, `/api/reference-requirements/?project=${ids.randevu_api}`,
+    obs.ownership.owner_view = { generated_tests: listOf((await api(tokA, 'GET', `/api/generated-tests/?analysis_run=${run.run_id}`)).body).length,
+      references: listOf((await api(tokA, 'GET', `/api/reference-requirements/?project=${ids.destek_api}`)).body).length };
+    const urls = [`/api/projects/${ids.destek_api}/`, `/api/reference-requirements/?project=${ids.destek_api}`,
       `/api/analysis-runs/${run.run_id}/`, `/api/analysis-runs/${run.run_id}/ast/`, `/api/analysis-runs/${run.run_id}/executions/`,
       `/api/analysis-runs/${run.run_id}/findings/`, `/api/generated-tests/${gid}/`, `/api/generated-tests/?analysis_run=${run.run_id}`];
     obs.ownership.other_user = [];

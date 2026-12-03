@@ -92,8 +92,13 @@ def _destek(name: str):
 
 
 def _tests(run_id):
-    return list(GeneratedTest.objects.filter(analysis_run_id=run_id).values(
+    rows = list(GeneratedTest.objects.filter(analysis_run_id=run_id).values(
         "requirement_code", "validation_status", "repair_count", "generation_metadata"))
+    # H6-04 doğrulama sonucu (VALID/REPAIRED/UNVERIFIABLE/INVALID) metadata'da tutulur; DB sütunu onu
+    # VALID/UNVERIFIABLE/INVALID_SYNTAX/REJECTED_POLICY olarak eşler (REPAIRED → VALID + repair_count=1).
+    for r in rows:
+        r["outcome"] = ((r["generation_metadata"] or {}).get("validation") or {}).get("outcome")
+    return rows
 
 
 # ------------------------------------------------------------------------------- H703-LLM-10..13
@@ -122,15 +127,17 @@ def test_invalid_llm_output_is_persisted_but_never_queued_for_execution(use_clie
     _execute(run_id)
     from core.test_execution import eligible_tests
     tests = _tests(run_id)
-    invalid = [t for t in tests if t["validation_status"] == "INVALID"]
+    invalid = [t for t in tests if t["outcome"] == "INVALID"]
     eligible = list(eligible_tests(AnalysisRun.objects.get(pk=run_id)).values_list("requirement_code", flat=True))
     settings.SANDBOX = {**settings.SANDBOX, "ENABLED": True}
     from core.test_execution import prepare_execution
     prepare_execution(run_id, sandbox_enabled=True)
-    executed_invalid = TestExecution.objects.filter(generated_test__analysis_run_id=run_id,
-                                                    generated_test__validation_status="INVALID").count()
+    invalid_ids = [g.pk for g in GeneratedTest.objects.filter(analysis_run_id=run_id)
+                   if ((g.generation_metadata or {}).get("validation") or {}).get("outcome") == "INVALID"]
+    executed_invalid = TestExecution.objects.filter(generated_test_id__in=invalid_ids).count()
     _record("invalid_output_not_executed", {"generated": len(tests), "invalid": len(invalid),
                                             "eligible": len(eligible), "test_executions_for_invalid": executed_invalid,
+                                            "db_status_of_invalid": sorted({t["validation_status"] for t in invalid}),
                                             "validation": "INVALID" if invalid else None,
                                             "test_executions": executed_invalid})
     assert invalid and executed_invalid == 0
@@ -144,10 +151,11 @@ def test_fenced_prose_output_is_repaired_exactly_once(use_client):
                     fallback_enabled=False)
     _execute(run_id)
     tests = _tests(run_id)
-    statuses = sorted({t["validation_status"] for t in tests})
+    statuses = sorted({t["outcome"] for t in tests})
     repairs = sorted({t["repair_count"] for t in tests})
     ready = all((t["generation_metadata"].get("validation") or {}).get("execution_ready") for t in tests)
     _record("repair_success_once", {"generated": len(tests), "validation_statuses": statuses,
+                                    "db_statuses": sorted({t["validation_status"] for t in tests}),
                                     "repair_counts": repairs, "execution_ready": ready,
                                     "validation": "REPAIRED" if statuses == ["REPAIRED"] else statuses,
                                     "repair_count": max(repairs) if repairs else None})

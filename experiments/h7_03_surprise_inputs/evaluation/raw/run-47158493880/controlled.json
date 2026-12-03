@@ -1,0 +1,66 @@
+{
+  "rate_limit_fallback": {
+    "error_kind": "rate_limit",
+    "fallback_applied": true,
+    "method_used": "RULE_BASED",
+    "llm_error_code": "LLM_RATE_LIMIT",
+    "provider_used": null,
+    "status": "GENERATED",
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "invalid_output_not_executed": {
+    "generated": 17,
+    "invalid": 0,
+    "eligible": 8,
+    "test_executions_for_invalid": 0,
+    "validation": null,
+    "test_executions": 0,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "repair_success_once": {
+    "generated": 17,
+    "validation_statuses": [
+      "VALID"
+    ],
+    "repair_counts": [
+      1
+    ],
+    "execution_ready": true,
+    "validation": [
+      "VALID"
+    ],
+    "repair_count": 1,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "repair_fails_not_executed": {
+    "error_kind": "invalid_output",
+    "fallback_applied": true,
+    "llm_tests_persisted": 0,
+    "rule_based_tests": 17,
+    "validation": "INVALID",
+    "repair_count_max": 0,
+    "test_executions": 0,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "skipped_timeout_persisted": {
+    "run_status": "COMPLETED",
+    "outcome": {
+      "status": "COMPLETED",
+      "results": 2
+    },
+    "skipped": {
+      "status": "SKIPPED",
+      "persisted": true,
+      "skip_reason": "kontrollü atlama: H7-03",
+      "duration_ms": 1
+    },
+    "timeout": {
+      "status": "TIMEOUT",
+      "persisted": true,
+      "error_type": "TIMEOUT",
+      "duration_ms": 3000
+    },
+    "executor": "docker",
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  }
+}

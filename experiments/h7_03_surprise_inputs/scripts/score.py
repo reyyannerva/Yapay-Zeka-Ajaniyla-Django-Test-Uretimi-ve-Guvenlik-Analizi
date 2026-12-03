@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "evaluation" / "raw"
-OUTD = ROOT / "evaluation"
+RAW = Path(os.environ.get("H703_RAW") or ROOT / "evaluation" / "raw")
+OUTD = Path(os.environ.get("H703_OUTD") or ROOT / "evaluation")
 ROLE_SUFFIX = {"anonymous": "ANONYMOUS", "user": "USER", "owner": "OWNER", "admin": "ADMIN"}
 EXECUTED = ("PASS", "FAIL", "ERROR", "TIMEOUT", "SKIPPED")
 
@@ -105,16 +106,16 @@ def j_reference_rule(s):
     return res("FAILURE" if bad else "SUCCESS", "; ".join(parts), "; ".join(bad))
 
 
-def _ast_pairs(project):
+def _ast_pairs(project, add=()):
     exp = LABELS["expected_ast"][project]
-    return {(p, m) for p, ms in exp["supported"] for m in ms}, exp["uncertain_expected"]
+    return {(p, m) for p, ms in list(exp["supported"]) + list(add) for m in ms}, exp["uncertain_expected"]
 
 
-def ast_metrics(project):
+def ast_metrics(project, add=()):
     run, err = _run(f"{project}:RULE_BASED")
     if err or not run.get("ast"):
         return None
-    E, unc = _ast_pairs(project)
+    E, unc = _ast_pairs(project, add)
     O = {(o["path"], o["http_method"]) for o in run["ast"].get("operations") or []}
     tp = len(E & O)
     prec = tp / len(O) if O else 0.0
@@ -510,6 +511,52 @@ def bar_svg(title, data: dict, path: Path, colors=None):
     path.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
+# ----------------------------------------------------------------------------------------------- v1.1 eki
+
+ADDENDUM_PATH = ROOT / "v1_1" / "scenario_addendum_v1_1.json"
+
+
+def j_ownership_v11(s):
+    o = DET.get("ownership", {}).get("other_user")
+    if not o:
+        return res("BLOCKED", "", "gözlem yok")
+    e, bad = s["expected_mvp"], []
+    for x in o:
+        is_list = "?" in x["url"]
+        if is_list and (x["status"] != e["list_status"] or (x.get("items") or 0) != e["list_items"]):
+            bad.append(f"{x['url']}={x['status']}/{x.get('items')}")
+        if not is_list and x["status"] != e["detail_status"]:
+            bad.append(f"{x['url']}={x['status']}")
+    own = DET.get("ownership", {}).get("owner_view") or {}
+    return res("FAILURE" if bad else "SUCCESS",
+               ", ".join(f"{x['url']}={x['status']}/{x.get('items')}" for x in o) + f"; sahibin görünümü={own}", "; ".join(bad))
+
+
+def addendum_results():
+    if not ADDENDUM_PATH.exists():
+        return None
+    add = json.loads(ADDENDUM_PATH.read_text(encoding="utf-8"))
+    corr = []
+    for s in add["corrections"]:
+        if s["id"] == "H703-AST-C":
+            m = ast_metrics("destek_api", add=[tuple(x) for x in s["expected_ast_override"]["supported_add"]])
+            if m is None:
+                r = res("BLOCKED", "", "AST gözlemi yok")
+            else:
+                ok = m["precision"] == 1.0 and m["recall"] == 1.0
+                r = res("SUCCESS" if ok else "FAILURE", f"P={m['precision']} R={m['recall']} F1={m['f1']}; eksik={m['missed']}; fazla={m['spurious']}")
+        else:
+            r = j_ownership_v11(s)
+        corr.append({"scenario_id": s["id"], "version": s["version"], "correction": s["correction"],
+                     "evaluation_status": r["status"], "observed_behavior": r["observed"], "detail": r["detail"]})
+    sup = []
+    for s in add["supplementary"]:
+        r = JUDGES[s["judge"]["type"]](s)
+        sup.append({"scenario_id": s["id"], "version": s["version"], "category": s["category"], "description": s["description"],
+                    "evaluation_status": r["status"], "observed_behavior": r["observed"], "detail": r["detail"]})
+    return {"corrections": corr, "supplementary": sup}
+
+
 # ----------------------------------------------------------------------------------------------- ana akış
 
 def main() -> int:
@@ -594,6 +641,24 @@ def main() -> int:
     metrics["security_labeled_subset"] = {"definition": "3 kontrollü davranışsal kusur + 5 etiketli yapılandırma/statik bulgu (SEC-01,02,03,05,06); FP: davranışsal fazlalık + B'nin etiketli güvenli ayarlarında bulgu (SEC-04). Etiketlenmemiş bulgular TN/FP sayılmaz.",
                                           "tp": tp, "fp": fp, "fn": fn, "precision": prec, "recall": rec,
                                           "f1": None if not prec or not rec else round(2 * prec * rec / (prec + rec), 4)}
+    v11 = addendum_results()
+    if v11:
+        corrected = {c["scenario_id"]: c["evaluation_status"] for c in v11["corrections"]}
+        st11 = Counter(corrected.get(r["scenario_id"], r["evaluation_status"]) for r in results)
+        ev11 = st11.get("SUCCESS", 0) + st11.get("FAILURE", 0)
+        sup = Counter(x["evaluation_status"] for x in v11["supplementary"])
+        metrics["v1_1"] = {
+            "note": "v1.0 birincil sonuçtur. Aşağıdakiler belgelenmiş kurgu düzeltmeleri ve ayrı ek ölçümlerdir.",
+            "corrected_v1_0_view": {"success": st11.get("SUCCESS", 0), "failure": st11.get("FAILURE", 0),
+                                     "blocked": st11.get("BLOCKED", 0), "not_applicable": st11.get("NOT_APPLICABLE", 0),
+                                     "evaluated_success_rate": ratio(st11.get("SUCCESS", 0), ev11),
+                                     "overall_success_among_applicable": ratio(st11.get("SUCCESS", 0), total - st11.get("NOT_APPLICABLE", 0))},
+            "supplementary": {"total": len(v11["supplementary"]), **dict(sup)},
+            "progress_gozcu_v11": progress_eval(RUNS.get("gozcu_api_v11:RULE_BASED") or {}),
+        }
+        OUTD.mkdir(parents=True, exist_ok=True)
+        (OUTD / "results_v1_1.json").write_text(json.dumps(v11, ensure_ascii=False, indent=2) + "\n",
+                                                encoding="utf-8", newline="\n")
     OUTD.mkdir(parents=True, exist_ok=True)
     (OUTD / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     with (OUTD / "results.csv").open("w", encoding="utf-8", newline="") as fh:
