@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-03T11:59:17.834Z",
+  "environment": {
+    "database": "PostgreSQL (gerçek)",
+    "broker": "Redis (gerçek, geçici)",
+    "worker": "Celery (gerçek, solo)",
+    "browser": "Chromium (Playwright)",
+    "sandbox": "KAPALI — Docker daemon bu ortamda yok; gerçek sandbox yürütmesi bu testte YOK",
+    "llm": "Kullanılmadı (RULE_BASED)"
+  },
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "id": "H702-01",
+      "title": "Kullanıcı A demo projeyi + referans JSON'u yükler, kural tabanlı analizi başlatır",
+      "status": "PASS",
+      "detail": {
+        "run": 125,
+        "status": "GENERATED",
+        "generated_tests": 15,
+        "test_executions": 0
+      },
+      "ms": 3725
+    },
+    {
+      "id": "H702-02",
+      "title": "Detay: yürütme UNAVAILABLE (sahte yürütme yok); statik araçlar gerçek ve başarılı",
+      "status": "PASS",
+      "detail": {
+        "execution": {
+          "attempt": null,
+          "state": "UNAVAILABLE",
+          "phase": null,
+          "eligible": null,
+          "collected": null,
+          "outcome": null,
+          "queued_at": null,
+          "started_at": null,
+          "finished_at": null,
+          "reason": "SANDBOX_DISABLED",
+          "timed_out": null,
+          "oom_killed": null,
+          "output_truncated": null,
+          "wall_ms": null,
+          "results": null,
+          "counts": null,
+          "eta_seconds": null,
+          "percent": null,
+          "message": "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor; testler çalıştırılmadı.",
+          "isolation": null
+        },
+        "security": {
+          "tools": {
+            "bandit": {
+              "status": "OK",
+              "findings": 1,
+              "files_scanned": 11,
+              "version": "1.8.6",
+              "parse_errors": 0
+            },
+            "ast_access": {
+              "status": "OK",
+              "findings": 0
+            },
+            "django_checklist": {
+              "status": "OK",
+              "findings": 8
+            }
+          },
+          "total": 9,
+          "by_classification": {
+            "POSSIBLE": 9
+          },
+          "by_severity": {
+            "HIGH": 2,
+            "LOW": 4,
+            "MEDIUM": 3
+          },
+          "by_source": {
+            "BANDIT": 1,
+            "DJANGO_CHECKLIST": 8
+          }
+        }
+      },
+      "ms": 257
+    },
+    {
+      "id": "H702-03",
+      "title": "Bulgular: OWASP yalnızca API 2023 veya null; sınıf/önem/güven ayrı; sır/host yolu yok; öneri var",
+      "status": "PASS",
+      "detail": {
+        "findings": 9,
+        "rules": [
+          "B105",
+          "CSRF_COOKIE_SECURE_DISABLED",
+          "DEBUG_ENABLED",
+          "DRF_DEFAULT_ALLOW_ANY",
+          "MIDDLEWARE_MISSING",
+          "SECRET_KEY_HARDCODED",
+          "SECURE_SSL_REDIRECT_DISABLED",
+          "SESSION_COOKIE_SECURE_DISABLED"
+        ],
+        "sources": [
+          "BANDIT",
+          "DJANGO_CHECKLIST"
+        ]
+      },
+      "ms": 163
+    },
+    {
+      "id": "H702-04",
+      "title": "Sandbox kapalı: POST execute 503 sandbox_unavailable; durum ve DB değişmez; gövde parametresi 400",
+      "status": "PASS",
+      "detail": {
+        "execute": "sandbox_unavailable",
+        "executions": 0
+      },
+      "ms": 969
+    },
+    {
+      "id": "H702-05",
+      "title": "Arayüz: Sonuçlar sekmesi sandbox nedenini söyler, PASS/FAIL göstermez",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1474
+    },
+    {
+      "id": "H702-06",
+      "title": "Arayüz: Güvenlik bulguları gerçek kayıtlardan; araç durumları, OWASP ve öneri gösterilir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 1940
+    },
+    {
+      "id": "H702-07",
+      "title": "Kullanıcı B, A'nın bulgu/yürütme/execute uçlarına erişemez (404); anonim 401",
+      "status": "PASS",
+      "detail": {
+        "findings": 404,
+        "executions": 404,
+        "execute": 404,
+        "anonymous": 401
+      },
+      "ms": 387
+    },
+    {
+      "id": "CLEAN",
+      "title": "E2E projesi API ile silinir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 45
+    }
+  ],
+  "console_issues": []
+}

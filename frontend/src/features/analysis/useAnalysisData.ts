@@ -10,7 +10,7 @@ import {
   listTestResults,
   subscribeExecution,
 } from '../../lib/api/analysis-results';
-import { getAnalysisRun, getAnalysisRunAst } from '../../lib/api/analysis-runs';
+import { getAnalysisRun, getAnalysisRunAst, listRunExecutions, listRunFindings } from '../../lib/api/analysis-runs';
 import { isApiError } from '../../lib/api/client';
 import { getGeneratedTest, listRunGeneratedTests } from '../../lib/api/generated-tests';
 import { getDemoAnalysisRun } from '../../lib/api/demo-analysis';
@@ -52,8 +52,14 @@ export function useAnalysisRun(runId: number | null, source: AnalysisSource = 'a
     refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       if (source !== 'api') return false;
-      const status = query.state.data?.status;
-      return status && !TERMINAL_RUN_STATUSES.includes(status) ? RUN_POLL_INTERVAL_MS : false;
+      const data = query.state.data;
+      if (!data) return false;
+      if (!TERMINAL_RUN_STATUSES.includes(data.status)) return RUN_POLL_INTERVAL_MS;
+      // H7-02: üretim bitince yürütme aynı görevde otomatik başlar; kısa geçiş anında (GENERATED, yürütme
+      // durumu henüz yazılmamış) yoklama kesilmesin. Eski kayıtlar için yalnızca bitişten sonraki 60 sn.
+      const justGenerated = data.status === 'GENERATED' && data.execution == null && data.finished_at
+        && Date.now() - new Date(data.finished_at).getTime() < 60_000;
+      return justGenerated ? RUN_POLL_INTERVAL_MS : false;
     },
   });
 }
@@ -84,6 +90,26 @@ export function useRunTests(run: AnalysisRunDetail) {
 }
 
 /** Tek test detayı (kaynak kod, ilk üretim, doğrulama, yürütmeler). */
+/** H7-02: yürütme satırları; anahtar durum + güncelleme zamanı (canlı ilerlemede yeniden alınır). */
+export function useRunExecutions(run: AnalysisRunDetail) {
+  return useQuery({
+    queryKey: [...queryKeys.analysisRuns.executions(run.id), run.status, run.updated_at] as const,
+    queryFn: ({ signal }) => listRunExecutions(run.id, signal),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === run.id ? keepPreviousData(previous) : undefined,
+  });
+}
+
+/** H7-02: güvenlik bulguları (statik tarama üretimden bağımsızdır; yürütme bitince davranışsal bulgular eklenir). */
+export function useRunFindings(run: AnalysisRunDetail) {
+  return useQuery({
+    queryKey: [...queryKeys.analysisRuns.findings(run.id), run.status] as const,
+    queryFn: ({ signal }) => listRunFindings(run.id, signal),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === run.id ? keepPreviousData(previous) : undefined,
+  });
+}
+
 export function useGeneratedTestDetail(testId: number | null) {
   return useQuery({
     queryKey: queryKeys.generatedTests.detail(testId ?? 0),

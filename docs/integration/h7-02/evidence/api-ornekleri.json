@@ -1,0 +1,482 @@
+[
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 125,
+      "project": 121,
+      "status": "GENERATED",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "f3b91fbd-ddb9-4fc4-a847-4d58142d1b43",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-03T14:59:10.523604+03:00",
+      "started_at": "2026-12-03T14:59:10.661946+03:00",
+      "finished_at": "2026-12-03T14:59:11.332591+03:00",
+      "updated_at": "2026-12-03T14:59:11.339793+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 241,
+          "title": "Makale oluşturma yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 121,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T14:59:09.729288+03:00",
+          "updated_at": "2026-12-03T14:59:09.729304+03:00",
+          "description": "Kimliği doğrulanmış kullanıcı makale oluşturabilir; anonim oluşturamaz.",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 201,
+              "admin": 201,
+              "owner": 201,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim 401; kullanıcı 201.",
+          "requirement_code": "REQ-ART-CREATE"
+        },
+        {
+          "id": 244,
+          "title": "Makale silme (DELETE) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 121,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T14:59:09.942151+03:00",
+          "updated_at": "2026-12-03T14:59:09.942168+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici silebilir.",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 204,
+              "owner": 204,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 204; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-DELETE"
+        },
+        {
+          "id": 240,
+          "title": "Makale listeleme yetkilendirmesi",
+          "source": "JSON_UPLOAD",
+          "project": 121,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T14:59:09.654243+03:00",
+          "updated_at": "2026-12-03T14:59:09.654260+03:00",
+          "description": "Yalnızca kimliği doğrulanmış kullanıcı kendi makalelerini listeleyebilir.",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/articles/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 200,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Anonim istek 401; kullanıcı 200 (yalnızca kendi kayıtları).",
+          "requirement_code": "REQ-ART-LIST"
+        },
+        {
+          "id": 243,
+          "title": "Makale kısmi güncelleme (PATCH) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 121,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T14:59:09.871598+03:00",
+          "updated_at": "2026-12-03T14:59:09.871617+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici kısmi güncelleme yapabilir.",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-PATCH"
+        },
+        {
+          "id": 242,
+          "title": "Makale tam güncelleme (PUT) sahiplik kuralı",
+          "source": "JSON_UPLOAD",
+          "project": 121,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-03T14:59:09.802517+03:00",
+          "updated_at": "2026-12-03T14:59:09.802534+03:00",
+          "description": "Yalnızca kaynağın sahibi veya yönetici tam güncelleme yapabilir.",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/articles/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "user": 403,
+              "admin": 200,
+              "owner": 200,
+              "anonymous": 401
+            }
+          },
+          "expected_result": "Sahip/yönetici 200; başka kullanıcı 403; anonim 401.",
+          "requirement_code": "REQ-ART-REPLACE"
+        }
+      ],
+      "generated_test_count": 15,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": "2026-12-03T11:59:10.661946Z",
+        "percent": null
+      },
+      "generation": {
+        "method_requested": "RULE_BASED",
+        "method_used": "RULE_BASED",
+        "provider_requested": null,
+        "model_requested": null,
+        "provider_used": null,
+        "model_used": null,
+        "fallback_applied": false,
+        "llm_error_code": "",
+        "llm_error_message": "",
+        "generated_count": 15,
+        "scenario_count": 15,
+        "input_source": "ast_analysis",
+        "skipped_scenarios": [
+          {
+            "scenario_id": "REQ-ART-CREATE-ADMIN",
+            "code": "MISSING_SCENARIO_DATA"
+          },
+          {
+            "scenario_id": "REQ-ART-CREATE-OWNER",
+            "code": "MISSING_SCENARIO_DATA"
+          },
+          {
+            "scenario_id": "REQ-ART-CREATE-USER",
+            "code": "MISSING_SCENARIO_DATA"
+          },
+          {
+            "scenario_id": "REQ-ART-REPLACE-ADMIN",
+            "code": "MISSING_SCENARIO_DATA"
+          },
+          {
+            "scenario_id": "REQ-ART-REPLACE-OWNER",
+            "code": "MISSING_SCENARIO_DATA"
+          }
+        ],
+        "ast": {
+          "status": "partial",
+          "endpoints": 3,
+          "operations": 7,
+          "unresolved": 1,
+          "excluded": 0
+        }
+      },
+      "execution": {
+        "attempt": null,
+        "state": "UNAVAILABLE",
+        "phase": null,
+        "eligible": null,
+        "collected": null,
+        "outcome": null,
+        "queued_at": null,
+        "started_at": null,
+        "finished_at": null,
+        "reason": "SANDBOX_DISABLED",
+        "timed_out": null,
+        "oom_killed": null,
+        "output_truncated": null,
+        "wall_ms": null,
+        "results": null,
+        "counts": null,
+        "eta_seconds": null,
+        "percent": null,
+        "message": "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor; testler çalıştırılmadı.",
+        "isolation": null
+      },
+      "security": {
+        "tools": {
+          "bandit": {
+            "status": "OK",
+            "findings": 1,
+            "files_scanned": 11,
+            "version": "1.8.6",
+            "parse_errors": 0
+          },
+          "ast_access": {
+            "status": "OK",
+            "findings": 0
+          },
+          "django_checklist": {
+            "status": "OK",
+            "findings": 8
+          }
+        },
+        "total": 9,
+        "by_classification": {
+          "POSSIBLE": 9
+        },
+        "by_severity": {
+          "HIGH": 2,
+          "LOW": 4,
+          "MEDIUM": 3
+        },
+        "by_source": {
+          "BANDIT": 1,
+          "DJANGO_CHECKLIST": 8
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 11,
+        "analysis_run": 125,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "DEBUG_ENABLED",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "DEBUG açık (literal True)",
+        "description": "DEBUG gözlemi: literal True. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 8,
+        "evidence_excerpt": "DEBUG = literal True",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 8,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "DEBUG = literal True",
+            "rule_id": "DEBUG_ENABLED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "DEBUG_ENABLED",
+        "recommendation": "Üretimde DEBUG = False kullanın; değeri ortam değişkeninden güvenli varsayılanla okuyun.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T14:59:11.206260+03:00"
+      },
+      {
+        "id": 14,
+        "analysis_run": 125,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "SECRET_KEY_HARDCODED",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "SECRET_KEY kaynak kodda sabit",
+        "description": "SECRET_KEY gözlemi: hardcoded_literal. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+        "file_path": "ornek-proje/magaza_projesi/settings.py",
+        "line_number": 7,
+        "evidence_excerpt": "SECRET_KEY = ***",
+        "evidence": [
+          {
+            "file": "ornek-proje/magaza_projesi/settings.py",
+            "line": 7,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "SECRET_KEY = ***",
+            "rule_id": "SECRET_KEY_HARDCODED",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "SECRET_KEY_HARDCODED",
+        "recommendation": "SECRET_KEY'i kaynak koddan kaldırın, ortam değişkeni/gizli yöneticisinden okuyun ve anahtarı döndürün (rotate).",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T14:59:11.215017+03:00"
+      },
+      {
+        "id": 17,
+        "analysis_run": 125,
+        "source": "DJANGO_CHECKLIST",
+        "sources": [
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "DRF_DEFAULT_ALLOW_ANY",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "POSSIBLE",
+        "owasp_category": "API8:2023",
+        "title": "DRF varsayılan izni AllowAny",
+        "description": "DRF DEFAULT_PERMISSION_CLASSES açıkça kısıtlanmamış (DRF varsayılanı AllowAny). Kendi permission_classes'ını tanımlamayan her view anonim erişime açıktır.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "DEFAULT_PERMISSION_CLASSES = <tanımsız → AllowAny>",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "DEFAULT_PERMISSION_CLASSES = <tanımsız → AllowAny>",
+            "rule_id": "DRF_DEFAULT_ALLOW_ANY",
+            "classification": "POSSIBLE"
+          }
+        ],
+        "recommendation_key": "DRF_DEFAULT_ALLOW_ANY",
+        "recommendation": "REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES'] değerini ['rest_framework.permissions.IsAuthenticated'] yapın.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-03T14:59:11.223513+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/?classification=VERIFIED",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": []
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/?severity=CRITICAL",
+    "status": 400,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "Geçersiz severity filtresi.",
+      "code": "validation_error"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/{id}/execute/",
+    "status": 503,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor.",
+      "code": "sandbox_unavailable",
+      "request_id": "3b3238abc9d247dab741a02db0bdef80"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/{id}/execute/",
+    "status": 400,
+    "authorization": "Bearer <redakte>",
+    "request": {
+      "image": "alpine",
+      "command": [
+        "sh"
+      ]
+    },
+    "response": {
+      "detail": "Bu uç nokta istek gövdesi kabul etmez.",
+      "code": "validation_error"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": []
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/analysis-runs/{id}/execute/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 401,
+    "authorization": "yok",
+    "request": null,
+    "response": {
+      "detail": "Giriş bilgileri verilmedi.",
+      "code": "not_authenticated"
+    }
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/projects/{id}/",
+    "status": 204,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": null
+  }
+]

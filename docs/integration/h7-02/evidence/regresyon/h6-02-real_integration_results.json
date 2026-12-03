@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-03T12:08:45+00:00",
+  "components": [
+    "Django/DRF runserver",
+    "PostgreSQL",
+    "Redis (gerçek)",
+    "Celery worker (gerçek)",
+    "H6-01 üretim servisi",
+    "H6-04 doğrulama"
+  ],
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": "R-00",
+      "title": "Backend gerçek PostgreSQL'e bağlı; broker gerçek Redis",
+      "status": "PASS",
+      "detail": {
+        "vendor": "postgresql",
+        "broker": "redis://127.0.0.1:6391/0",
+        "worker": "celery (gerçek süreç)"
+      }
+    },
+    {
+      "id": "R-01",
+      "title": "İki bağımsız kullanıcı JWT ile giriş yaptı",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "R-01c",
+      "title": "Bağımsız referans JSON'u (5 metot) her iki projeye API ile yüklendi",
+      "status": "PASS",
+      "detail": {
+        "uploaded": 10
+      }
+    },
+    {
+      "id": "R-02",
+      "title": "B kullanıcısı A'nın projesinde üretim başlatamaz (kayıt/görev yok)",
+      "status": "PASS",
+      "detail": {
+        "status": 400,
+        "code": "validation_error"
+      }
+    },
+    {
+      "id": "R-03",
+      "title": "Geçersiz istekler 400 + standart gövde; veritabanında kayıt oluşmadı",
+      "status": "PASS",
+      "detail": {
+        "cases": 4
+      }
+    },
+    {
+      "id": "R-04",
+      "title": "Geçerli istek 201 (kuyrukta) + celery_task_id + X-Request-ID",
+      "status": "PASS",
+      "detail": {
+        "status": 201,
+        "initial_status": "QUEUED",
+        "elapsed_s": 0.17
+      }
+    },
+    {
+      "id": "R-05",
+      "title": "Aynı proje için aktif analiz varken ikinci istek 409",
+      "status": "PASS",
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "id": "R-06",
+      "title": "Gerçek worker görevi işledi: gerçek AST + proje referansı → GENERATED, yürütme durumu yok",
+      "status": "PASS",
+      "detail": {
+        "status": "GENERATED",
+        "generated": 15,
+        "reference_source": "project_reference",
+        "error_code": ""
+      }
+    },
+    {
+      "id": "R-07",
+      "title": "Eş zamanlı iki istek: tam olarak bir kayıt (201 + 409)",
+      "status": "PASS",
+      "detail": {
+        "statuses": [
+          201,
+          409
+        ],
+        "runs": 1
+      }
+    },
+    {
+      "id": "R-12",
+      "title": "Worker logunda ve hata kaydında sahte Gemini anahtarı (canary) maskelenmiş",
+      "status": "PASS",
+      "detail": {
+        "error_code": "LLM_AUTH",
+        "canary_in_raw_technical_masked": false
+      }
+    },
+    {
+      "id": "R-10",
+      "title": "Redis kapalı: 503 queue_unavailable, kayıt FAILED/QUEUE_ERROR, yanıltıcı başarı yok",
+      "status": "PASS",
+      "detail": {
+        "status": 503,
+        "elapsed_s": 0.59,
+        "run_status": "FAILED"
+      }
+    },
+    {
+      "id": "R-11",
+      "title": "API/worker loglarında parola, JWT veya canary anahtar yok",
+      "status": "PASS",
+      "detail": {
+        "checked_logs": [
+          "api.log",
+          "worker.log"
+        ]
+      }
+    }
+  ]
+}

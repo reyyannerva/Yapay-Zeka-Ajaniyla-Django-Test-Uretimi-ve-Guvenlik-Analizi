@@ -44,6 +44,8 @@ export const FINDING_SOURCE_LABEL: Record<FindingSource, string> = {
   AUTH_TEST: 'Yetkilendirme testi',
   BANDIT: 'Bandit (statik analiz)',
   CHECK_DEPLOY: 'manage.py check --deploy',
+  DJANGO_CHECKLIST: 'Django güvenlik checklist\'i',
+  AST_ANALYSIS: 'AST analizi',
 };
 
 export const UNSUPPORTED_REASON_LABEL: Record<UnsupportedReason, string> = {
@@ -58,6 +60,8 @@ export const ERROR_TYPE_LABEL: Record<ExecutionErrorType, string> = {
   TIMEOUT: 'Zaman aşımı',
   OOM: 'Bellek aşımı',
   OTHER: 'Diğer',
+  COLLECTION: 'Toplama hatası',
+  PROTOCOL: 'Runner protokol hatası',
 };
 
 export const ERROR_ORIGIN_LABEL: Record<ExecutionErrorOrigin, string> = {

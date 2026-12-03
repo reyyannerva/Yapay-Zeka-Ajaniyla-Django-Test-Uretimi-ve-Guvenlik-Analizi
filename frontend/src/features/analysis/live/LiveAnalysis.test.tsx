@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { EMPTY_AST, fakeFetch, patchRun, seedAst, seedTests } from '../../../test/fake-api';
+import { EMPTY_AST, fakeFetch, patchRun, seedAst, seedExecutions, seedFindings, seedTests } from '../../../test/fake-api';
 import { FIVE_METHOD_AST, SAFE_CODE, generation, tests } from '../../../test/h7-fixtures';
 import { ROUTER_FUTURE } from '../../../test/router-future';
 import { AnalysisLayout } from '../AnalysisLayout';
@@ -17,6 +17,7 @@ import { ReportPage } from '../ReportPage';
 import { ResultsPage } from '../ResultsPage';
 import { RunSummaryPage } from '../RunSummaryPage';
 import { RUN_POLL_INTERVAL_MS } from '../useAnalysisData';
+import type { ApiTestExecutionRow, TestExecutionStatus } from '../../../types';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -252,27 +253,67 @@ describe('özet: üretim, doğrulama ve yürütme ayrımı', () => {
   });
 });
 
-describe('H7-02 bağımlı ekranlar sahte sonuç üretmez', () => {
-  test('yürütme kaydı yoksa PASS/FAIL, süre veya ETA gösterilmez', async () => {
+const execRow = (id: number, status: TestExecutionStatus, extra: Partial<ApiTestExecutionRow> = {}): ApiTestExecutionRow => ({
+  id, generated_test: id, test_module: 'test_articles.py', test_name: `test_case_${id}`, requirement_code: '',
+  is_security_test: false, attempt_number: 1, status, observed_status: null, started_at: null, finished_at: null,
+  duration_ms: null, error_type: null, error_origin: null, error_summary: '', skip_reason: null, pytest_outcome: null,
+  ...extra,
+});
+
+describe('H7-02 yürütme ve bulgu ekranları gerçek API verisi gösterir', () => {
+  test('yürütme kaydı yoksa PASS/FAIL, süre veya ETA gösterilmez; sandbox nedeni açıkça yazılır', async () => {
     seedTests(4, tests());
+    patchRun(4, { execution: { attempt: null, state: 'UNAVAILABLE', phase: null, eligible: null, collected: null,
+      outcome: null, queued_at: null, started_at: null, finished_at: null, counts: null, percent: null,
+      eta_seconds: null, isolation: null, message: "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor; testler çalıştırılmadı." } });
     renderAt('/analyses/4/results');
     expect(await screen.findByText('Testler henüz çalıştırılmadı')).toBeInTheDocument();
-    expect(screen.getByText(/PASS\/FAIL sonucu, yürütme süresi veya tahmini kalan süre gösterilmez/)).toBeInTheDocument();
+    expect(screen.getByText(/sandbox'ı \(Docker\) bu ortamda kullanılamıyor/)).toBeInTheDocument();
     expect(screen.queryByText('Geçti')).not.toBeInTheDocument();
   });
 
-  test('gerçek yürütme kaydı varsa yalnızca o sayılar gösterilir', async () => {
-    const rows = tests();
-    rows[0] = { ...rows[0]!, latest_execution_status: 'FAIL' };
-    seedTests(4, rows);
+  test('gerçek yürütme satırları durum, süre, atlama nedeni ve canlı ETA ile gösterilir', async () => {
+    patchRun(4, { status: 'EXECUTING', execution: { attempt: 1, state: 'RUNNING', phase: 'RUNNING_TESTS', eligible: 4,
+      collected: 4, outcome: null, queued_at: null, started_at: null, finished_at: null, counts: null, percent: 50,
+      eta_seconds: 42, isolation: null } });
+    seedExecutions(4, [execRow(1, 'PASS', { duration_ms: 120 }), execRow(2, 'FAIL', { error_summary: 'assert 403 == 200' }),
+      execRow(3, 'SKIPPED', { skip_reason: 'veri yok' }), execRow(4, 'RUNNING')]);
     renderAt('/analyses/4/results');
-    expect(await screen.findByText('1 / 3')).toBeInTheDocument();
-    expect(screen.getByText('Kaldı')).toBeInTheDocument();
+    expect(await screen.findByText('3 / 4')).toBeInTheDocument();
+    expect(screen.getByText('~42 sn')).toBeInTheDocument();
+    expect(screen.getByText('Atlama nedeni: veri yok')).toBeInTheDocument();
+    expect(screen.getByText('120 ms')).toBeInTheDocument();
   });
 
-  test('güvenlik bulguları ve rapor sekmeleri bağımlılığı açıkça belirtir; örnek bulgu yok', async () => {
+  test('ETA belirsizse uydurulmaz', async () => {
+    patchRun(4, { status: 'EXECUTING', execution: { attempt: 1, state: 'RUNNING', phase: null, eligible: 2, collected: 2,
+      outcome: null, queued_at: null, started_at: null, finished_at: null, counts: null, percent: 0, eta_seconds: null,
+      isolation: null } });
+    seedExecutions(4, [execRow(1, 'RUNNING'), execRow(2, 'PENDING')]);
+    renderAt('/analyses/4/results');
+    expect(await screen.findByText('Hesaplanamıyor')).toBeInTheDocument();
+  });
+
+  test('bulgular sınıf/önem/güven/OWASP ayrı gösterilir; araç hatası "bulgu yok" sayılmaz', async () => {
+    patchRun(4, { security: { tools: { bandit: { status: 'TOOL_ERROR' }, django_checklist: { status: 'OK', findings: 1 } },
+      total: 1, by_classification: { POSSIBLE: 1 }, by_severity: { MEDIUM: 1 }, by_source: { DJANGO_CHECKLIST: 1 } } });
+    seedFindings(4, [{ id: 1, analysis_run: 4, test_execution: null, endpoint: null, source: 'DJANGO_CHECKLIST',
+      sources: ['DJANGO_CHECKLIST'], rule_id: 'ALLOWED_HOSTS_WILDCARD', severity: 'MEDIUM', confidence: 'HIGH',
+      classification: 'POSSIBLE', owasp_category: 'API8:2023', title: 'ALLOWED_HOSTS joker karakter içeriyor',
+      description: '', file_path: 'config/settings.py', line_number: 21, evidence_excerpt: "ALLOWED_HOSTS = literal ['*']",
+      recommendation_key: 'ALLOWED_HOSTS_WILDCARD', recommendation: "ALLOWED_HOSTS'ta '*' yerine gerçek alan adlarını listeleyin.",
+      evidence: [], created_at: '2026-12-03T10:00:00Z' }]);
     renderAt('/analyses/4/findings');
-    expect(await screen.findByText('Güvenlik bulguları henüz bağlı değil')).toBeInTheDocument();
+    expect(await screen.findByText('ALLOWED_HOSTS joker karakter içeriyor')).toBeInTheDocument();
+    expect(screen.getByText(/OWASP API 2023: API8:2023/)).toBeInTheDocument();
+    expect(screen.getByText(/Güven: HIGH/)).toBeInTheDocument();
+    expect(screen.getByText('config/settings.py:21')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/“bulgu yok” sonucu çıkarılamaz/);
+  });
+
+  test('tarama yapılmadıysa örnek bulgu gösterilmez', async () => {
+    renderAt('/analyses/4/findings');
+    expect(await screen.findByText('Güvenlik taraması henüz yapılmadı')).toBeInTheDocument();
     expect(screen.queryByText(/OWASP A0/)).not.toBeInTheDocument();
   });
 

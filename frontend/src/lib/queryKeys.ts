@@ -16,6 +16,9 @@ export const queryKeys = {
     /** H7-01: gerçek AST sonucu ve üretilen testler (analiz kimliğine göre ayrık önbellek). */
     ast: (id: number) => ['analysis-runs', 'detail', id, 'ast'] as const,
     tests: (id: number) => ['analysis-runs', 'detail', id, 'tests'] as const,
+    /** H7-02: yürütme satırları ve güvenlik bulguları. */
+    executions: (id: number) => ['analysis-runs', 'detail', id, 'executions'] as const,
+    findings: (id: number) => ['analysis-runs', 'detail', id, 'findings'] as const,
     generationOptions: () => ['analysis-runs', 'generation-options'] as const,
   },
   generatedTests: {

@@ -1,0 +1,164 @@
+{
+  "issue": 50,
+  "generated_at": "2026-12-03T12:09:31+00:00",
+  "real_llm": "yok",
+  "passed": 16,
+  "total": 16,
+  "results": [
+    {
+      "id": "E-00",
+      "title": "PostgreSQL + gerçek Redis + gerçek Celery worker; üretim girdisi 'ast'",
+      "status": "PASS",
+      "detail": {
+        "vendor": "postgresql",
+        "input_source": "ast",
+        "groq": "kapalı"
+      }
+    },
+    {
+      "id": "E-01",
+      "title": "İki bağımsız kullanıcı JWT ile giriş yaptı",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E-02",
+      "title": "İki farklı Django/DRF projesi ZIP olarak API ile yüklendi",
+      "status": "PASS",
+      "detail": {
+        "projects": [
+          "kutuphane_api",
+          "sample_app"
+        ]
+      }
+    },
+    {
+      "id": "E-03",
+      "title": "Bağımsız referans JSON'u (11 kayıt) yüklendi; geçersiz kayıt 400 ve veritabanına yazılmadı",
+      "status": "PASS",
+      "detail": {
+        "uploaded": 11,
+        "invalid_status": 400,
+        "invalid_code": "validation_error"
+      }
+    },
+    {
+      "id": "E-04",
+      "title": "Üretim isteği 201 QUEUED; celery_task_id API ve PostgreSQL'de aynı",
+      "status": "PASS",
+      "detail": {
+        "status": "QUEUED"
+      }
+    },
+    {
+      "id": "E-05",
+      "title": "Worker: QUEUED→ANALYZING→(GENERATING)→GENERATED; gerçek AST + proje referansı; testler referans değerleriyle",
+      "status": "PASS",
+      "detail": {
+        "observed_states": [
+          "GENERATED"
+        ],
+        "generated": 12,
+        "linked": 12,
+        "executions": 0,
+        "reference": "project_reference",
+        "skipped": 3
+      }
+    },
+    {
+      "id": "E-06",
+      "title": "B kullanıcısı A'nın analiz/test/referans/projesine erişemez (404); üretim başlatamaz (400)",
+      "status": "PASS",
+      "detail": {
+        "statuses": [
+          404,
+          404,
+          404,
+          404
+        ],
+        "start_status": 400
+      }
+    },
+    {
+      "id": "E-07",
+      "title": "Referanssız sample_app: kontrollü H3-03 ground truth (yalnızca içerik özeti eşleşirse)",
+      "status": "PASS",
+      "detail": {
+        "generated": 38
+      }
+    },
+    {
+      "id": "E-08",
+      "title": "Gerçek Groq çağrısı (--groq verilmedi; çalıştırılmadı)",
+      "status": "PASS",
+      "detail": {
+        "skipped": true
+      }
+    },
+    {
+      "id": "E-09",
+      "title": "Gemini yapılandırılmamış: kontrollü fallback (istenen/neden/kullanılan kayıtlı); başarılı LlmCall uydurulmadı",
+      "status": "PASS",
+      "detail": {
+        "generation": {
+          "method_requested": "DIRECT_LLM",
+          "method_used": "RULE_BASED",
+          "fallback_applied": true,
+          "error_kind": "auth"
+        },
+        "llm_calls": [
+          "ERROR"
+        ]
+      }
+    },
+    {
+      "id": "E-10",
+      "title": "Ollama erişilemez (kapalı port), fallback kapalı: FAILED + güvenli mesaj; test yok",
+      "status": "PASS",
+      "detail": {
+        "error_code": "LLM_CONNECTION",
+        "message": "LLM sağlayıcısına bağlanılamadı."
+      }
+    },
+    {
+      "id": "E-11",
+      "title": "Görev yeniden teslimi (aynı GENERATED kayıt): çoğaltma yok, durum değişmedi",
+      "status": "PASS",
+      "detail": {
+        "counts": "12 8"
+      }
+    },
+    {
+      "id": "E-12",
+      "title": "Referans yok (API 400, kayıt yok) / fixture yok / referans eşleşmiyor → dürüst FAILED",
+      "status": "PASS",
+      "detail": {
+        "error_codes": [
+          "REFERENCE_MISSING(400)",
+          "FIXTURE_DATA_MISSING",
+          "REFERENCE_INVALID"
+        ]
+      }
+    },
+    {
+      "id": "E-13",
+      "title": "Projedeki sentetik gizli değerler API yanıtı, PostgreSQL kaydı ve loglarda yok",
+      "status": "PASS",
+      "detail": {
+        "leaked_in": []
+      }
+    },
+    {
+      "id": "E-14",
+      "title": "API/worker loglarında parola ve JWT yok",
+      "status": "PASS",
+      "detail": {}
+    },
+    {
+      "id": "E-15",
+      "title": "Kaynak proje, referans JSON'ları, demo arşivi ve ground truth değişmedi (SHA-256)",
+      "status": "PASS",
+      "detail": {}
+    }
+  ]
+}

@@ -72,7 +72,7 @@ export interface GeneratedTest {
 }
 
 /** TestExecution.error_type */
-export type ExecutionErrorType = 'IMPORT' | 'FIXTURE' | 'SYNTAX' | 'TIMEOUT' | 'OOM' | 'OTHER';
+export type ExecutionErrorType = 'IMPORT' | 'FIXTURE' | 'SYNTAX' | 'TIMEOUT' | 'OOM' | 'OTHER' | 'COLLECTION' | 'PROTOCOL';
 /** TestExecution.error_origin */
 export type ExecutionErrorOrigin = 'TEST_CODE' | 'TARGET_APP' | 'INFRASTRUCTURE';
 
@@ -94,7 +94,7 @@ export interface TestExecutionResult {
 }
 
 /** SecurityFinding.source */
-export type FindingSource = 'AUTH_TEST' | 'BANDIT' | 'CHECK_DEPLOY';
+export type FindingSource = 'AUTH_TEST' | 'BANDIT' | 'CHECK_DEPLOY' | 'DJANGO_CHECKLIST' | 'AST_ANALYSIS';
 
 /** core.SecurityFinding */
 export interface SecurityFinding {
@@ -161,4 +161,36 @@ export interface ExecutionSnapshot {
   results: TestExecutionResult[];
   /** Akış bitti mi (tüm testler uç durumda veya akış durduruldu). */
   finished: boolean;
+}
+
+/** GET /api/analysis-runs/{id}/executions/ satırı (H7-02 / #53). Tam log dönmez. */
+export interface ApiTestExecutionRow {
+  id: number;
+  generated_test: number;
+  test_module: string;
+  test_name: string;
+  requirement_code: string;
+  is_security_test: boolean;
+  attempt_number: number;
+  status: TestExecutionStatus;
+  observed_status: number | null;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_ms: number | null;
+  error_type: ExecutionErrorType | null;
+  error_origin: ExecutionErrorOrigin | null;
+  error_summary: string;
+  skip_reason: string | null;
+  pytest_outcome: string | null;
+}
+
+/** GET /api/analysis-runs/{id}/findings/ satırı (H7-02 / #53). Sınıf, önem ve güven ayrı alanlardır. */
+export interface ApiSecurityFinding extends SecurityFinding {
+  sources: FindingSource[];
+  confidence: Severity | null;
+  /** Yalnızca OWASP API Security Top 10 2023 (ör. "API1:2023"); eşleşme yoksa null. */
+  owasp_category: string | null;
+  recommendation: string | null;
+  evidence: Record<string, unknown>[];
+  created_at: string;
 }

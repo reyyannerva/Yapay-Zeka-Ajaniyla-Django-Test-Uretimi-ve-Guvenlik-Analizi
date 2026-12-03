@@ -5,6 +5,8 @@ import type {
   AnalysisRun,
   AnalysisRunAst,
   AnalysisRunDetail,
+  ApiSecurityFinding,
+  ApiTestExecutionRow,
   GenerationOptions,
   LlmProvider,
 } from '../../types';
@@ -51,4 +53,19 @@ export function getAnalysisRunAst(id: number, signal?: AbortSignal): Promise<Ana
 /** GET /api/analysis-runs/generation-options/ — yöntem/sağlayıcı/model izin listesi (anahtar içermez). */
 export function getGenerationOptions(signal?: AbortSignal): Promise<GenerationOptions> {
   return apiFetch<GenerationOptions>('/api/analysis-runs/generation-options/', { signal });
+}
+
+/** POST /api/analysis-runs/{id}/execute/ — 202; gövde gönderilmez (image/komut/sınır API'den belirlenemez). */
+export function executeAnalysisRun(id: number): Promise<AnalysisRunDetail> {
+  return apiFetch<AnalysisRunDetail>(`/api/analysis-runs/${id}/execute/`, { method: 'POST' });
+}
+
+/** GET /api/analysis-runs/{id}/executions/ — son denemenin yürütme satırları (H7-02 / #53). */
+export function listRunExecutions(id: number, signal?: AbortSignal): Promise<ApiTestExecutionRow[]> {
+  return apiFetch<ApiTestExecutionRow[]>(`/api/analysis-runs/${id}/executions/`, { signal });
+}
+
+/** GET /api/analysis-runs/{id}/findings/ — güvenlik bulguları (H7-02 / #53). */
+export function listRunFindings(id: number, signal?: AbortSignal): Promise<ApiSecurityFinding[]> {
+  return apiFetch<ApiSecurityFinding[]>(`/api/analysis-runs/${id}/findings/`, { signal });
 }
