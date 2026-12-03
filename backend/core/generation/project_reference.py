@@ -87,7 +87,9 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     Ön koşul gerektirmeyen (ör. anonim 401, 405) beklentiler engellenmez."""
     if not isinstance(status, int) or status in _PRECONDITION_FREE or (role == "anonymous" and status >= 400):
         return None
-    if lookup is not None and resource is None and status != 404:
+    # H7-05 (H703-D01/D04): modeli çözümlenemeyen uçta kaynağın varlığı "yok" değil "doğrulanamaz"dır; fixture
+    # eşlemesi yapılamaz. Beklenen sonuç referanstan alınır, veri uydurulmaz (yalnızca istek gönderilir).
+    if lookup is not None and resource is None and status != 404 and ep.model:
         return ("Somut yoldaki kaynak fixture verisinde yok; beklenen sonuç bu ön koşul olmadan doğrulanamaz",
                 f"kaynak={lookup!r}; beklenen={status}; gerekli=fixture kaydı (uydurulmadı)")
     op = ep.operations.get(method)

@@ -85,10 +85,11 @@ _FIXTURE_CODES = {"MISSING_FIXTURE_USER", "MISSING_SCENARIO_DATA"}
 
 def empty_plan_reason(entries: list[dict]) -> tuple[str, str]:
     codes = {e.get("code") for e in entries if e.get("status") == "SKIPPED"}
-    if not codes or codes <= _REFERENCE_CODES:
+    # Yalnızca MISSING_SCENARIO_DATA: referans kuralı karşılanamaz (ör. gövdesiz POST) → Hafta 6 kararı korunur.
+    if not codes or codes <= _REFERENCE_CODES | {"MISSING_SCENARIO_DATA"}:
         return "REFERENCE_INVALID", ("Projenin referans gereksinimleri analiz edilen projeyle eşleşmiyor; test "
                                      "üretilmedi.")
-    if codes <= _FIXTURE_CODES:
+    if codes <= _FIXTURE_CODES and "MISSING_FIXTURE_USER" in codes:
         return "FIXTURE_DATA_MISSING", "Referans geçerli; ancak vakaların gerektirdiği fixture verisi projede yok."
     return "NO_APPLICABLE_CASES", ("Referans geçerli; ancak hiçbir vaka bu projede üretilebilir değil: "
                                    + ", ".join(sorted(c for c in codes if c)))
