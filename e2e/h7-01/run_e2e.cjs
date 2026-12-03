@@ -555,6 +555,22 @@ async function overflowAt(page) {
     expect(problems.length === 0, problems.join(', '));
   });
 
+  await step('JWT-RACE', 'H7-05: hızlı ardışık sayfa yenilemelerinde (refresh rotasyon yarışı) oturum düşmez', async () => {
+    // Her yükleme refresh token'ı döndürür; önceki yüklemenin yanıtı gelmeden yenilenen sayfa eski token'ı tekrar
+    // gönderir. H7-05 öncesi bu durum "Oturum süreniz doldu" ekranına düşüyordu (H7-01 devir §3.1).
+    await page.goto(`${FRONT}/dashboard`);
+    await page.waitForURL(/\/dashboard$/, { timeout: 15000 });
+    for (let i = 0; i < 5; i += 1) {
+      page.reload({ waitUntil: 'commit' }).catch(() => {});
+      await sleep(150);
+    }
+    await page.reload();
+    await page.waitForTimeout(2500);
+    const expired = await page.getByText('Oturum süreniz doldu').count();
+    expect(!expired && /\/dashboard$/.test(page.url()), `oturum düştü: ${page.url()}`);
+    return { url: page.url().replace(FRONT, ''), session_expired_screen: expired > 0 };
+  });
+
   await step('MVP-18', 'Çıkış yapılır; korumalı analiz sayfası tekrar açılamaz', async () => {
     await logout(page);
     await page.goto(`${FRONT}/analyses/${state.runId}/tests`);
