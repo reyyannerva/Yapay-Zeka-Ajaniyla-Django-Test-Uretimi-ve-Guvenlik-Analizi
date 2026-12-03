@@ -86,6 +86,7 @@ def _persist_artifacts(run: AnalysisRun, result, endpoint_ids: dict | None = Non
                     "engine": a.engine.value,
                     "endpoint_id": a.endpoint_id,
                     "validation": a.validation.to_metadata() if a.validation is not None else None,
+                    **({"hybrid_replaced": a.hybrid_replaced} if getattr(a, "hybrid_replaced", None) else {}),
                 },
             ),
         )
