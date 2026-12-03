@@ -355,6 +355,9 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     const f = await api(st.token, 'GET', `/api/analysis-runs/${st.run3}/findings/?source=AUTH_TEST`);
     expect(f.status === 200 && f.body.length > 0 && f.body.every((x) => x.classification === 'VERIFIED' && x.owasp_category),
       `davranışsal bulgu ${f.status} ${JSON.stringify(f.body).slice(0, 300)}`);
+    // Bağımsız referans (H3 ground truth): SC-FLW-001/002 sahip olmayan kullanıcı → BOLA, OWASP API1:2023.
+    expect(f.body.every((x) => x.rule_id === 'AUTHZ_OBJECT_ACCESS' && x.owasp_category === 'API1:2023'),
+      `OWASP eşlemesi referansla uyumsuz: ${f.body.map((x) => `${x.rule_id}/${x.owasp_category}`).join()}`);
     const ex = await api(st.token, 'GET', `/api/analysis-runs/${st.run3}/executions/?status=FAIL`);
     expect(ex.status === 200 && ex.body.length === a1.FAIL && ex.body.every((x) => x.error_summary), 'FAIL satırları');
     // HTTP metot kapsamı: yalnızca hedef uygulamaya ulaşıp PASS/FAIL ile sonuçlanan testler sayılır.

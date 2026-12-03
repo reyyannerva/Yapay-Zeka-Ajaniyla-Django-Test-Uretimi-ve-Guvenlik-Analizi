@@ -228,3 +228,14 @@ def test_check_deploy_middleware_warning_merges_with_checklist_and_replaces_stat
     assert "doğrulanmış açık değildir" not in f.description and "CSRF" in f.description
     assert f.details["sources"] == ["CHECK_DEPLOY", "DJANGO_CHECKLIST"] and len(f.details["evidence"]) == 2
     assert f.recommendation_key == "MIDDLEWARE_MISSING"
+
+
+def test_actor_relation_is_read_from_the_generated_test_docstring_only():
+    from types import SimpleNamespace
+
+    from core.security_analysis import actor_relation
+    code = ('def test_a(x):\n    """SC-FLW-002 · DELETE /api/x/3/ · user (carol; fixture ilişkisi: sahip_olmayan) · beklenen 403"""\n'
+            '    pass\n\ndef test_b(x):\n    """SC-DEL-001 · owner (alice; fixture ilişkisi: kaynak_sahibi)"""\n')
+    assert actor_relation(SimpleNamespace(source_code=code, test_name="test_a")) == "sahip_olmayan"
+    assert actor_relation(SimpleNamespace(source_code=code, test_name="test_b")) == "kaynak_sahibi"
+    assert actor_relation(SimpleNamespace(source_code="def test_c():\n    pass\n", test_name="test_c")) is None

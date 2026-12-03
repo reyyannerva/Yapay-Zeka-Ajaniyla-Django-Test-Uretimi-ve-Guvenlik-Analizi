@@ -512,6 +512,23 @@ def check_deploy_candidates(pairs: list[tuple[str, str]]) -> list[Candidate]:
     return out
 
 
+_RELATION_RX = re.compile(r"fixture ilişkisi: ([a-z_]+)")
+
+
+def actor_relation(gt) -> str | None:
+    """Kural tabanlı üreticinin (H3-04 codegen) test docstring'ine yazdığı fixture ilişkisi (ör. ``sahip_olmayan``).
+
+    Yalnızca ilgili test fonksiyonunun docstring'i okunur (sunucunun ürettiği, saklanan kod; çalıştırılmaz). Bilgi
+    yoksa ``None``: LLM üretimi testlerde bulunmayabilir; bu durumda rol tabanlı kural kullanılır."""
+    code = gt.source_code or ""
+    start = code.find(f"def {gt.test_name}(")
+    if start < 0:
+        return None
+    m = re.search(r'"""(.*?)"""', code[start:start + 4000], re.S)
+    found = _RELATION_RX.search(m.group(1)) if m else None
+    return found.group(1) if found else None
+
+
 def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     """Güvenlik testi 401/403/404 beklerken gerçek yürütmede 2xx gözlendiyse **VERIFIED** bulgu.
 
@@ -533,9 +550,12 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             ex.observed_status = observed
             ex.save(update_fields=["observed_status"])
         role = (gt.role or "").lower()
+        relation = actor_relation(gt)
         if expected == 401 or role in ("anonymous", "anon", "unauthenticated"):
             rule = "AUTHN_MISSING"
-        elif expected == 404 or "owner" in role or "other" in role:
+        elif expected == 404 or "owner" in role or "other" in role or relation == "sahip_olmayan":
+            # Sahip olmayan kullanıcının başkasının nesnesinde işlem yapabilmesi BOLA'dır (bağımsız referans
+            # H3 ground truth: "BOLA/IDOR, OWASP API1:2023"), rol adı "user" olsa bile.
             rule = "AUTHZ_OBJECT_ACCESS"
         else:
             rule = "AUTHZ_FUNCTION_ACCESS"
@@ -549,7 +569,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             confidence="HIGH", owasp=owasp_for(rule), recommendation_key=rule, endpoint_id=gt.endpoint_id,
             test_execution_id=ex.pk, key=("ACCESS_BEHAVIOUR", gt.endpoint_id or gt.test_module, method, rule, gt.role),
             details={"requirement_code": gt.requirement_code or None, "expected_status": expected,
-                     "observed_status": observed}))
+                     "observed_status": observed, "actor_relation": relation}))
     return out
 
 
