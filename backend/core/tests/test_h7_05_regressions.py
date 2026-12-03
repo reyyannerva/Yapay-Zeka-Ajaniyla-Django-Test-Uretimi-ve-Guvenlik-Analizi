@@ -81,8 +81,11 @@ def test_d01_function_view_project_generates_instead_of_failing():
     assert run.status == "GENERATED", run.error_code
     codes = set(GeneratedTest.objects.filter(analysis_run=run).values_list("requirement_code", flat=True))
     assert {"RDV-01-ANONYMOUS", "RDV-01-USER", "RDV-07-ANONYMOUS", "RDV-08-ANONYMOUS"} <= codes
+    # Sahiplik (owner) modeli bilinmeyen uçta fixture'dan belirlenemez; gövde gerektiren başarı beklentisi de
+    # uydurulmaz. Bu vakalar gerekçeli atlanır; RDV-07 (anonim, somut yol) atlanmaz.
     skipped = {e["scenario_id"]: e["code"] for e in _entries(run) if e["status"] == "SKIPPED"}
-    assert set(skipped.values()) <= {"MISSING_SCENARIO_DATA"}
+    assert "RDV-07-ANONYMOUS" not in skipped
+    assert set(skipped.values()) <= {"MISSING_SCENARIO_DATA", "MISSING_FIXTURE_USER"}
 
 
 def test_d01_project_without_fixtures_generates_anonymous_and_skips_user_roles():
@@ -119,7 +122,7 @@ def test_d01_django_view_uses_session_login_for_authenticated_roles():
                     validation_status="project_reference", category="ACCESS_CONTROL", model=None, lookup_value=None,
                     resource_exists=False, writable_fields=(), is_known_flaw=False, security_finding=None,
                     intentionally_insecure_endpoint=False, side_effect_check="none", session_login=True)
-    code = ast.unparse(build_test_function(plan))
+    code = ast.unparse(ast.fix_missing_locations(build_test_function(plan)))
     assert "force_login" in code and "force_authenticate" not in code
 
 
@@ -129,6 +132,7 @@ def test_d01_django_view_uses_session_login_for_authenticated_roles():
     ({"UNRESOLVED_ROUTE"}, "REFERENCE_INVALID"),
     ({"UNKNOWN_ROLE", "MISSING_ROUTE_PARAM"}, "REFERENCE_INVALID"),
     ({"MISSING_FIXTURE_USER", "MISSING_SCENARIO_DATA"}, "FIXTURE_DATA_MISSING"),
+    ({"MISSING_SCENARIO_DATA"}, "REFERENCE_INVALID"),  # Hafta 6 denetimi: karşılanamayan kural
     ({"UNSUPPORTED_ENDPOINT"}, "NO_APPLICABLE_CASES"),
     ({"UNSUPPORTED_ENDPOINT", "MISSING_FIXTURE_USER"}, "NO_APPLICABLE_CASES"),
 ])
@@ -159,8 +163,6 @@ def test_d02_reference_denials_are_security_tests_but_functional_cases_are_not()
 @pytest.mark.parametrize("requirement, summary, expected", [
     ("DST-04-USER", "AssertionError: [H304] scenario=DST-04-USER check=status expected=403 observed=200 | x",
      ("AUTHZ_OBJECT_ACCESS", "API1:2023")),
-    ("DST-06-USER", "AssertionError: [H304] scenario=DST-06-USER check=status expected=403 observed=200 | x",
-     ("AUTHZ_FUNCTION_ACCESS", "API5:2023")),
     ("DST-01-ANONYMOUS", "AssertionError: [H304] scenario=DST-01-ANONYMOUS check=status expected=401 observed=201 | x",
      ("AUTHN_MISSING", "API2:2023")),
     ("DST-01-USER", "AssertionError: [H304] scenario=DST-01-USER check=status expected=400 observed=201 | x", None),

@@ -648,6 +648,9 @@ async function overflowAt(page) {
       expect(!(await panel.getByText('Dil modeli kullanılmadı').count()), 'başarılı LLM koşusu "kullanılmadı" gösteriyor');
       await shot(page, '17-gercek-ollama-kullanilan-model');
       await page.goto(`${FRONT}/analyses/${state.ollamaRun}/tests`);
+      // H7-05 (D08): hibritte yürütülemeyen LLM adayları kural tabanlıyla değiştirildiği için ilk test kural tabanlı
+      // olabilir; model bilgisi yalnızca LLM motorlu testte gösterilir. Motor filtresiyle LLM testi seçilir.
+      await page.getByRole('group', { name: 'Üretim motoru' }).getByRole('button', { name: 'LLM', exact: true }).click();
       await page.getByText(OLLAMA_MODEL).first().waitFor({ timeout: 20000 });
       await shot(page, '18-gercek-ollama-uretilen-testler');
       return { run: state.ollamaRun, requested: { provider: gen.provider_requested, model: gen.model_requested },

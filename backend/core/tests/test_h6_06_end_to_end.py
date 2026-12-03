@@ -102,9 +102,11 @@ def test_second_project_generates_from_its_own_reference_and_real_ast(no_enqueue
     assert inputs["input_source"] == "ast_analysis" and inputs["reference"]["source"] == "project_reference"
     tests = list(GeneratedTest.objects.filter(analysis_run=run))
     codes = {t.requirement_code.split("-")[0] + "-" + t.requirement_code.split("-")[1] for t in tests}
-    assert codes == {"KTP-01", "KTP-02", "KTP-03", "KTP-04", "KTP-05", "KTP-06"}
+    # H7-05 (#56, H703-D04): modeli olmayan IstatistikView (KTP-07) artık desteklenir ve üretilir.
+    assert codes == {"KTP-01", "KTP-02", "KTP-03", "KTP-04", "KTP-05", "KTP-06", "KTP-07"}
     assert {t.generation_metadata["http_method"] for t in tests} == FIVE
-    assert all("/api/kitaplar/" in t.source_code or "kitap-" in t.source_code for t in tests)
+    assert all("/api/kitaplar/" in t.source_code or "kitap-" in t.source_code or "/api/istatistik/" in t.source_code
+               for t in tests)
     assert not any("article" in t.source_code for t in tests)
 
 
@@ -129,14 +131,17 @@ def test_reference_roles_map_to_fixture_users_deterministically(no_enqueue):
     assert entries["KTP-04-ANONYMOUS"]["user"] is None
 
 
-def test_unsupported_endpoint_in_reference_is_not_generated(no_enqueue):
+def test_modelless_endpoint_in_reference_generates_role_cases_without_resource_checks(no_enqueue):
+    # H7-05 (#56, H703-D04): önceki beklenti "modeli olmayan uç desteklenmez (KTP-07 üretilmez)" idi. Bu, kaynak
+    # gerektirmeyen rol tabanlı erişim kurallarının (BFLA) hiç sınanamamasına yol açıyordu. Artık uç desteklenir;
+    # model bilinmediği için kayıt sayımı/anlık görüntü gibi yan etki denetimleri UYDURULMAZ.
     _owner, api, project = _kutuphane_with_reference("h606_ktp_unsup")
     _out, run = _execute(_start(api, project.pk))
-    assert not GeneratedTest.objects.filter(analysis_run=run, requirement_code__startswith="KTP-07").exists()
-    entries = run.processing_metadata["generation"]["inputs"]["reference"]["entries"]
-    assert {e["code"] for e in entries if e["scenario_id"].startswith("KTP-07")} == {"UNSUPPORTED_ENDPOINT"}
+    ktp7 = list(GeneratedTest.objects.filter(analysis_run=run, requirement_code__startswith="KTP-07"))
+    assert ktp7 and all(t.endpoint and t.endpoint.path == "/api/istatistik/" for t in ktp7)
+    assert all("model_count(" not in t.source_code and "snapshot(" not in t.source_code for t in ktp7)
     ep = Endpoint.objects.get(analysis_run=run, path="/api/istatistik/")
-    assert ep.is_supported is False  # model yok: kesin bilgi gibi sunulmaz, test üretilmez
+    assert ep.is_supported is True
 
 
 def test_generated_tests_link_to_second_project_endpoints(no_enqueue):
@@ -144,8 +149,9 @@ def test_generated_tests_link_to_second_project_endpoints(no_enqueue):
     _out, run = _execute(_start(api, project.pk))
     linked = GeneratedTest.objects.filter(analysis_run=run, endpoint__isnull=False)
     assert linked.count() == GeneratedTest.objects.filter(analysis_run=run).count() > 0
-    assert {t.endpoint.path for t in linked} <= {"/api/kitaplar/", "/api/kitaplar/{pk}/"}
-    assert all(t.endpoint.view_name == "kutuphane.views.KitapViewSet" for t in linked)
+    # H7-05 (#56, H703-D04): KTP-07 artık /api/istatistik/ (IstatistikView) ucuna bağlanır.
+    assert {t.endpoint.path for t in linked} <= {"/api/kitaplar/", "/api/kitaplar/{pk}/", "/api/istatistik/"}
+    assert {t.endpoint.view_name for t in linked} <= {"kutuphane.views.KitapViewSet", "kutuphane.views.IstatistikView"}
 
 
 def test_case1_project_without_reference_fails_reference_missing(no_enqueue):

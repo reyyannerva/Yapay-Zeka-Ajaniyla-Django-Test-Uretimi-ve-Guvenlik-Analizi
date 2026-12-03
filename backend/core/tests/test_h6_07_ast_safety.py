@@ -307,7 +307,9 @@ def test_drf_lab_summary_marks_unsupported_and_excludes_methodless():
     parse_endpoint_summary(summary)  # şema + yol/parametre tutarlılığı
     by_path = {e["path"]: e for e in summary["endpoints"]}
     assert by_path["/api/v1/"]["supported"] is False and "kök" in by_path["/api/v1/"]["unsupported_reason"]
-    assert by_path["/api/v1/stats/"]["supported"] is False  # kaynak modeli yok
+    # H7-05 (#56, H703-D04): modeli olmayan uç artık desteklenir (kaynak gerektirmeyen erişim kuralları sınanır);
+    # model bilgisi uydurulmaz.
+    assert by_path["/api/v1/stats/"]["supported"] is True and by_path["/api/v1/stats/"]["resource"]["model"] is None
     assert by_path["/api/v1/products/{pk}/"]["supported"] is True
     assert excluded == []
     ids = [e["endpoint_id"] for e in summary["endpoints"]]
