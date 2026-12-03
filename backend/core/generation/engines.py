@@ -8,7 +8,7 @@ from __future__ import annotations
 from . import _agentpath  # noqa: F401
 from .contracts import GeneratedArtifact, GenerationEngine
 from .fixtures import ControlledBundle
-from .providers import LLMClient
+from .providers import LLMClient, native_model_name
 
 
 def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
@@ -67,7 +67,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             endpoint_path=case.endpoint_path,
         ))
         llm_calls.append({
-            "scenario_id": case.scenario_id, "model": comp.model,
+            "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
             "prompt_tokens": comp.prompt_tokens, "completion_tokens": comp.completion_tokens,
             "latency_ms": comp.latency_ms,
         })

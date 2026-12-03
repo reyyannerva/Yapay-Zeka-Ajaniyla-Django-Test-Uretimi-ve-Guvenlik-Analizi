@@ -60,6 +60,17 @@ class LLMCompletion:
     latency_ms: int
 
 
+def native_model_name(provider: str, model: str) -> str:
+    """LiteLLM yönlendirme önekini kaldırır: kayıt ve arayüzde sağlayıcının kendi model adı gösterilir.
+
+    ``groq/openai/gpt-oss-120b`` → ``openai/gpt-oss-120b``; ``ollama/qwen2.5-coder:1.5b`` → ``qwen2.5-coder:1.5b``.
+    Böylece "kullanılan model", istenen ve izin listesindeki adla aynı biçimde karşılaştırılabilir (H7-01 AC05)."""
+    prefix = _LITELLM_PREFIX.get((provider or "").upper())
+    if prefix and model and model.startswith(prefix + "/"):
+        return model[len(prefix) + 1:]
+    return model
+
+
 def litellm_model_string(provider: str, model: str) -> str:
     """LiteLLM model dizesi: '<önek>/<model>'. Model zaten öneği içeriyorsa aynen bırakılır."""
     prefix = _LITELLM_PREFIX[provider.upper()]

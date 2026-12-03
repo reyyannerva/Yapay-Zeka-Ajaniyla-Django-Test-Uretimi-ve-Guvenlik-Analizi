@@ -69,3 +69,15 @@ def test_real_groq_completion():
     assert result.provider == "GROQ"
     assert result.prompt_tokens and result.prompt_tokens > 0
     assert result.latency_ms >= 0
+
+
+def test_native_model_name_strips_only_the_litellm_routing_prefix():
+    """H7-01 AC05: kayıt/arayüzde "kullanılan model" istenen ve izin listesindeki adla aynı biçimde olmalı.
+    Gerçek Ollama koşusunda LlmCall.model önekli ("ollama/…") kaydediliyordu."""
+    from core.generation.providers import native_model_name
+    assert native_model_name("GROQ", "groq/openai/gpt-oss-120b") == "openai/gpt-oss-120b"
+    assert native_model_name("OLLAMA", "ollama/qwen2.5-coder:1.5b") == "qwen2.5-coder:1.5b"
+    assert native_model_name("GEMINI", "gemini/gemini-1.5-flash") == "gemini-1.5-flash"
+    assert native_model_name("GROQ", "openai/gpt-oss-120b") == "openai/gpt-oss-120b"   # öneksiz: aynen
+    assert native_model_name("OLLAMA", "groq/llama3") == "groq/llama3"                  # başka sağlayıcının öneki silinmez
+    assert native_model_name("", "x/y") == "x/y"
