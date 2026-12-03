@@ -15,3 +15,5 @@ celery[redis]>=5.4,<6
 litellm>=1.40   # H6-01 / Issue #45 (Groq/Gemini/Ollama ortak model çağrı katmanı)
 pytest>=8.0
 pytest-django>=4.8
+# H7-02 / Issue #53: statik güvenlik taraması (hedef kodu import etmez, AST okur).
+bandit==1.8.6

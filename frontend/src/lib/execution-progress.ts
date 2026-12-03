@@ -11,6 +11,7 @@ export const TERMINAL_TEST_STATUSES: readonly TestExecutionStatus[] = [
   'TIMEOUT',
   'STOPPED',
   'NOT_RUN',
+  'SKIPPED',
 ];
 
 export function isTerminalTestStatus(status: TestExecutionStatus): boolean {
@@ -28,7 +29,7 @@ export interface ExecutionProgress {
 }
 
 export function emptyStatusCounts(): Record<TestExecutionStatus, number> {
-  return { PENDING: 0, RUNNING: 0, PASS: 0, FAIL: 0, ERROR: 0, TIMEOUT: 0, STOPPED: 0, NOT_RUN: 0 };
+  return { PENDING: 0, RUNNING: 0, PASS: 0, FAIL: 0, ERROR: 0, TIMEOUT: 0, STOPPED: 0, NOT_RUN: 0, SKIPPED: 0 };
 }
 
 export function computeProgress(statuses: readonly TestExecutionStatus[]): ExecutionProgress {

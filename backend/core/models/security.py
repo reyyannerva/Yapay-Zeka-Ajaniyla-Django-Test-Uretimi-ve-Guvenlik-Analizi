@@ -11,6 +11,9 @@ class FindingSource(models.TextChoices):
     AUTH_TEST = "AUTH_TEST", "Yetkilendirme testi"
     BANDIT = "BANDIT", "Bandit"
     CHECK_DEPLOY = "CHECK_DEPLOY", "manage.py check --deploy"
+    # H7-02 / #53: settings.py statik güvenlik checklist'i ve AST erişim denetimi kanıtı.
+    DJANGO_CHECKLIST = "DJANGO_CHECKLIST", "Django güvenlik checklist'i"
+    AST_ANALYSIS = "AST_ANALYSIS", "AST analizi"
 
 
 class Severity(models.TextChoices):
@@ -18,6 +21,18 @@ class Severity(models.TextChoices):
     MEDIUM = "MEDIUM", "Orta"
     LOW = "LOW", "Düşük"
     UNKNOWN = "UNKNOWN", "Bilinmiyor"
+
+
+class Confidence(models.TextChoices):
+    """Kanıt güveni (ör. Bandit confidence). Önem seviyesinden ve doğrulanma durumundan ayrıdır."""
+    HIGH = "HIGH", "Yüksek"
+    MEDIUM = "MEDIUM", "Orta"
+    LOW = "LOW", "Düşük"
+    UNKNOWN = "UNKNOWN", "Bilinmiyor"
+
+
+#: Proje genelinde kullanılan OWASP sürümü: OWASP API Security Top 10 — 2023 (ör. "API1:2023").
+OWASP_API_2023_REGEX = r"^API([1-9]|10):2023$"
 
 
 class FindingClassification(models.TextChoices):
@@ -32,6 +47,7 @@ class SecurityFinding(models.Model):
     Source = FindingSource
     Severity = Severity
     Classification = FindingClassification
+    Confidence = Confidence
 
     id = models.BigAutoField(primary_key=True)
     # İndeks uq_security_findings_run_fingerprint ile sağlanır.
@@ -59,6 +75,9 @@ class SecurityFinding(models.Model):
     # Maskelenmiş kanıt kesiti.
     evidence_excerpt = models.CharField(max_length=1000, blank=True, default="")
     recommendation_key = models.CharField(max_length=50, null=True, blank=True)
+    # H7-02 / #53: güven ve OWASP ayrı alanlardır; eşleşme yoksa NULL (zorla kategori atanmaz).
+    confidence = models.CharField(max_length=10, choices=Confidence.choices, null=True, blank=True)
+    owasp_category = models.CharField(max_length=20, null=True, blank=True)
     details = models.JSONField(default=dict, blank=True)
     fingerprint = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -82,6 +101,14 @@ class SecurityFinding(models.Model):
             models.CheckConstraint(
                 condition=Q(classification__in=values(FindingClassification)),
                 name="ck_security_findings_classification_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(confidence__isnull=True) | Q(confidence__in=values(Confidence)),
+                name="ck_security_findings_confidence_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(owasp_category__isnull=True) | Q(owasp_category__regex=OWASP_API_2023_REGEX),
+                name="ck_security_findings_owasp_format",
             ),
             models.CheckConstraint(condition=~Q(rule_id=""), name="ck_security_findings_rule_id_not_blank"),
             models.CheckConstraint(condition=~Q(title=""), name="ck_security_findings_title_not_blank"),

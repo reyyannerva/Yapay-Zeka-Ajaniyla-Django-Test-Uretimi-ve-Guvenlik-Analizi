@@ -431,12 +431,13 @@ async function overflowAt(page) {
     return { listed_tests: count };
   });
 
-  await step('MVP-11', 'Yürütme/bulgu/rapor sekmeleri sahte sonuç göstermez (H7-02 bağımlılığı açıkça belirtilir)', async () => {
+  await step('MVP-11', 'Yürütme/bulgu/rapor sekmeleri sahte sonuç göstermez (H7-02: sandbox kapalı nedeni açıkça belirtilir)', async () => {
     await page.goto(`${FRONT}/analyses/${state.runId}/results`);
     await page.getByText('Testler henüz çalıştırılmadı').first().waitFor();
     await shot(page, '09-yurutme-henuz-yok');
     await page.goto(`${FRONT}/analyses/${state.runId}/findings`);
-    await page.getByText('Güvenlik bulguları henüz bağlı değil').first().waitFor();
+    // H7-02 / #53: statik güvenlik taraması gerçek kayıttır; araç durumları gösterilir (örnek bulgu yok).
+    await page.getByText('Araç durumları').first().waitFor();
     await page.goto(`${FRONT}/analyses/${state.runId}/report`);
     await page.getByText('Rapor henüz oluşturulamıyor').first().waitFor();
     expect(!(await page.getByText(/\b(PASS|FAIL)\b/).count()), 'gerçek yürütme olmadan PASS/FAIL gösterilmemeli');

@@ -1,0 +1,1 @@
+{"server":"28.0.4","os":"Ubuntu 24.04.5 LTS","cgroup":"2","security_options":"[name=apparmor name=seccomp,profile=builtin name=cgroupns]"}

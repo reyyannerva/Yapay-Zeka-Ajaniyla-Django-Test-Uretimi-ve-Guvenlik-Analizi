@@ -639,13 +639,16 @@ def _analysis_detail_doc():
 
 
 STATUS_DESCRIPTION = (
-    "Durum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi; gerçek test "
-    "yürütmesi henüz entegre olmadığından üretim bitince durum `GENERATED`'dir, `EXECUTING`/`COMPLETED` "
-    "üretilmez) veya `FAILED`. Model ayrıca `VALIDATING`, `EXECUTING`, `SCANNING`, `COMPLETED` ve `CANCELLED` "
-    "durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) oluşan hatalar HTTP "
-    "yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, `LLM_TIMEOUT`, "
-    "`LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli katalog "
-    "mesajıdır; ham istisna metni dönmez."
+    "Durum değerleri: `QUEUED` → `ANALYZING` → `GENERATING` → `GENERATED` (H6-01 test üretimi). Docker sandbox "
+    "etkinse (H7-02 / #53) üretimden sonra yürütme otomatik başlar: `EXECUTING` → `SCANNING` → `COMPLETED`; "
+    "sandbox kapalıysa kayıt `GENERATED` kalır ve nedeni `execution.state = UNAVAILABLE` ile görünür (sahte "
+    "yürütme yapılmaz). Bir testin FAIL olması analizi `FAILED` yapmaz; `FAILED` yalnızca teknik hatadır "
+    "(`SANDBOX_UNAVAILABLE`, `WORKSPACE_ERROR`, `EXECUTION_COLLECTION_FAILED`, `EXECUTION_PROTOCOL`, "
+    "`EXECUTION_TIMEOUT`, `EXECUTION_INTERRUPTED`, `EXECUTION_ERROR`, üretim hataları). Model ayrıca "
+    "`VALIDATING` ve `CANCELLED` durumlarını destekler (veri sözlüğü 8). Arka plan görevinde (kabulden sonra) "
+    "oluşan hatalar HTTP yanıtını değiştirmez; `error_code`/`error_message` alanlarıyla izlenir (ör. `LLM_QUOTA`, "
+    "`LLM_TIMEOUT`, `LLM_INVALID_OUTPUT`, `AST_INVALID`, `TASK_TIMEOUT`). `error_message` her zaman güvenli "
+    "katalog mesajıdır; ham istisna metni dönmez."
 )
 RUN_ID = OpenApiParameter("id", OpenApiTypes.INT, OpenApiParameter.PATH, description="Analiz çalıştırması kimliği.")
 EX_RUN = {"id": 1, "project": 1, "status": "QUEUED", "method": "DIRECT_LLM", "llm_provider": "GROQ",
@@ -655,12 +658,13 @@ EX_RUN = {"id": 1, "project": 1, "status": "QUEUED", "method": "DIRECT_LLM", "ll
           "updated_at": "2026-11-18T15:13:34.314850+03:00", "requirements_snapshot": [], "generated_test_count": 0,
           "progress": {"total": 0, "completed": 0, "running": 0, "pending": 0, "by_status": {},
                        "completed_duration_ms_total": 0, "completed_with_duration": 0, "run_started_at": None,
-                       "percent": None}, "generation": None}
+                       "percent": None}, "generation": None, "execution": None, "security": None}
 
 
 @lru_cache(maxsize=None)
 def analysis_schemas():
-    from .serializers import AnalysisRunCreateSerializer, AnalysisRunListSerializer
+    from .serializers import (AnalysisRunCreateSerializer, AnalysisRunListSerializer, SecurityFindingSerializer,
+                              TestExecutionListSerializer)
 
     detail = _analysis_detail_doc()
     return dict(
@@ -752,6 +756,58 @@ def analysis_schemas():
                 "çalışmadıysa `available: false`."),
             parameters=[RUN_ID],
             responses={200: AnalysisRunAstSerializer, 401: UNAUTHORIZED, 404: not_found("AnalysisRun")}),
+        execute=extend_schema(
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_execute",
+            summary="Üretilmiş testleri izole sandbox'ta yürüt (H7-02)",
+            description=(
+                "`GENERATED` analizin yürütmeye uygun (doğrulanmış, `execution_ready`) testlerini Docker sandbox'ında "
+                "çalıştırma görevini kuyruğa alır (202). **İstek gövdesi kabul edilmez**: image, komut, mount, ortam "
+                "değişkeni veya kaynak sınırı API'den belirlenemez (sunucu sabitleri). Akış: "
+                "`GENERATED → EXECUTING → SCANNING → COMPLETED`; bir testin FAIL olması analizi FAILED yapmaz, FAILED "
+                "yalnızca teknik hatadır.\n\n**Durum kodları:** 202 kabul · 400 gövde gönderildi · 401 · 404 (yok "
+                "veya başkasının) · 409 `execution_not_allowed` (GENERATED değil) / `no_executable_tests` / "
+                "`active_run_exists` · 429 · 503 `sandbox_unavailable` (Docker sandbox bu ortamda kapalı/erişilemez; "
+                "durum değişmez, sahte sonuç üretilmez) veya `queue_unavailable` (kayıt GENERATED'e döner)."),
+            parameters=[RUN_ID], request=None,
+            responses={202: detail, 400: validation_error(), 401: UNAUTHORIZED, 404: not_found("AnalysisRun"),
+                       409: OpenApiResponse(DetailErrorSerializer, examples=[
+                           ex("GENERATED değil", {"detail": ERROR_CATALOG["execution_not_allowed"][1]}, status=409,
+                              code="execution_not_allowed"),
+                           ex("Uygun test yok", {"detail": ERROR_CATALOG["no_executable_tests"][1]}, status=409,
+                              code="no_executable_tests")]),
+                       503: OpenApiResponse(DetailErrorSerializer, examples=[
+                           ex("Sandbox yok", {"detail": ERROR_CATALOG["sandbox_unavailable"][1]}, status=503,
+                              code="sandbox_unavailable")])}),
+        executions=extend_schema(
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_executions",
+            summary="Test yürütme sonuçları (H7-02)",
+            description=(
+                "Testlerin yürütme satırları: `PENDING`, `RUNNING`, `PASS`, `FAIL`, `ERROR`, `TIMEOUT`, `SKIPPED`, "
+                "`NOT_RUN` (toplanamayan testler `error_type: COLLECTION`). `error_origin` hatanın kaynağını "
+                "(`TEST_CODE`/`TARGET_APP`/`INFRASTRUCTURE`) ayırır. Tam log dönmez; `error_summary` maskelenmiştir."),
+            parameters=[RUN_ID,
+                        OpenApiParameter("attempt", OpenApiTypes.STR, OpenApiParameter.QUERY,
+                                         description="Deneme numarası veya `latest` (varsayılan)."),
+                        OpenApiParameter("status", OpenApiTypes.STR, OpenApiParameter.QUERY,
+                                         description="Yürütme durumu filtresi.")],
+            responses={200: TestExecutionListSerializer(many=True), 400: validation_error(), 401: UNAUTHORIZED,
+                       404: not_found("AnalysisRun")}),
+        findings=extend_schema(
+            tags=["Analiz İşlemleri"], operation_id="analysis_runs_findings",
+            summary="Güvenlik bulguları (H7-02)",
+            description=(
+                "Bandit, Django checklist, AST erişim kanıtı, sandbox'ta `check --deploy` ve davranışsal "
+                "(gerçek yürütmede 401/403 beklenip 2xx gözlenen) bulgular. `classification` (VERIFIED/POSSIBLE/"
+                "UNCERTAIN), `severity` ve `confidence` **ayrı** alanlardır. `owasp_category` yalnızca OWASP API "
+                "Security Top 10 2023 kategorisidir; eşleşme yoksa `null`. Aynı sorun farklı kaynaklardan gelirse tek "
+                "kayıt olur (`sources`, `evidence`). Araç hatası bulgu yokluğu değildir: bkz. analiz detayındaki "
+                "`security.tools`."),
+            parameters=[RUN_ID] + [OpenApiParameter(n, OpenApiTypes.STR, OpenApiParameter.QUERY, description=d)
+                                   for n, d in (("classification", "VERIFIED | POSSIBLE | UNCERTAIN"),
+                                                ("severity", "HIGH | MEDIUM | LOW | UNKNOWN"),
+                                                ("source", "BANDIT | DJANGO_CHECKLIST | AST_ANALYSIS | CHECK_DEPLOY | AUTH_TEST"))],
+            responses={200: SecurityFindingSerializer(many=True), 400: validation_error(), 401: UNAUTHORIZED,
+                       404: not_found("AnalysisRun")}),
         generation_options=extend_schema(
             tags=["Analiz İşlemleri"], operation_id="analysis_runs_generation_options",
             summary="Üretim yöntemi ve model seçenekleri",

@@ -45,7 +45,8 @@ def test_every_status_with_consistent_timing(gtest, status):
     got.full_clean()
 
 
-@pytest.mark.parametrize("status", ["QUEUED", "TECHNICAL_ERROR", "pass", "SKIPPED"])
+# H7-02 / #53: SKIPPED artık geçerli bir durumdur (pytest skip); geçersiz biçim örneği olarak "SKIP" denetlenir.
+@pytest.mark.parametrize("status", ["QUEUED", "TECHNICAL_ERROR", "pass", "SKIP"])
 def test_invalid_status_rejected(gtest, status):
     assert_integrity(lambda: make_execution(gtest, status=status), "ck_test_executions_status_valid")
     with pytest.raises(ValidationError):

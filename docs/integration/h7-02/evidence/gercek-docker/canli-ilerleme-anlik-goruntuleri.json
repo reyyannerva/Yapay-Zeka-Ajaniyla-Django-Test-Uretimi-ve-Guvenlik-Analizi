@@ -1,0 +1,725 @@
+{
+  "demo": [
+    {
+      "at": "2026-12-03T14:48:01.020Z",
+      "t_ms": 30,
+      "status": "ANALYZING",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:01.245Z",
+      "t_ms": 254,
+      "status": "ANALYZING",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:01.468Z",
+      "t_ms": 477,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 15
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:01.689Z",
+      "t_ms": 698,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 15
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:01.911Z",
+      "t_ms": 920,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 15
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:02.134Z",
+      "t_ms": 1143,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 15
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:02.358Z",
+      "t_ms": 1367,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 15
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:02.582Z",
+      "t_ms": 1591,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 0,
+      "total": 15,
+      "counts": {
+        "PENDING": 14,
+        "RUNNING": 1
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:02.802Z",
+      "t_ms": 1811,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 2,
+      "total": 15,
+      "counts": {
+        "ERROR": 2,
+        "PENDING": 12,
+        "RUNNING": 1
+      },
+      "percent": 13.33,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:03.027Z",
+      "t_ms": 2036,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 5,
+      "total": 15,
+      "counts": {
+        "ERROR": 5,
+        "PENDING": 9,
+        "RUNNING": 1
+      },
+      "percent": 33.33,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:03.254Z",
+      "t_ms": 2263,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 6,
+      "total": 15,
+      "counts": {
+        "ERROR": 6,
+        "PENDING": 8,
+        "RUNNING": 1
+      },
+      "percent": 40,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:03.478Z",
+      "t_ms": 2487,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 8,
+      "total": 15,
+      "counts": {
+        "ERROR": 8,
+        "PENDING": 6,
+        "RUNNING": 1
+      },
+      "percent": 53.33,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:03.704Z",
+      "t_ms": 2713,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 10,
+      "total": 15,
+      "counts": {
+        "ERROR": 10,
+        "PENDING": 4,
+        "RUNNING": 1
+      },
+      "percent": 66.67,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:03.930Z",
+      "t_ms": 2939,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 12,
+      "total": 15,
+      "counts": {
+        "ERROR": 12,
+        "PENDING": 2,
+        "RUNNING": 1
+      },
+      "percent": 80,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:04.155Z",
+      "t_ms": 3164,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 14,
+      "total": 15,
+      "counts": {
+        "ERROR": 14,
+        "RUNNING": 1
+      },
+      "percent": 93.33,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:04.375Z",
+      "t_ms": 3384,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": 0
+    },
+    {
+      "at": "2026-12-03T14:48:04.602Z",
+      "t_ms": 3611,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:04.827Z",
+      "t_ms": 3836,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:05.047Z",
+      "t_ms": 4056,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:05.269Z",
+      "t_ms": 4278,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:05.490Z",
+      "t_ms": 4499,
+      "status": "COMPLETED",
+      "state": "COMPLETED",
+      "phase": "DONE",
+      "collected": 15,
+      "done": 15,
+      "total": 15,
+      "counts": {
+        "ERROR": 15
+      },
+      "percent": 100,
+      "eta_seconds": null
+    }
+  ],
+  "kutuphane": [
+    {
+      "at": "2026-12-03T14:48:08.283Z",
+      "t_ms": 17,
+      "status": "ANALYZING",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:08.507Z",
+      "t_ms": 241,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "PREPARING",
+      "collected": null,
+      "done": 0,
+      "total": 12,
+      "counts": {
+        "PENDING": 12
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:08.734Z",
+      "t_ms": 468,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 12,
+      "counts": {
+        "PENDING": 12
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:08.958Z",
+      "t_ms": 692,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 12,
+      "counts": {
+        "PENDING": 12
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:09.181Z",
+      "t_ms": 915,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 12,
+      "counts": {
+        "PENDING": 12
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:09.404Z",
+      "t_ms": 1138,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 12,
+      "counts": {
+        "PENDING": 12
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:09.625Z",
+      "t_ms": 1359,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 12,
+      "done": 2,
+      "total": 12,
+      "counts": {
+        "PASS": 2,
+        "PENDING": 10
+      },
+      "percent": 16.67,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:09.849Z",
+      "t_ms": 1583,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 12,
+      "done": 12,
+      "total": 12,
+      "counts": {
+        "PASS": 12
+      },
+      "percent": 100,
+      "eta_seconds": 0
+    },
+    {
+      "at": "2026-12-03T14:48:10.070Z",
+      "t_ms": 1804,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 12,
+      "done": 12,
+      "total": 12,
+      "counts": {
+        "PASS": 12
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:10.290Z",
+      "t_ms": 2024,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 12,
+      "done": 12,
+      "total": 12,
+      "counts": {
+        "PASS": 12
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:10.510Z",
+      "t_ms": 2244,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 12,
+      "done": 12,
+      "total": 12,
+      "counts": {
+        "PASS": 12
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:10.729Z",
+      "t_ms": 2463,
+      "status": "COMPLETED",
+      "state": "COMPLETED",
+      "phase": "DONE",
+      "collected": 12,
+      "done": 12,
+      "total": 12,
+      "counts": {
+        "PASS": 12
+      },
+      "percent": 100,
+      "eta_seconds": null
+    }
+  ],
+  "sample_app": [
+    {
+      "at": "2026-12-03T14:48:11.335Z",
+      "t_ms": 55,
+      "status": "ANALYZING",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:11.553Z",
+      "t_ms": 273,
+      "status": "ANALYZING",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:11.773Z",
+      "t_ms": 493,
+      "status": "GENERATED",
+      "state": null,
+      "phase": null,
+      "collected": null,
+      "done": null,
+      "total": null,
+      "counts": null,
+      "percent": null,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:11.995Z",
+      "t_ms": 715,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 38,
+      "counts": {
+        "PENDING": 38
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:12.218Z",
+      "t_ms": 938,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 38,
+      "counts": {
+        "PENDING": 38
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:12.438Z",
+      "t_ms": 1158,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 38,
+      "counts": {
+        "PENDING": 38
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:12.660Z",
+      "t_ms": 1380,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "done": 0,
+      "total": 38,
+      "counts": {
+        "PENDING": 38
+      },
+      "percent": 0,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:12.884Z",
+      "t_ms": 1604,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 38,
+      "done": 9,
+      "total": 38,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 8,
+        "PENDING": 28,
+        "RUNNING": 1
+      },
+      "percent": 23.68,
+      "eta_seconds": 1
+    },
+    {
+      "at": "2026-12-03T14:48:13.105Z",
+      "t_ms": 1825,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": 0
+    },
+    {
+      "at": "2026-12-03T14:48:13.329Z",
+      "t_ms": 2049,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:13.551Z",
+      "t_ms": 2271,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:13.772Z",
+      "t_ms": 2492,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:13.995Z",
+      "t_ms": 2715,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": null
+    },
+    {
+      "at": "2026-12-03T14:48:14.218Z",
+      "t_ms": 2938,
+      "status": "COMPLETED",
+      "state": "COMPLETED",
+      "phase": "DONE",
+      "collected": 38,
+      "done": 38,
+      "total": 38,
+      "counts": {
+        "FAIL": 2,
+        "PASS": 36
+      },
+      "percent": 100,
+      "eta_seconds": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "exit_code": 0,
+  "checks": [
+    "security.W002",
+    "security.W004",
+    "security.W008",
+    "security.W009",
+    "security.W012",
+    "security.W016",
+    "security.W018"
+  ],
+  "executor": "docker",
+  "network_mode": "none"
+}

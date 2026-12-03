@@ -107,6 +107,9 @@ def test_successful_create_response_shape_is_unchanged(delay_spy):
                      "started_at", "finished_at", "updated_at", "requirements_snapshot", "generated_test_count",
                      "progress",
                      # H7-01 / #52: eklemeli alan (üretim özeti); oluşturma anında üretim yapılmadığı için null.
-                     "generation"}
-    assert set(resp.json()) == expected_keys  # H5-03 frontend sözleşmesi + H7-01 eklemeli alan; başka alan yok
+                     "generation",
+                     # H7-02 / #53: eklemeli alanlar (yürütme/güvenlik özeti); oluşturma anında ikisi de null.
+                     "execution", "security"}
+    assert set(resp.json()) == expected_keys  # H5-03 sözleşmesi + H7-01/H7-02 eklemeli alanlar; başka alan yok
     assert resp.json()["generation"] is None
+    assert resp.json()["execution"] is None and resp.json()["security"] is None

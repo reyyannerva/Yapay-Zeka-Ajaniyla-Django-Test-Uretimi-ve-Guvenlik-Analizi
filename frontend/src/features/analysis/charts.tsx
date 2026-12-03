@@ -109,6 +109,7 @@ const STATUS_COLORS: Record<TestExecutionStatus, string> = {
   PENDING: 'var(--border-strong)',
   STOPPED: 'var(--muted)',
   NOT_RUN: 'var(--muted)',
+  SKIPPED: 'var(--muted)',
 };
 const CORE_STATUSES: readonly TestExecutionStatus[] = ['PASS', 'FAIL', 'ERROR', 'TIMEOUT', 'RUNNING', 'PENDING'];
 

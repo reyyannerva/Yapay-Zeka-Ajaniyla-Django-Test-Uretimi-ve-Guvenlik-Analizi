@@ -35,6 +35,7 @@ export const TEST_STATUS_META: Record<TestExecutionStatus, { label: string; tone
   TIMEOUT: { label: 'Zaman aşımı', tone: 'timeout' },
   STOPPED: { label: 'Durduruldu', tone: 'muted' },
   NOT_RUN: { label: 'Çalıştırılmadı', tone: 'muted' },
+  SKIPPED: { label: 'Atlandı', tone: 'muted' },
 };
 
 // VERIFIED doğrulanmış AÇIK bir bulgudur: asla başarı (yeşil) tonu almaz.

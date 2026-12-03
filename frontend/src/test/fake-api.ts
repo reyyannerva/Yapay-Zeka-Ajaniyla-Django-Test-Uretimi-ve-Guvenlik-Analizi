@@ -9,6 +9,8 @@ import type {
   AnalysisRunAst,
   AnalysisRunDetail,
   ApiGeneratedTestDetail,
+  ApiSecurityFinding,
+  ApiTestExecutionRow,
   GenerationOptions,
   Project,
   ReferenceRequirement,
@@ -37,6 +39,9 @@ interface FakeState {
   /** H7-01: analiz kimliği → kaydedilmiş AST sonucu / üretilen testler (tohumlanmazsa "henüz yok"). */
   ast: Record<number, AnalysisRunAst>;
   tests: Record<number, ApiGeneratedTestDetail[]>;
+  /** H7-02: analiz kimliği → yürütme satırları / güvenlik bulguları. */
+  executions: Record<number, ApiTestExecutionRow[]>;
+  findings: Record<number, ApiSecurityFinding[]>;
   runPatches: Record<number, Partial<AnalysisRunDetail>>;
   calls: { method: string; path: string; body: unknown; headers: Headers }[];
 }
@@ -49,6 +54,8 @@ const state: FakeState = {
   createdRuns: [],
   ast: {},
   tests: {},
+  executions: {},
+  findings: {},
   runPatches: {},
   calls: [],
 };
@@ -78,6 +85,14 @@ export function seedTests(runId: number, tests: ApiGeneratedTestDetail[]): void 
   state.tests[runId] = tests;
 }
 
+export function seedExecutions(runId: number, rows: ApiTestExecutionRow[]): void {
+  state.executions[runId] = rows;
+}
+
+export function seedFindings(runId: number, rows: ApiSecurityFinding[]): void {
+  state.findings[runId] = rows;
+}
+
 /** Bir analiz kaydının yanıtını test için değiştirir (paylaşılan mock nesnesi değiştirilmez; reset ile silinir). */
 export function patchRun(runId: number, patch: Partial<AnalysisRunDetail>): void {
   state.runPatches[runId] = { ...state.runPatches[runId], ...patch };
@@ -92,6 +107,8 @@ export function resetFakeApi(): void {
   state.createdRuns = [];
   state.ast = {};
   state.tests = {};
+  state.executions = {};
+  state.findings = {};
   state.runPatches = {};
   state.calls = [];
 }
@@ -301,6 +318,11 @@ async function handle(method: string, path: string, init: RequestInit | undefine
     const id = Number(m[1]);
     if (!allRuns().some((r) => r.id === id)) return notFound('AnalysisRun');
     return json(200, state.ast[id] ?? EMPTY_AST);
+  }
+  if ((m = path.match(/^\/api\/analysis-runs\/(\d+)\/(executions|findings)\/$/)) && method === 'GET') {
+    const id = Number(m[1]);
+    if (!allRuns().some((r) => r.id === id)) return notFound('AnalysisRun');
+    return json(200, (m[2] === 'executions' ? state.executions[id] : state.findings[id]) ?? []);
   }
   if ((m = path.match(/^\/api\/generated-tests\/\?analysis_run=(\d+)$/)) && method === 'GET') {
     const rows = state.tests[Number(m[1])] ?? [];

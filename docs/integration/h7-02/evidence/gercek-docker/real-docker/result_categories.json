@@ -1,0 +1,82 @@
+{
+  "results": {
+    "test_pass": {
+      "status": "PASS",
+      "error_type": null,
+      "error_origin": null,
+      "phase": null,
+      "skip_reason": ""
+    },
+    "test_fail": {
+      "status": "FAIL",
+      "error_type": null,
+      "error_origin": null,
+      "phase": null,
+      "skip_reason": ""
+    },
+    "test_error_in_call": {
+      "status": "ERROR",
+      "error_type": "OTHER",
+      "error_origin": "TEST_CODE",
+      "phase": "call",
+      "skip_reason": ""
+    },
+    "test_error_in_setup": {
+      "status": "ERROR",
+      "error_type": "FIXTURE",
+      "error_origin": "TEST_CODE",
+      "phase": "setup",
+      "skip_reason": ""
+    },
+    "test_error_in_teardown": {
+      "status": "ERROR",
+      "error_type": "FIXTURE",
+      "error_origin": "TEST_CODE",
+      "phase": "teardown",
+      "skip_reason": ""
+    },
+    "test_timeout": {
+      "status": "TIMEOUT",
+      "error_type": "TIMEOUT",
+      "error_origin": "TEST_CODE",
+      "phase": null,
+      "skip_reason": ""
+    },
+    "test_skipped": {
+      "status": "SKIPPED",
+      "error_type": null,
+      "error_origin": null,
+      "phase": null,
+      "skip_reason": "kontrollü atlama"
+    },
+    "test_fake_event_line_is_ignored": {
+      "status": "PASS",
+      "error_type": null,
+      "error_origin": null,
+      "phase": null,
+      "skip_reason": ""
+    },
+    "test_leaks_nonce_and_forges_own_pass": {
+      "status": "PASS",
+      "error_type": null,
+      "error_origin": null,
+      "phase": null,
+      "skip_reason": ""
+    }
+  },
+  "collect_errors": [
+    {
+      "nodeid": "tk_tests/test_h7_broken.py",
+      "summary": "E   SyntaxError: invalid syntax"
+    }
+  ],
+  "violations": [
+    "BAD_NONCE",
+    "DUPLICATE_RESULT"
+  ],
+  "conflicted": [
+    "tk_tests/test_h7_leak.py::test_leaks_nonce_and_forges_own_pass"
+  ],
+  "tamper_suspected": true,
+  "exit_code": 1
+}

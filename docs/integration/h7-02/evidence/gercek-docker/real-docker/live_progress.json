@@ -1,0 +1,653 @@
+{
+  "outcome": {
+    "status": "COMPLETED",
+    "results": 10
+  },
+  "final_status": "COMPLETED",
+  "snapshots": [
+    {
+      "t_s": 0.13,
+      "status": "EXECUTING",
+      "state": "QUEUED",
+      "phase": "QUEUED",
+      "collected": null,
+      "counts": {
+        "PENDING": 10
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 0.39,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "counts": {
+        "PENDING": 10
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 0.65,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "counts": {
+        "PENDING": 10
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 0.92,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": null,
+      "counts": {
+        "PENDING": 10
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 1.17,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PENDING": 9,
+        "RUNNING": 1
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 1.43,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PENDING": 9,
+        "RUNNING": 1
+      },
+      "percent": 0.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 1.69,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 1,
+        "PENDING": 8,
+        "RUNNING": 1
+      },
+      "percent": 10.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 1.95,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 1,
+        "PENDING": 8,
+        "RUNNING": 1
+      },
+      "percent": 10.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 2.21,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 2,
+        "PENDING": 8
+      },
+      "percent": 20.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 2.47,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 2,
+        "PENDING": 7,
+        "RUNNING": 1
+      },
+      "percent": 20.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 2.73,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 2,
+        "PENDING": 7,
+        "RUNNING": 1
+      },
+      "percent": 20.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 2.99,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 3,
+        "PENDING": 6,
+        "RUNNING": 1
+      },
+      "percent": 30.0,
+      "eta_seconds": 4
+    },
+    {
+      "t_s": 3.25,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 3,
+        "PENDING": 6,
+        "RUNNING": 1
+      },
+      "percent": 30.0,
+      "eta_seconds": 4
+    },
+    {
+      "t_s": 3.51,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 4,
+        "PENDING": 5,
+        "RUNNING": 1
+      },
+      "percent": 40.0,
+      "eta_seconds": 3
+    },
+    {
+      "t_s": 3.77,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 4,
+        "PENDING": 5,
+        "RUNNING": 1
+      },
+      "percent": 40.0,
+      "eta_seconds": 3
+    },
+    {
+      "t_s": 4.02,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 5,
+        "PENDING": 4,
+        "RUNNING": 1
+      },
+      "percent": 50.0,
+      "eta_seconds": 3
+    },
+    {
+      "t_s": 4.28,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 5,
+        "PENDING": 4,
+        "RUNNING": 1
+      },
+      "percent": 50.0,
+      "eta_seconds": 3
+    },
+    {
+      "t_s": 4.54,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 5,
+        "PENDING": 4,
+        "RUNNING": 1
+      },
+      "percent": 50.0,
+      "eta_seconds": 2
+    },
+    {
+      "t_s": 4.8,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 6,
+        "PENDING": 3,
+        "RUNNING": 1
+      },
+      "percent": 60.0,
+      "eta_seconds": 2
+    },
+    {
+      "t_s": 5.06,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 6,
+        "PENDING": 3,
+        "RUNNING": 1
+      },
+      "percent": 60.0,
+      "eta_seconds": 2
+    },
+    {
+      "t_s": 5.32,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 7,
+        "PENDING": 2,
+        "RUNNING": 1
+      },
+      "percent": 70.0,
+      "eta_seconds": 2
+    },
+    {
+      "t_s": 5.58,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "PASS": 7,
+        "PENDING": 2,
+        "RUNNING": 1
+      },
+      "percent": 70.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 5.84,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 7,
+        "PENDING": 2
+      },
+      "percent": 80.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 6.1,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 7,
+        "PENDING": 1,
+        "RUNNING": 1
+      },
+      "percent": 80.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 6.35,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 7,
+        "PENDING": 1,
+        "RUNNING": 1
+      },
+      "percent": 80.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 6.61,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 8,
+        "RUNNING": 1
+      },
+      "percent": 90.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 6.87,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 8,
+        "RUNNING": 1
+      },
+      "percent": 90.0,
+      "eta_seconds": 1
+    },
+    {
+      "t_s": 7.13,
+      "status": "EXECUTING",
+      "state": "RUNNING",
+      "phase": "RUNNING_TESTS",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 9
+      },
+      "percent": 100.0,
+      "eta_seconds": 0
+    },
+    {
+      "t_s": 7.38,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 9
+      },
+      "percent": 100.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 7.64,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 9
+      },
+      "percent": 100.0,
+      "eta_seconds": null
+    },
+    {
+      "t_s": 7.9,
+      "status": "SCANNING",
+      "state": "SCANNING",
+      "phase": "SCANNING",
+      "collected": 10,
+      "counts": {
+        "FAIL": 1,
+        "PASS": 9
+      },
+      "percent": 100.0,
+      "eta_seconds": null
+    }
+  ],
+  "final_execution": {
+    "attempt": 1,
+    "state": "COMPLETED",
+    "phase": "DONE",
+    "eligible": 10,
+    "collected": 10,
+    "outcome": "COMPLETED",
+    "queued_at": "2026-12-03T14:47:45.774722+00:00",
+    "started_at": "2026-12-03T14:47:45.894683+00:00",
+    "finished_at": "2026-12-03T14:47:53.760284+00:00",
+    "reason": null,
+    "timed_out": false,
+    "oom_killed": false,
+    "output_truncated": false,
+    "wall_ms": 6999,
+    "results": 10,
+    "integrity": {
+      "conflicted_tests": 0,
+      "tamper_suspected": false,
+      "authenticated_violations": 0
+    },
+    "counts": {
+      "FAIL": 1,
+      "PASS": 9
+    },
+    "eta_seconds": null,
+    "percent": 100.0,
+    "isolation": {
+      "executor": "docker",
+      "user": "10001:10001",
+      "network_mode": "none",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "pid_mode": "private",
+      "ipc_mode": "private",
+      "pids_limit": 256,
+      "memory_bytes": 805306368,
+      "memory_swap_bytes": 805306368,
+      "nano_cpus": 1000000000,
+      "tmpfs": [
+        "/sandbox/home",
+        "/tmp"
+      ],
+      "mounts": [
+        {
+          "rw": false,
+          "type": "bind",
+          "destination": "/sandbox/work"
+        }
+      ],
+      "docker_socket_mounted": false,
+      "container_removed": true,
+      "available": true
+    }
+  },
+  "final_security": {
+    "tools": {
+      "behavioural": {
+        "status": "OK",
+        "findings": 1
+      },
+      "check_deploy": {
+        "status": "OK",
+        "findings": 7,
+        "exit_code": 0
+      }
+    },
+    "total": 8,
+    "by_classification": {
+      "VERIFIED": 8
+    },
+    "by_severity": {
+      "HIGH": 3,
+      "LOW": 1,
+      "MEDIUM": 4
+    },
+    "by_source": {
+      "AUTH_TEST": 1,
+      "CHECK_DEPLOY": 7
+    }
+  },
+  "rows": [
+    {
+      "test": "test_live_00",
+      "status": "PASS",
+      "duration_ms": 599,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_01",
+      "status": "PASS",
+      "duration_ms": 597,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_02",
+      "status": "PASS",
+      "duration_ms": 594,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_03",
+      "status": "PASS",
+      "duration_ms": 597,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_04",
+      "status": "PASS",
+      "duration_ms": 597,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_05",
+      "status": "PASS",
+      "duration_ms": 597,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_06",
+      "status": "PASS",
+      "duration_ms": 597,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_07",
+      "status": "FAIL",
+      "duration_ms": 602,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_08",
+      "status": "PASS",
+      "duration_ms": 592,
+      "error_type": null,
+      "attempt": 1
+    },
+    {
+      "test": "test_live_09",
+      "status": "PASS",
+      "duration_ms": 598,
+      "error_type": null,
+      "attempt": 1
+    }
+  ],
+  "findings": [
+    {
+      "source": "AUTH_TEST",
+      "rule_id": "AUTHZ_OBJECT_ACCESS",
+      "classification": "VERIFIED",
+      "severity": "HIGH",
+      "owasp_category": "API1:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W018",
+      "classification": "VERIFIED",
+      "severity": "HIGH",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W016",
+      "classification": "VERIFIED",
+      "severity": "MEDIUM",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W012",
+      "classification": "VERIFIED",
+      "severity": "MEDIUM",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W009",
+      "classification": "VERIFIED",
+      "severity": "HIGH",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W008",
+      "classification": "VERIFIED",
+      "severity": "MEDIUM",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W004",
+      "classification": "VERIFIED",
+      "severity": "MEDIUM",
+      "owasp_category": "API8:2023"
+    },
+    {
+      "source": "CHECK_DEPLOY",
+      "rule_id": "security.W002",
+      "classification": "VERIFIED",
+      "severity": "LOW",
+      "owasp_category": "API8:2023"
+    }
+  ],
+  "other_user_status": {
+    "": 404,
+    "executions/": 404,
+    "findings/": 404
+  }
+}
