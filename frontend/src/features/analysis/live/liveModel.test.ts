@@ -16,6 +16,7 @@ import {
   runErrorHint,
   supportLabel,
   tallyTests,
+  uncertaintyLabel,
   viewTypeLabel,
 } from './liveModel';
 
@@ -91,5 +92,13 @@ describe('liveModel', () => {
     expect(shouldRetryPoll(2, { status: 503, body: {} })).toBe(false);
     for (const status of [401, 403, 404, 409, 429]) expect(shouldRetryPoll(0, { status, body: {} })).toBe(false);
     expect(shouldRetryPoll(0, new Error('x'))).toBe(false);
+  });
+});
+
+describe('uncertaintyLabel', () => {
+  test('AST motorunun ürettiği kodlar Türkçe gösterilir; bilinmeyen kod olduğu gibi kalır (uydurulmaz)', () => {
+    expect(uncertaintyLabel('FRAMEWORK_GENERATED_ROOT')).toBe('Çerçevenin ürettiği kök uç nokta');
+    expect(uncertaintyLabel('NO_STATIC_ACCESS_CONTROL')).toBe('Statik erişim denetimi bulunamadı');
+    expect(uncertaintyLabel('YENI_KOD')).toBe('YENI_KOD');
   });
 });

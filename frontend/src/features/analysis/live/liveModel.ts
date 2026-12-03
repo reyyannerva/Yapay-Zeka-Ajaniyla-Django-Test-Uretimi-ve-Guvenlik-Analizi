@@ -80,6 +80,22 @@ const UNCERTAINTY_LABEL: Record<string, string> = {
   SERIALIZER_UNRESOLVED: 'Serializer çözümlenemedi',
   SERIALIZER_FIELDS_UNRESOLVED: 'Serializer alanları çözümlenemedi',
   HTTP_METHODS_UNRESOLVED: 'HTTP metotları çözümlenemedi',
+  FRAMEWORK_GENERATED_ROOT: 'Çerçevenin ürettiği kök uç nokta',
+  CUSTOM_DISPATCH: 'Özel dispatch',
+  CUSTOM_PERMISSION_CHECK: 'Özel izin denetimi',
+  CUSTOM_PATH_CONVERTER: 'Özel yol dönüştürücü',
+  DYNAMIC_AUTHENTICATION_CLASSES: 'Dinamik kimlik doğrulama sınıfları',
+  DYNAMIC_AUTHENTICATORS: 'Dinamik kimlik doğrulayıcılar',
+  DYNAMIC_SERIALIZER: 'Dinamik serializer',
+  NEGATED_PERMISSION: 'Olumsuzlanmış izin',
+  NO_STATIC_ACCESS_CONTROL: 'Statik erişim denetimi bulunamadı',
+  PLAIN_VIEW_ACCEPTS_ANY_METHOD: 'View her HTTP metodunu kabul ediyor',
+  RESOURCE_MODEL_UNRESOLVED: 'Kaynak modeli çözümlenemedi',
+  ROUTER_BASENAME_UNKNOWN: 'Router basename bilinmiyor',
+  SERIALIZER_FIELD_UNRESOLVED: 'Serializer alanı çözümlenemedi',
+  SHADOWED_ROUTE: 'Gölgelenen rota',
+  UNSUPPORTED_FIELD_TYPE: 'Desteklenmeyen alan türü',
+  FIXTURE_DATA_MISSING: 'Fixture verisi eksik',
 };
 
 export function uncertaintyLabel(code: string): string {

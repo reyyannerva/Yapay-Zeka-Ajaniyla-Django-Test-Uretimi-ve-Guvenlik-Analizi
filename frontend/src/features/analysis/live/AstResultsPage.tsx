@@ -50,7 +50,7 @@ const COLUMNS: readonly DataTableColumn<AstOperation>[] = [
     key: 'view',
     header: 'View',
     cell: (op) => (
-      <div className="flex min-w-[10rem] flex-col gap-0.5">
+      <div className="flex min-w-[9rem] max-w-[14rem] flex-col gap-0.5">
         <code className="break-all font-mono text-xs">{op.view.name ?? 'Bilinmiyor'}</code>
         <span className="text-xs text-muted">{viewTypeLabel(op)}</span>
         {op.view.file ? (
@@ -87,9 +87,9 @@ const COLUMNS: readonly DataTableColumn<AstOperation>[] = [
       op.uncertainties.length === 0 ? (
         <span className="text-xs text-muted">Yok</span>
       ) : (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex max-w-[12rem] flex-wrap gap-1">
           {op.uncertainties.map((u) => (
-            <Badge key={u} tone="muted">
+            <Badge key={u} tone="muted" className="whitespace-normal">
               {uncertaintyLabel(u)}
             </Badge>
           ))}
