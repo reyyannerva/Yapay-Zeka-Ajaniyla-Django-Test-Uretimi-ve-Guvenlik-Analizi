@@ -119,3 +119,47 @@ def test_violation_list_is_bounded():
     for _ in range(200):
         parse_line(result(A, nonce="bad"), st)
     assert len(st.violations) == 50
+
+
+# --- Güven sınırı denetimi: nonce'u ele geçiren test kodu (aynı Python süreci) -------------------------------
+
+def test_forged_own_result_with_leaked_nonce_is_detected_as_conflict():
+    """Test kodu nonce'u bellekten okuyup kendi PASS sonucunu önce yazarsa gerçek sonuç DUPLICATE olur."""
+    st = started(A)
+    forged = parse_line(result(A, status="PASS"), st)          # sahte (test kodundan)
+    assert forged and forged[0].data["status"] == "PASS"         # o an ayırt edilemez …
+    assert parse_line(result(A, status="FAIL"), st) == []        # … gerçek sonuç çelişki üretir
+    assert A in st.conflicted and st.tamper_suspected
+
+
+def test_forged_events_for_another_test_mark_it_conflicted():
+    st = started(A)
+    parse_line(line({"event": "test_start", "nodeid": B}), st)   # sahte start (B henüz başlamadı)
+    parse_line(result(B, status="PASS"), st)
+    parse_line(line({"event": "test_start", "nodeid": B}), st)   # gerçek start
+    assert B in st.conflicted and "DUPLICATE_START" in st.violations
+
+
+def test_wrong_nonce_lines_are_rejected_but_not_tamper():
+    """Yanlış nonce'lu satır reddedilir; nonce sızmadığı için akış şüpheli sayılmaz."""
+    st = started(A)
+    assert parse_line(result(A, nonce="b" * 32), st) == []
+    assert "BAD_NONCE" in st.violations and not st.tamper_suspected and not st.finished
+
+
+def test_unexpected_collected_nodeids_are_reported_but_not_tamper():
+    st = state()
+    parse_line(line({"event": "session_start"}), st)
+    parse_line(line({"event": "collected", "nodeids": [A, "tk_tests/test_x.py::test_extra"]}), st)
+    assert "UNEXPECTED_NODEIDS" in st.violations and not st.tamper_suspected
+
+
+@pytest.mark.parametrize("reported, exit_code, killed, mismatch", [
+    (0, 0, False, False), (1, 1, False, False), (0, 1, False, True), (0, None, False, False), (0, 137, True, False),
+])
+def test_exit_code_must_match_reported_session_end(reported, exit_code, killed, mismatch):
+    from core.sandbox.protocol import check_exit_consistency
+    st = started()
+    parse_line(line({"event": "session_end", "exitstatus": reported}), st)
+    check_exit_consistency(st, exit_code, killed=killed)
+    assert ("EXIT_MISMATCH" in st.violations) is mismatch and st.tamper_suspected is mismatch

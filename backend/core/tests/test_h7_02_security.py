@@ -167,3 +167,46 @@ def test_recommendation_catalogue_covers_every_mapped_rule():
     behavioural = {"AUTHZ_OBJECT_ACCESS", "AUTHN_MISSING", "AUTHZ_FUNCTION_ACCESS"}
     assert behavioural <= set(RECOMMENDATIONS)
     assert all(len(text) > 30 for text in RECOMMENDATIONS.values())
+
+
+def test_bandit_hardcoded_secret_on_same_line_merges_with_checklist_finding(run):
+    """B105 ve checklist SECRET_KEY_HARDCODED aynı dosya+satırda: tek bulgu, iki kaynağın kanıtı korunur."""
+    from core.security_analysis import correlate_secret_findings
+    cl = Candidate(source="DJANGO_CHECKLIST", rule_id="SECRET_KEY_HARDCODED", severity="HIGH",
+                   classification="POSSIBLE", title="SECRET_KEY", file_path="config/settings.py", line_number=7,
+                   owasp="API8:2023", key=("CONFIG", "SECRET_KEY", "SECRET_KEY_HARDCODED", ""))
+    same = Candidate(source="BANDIT", rule_id="B105", severity="LOW", classification="POSSIBLE", title="B105",
+                     file_path="config/settings.py", line_number=7, key=("BANDIT", "B105", "config/settings.py", 7))
+    other = Candidate(source="BANDIT", rule_id="B105", severity="LOW", classification="POSSIBLE", title="B105",
+                      file_path="app/views.py", line_number=3, key=("BANDIT", "B105", "app/views.py", 3))
+    unrelated = Candidate(source="BANDIT", rule_id="B602", severity="HIGH", classification="POSSIBLE", title="B602",
+                          file_path="config/settings.py", line_number=7, key=("BANDIT", "B602", "config/settings.py", 7))
+    assert correlate_secret_findings([cl], [same, other, unrelated]) == 1
+    persist_findings(run.pk, [cl, same, other, unrelated])
+    findings = SecurityFinding.objects.filter(analysis_run=run)
+    assert findings.count() == 3   # yalnızca aynı satırdaki sabit gizli değer birleşti
+    merged = findings.get(rule_id="SECRET_KEY_HARDCODED")
+    assert merged.details["sources"] == ["BANDIT", "DJANGO_CHECKLIST"] and merged.classification == "POSSIBLE"
+
+
+def test_check_deploy_weak_key_does_not_verify_hardcoded_key_finding(run):
+    """security.W009 (zayıf anahtar) sabit kodlanmış anahtarı DOĞRULAMAZ: ayrı bulgu, checklist POSSIBLE kalır."""
+    from core.security_analysis import check_deploy_candidates
+    cl = Candidate(source="DJANGO_CHECKLIST", rule_id="SECRET_KEY_HARDCODED", severity="HIGH",
+                   classification="POSSIBLE", title="SECRET_KEY", owasp="API8:2023",
+                   key=("CONFIG", "SECRET_KEY", "SECRET_KEY_HARDCODED", ""))
+    w009 = check_deploy_candidates([("security.W009", "Your SECRET_KEY has less than 50 characters")])
+    persist_findings(run.pk, [cl, *w009])
+    by = {f.rule_id: f for f in SecurityFinding.objects.filter(analysis_run=run)}
+    assert by["SECRET_KEY_HARDCODED"].classification == "POSSIBLE"
+    assert by["security.W009"].classification == "VERIFIED" and by["security.W009"].recommendation_key == "SECRET_KEY_WEAK"
+
+
+def test_bandit_never_imports_or_executes_target_code(tmp_path):
+    """Bandit yalnızca AST okur: modül düzeyinde dosya yazan/komut çalıştıran hedef kod çalışmaz."""
+    marker = tmp_path / "executed-marker.txt"
+    evil = (f"import os\nopen({str(marker)!r}, 'w').write('x')\nos.system('touch {marker}')\n").encode()
+    status, cands = run_bandit(read_memory({"manage.py": b"", "app/evil.py": evil}), "")
+    assert status["status"] == "OK" and status["files_scanned"] == 2
+    assert not marker.exists()
+    assert any(c.rule_id == "B605" for c in cands)  # os.system statik olarak raporlandı

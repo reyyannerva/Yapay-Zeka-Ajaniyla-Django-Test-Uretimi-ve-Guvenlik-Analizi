@@ -12,6 +12,14 @@ Container'dan gelen her bayt **güvenilmeyen veridir**. Bu modül:
 çıktı özetine (maskelenmiş, boyutu sınırlı) eklenir. Böylece test kodunun stdout'a yazdığı sahte satırlar
 nonce'u bilmeden sonuç üretemez; nonce'u ele geçirse bile bilinmeyen test, çift sonuç veya sıra dışı olay
 üretemez.
+
+**Güven sınırı (bütünlük garantisi DEĞİLDİR):** eklenti test kodu ile aynı Python sürecinde çalışır. Kötü
+niyetli test veya hedef uygulama kodu nonce'u bellekten okuyup *kendi* sonucunu gerçek sonuçtan önce yazabilir.
+Bu durumda gerçek olay ``DUPLICATE_*`` ihlali üretir; ilgili test ``conflicted`` olarak işaretlenir ve host
+sonucu güvenilmez sayar (bkz. ``core.test_execution``). Çelişki üretmeden, yalnızca sahte olayla başlayıp
+gerçek olayı bastıran (ör. ``os._exit``) senaryolar ``session_end``/çıkış kodu tutarlılığıyla kısmen yakalanır.
+Sonuç: kontrollü fixture'lardaki sonuçlar güvenilirdir; güvenilmeyen hedef kodun bildirdiği sonuçlar,
+özellikle "açık yok" yönündeki PASS sonuçları, kanıt değeri sınırlı veridir.
 """
 from __future__ import annotations
 
@@ -28,6 +36,8 @@ _STATUSES = {"PASS", "FAIL", "ERROR", "TIMEOUT", "SKIPPED"}
 _ERROR_TYPES = {"IMPORT", "FIXTURE", "SYNTAX", "TIMEOUT", "OOM", "OTHER", "COLLECTION", "PROTOCOL"}
 _ORIGINS = {"TEST_CODE", "TARGET_APP", "INFRASTRUCTURE"}
 _PYTEST_OUTCOMES = {"skipped", "xfailed", "xpassed"}
+#: Eklentinin gerçek toplama sonucunu bildirdiği, kurcalama göstermeyen ihlaller.
+_BENIGN = frozenset({"UNEXPECTED_NODEIDS"})
 
 
 @dataclass
@@ -51,10 +61,34 @@ class ProtocolState:
     session_end: dict | None = None
     violations: list[str] = field(default_factory=list)
     unexpected_collected: list[str] = field(default_factory=list)
+    #: Çelişkili olay alan (ikinci start/result) testler. İlk kabul edilen sonuç da artık güvenilir değildir:
+    #: aynı süreçteki test kodu nonce'u okuyup kendi sonucunu önceden yazmış olabilir (bkz. modül notu).
+    conflicted: set[str] = field(default_factory=set)
+    #: Doğru nonce taşıyan ama kurala uymayan olay sayısı (nonce'un sızdığının işareti).
+    authenticated_violations: int = 0
 
     def violate(self, reason: str) -> None:
         if len(self.violations) < 50:
             self.violations.append(reason)
+
+    @property
+    def tamper_suspected(self) -> bool:
+        """Yanlış nonce'lu sahte satır (BAD_NONCE) zararsızdır: reddedilir. Doğru nonce ile kural dışı olay ise
+        nonce'un container içinde ele geçirildiğini gösterir; bu durumda bütün olay akışı şüphelidir."""
+        return bool(self.conflicted) or self.authenticated_violations > 0
+
+
+def check_exit_consistency(state: ProtocolState, exit_code: int | None, *, killed: bool) -> None:
+    """Container'ın host tarafından gözlenen çıkış kodu ile eklentinin bildirdiği ``exitstatus`` uyuşmalı.
+
+    Pytest çıkış kodu doğrudan sürecin çıkış kodudur; farklıysa olay akışı ile gerçek süreç sonucu çelişir
+    (ör. test kodu sahte ``session_end`` yazdı veya süreç bildirimden sonra çöktü)."""
+    if killed or exit_code is None or state.session_end is None:
+        return
+    reported = state.session_end.get("exitstatus")
+    if reported is None or reported != exit_code:
+        state.violate("EXIT_MISMATCH")
+        state.authenticated_violations += 1
 
 
 def _text(value, limit: int = MAX_TEXT) -> str:
@@ -93,6 +127,16 @@ def parse_line(line: bytes, state: ProtocolState) -> list[TestEvent] | None:
 
 
 def _apply(p: dict, state: ProtocolState) -> list[TestEvent]:
+    before = len(state.violations)
+    try:
+        return _apply_inner(p, state)
+    finally:
+        # Buraya yalnızca doğru nonce'lu satırlar ulaşır: kural ihlali nonce sızıntısı belirtisidir.
+        if any(v not in _BENIGN for v in state.violations[before:]):
+            state.authenticated_violations += 1
+
+
+def _apply_inner(p: dict, state: ProtocolState) -> list[TestEvent]:
     event = p["event"]
     if event == "session_start":
         if state.session_started:
@@ -133,6 +177,7 @@ def _apply(p: dict, state: ProtocolState) -> list[TestEvent]:
         if event == "test_start":
             if nodeid in state.started:
                 state.violate("DUPLICATE_START")
+                state.conflicted.add(nodeid)
                 return []
             state.started.add(nodeid)
             return [TestEvent("start", nodeid)]
@@ -141,6 +186,7 @@ def _apply(p: dict, state: ProtocolState) -> list[TestEvent]:
             return []
         if nodeid in state.finished:
             state.violate("DUPLICATE_RESULT")
+            state.conflicted.add(nodeid)
             return []
         result = _validate_result(p, state)
         if result is None:

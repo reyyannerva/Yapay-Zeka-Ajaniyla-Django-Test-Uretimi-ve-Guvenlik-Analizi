@@ -179,7 +179,10 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|gsk_[A-Za-z0-9]{20,}|eyJ[A-Za
       expect(x.classification !== 'VERIFIED', 'sandbox olmadan VERIFIED bulgu olmamalı');
     }
     const rules = f.body.map((x) => x.rule_id);
-    expect(rules.includes('DEBUG_ENABLED') && rules.includes('SECRET_KEY_HARDCODED') && rules.includes('B105'), rules.join());
+    expect(rules.includes('DEBUG_ENABLED') && rules.includes('SECRET_KEY_HARDCODED'), rules.join());
+    // H7-02 tekilleştirme: aynı satırdaki Bandit B105 ve checklist SECRET_KEY bulgusu tek kayıtta, iki kaynakla.
+    const secret = f.body.find((x) => x.rule_id === 'SECRET_KEY_HARDCODED');
+    expect(secret.sources.includes('BANDIT') && secret.sources.includes('DJANGO_CHECKLIST'), `SECRET_KEY kaynakları ${secret.sources}`);
     expect(f.body.every((x) => !x.recommendation_key || x.recommendation), 'öneri metni eksik');
     const verified = await api(st.token, 'GET', `/api/analysis-runs/${st.runId}/findings/?classification=VERIFIED`);
     const bad = await api(st.token, 'GET', `/api/analysis-runs/${st.runId}/findings/?severity=CRITICAL`);

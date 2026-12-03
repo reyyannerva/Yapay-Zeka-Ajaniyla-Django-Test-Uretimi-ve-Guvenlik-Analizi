@@ -266,3 +266,43 @@ def test_check_deploy_tool_failure_is_not_reported_as_clean(project):
                                                           ([1000, 1000, 4000], 3, 6)])
 def test_eta_uses_real_durations_and_is_null_when_uncertain(durations, remaining, expected):
     assert estimate_remaining_seconds(durations, remaining) == expected
+
+
+def test_conflicting_events_make_result_untrusted_and_downgrade_behavioural_finding(project):
+    """Nonce sızıntısı belirtisi: çelişkili olay alan test ERROR/PROTOCOL olur, PASS/FAIL uydurulmaz;
+    davranışsal bulgu VERIFIED değil POSSIBLE kaydedilir (mock yürütücü; gerçek Docker değildir)."""
+    from .h7_02_helpers import ev
+    run, t = generated_run(project, n_tests=2, security=(1,))
+    attempt = start(run)
+    msg = "AssertionError: [H304] scenario=S9 check=status expected=403 observed=200 | sahip olmayan erişti"
+    a, b = nodeid(t[0]), nodeid(t[1])
+
+    def build(nonce, argv):
+        out = [ev(nonce, "session_start", pid=1), ev(nonce, "collected", nodeids=[a, b]),
+               ev(nonce, "test_start", nodeid=a),
+               ev(nonce, "test_result", nodeid=a, status="PASS", duration_ms=3),      # sahte (test kodundan)
+               ev(nonce, "test_result", nodeid=a, status="FAIL", duration_ms=4),      # gerçek → çelişki
+               ev(nonce, "test_start", nodeid=b),
+               ev(nonce, "test_result", nodeid=b, status="FAIL", duration_ms=5, summary=msg),
+               ev(nonce, "session_end", exitstatus=1)]
+        return out
+    execute_run(run.pk, attempt, runner=mock_runner(FakeExecutor(build, exit_code=1)))
+    r = rows(run)
+    assert r["test_case_0"].status == "ERROR" and r["test_case_0"].error_type == "PROTOCOL"
+    assert r["test_case_0"].result_details["reason"] == "CONFLICTING_EVENTS"
+    assert r["test_case_1"].status == "FAIL"
+    run.refresh_from_db()
+    assert run.status == "COMPLETED"
+    assert run.processing_metadata["execution"]["integrity"]["tamper_suspected"] is True
+    f = SecurityFinding.objects.get(analysis_run=run, source="AUTH_TEST")
+    assert f.classification == "POSSIBLE" and f.details["evidence"][0]["downgraded"] == "EVENT_INTEGRITY_SUSPECT"
+    assert run.processing_metadata["security"]["tools"]["behavioural"]["status"] == "DEGRADED"
+
+
+def test_clean_event_stream_is_marked_trusted(project):
+    run, t = generated_run(project, n_tests=1)
+    attempt = start(run)
+    execute_run(run.pk, attempt, runner=mock_runner(FakeExecutor(script({nodeid(t[0]): {"status": "PASS"}}))))
+    run.refresh_from_db()
+    assert run.processing_metadata["execution"]["integrity"] == {
+        "tamper_suspected": False, "authenticated_violations": 0, "conflicted_tests": 0}

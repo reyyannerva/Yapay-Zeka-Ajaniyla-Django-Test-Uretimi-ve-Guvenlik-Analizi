@@ -104,6 +104,8 @@ RECOMMENDATIONS: dict[str, str] = {
                             "anahtarı döndürün (rotate).",
     "SECRET_KEY_HARDCODED_FALLBACK": "SECRET_KEY için sabit yedek değeri kaldırın; değer yoksa uygulama başlamasın.",
     "SECRET_SETTING_HARDCODED": "Gizli ayarı kaynak koddan kaldırın ve ortam değişkeninden okuyun.",
+    "SECRET_KEY_WEAK": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin "
+                       "(django.core.management.utils.get_random_secret_key) ve ortam değişkeninden okuyun.",
     "CHECK_DEPLOY": "Django dağıtım denetimi uyarısını giderin (bkz. bulgu açıklamasındaki ayar).",
     "BANDIT_HARDCODED_PASSWORD": "Sabit parolayı kaldırın; gizli değerleri ortam değişkeninden okuyun.",
     "BANDIT_SUBPROCESS": "shell=True kullanmayın; argümanları liste olarak verin ve kullanıcı girdisini doğrulayın.",
@@ -384,6 +386,23 @@ def _bandit_version() -> str | None:
         return None
 
 
+def correlate_secret_findings(config_cands: list[Candidate], bandit_cands: list[Candidate]) -> int:
+    """Bandit sabit gizli değer bulgusu (B105/B106/B107) ile checklist'in aynı dosya **ve satırdaki** gizli ayar
+    bulgusu aynı sorundur: Bandit adayı checklist anahtarını alır, ``persist_findings`` tek kayıtta birleştirir
+    ve iki kaynağın kanıtı ``details.evidence``'te korunur. Satır eşleşmesi yoksa birleştirme yapılmaz."""
+    by_loc = {(c.file_path, c.line_number): c for c in config_cands
+              if c.source == "DJANGO_CHECKLIST" and c.rule_id in ("SECRET_KEY_HARDCODED", "SECRET_KEY_HARDCODED_FALLBACK",
+                                                                    "SECRET_SETTING_HARDCODED")
+              and c.file_path and c.line_number}
+    n = 0
+    for b in bandit_cands:
+        match = by_loc.get((b.file_path, b.line_number)) if b.rule_id in _SECRET_RULES else None
+        if match is not None:
+            b.key = match.key
+            n += 1
+    return n
+
+
 def static_scan(run_id: int) -> dict:
     """ANALYZING aşamasından sonra (üretimden bağımsız) çalışan statik tarama. Hata yükseltmez; durum döner."""
     from .ast_analysis import SourceError
@@ -412,6 +431,7 @@ def static_scan(run_id: int) -> dict:
         logger.error("AnalysisRun %s: Bandit taraması hatası (%s).", run_id, type(exc).__name__, exc_info=exc)
         status, bc = {"status": "TOOL_ERROR", "detail": type(exc).__name__}, []
     tools["bandit"] = status
+    correlate_secret_findings(candidates, bc)
     candidates += bc
     counts = persist_findings(run_id, candidates)
     _store_security_meta(run_id, tools=tools, static_scanned_at=timezone.now().isoformat(), static=counts)
@@ -464,7 +484,9 @@ _CHECK_TO_SETTING = {"security.W018": ("CONFIG", "DEBUG", "DEBUG_ENABLED", ""),
                      "security.W012": ("CONFIG", "SESSION_COOKIE_SECURE", "SESSION_COOKIE_SECURE_DISABLED", ""),
                      "security.W016": ("CONFIG", "CSRF_COOKIE_SECURE", "CSRF_COOKIE_SECURE_DISABLED", ""),
                      "security.W008": ("CONFIG", "SECURE_SSL_REDIRECT", "SECURE_SSL_REDIRECT_DISABLED", ""),
-                     "security.W009": ("CONFIG", "SECRET_KEY", "SECRET_KEY_HARDCODED", "")}
+                     # W009 = zayıf/"django-insecure-" anahtar. Sabit kodlanmış olmakla aynı sorun değildir;
+                     # SECRET_KEY_HARDCODED ile birleştirilirse checklist bulgusu yanlışlıkla VERIFIED olur.
+                     "security.W009": ("CONFIG", "SECRET_KEY", "SECRET_KEY_WEAK", "")}
 _CHECK_SEVERITY = {"security.W018": "HIGH", "security.W009": "HIGH", "security.W004": "MEDIUM", "security.W008": "MEDIUM",
                    "security.W012": "MEDIUM", "security.W016": "MEDIUM", "security.W020": "MEDIUM"}
 
@@ -522,8 +544,12 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     return out
 
 
-def post_execution_scan(run_id: int, *, attempt: int, runner, workspace) -> dict:
-    """SCANNING aşaması: sandbox'ta ``check --deploy`` + davranışsal bulgular. Hata yükseltmez; durum döner."""
+def post_execution_scan(run_id: int, *, attempt: int, runner, workspace, events_trusted: bool = True) -> dict:
+    """SCANNING aşaması: sandbox'ta ``check --deploy`` + davranışsal bulgular. Hata yükseltmez; durum döner.
+
+    ``events_trusted=False``: sonuç olay akışında kurcalama şüphesi var (bkz. core/sandbox/protocol.py). Bu
+    durumda davranışsal adaylar VERIFIED değil POSSIBLE kaydedilir; hedef kodun bildirdiği sonuç tek başına
+    doğrulama kanıtı sayılmaz."""
     tools: dict = {}
     candidates: list[Candidate] = []
     try:
@@ -545,7 +571,12 @@ def post_execution_scan(run_id: int, *, attempt: int, runner, workspace) -> dict
     try:
         run = AnalysisRun.objects.get(pk=run_id)
         bc = behavioural_candidates(run, attempt)
-        tools["behavioural"] = {"status": "OK", "findings": len(bc)}
+        if not events_trusted:
+            for c in bc:
+                c.classification = "POSSIBLE"
+                c.details = {**c.details, "downgraded": "EVENT_INTEGRITY_SUSPECT"}
+        tools["behavioural"] = {"status": "OK" if events_trusted else "DEGRADED", "findings": len(bc),
+                                "events_trusted": events_trusted}
         candidates += bc
     except Exception as exc:  # noqa: BLE001
         logger.error("AnalysisRun %s: davranışsal analiz hatası (%s).", run_id, type(exc).__name__, exc_info=exc)

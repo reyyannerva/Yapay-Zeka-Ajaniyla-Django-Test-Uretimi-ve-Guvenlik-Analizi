@@ -150,7 +150,8 @@ def generation_options() -> dict:
 
 # ------------------------------------------------------------------------------------------ H7-02 / #53
 _EXEC_SAFE_KEYS = ("attempt", "state", "phase", "eligible", "collected", "outcome", "queued_at", "started_at",
-                   "finished_at", "reason", "timed_out", "oom_killed", "output_truncated", "wall_ms", "results")
+                   "finished_at", "reason", "timed_out", "oom_killed", "output_truncated", "wall_ms", "results",
+                   "integrity")
 _EVIDENCE_KEYS = ("executor", "user", "network_mode", "privileged", "readonly_rootfs", "cap_drop", "cap_add",
                   "security_opt", "pid_mode", "ipc_mode", "pids_limit", "memory_bytes", "memory_swap_bytes",
                   "nano_cpus", "tmpfs", "mounts", "docker_socket_mounted", "container_removed", "available")

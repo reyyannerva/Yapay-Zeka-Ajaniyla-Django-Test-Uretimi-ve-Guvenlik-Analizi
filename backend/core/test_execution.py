@@ -22,6 +22,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from .models import AnalysisRun, GeneratedTest, TestExecution
+from .sandbox.protocol import check_exit_consistency
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -219,6 +220,26 @@ def _fixture_names(run: AnalysisRun, tree) -> list[str]:
     return [p.rsplit("/", 1)[-1][:-5] for p in chosen["all"]]
 
 
+def _mark_conflicted(attempt: int, generated_test_ids: list[int]) -> None:
+    """Çelişkili olay alan testlerin (ilk kabul edilen) sonucu güvenilmez: PROTOCOL hatasına çevrilir.
+
+    PASS/FAIL uydurulmaz; satır ERROR + PROTOCOL + INFRASTRUCTURE olur ve nedeni ``result_details``'e yazılır."""
+    for ex in TestExecution.objects.filter(generated_test_id__in=generated_test_ids, attempt_number=attempt):
+        reported = ex.status
+        ex.status = TestExecution.Status.ERROR
+        ex.error_type = TestExecution.ErrorType.PROTOCOL
+        ex.error_origin = TestExecution.ErrorOrigin.INFRASTRUCTURE
+        ex.error_summary = ("Bu test için çelişkili sonuç olayları alındı (olası kurcalama); bildirilen sonuç "
+                            "güvenilir kabul edilmedi.")
+        ex.result_details = {**(ex.result_details or {}), "reason": "CONFLICTING_EVENTS",
+                             "reported_status": reported}
+        if ex.started_at is None:
+            ex.started_at = timezone.now()
+        if ex.finished_at is None:
+            ex.finished_at = max(timezone.now(), ex.started_at)
+        ex.save()
+
+
 def _fail(run_id: int, attempt: int, code: str, *, technical: str = "", running_status=None,
           error_type: str | None = None, extra: dict | None = None) -> dict:
     from .tasks import mark_run_failed
@@ -311,12 +332,17 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
         result = runner.run(run_id=run_id, workspace_root=str(ws.root), settings_module=ws.settings_module,
                             expected=set(ws.nodeids), on_event=recorder.event, on_collected=recorder.collected)
         proto = result.protocol
+        check_exit_consistency(proto, result.exit_code, killed=result.timed_out or result.output_truncated)
         summary = {
             "exit_code": result.exit_code, "timed_out": result.timed_out, "oom_killed": result.oom_killed,
             "output_truncated": result.output_truncated, "wall_ms": result.wall_ms,
             "violations": proto.violations[:20], "collect_errors": proto.collect_errors[:20],
             "unexpected_nodeids": proto.unexpected_collected[:20], "output_tail": result.output_tail[-15:],
             "evidence": result.evidence, "results": len(proto.finished),
+            # Olay akışının bütünlük özeti (bkz. core/sandbox/protocol.py güven sınırı notu).
+            "integrity": {"tamper_suspected": proto.tamper_suspected,
+                          "authenticated_violations": proto.authenticated_violations,
+                          "conflicted_tests": len(proto.conflicted)},
         }
         if result.timed_out:
             return _fail(run_id, attempt, "EXECUTION_TIMEOUT", running_status=TestExecution.Status.TIMEOUT,
@@ -340,11 +366,13 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             # Toplanmış ama sonuç olayı gelmemiş test kalmamalı; kaldıysa sonuç uydurulmaz → protokol hatası.
             _close_open(run, attempt, running_status=TestExecution.Status.ERROR, reason="NO_RESULT_EVENT",
                         error_type=TestExecution.ErrorType.PROTOCOL)
+            _mark_conflicted(attempt, [recorder.ids[n] for n in proto.conflicted if n in recorder.ids])
             run.status = AnalysisRun.Status.SCANNING
             _save_meta(run, state="SCANNING", phase="SCANNING", **summary)
             run.save(update_fields=["status", "processing_metadata", "updated_at"])
         from .security_analysis import post_execution_scan
-        security = post_execution_scan(run_id, attempt=attempt, runner=runner, workspace=ws)
+        security = post_execution_scan(run_id, attempt=attempt, runner=runner, workspace=ws,
+                                       events_trusted=not proto.tamper_suspected)
         with transaction.atomic():
             run = AnalysisRun.objects.select_for_update().get(pk=run_id)
             if run.status != AnalysisRun.Status.SCANNING:

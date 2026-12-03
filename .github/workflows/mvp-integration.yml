@@ -1,0 +1,325 @@
+# TestKalkan MVP entegrasyon doğrulaması — H7-02 (#53) / H7-01 (#52).
+#
+# İşler:
+#   backend      Django system check, migration tutarlılığı, OpenAPI doğrulaması, tüm backend testleri, sır taraması
+#   frontend     npm ci (lockfile), Vitest, TypeScript typecheck, production build
+#   integration  GERÇEK Docker daemon + sandbox image + PostgreSQL + Redis + Celery + Chromium:
+#                zorunlu gerçek Docker izolasyon/yürütme testleri (SKIP = FAIL), H7-02 gerçek sandbox E2E,
+#                H7-02 sandbox-kapalı E2E, H7-01 E2E ve H5-03 E2E regresyonu
+#
+# Güvenlik: yalnızca `pull_request` (pull_request_target YOK), izinler salt okunur, depo sırrı kullanılmaz.
+# CI kimlik bilgileri iş başına üretilen geçici test değerleridir. Sandbox container'larına hiçbir ortam
+# değişkeni/sır/socket aktarılmaz (backend/core/sandbox/config.py). LLM çağrısı yapılmaz (RULE_BASED).
+name: mvp-integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mvp-integration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  SANDBOX_IMAGE: testkalkan-sandbox:h7-02
+  # Yalnızca CI'daki geçici PostgreSQL servisi için test değerleri (gerçek/üretim kimliği değildir).
+  POSTGRES_DB: testkalkan_ci
+  POSTGRES_USER: testkalkan_ci
+  POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+  POSTGRES_HOST: 127.0.0.1
+  POSTGRES_PORT: "5432"
+  DJANGO_DEBUG: "false"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+  CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+  GROQ_API_KEY: ""
+  GEMINI_API_KEY: ""
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  backend:
+    name: Backend (check, migration, OpenAPI, testler, sır taraması)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Geçici Django SECRET_KEY (iş başına, maskeli)
+        run: |
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: Bağımlılıklar
+        run: python -m pip install -r requirements.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: Migration tutarlılığı (eksik migration yok) ve uygulanabilirlik
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+          python manage.py migrate --check
+      - name: OpenAPI şeması geçerli ve uyarısız
+        run: python manage.py spectacular --validate --fail-on-warn --file "$RUNNER_TEMP/openapi.yaml"
+      - name: Backend test paketinin tamamı
+        run: python -m pytest -q -rfE --junitxml="$RUNNER_TEMP/backend-junit.xml"
+      - name: Sır taraması (izlenen dosyalar; değerler yazdırılmaz)
+        working-directory: .
+        shell: python
+        run: |
+          import re, subprocess, sys
+          patterns = {
+              "github_token": r"\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})\b",
+              "groq_key": r"\bgsk_[A-Za-z0-9]{40,}\b",
+              "google_api_key": r"\bAIza[0-9A-Za-z_-]{35}\b",
+              "aws_access_key": r"\bAKIA[0-9A-Z]{16}\b",
+              "slack_token": r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b",
+              "private_key": r"-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+              "jwt": r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\b",
+          }
+          files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.split(b"\0")
+          hits = []
+          for f in filter(None, files):
+              name = f.decode()
+              if name.endswith((".png", ".jpg", ".zip", ".ico", ".woff", ".woff2", ".lock")) or "package-lock" in name:
+                  continue
+              try:
+                  text = open(name, encoding="utf-8", errors="ignore").read()
+              except OSError:
+                  continue
+              for kind, rx in patterns.items():
+                  for m in re.finditer(rx, text):
+                      hits.append((name, text.count("\n", 0, m.start()) + 1, kind))
+          for name, line, kind in hits:
+              print(f"::error file={name},line={line}::olası sır ({kind})")
+          print(f"taranan dosya: {len(files)}; bulgu: {len(hits)}")
+          sys.exit(1 if hits else 0)
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import os, xml.etree.ElementTree as ET
+          p = os.path.join(os.environ["RUNNER_TEMP"], "backend-junit.xml")
+          if os.path.exists(p):
+              s = ET.parse(p).getroot()
+              s = s if s.tag == "testsuite" else s[0]
+              line = f"| Backend | {s.get('tests')} | {s.get('failures')} | {s.get('errors')} | {s.get('skipped')} |"
+          else:
+              line = "| Backend | — | — | — | — (junit yok) |"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write(f"### Backend\n\n| Paket | Test | Fail | Error | Skip |\n|---|---|---|---|---|\n{line}\n\n"
+                       "Not: atlanan testler isteğe bağlı gerçek Docker/LLM testleridir; gerçek Docker testleri "
+                       "`integration` işinde zorunlu olarak çalışır.\n")
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: backend-junit
+          path: ${{ runner.temp }}/backend-junit.xml
+          retention-days: 7
+
+  frontend:
+    name: Frontend (test, typecheck, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Vitest
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit="$RUNNER_TEMP/frontend-junit.xml"
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import os, xml.etree.ElementTree as ET
+          p = os.path.join(os.environ["RUNNER_TEMP"], "frontend-junit.xml")
+          line = "| Frontend | — | — | — | — |"
+          if os.path.exists(p):
+              r = ET.parse(p).getroot()
+              line = f"| Frontend | {r.get('tests')} | {r.get('failures')} | {r.get('errors')} | {r.get('skipped', '0')} |"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write(f"### Frontend\n\n| Paket | Test | Fail | Error | Skip |\n|---|---|---|---|---|\n{line}\n")
+
+  integration:
+    name: Gerçek Docker sandbox + E2E (H7-02, H7-01, H5-03)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Docker CLI ve daemon gerçekten erişilebilir (değilse iş başarısız)
+        run: |
+          set -euo pipefail
+          EVID="$RUNNER_TEMP/ci-evidence"
+          echo "EVID=$EVID" >> "$GITHUB_ENV"
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+          docker info --format 'os={{.OperatingSystem}} cgroup={{.CgroupVersion}} driver={{.CgroupDriver}} security={{.SecurityOptions}}'
+          mkdir -p "$EVID"
+          docker info --format '{"server":"{{.ServerVersion}}","os":"{{.OperatingSystem}}","cgroup":"{{.CgroupVersion}}","security_options":"{{.SecurityOptions}}"}' > "$EVID/docker-info.json"
+      - name: Geçici Django SECRET_KEY (iş başına, maskeli)
+        run: |
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+      - name: Bağımlılıklar (backend, frontend, Redis, Playwright Chromium)
+        run: |
+          set -euo pipefail
+          python -m pip install -r backend/requirements.txt aiosmtpd
+          (cd frontend && npm ci --no-audit --no-fund)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq redis-server
+          sudo systemctl stop redis-server || true
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Sandbox image'ı (sandbox/Dockerfile)
+        run: |
+          docker build --pull -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
+          docker image inspect "$SANDBOX_IMAGE" --format '{"id":"{{.Id}}","user":"{{.Config.User}}","entrypoint":"{{json .Config.Entrypoint}}"}' > "$EVID/sandbox-image.json"
+      - name: Veritabanı şeması
+        working-directory: backend
+        run: python manage.py migrate --noinput
+      - name: ZORUNLU gerçek Docker izolasyon ve yürütme testleri (SKIP kabul edilmez)
+        working-directory: backend
+        env:
+          TK_REAL_DOCKER: "1"
+          TK_REQUIRE_REAL_DOCKER: "1"
+          TK_EVIDENCE_DIR: ${{ env.EVID }}/real-docker
+        run: |
+          set -euo pipefail
+          python -m pytest core/tests/test_h7_02_real_docker.py -v -rA --junitxml="$EVID/real-docker-junit.xml"
+          python - <<'PY'
+          import os, sys, xml.etree.ElementTree as ET
+          r = ET.parse(os.path.join(os.environ["EVID"], "real-docker-junit.xml")).getroot()
+          s = r if r.tag == "testsuite" else r[0]
+          tests, skipped = int(s.get("tests")), int(s.get("skipped"))
+          bad = int(s.get("failures")) + int(s.get("errors"))
+          print(f"gerçek Docker testleri: {tests} çalıştı, {skipped} atlandı, {bad} hata")
+          sys.exit(1 if (tests < 6 or skipped or bad) else 0)
+          PY
+      - name: H7-02 gerçek Docker sandbox E2E (Celery + Docker + Chromium)
+        id: e2e_sandbox
+        if: always()
+        env:
+          E2E_EVIDENCE: ${{ env.EVID }}/h7-02-gercek-docker
+        run: bash e2e/h7-02/run_sandbox.sh
+      - name: H7-02 sandbox kapalı E2E (sahte sonuç üretilmez)
+        if: always()
+        env:
+          E2E_EVIDENCE: ${{ env.EVID }}/h7-02-sandbox-kapali
+        run: bash e2e/h7-02/run.sh
+      - name: H7-01 E2E regresyonu
+        if: always()
+        env:
+          E2E_EVIDENCE: ${{ env.EVID }}/h7-01
+        run: bash e2e/h7-01/run.sh
+      - name: H5-03 E2E regresyonu
+        if: always()
+        env:
+          E2E_EVIDENCE: ${{ env.EVID }}/h5-03
+          E2E_SHOTS: ${{ env.EVID }}/h5-03/ekran-goruntuleri
+        run: bash e2e/h5-03/run.sh
+      - name: Yetim sandbox container'ı yok
+        if: always()
+        run: |
+          left="$(docker ps -a --filter label=testkalkan.role=sandbox --format '{{.Names}}')"
+          echo "{\"leftover_sandbox_containers\": $(printf '%s' "$left" | grep -c . || true)}" > "$EVID/cleanup.json"
+          cat "$EVID/cleanup.json"
+          test -z "$left"
+      - name: Kanıt temizliği (yalnızca güvenli özetler; kimlik bilgisi dosyaları silinir)
+        if: always()
+        run: |
+          find "$EVID" -name 'creds*.json' -delete 2>/dev/null || true
+          # Olası sır/JWT benzeri değer kalmadığını doğrula (değer yazdırılmaz)
+          if grep -rIlE 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|ci-only-ephemeral-db-password|gsk_[A-Za-z0-9]{20,}' "$EVID"; then
+            echo "::error::kanıt dosyalarında sır benzeri değer var"; exit 1
+          fi
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import glob, json, os, xml.etree.ElementTree as ET
+          evid = os.environ["EVID"]
+          out = ["### Gerçek Docker + E2E", "", f"Commit: `{os.environ['GITHUB_SHA']}`", ""]
+          p = os.path.join(evid, "real-docker-junit.xml")
+          if os.path.exists(p):
+              r = ET.parse(p).getroot(); s = r if r.tag == "testsuite" else r[0]
+              out.append(f"- Gerçek Docker pytest: {s.get('tests')} test, {s.get('failures')} fail, "
+                         f"{s.get('errors')} error, {s.get('skipped')} skip")
+          for f in sorted(glob.glob(os.path.join(evid, "**", "e2e*sonuclari.json"), recursive=True)):
+              try:
+                  d = json.load(open(f, encoding="utf-8"))
+              except Exception:
+                  continue
+              passed = d.get("passed", d.get("summary", {}).get("passed") if isinstance(d.get("summary"), dict) else None)
+              failed = d.get("failed", d.get("summary", {}).get("failed") if isinstance(d.get("summary"), dict) else None)
+              out.append(f"- {os.path.relpath(f, evid)}: {passed} PASS / {failed} FAIL")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(out) + "\n")
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: integration-evidence
+          path: ${{ env.EVID }}
+          retention-days: 7
+          if-no-files-found: warn

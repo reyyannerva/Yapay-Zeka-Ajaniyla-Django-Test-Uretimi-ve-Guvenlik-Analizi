@@ -98,6 +98,8 @@ export interface ExecutionSummary {
   eta_seconds: number | null;
   message?: string | null;
   isolation: Record<string, unknown> | null;
+  /** Sonuç olay akışının bütünlük özeti; tamper_suspected=true ise bildirilen sonuçlar kanıt değildir. */
+  integrity?: { tamper_suspected: boolean; authenticated_violations: number; conflicted_tests: number } | null;
 }
 
 export interface SecurityToolStatus {
