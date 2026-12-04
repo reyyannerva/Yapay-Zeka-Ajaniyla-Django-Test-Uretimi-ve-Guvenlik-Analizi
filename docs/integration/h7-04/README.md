@@ -1,0 +1,157 @@
+# H7-04 — 16 İsterin Gerçekleşme Durumu ve Kanıt Tablosu (Issue #55)
+
+## 1. Özet
+
+| | |
+|---|---|
+| Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
+| Değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
+| Ana isterler (payda 16) | **10 tamamlandı (%62,50)** · **6 kısmen tamamlandı (%37,50)** · 0 başlanmadı (%0,00) · 0 doğrulanamadı (%0,00) |
+| Ek özellik grupları (payda 10, ayrı) | 7 tamamlandı (%70,00) · 1 kısmen (%10,00) · 2 başlanmadı (%20,00) · 0 doğrulanamadı |
+| Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
+| Ekip incelemesi | **Bekliyor** (AC11) — [ekip-kontrolu.md](ekip-kontrolu.md) |
+
+Eksik bir isterin doğru belgelenmesi bu denetimin başarısızlığı değildir. H7-04 gerçekleşme durumunu ölçer;
+gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez.
+
+| Belge | İçerik |
+|---|---|
+| [ister-gerceklesme-tablosu.md](ister-gerceklesme-tablosu.md) · [CSV](ister-gerceklesme-matrisi.csv) | 16 ister: genel görünüm ve ayrıntılı kartlar |
+| [ek-gereksinimler.md](ek-gereksinimler.md) · [CSV](ek-gereksinimler.csv) · [alt kontroller](ek-alt-kontroller.csv) | EK-01…EK-10 |
+| [kanit-kaydi.csv](kanit-kaydi.csv) | 47 kanıt kaydı (K-01…K-47) |
+| [metrik-hedefleri.md](metrik-hedefleri.md) | F1, ilk geçiş çalıştırılabilirliği ve mutasyon skoru |
+| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-15 |
+| [hafta-8-10-tamamlama-plani.md](hafta-8-10-tamamlama-plani.md) | Görev eşlemesi ve iş yükü |
+| [ekip-kontrolu.md](ekip-kontrolu.md) · [ekip-incelemesi.json](ekip-incelemesi.json) | İnceleme paketi ve durumu |
+| [izlenebilirlik.md](izlenebilirlik.md) | 15 görev ve 11 kabul kriteri |
+| [devir-notlari.md](devir-notlari.md) | H7-06 devri ve denetim birikimi |
+| [figures/](figures/) · [scripts/h7_04_matrix.py](scripts/h7_04_matrix.py) | CSV'den üretilen grafikler ve doğrulama |
+
+## 2. İster kaynakları
+
+| Kaynak | Durum |
+|---|---|
+| İST-01…İST-16 GitHub issue'ları (#1–#16) | **Yetkili kaynak.** Başlık, açıklama ve kabul kriterleri aynen alındı. |
+| Proje öneri formu | **Depoda ve erişilebilir kaynaklarda bulunamadı.** Öneri formuna özgü ek koşullar doğrulanamadı; issue'lar yetkili kaynak kabul edildi. |
+| Zorunlu ek özellikler | Issue #55 gövdesindeki 10 madde (EK-01…EK-10 kimlikleri bu denetimde verildi; resmî kimlik yoktu). |
+| Başarı hedefleri | Kök `README.md` "Deneysel Değerlendirme" tablosu. |
+
+**Kaynak tutarsızlıkları (sessizce uzlaştırılmadı):**
+
+1. Önceki entegrasyon belgelerinde (H7-02 ve H7-05 `izlenebilirlik.md`) bazı İST kimlikleri orijinal
+   başlıklardan farklı anlamlarla kullanılmış (ör. İST-12 "Celery", İST-13 "Ekranlar", İST-15 "Değerlendirme").
+   Bu matris issue #1–#16 başlıklarını kanonik kabul eder; eski belgeler tarihsel kayıttır (G-15).
+2. README temel hedef uygulama olarak OWASP PyGoat'ı anar; değerlendirmelerde kontrollü fixture projeleri
+   kullanıldı (D-05).
+3. README üçüncü bir hedef (mutasyon skoru ≥ %50) tanımlar; ölçülmedi (D-04).
+4. İST-02 kapsam maddesi "GET/POST metotlarını" der; İST-16 ve EK-01 beş metodu zorunlu kılar. Daha geniş
+   (sonraki) koşul esas alındı.
+5. İST issue'larında "İlgili haftalık görevler: Daha sonra bağlanacak" yazar; bağlantılar bu matrisle kuruldu.
+
+## 3. Yöntem
+
+### Durum karar kuralları
+
+Bir isterin **zorunlu koşulları** = issue'daki kabul kriterleri + o istere bağlanan zorunlu ek özellikler.
+Kapsam maddeleri kanıt ve sınırlılık değerlendirmesinde kullanılır.
+
+| Durum | Kural |
+|---|---|
+| TAMAMLANDI | Tüm zorunlu koşullar uygulanmış, gerekli entegrasyon çalışıyor, uygun doğrulama kanıtı var; tamamlanmamış zorunlu alt gereksinim yok. Kabul koşulunu bozmayan sınırlılıklar eksiklik listesine yazılır. |
+| KISMEN TAMAMLANDI | Anlamlı kısım uygulanmış; en az bir zorunlu koşul veya bağlı ek özellik eksik ya da doğrulanmamış. Eksik olduğu kanıtla belli olan koşul "doğrulanamadı" değil "kısmen" sayılır. |
+| BAŞLANMADI | Gerekli işlevin esaslı uygulaması yok; yalnızca plan, tasarım, şema veya yer tutucu var. |
+| DOĞRULANAMADI | Uygulama olabilir ama mevcut kanıt gereken davranışı göstermiyor ya da bir dış bağımlılık doğrulamayı engelliyor. |
+
+### Kanıt seviyeleri (durumdan ayrı, ek bilgi)
+
+| Seviye | Anlam |
+|---|---|
+| E0 | Uygulama kanıtı yok |
+| E1 | Tasarım veya plan kanıtı |
+| E2 | Mock, prototip veya yalnızca demo |
+| E3 | Kaynak uygulaması ve kontrollü otomatik doğrulama |
+| E4 | Gerçek bütünleşik ortamda doğrulama (gerçek API, PostgreSQL, Redis/Celery, Docker, tarayıcı veya gerçek sağlayıcı) |
+| E5 | E4 + tekrarlanabilir bağımsız/kontrollü değerlendirme kanıtı (ör. dondurulmuş H7-03 kümesi) |
+
+Kanıt seviyesi, isterin kabul koşulunun gerektirdiği türle birlikte okunur: bir tasarım çıktısı E1 ile
+tamamlanabilir; gerçek Docker yürütmesi diyagram veya mock ile tamamlanamaz.
+
+### Oranlar
+
+Ana ister oranı = durum sayısı / **16** × 100. Kısmen tamamlanan ister tamamlanmış sayılmaz; kesirli ağırlık
+kullanılmaz. Ek gruplar (payda 10) ve 22 alt kontrol ayrı raporlanır. Kapanmış issue oranı ve deney başarı
+oranı gerçekleşme oranı yerine kullanılmaz.
+
+## 4. Sonuç
+
+| İster | Durum | Kanıt | Kalan eksiklik |
+|---|---|---|---|
+| İST-01 Proje Yükleme | Tamamlandı | E4 | — |
+| İST-02 Kaynak Kod Analizi | Tamamlandı | E5 | G-13 (düşük) |
+| İST-03 Referans Gereksinimler | Tamamlandı | E5 | — |
+| İST-04 Otomatik Test Üretimi | Tamamlandı | E5 | G-14, G-10, G-12 (sınırlılık) |
+| İST-05 Model Sağlayıcı Yönetimi | Kısmen | E4 | Gemini canlı yok; çağrı ayarları kaydedilmiyor (G-04, G-05) |
+| İST-06 Test Doğrulama | Tamamlandı | E5 | — |
+| İST-07 İzole Yürütme | Tamamlandı | E5 | G-08 (#114, mimari) |
+| İST-08 Güvenlik Analizi | Tamamlandı | E5 | G-11 (düşük) |
+| İST-09 Raporlama | Kısmen | E4 | Rapor/PDF/JSON indirme ve metrik gösterimi yok (G-01, G-02) |
+| İST-10 Sistem Güvenliği ve İzolasyon | Tamamlandı | E4 | — |
+| İST-11 Veri Gizliliği | Kısmen | E3 | Bütünleşik veri paylaşım politikası yok (G-07) |
+| İST-12 Performans | Kısmen | E4 | Kaynak tüketimi ölçümü/karşılaştırması yok (G-06) |
+| İST-13 İzlenebilirlik | Kısmen | E4 | İstem sürümü ve çağrı ayarları saklanmıyor (G-05) |
+| İST-14 Sürdürülebilirlik ve Taşınabilirlik | Kısmen | E3 | Docker Compose kurulumu yok (G-03) |
+| İST-15 Test Edilebilirlik | Tamamlandı | E4 | — |
+| İST-16 Kapsam ve Güvenilirlik | Tamamlandı | E5 | Ürün raporunda kapsam bilgisi G-01'e bağlı |
+
+## 5. Çapraz bileşen denetimi (özet)
+
+- **AST:** hedef kod çalıştırılmaz; beş metot; belirsizlik kodları; H7-05 D04/D05 ile modelsiz ve düz Django
+  view'ları kapsandı. H7-03 AST: randevu_api F1 0,933 → 1,0; destek_api 0,941 (router kökü, G-13).
+- **Referans JSON:** şema doğrulaması; proje bazında bağımsız; istemde cevap anahtarı yok; mühürlü küme hash ile korunur.
+- **Üç yöntem:** yöntem atfı ve istenen/kullanılan model kaydı; hibrit D08 ile ikame eder.
+- **Sınırlı düzeltme:** en fazla bir; özgün aday ve düzeltme geçmişi saklanır; geçersiz/doğrulanamayan kod yürütülmez.
+- **Docker sandbox:** ağsız, root olmayan, salt okunur, kaynak/süre sınırları, soket yok, gizli değer yok,
+  temizlik; güven sınırı #114.
+- **Güvenlik analizi:** Bandit, Django checklist, sandbox içi check --deploy, AST ve davranışsal kanıt, OWASP API
+  2023, tekilleştirme, VERIFIED/POSSIBLE/UNCERTAIN ve kurala özgü öneri.
+- **AnalysisRun ve veri bütünlüğü:** sahiplik, Celery görev kimliği, GENERATED/EXECUTING/SCANNING/COMPLETED/FAILED
+  geçişleri; üretilen testler yürütülmüş gibi gösterilmez; teknik hata hedef FAIL'inden ayrılır; meşru hedef FAIL'i
+  analiz hatası sayılmaz (H7-02/H7-05 regresyonları).
+- **Frontend–backend:** giriş, kilit, sıfırlama, yükleme, referans, analiz, yöntem/sağlayıcı seçimi, AST, testler,
+  doğrulama/düzeltme, fallback, yürütme, ilerleme/ETA, bulgular gerçek API ile; **rapor sekmesi yer tutucu**;
+  DEMO modu ayrı rotada ve "Örnek veri" uyarılı.
+
+## 6. H7-03 ve H7-05'in yansıtılması
+
+| | H7-03 v1.0 birincil (`0a479da`, [47174330029](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47174330029)) | H7-05 sonrası (`cec3124`, [47303947131](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47303947131)) |
+|---|---|---|
+| Senaryo | 90 planlı · 89 değerlendirilen · 1 uygulanamaz · 0 engellenen | Aynı |
+| Başarı | 60 / 89 (%67,42) | 83 / 89 (%93,26); 23 düzelme, 0 gerileme |
+| Güvenlik (etiketli alt küme) | P 1,00 · R 0,50 · F1 0,667 | P 1,00 · R 1,00 · F1 1,00 |
+| Yöntem (eşleştirilmiş 34) | RB 32 · LLM 16 · HYBRID 16 | RB 34 · LLM 16 · HYBRID 27 |
+| Ürün kusurları | 9 (D01–D09) | D01–D09 düzeltildi; güven sınırı kısmi (#114); 6 senaryo başarısız kalır |
+
+H7-03'ün ayrıca raporlanan v1.1 yorumu (%69,66) ve v1.2 kontrollü sandbox ölçümü (9/9) birincil sonuçtan ayrı
+tutulur (K-47). Tüm H7-03/H7-05 ölçümleri geliştirme/kontrollü kümelerdir; nihai bağımsız sonuç değildir.
+**Durum etkisi:** H7-05 ile İST-02, İST-04, İST-06, İST-07, İST-08 ve İST-16'nın H7-03'te kısıtlayıcı olan
+kusurları giderildi; bu isterler güncel kanıtla tamamlandı sayıldı.
+
+## 7. Akademik özet
+
+TestKalkan MVP'si, ana akışın tamamını (yükleme → gerçek AST → bağımsız referans → üç yöntemle üretim →
+doğrulama/düzeltme → gerçek Docker yürütmesi → güvenlik analizi → canlı izleme) gerçek bileşenlerle ve her PR'da
+çalışan uçtan uca testlerle karşılar. 16 isterin 10'u tamamlanmış, 6'sı kısmen tamamlanmıştır. Kısmi isterlerin
+ortak noktası **çıktı ve dağıtım katmanı**dır (rapor/PDF, Docker Compose) ile **tekrarlanabilirlik ve ölçüm
+ayrıntıları**dır (çağrı ayarlarının kaydı, kaynak tüketimi, sağlayıcı çeşitliliği, politika belgesi). Bilimsel
+hedefler geliştirme deneylerinde karşılanmış; nihai bağımsız değerlendirme Hafta 9–10'a bırakılmıştır. En
+önemli açıklar: seçilebilir PDF rapor (geliştirme görevi henüz tanımlı değil), Docker Compose kurulumu (Hafta 8)
+ve nihai değerlendirme. MVP, sınırlılıkları açıkça söylenerek H7-06 demosuna hazırdır.
+
+## 8. Yeniden üretim
+
+```bash
+python docs/integration/h7-04/scripts/h7_04_matrix.py check    # doğrulama + türetilmiş dosyalar güncel mi
+python docs/integration/h7-04/scripts/h7_04_matrix.py render   # CSV değiştiyse tabloları ve grafikleri üret
+cd backend && python -m pytest -q core/tests/test_h7_04_traceability.py
+python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed   # mühürlü küme bütünlüğü (içerik açılmaz)
+```

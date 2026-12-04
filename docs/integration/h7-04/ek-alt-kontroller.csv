@@ -1,0 +1,23 @@
+ek_id,alt_kontrol,durum,kanit,not
+EK-01,GET,TAMAMLANDI,K-04|K-05|K-16,Gerçek yürütmede PASS gözlendi
+EK-01,POST,TAMAMLANDI,K-04|K-05,Başarılı oluşturma gövde gerektirdiğinde gerekçeli atlanır
+EK-01,PUT,TAMAMLANDI,K-04|K-05|K-16,
+EK-01,PATCH,TAMAMLANDI,K-04|K-05|K-16,
+EK-01,DELETE,TAMAMLANDI,K-04|K-05|K-16,
+EK-02,Üç başarısız denemede kilit,TAMAMLANDI,K-20|K-21,LOCK-1/LOCK-2
+EK-02,15 dakika süre ve süre sonunda giriş,TAMAMLANDI,K-20|K-21,LOCK-3/LOCK-4
+EK-03,Talep ve genel yanıt (hesap varlığı sızmaz),TAMAMLANDI,K-21,RESET-1
+EK-03,SMTP ile gönderim (kontrollü sunucu),TAMAMLANDI,K-21|K-22,RESET-2
+EK-03,Parola değişimi ve eski parolanın reddi,TAMAMLANDI,K-21,RESET-3/RESET-4
+EK-03,Kullanılmış/geçersiz token reddi,TAMAMLANDI,K-21,RESET-5
+EK-04,Groq (birincil) canlı üretim,TAMAMLANDI,K-27,"Tarihsel (H6-06, 88cb0b7); güncel commit'te yinelenmedi"
+EK-04,LiteLLM ortak çağrı katmanı,TAMAMLANDI,K-30,
+EK-04,Ollama canlı üretim,TAMAMLANDI,K-28|K-29,Güncel CI (qwen2.5-coder:1.5b)
+EK-04,Gemini canlı üretim,DOĞRULANAMADI,K-30|K-04,Yalnızca yapılandırma ve anahtarsız fallback senaryosu; yetkili anahtar yok
+EK-04,Model izin listesi; istenen/kullanılan kayıt ve gösterim,TAMAMLANDI,K-30|K-44|K-29,
+EK-09,Rapor üretimi (gerçek analiz),BAŞLANMADI,K-17,
+EK-09,PDF üretimi,BAŞLANMADI,K-18,DEMO'da düğme devre dışı
+EK-09,Seçilebilir bölümler (dahil/hariç),BAŞLANMADI,K-18,Yalnızca tasarım
+EK-09,İndirme ve erişim denetimi,BAŞLANMADI,K-18,DEMO JSON indirme örnek veridir
+EK-10,"Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery)",BAŞLANMADI,K-36,
+EK-10,Kurulum belgesi ve bütünleşik başlatma,BAŞLANMADI,K-36,
