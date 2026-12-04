@@ -20,8 +20,20 @@ concurrency:
 
 jobs:
   diagnose:
+    name: ${{ matrix.variant }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: direct-v2, method: DIRECT_LLM, prompt: pytest_v2, filter: "true"}
+          - {variant: direct-v3, method: DIRECT_LLM, prompt: pytest_v3, filter: "true"}
+          - {variant: direct-v4, method: DIRECT_LLM, prompt: pytest_v4, filter: "true"}
+          - {variant: scaffold-v5, method: DIRECT_LLM, prompt: pytest_v5_scaffold, filter: "true"}
+          - {variant: direct-v3-scientific, method: DIRECT_LLM, prompt: pytest_v3, filter: "false"}
+          - {variant: hybrid-v3, method: HYBRID, prompt: pytest_v3, filter: "true"}
+          - {variant: rule-based, method: RULE_BASED, prompt: "", filter: "true"}
     env:
       DJANGO_DEBUG: "true"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
@@ -36,7 +48,10 @@ jobs:
       OLLAMA_MODEL: qwen2.5-coder:1.5b
       OLLAMA_ALLOWED_MODELS: qwen2.5-coder:1.5b
       DIAG_MODEL: qwen2.5-coder:1.5b
-      DIAG_METHODS: DIRECT_LLM
+      DIAG_METHODS: ${{ matrix.method }}
+      DIAG_VARIANT: ${{ matrix.variant }}
+      LLM_PROMPT_VERSION: ${{ matrix.prompt }}
+      GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter }}
       LLM_REQUEST_TIMEOUT: "600"
       CELERY_TASK_ALWAYS_EAGER: "true"
       SANDBOX_ENABLED: "true"
@@ -83,6 +98,6 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: llm-diagnostic
+          name: llm-diagnostic-${{ matrix.variant }}
           path: ${{ runner.temp }}/diag
           retention-days: 30

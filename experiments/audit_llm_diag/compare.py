@@ -39,7 +39,8 @@ def category(t: dict) -> str:
     return f"NOT_EXECUTED:{t['db_validation']}"
 
 
-def summarize(data: dict, method: str = "DIRECT_LLM") -> dict:
+def summarize(data: dict, method: str | None = None) -> dict:
+    method = method or data["runs"][0]["method"]
     items = [(p, t) for p, m, t in rows(data) if m == method]
     meaningful = [t for _p, t in items if t["execution"] and t["execution"]["status"] in ("PASS", "FAIL")
                   and t["repair_count"] == 0]
@@ -49,11 +50,15 @@ def summarize(data: dict, method: str = "DIRECT_LLM") -> dict:
     llm = [t["llm"] for _p, t in items if t.get("llm")]
     exp, got = expected(), {t["scenario"]: category(t) for p, t in items if p != "rota_api"}
     skipped = {e["scenario_id"] for run in data["runs"] if run["method"] == method for e in run["skipped"]}
-    correct = sum(1 for sid, e in exp.items()
-                  if (got.get(sid) == e) or (e.startswith("ATLA") and sid in skipped))
-    return {"generated": len(items), "outcomes": dict(sorted(c.items())), "no_reverse_match": nrm,
+    executed_correct = sum(1 for sid, e in exp.items() if not e.startswith("ATLA") and got.get(sid) == e)
+    skip_correct = sum(1 for sid, e in exp.items() if e.startswith("ATLA") and sid in skipped)
+    correct = executed_correct + skip_correct
+    engines = Counter(t["engine"] for _p, t in items)
+    return {"variant": data.get("variant"), "method": method, "engines": dict(engines), "generated": len(items), "outcomes": dict(sorted(c.items())), "no_reverse_match": nrm,
             "first_pass_executable": f"{len(meaningful)}/{len(items)}",
             "paired34_correct": f"{correct}/{len(exp)}",
+            "paired34_executed_correct": f"{executed_correct}/{sum(1 for e in exp.values() if not e.startswith('ATLA'))}",
+            "paired34_correct_skips": f"{skip_correct}/{sum(1 for e in exp.values() if e.startswith('ATLA'))}",
             "completion_tokens": sum(x.get("completion_tokens") or 0 for x in llm),
             "prompt_tokens": sum(x.get("prompt_tokens") or 0 for x in llm),
             "latency_s": round(sum(x.get("latency_ms") or 0 for x in llm) / 1000, 1)}

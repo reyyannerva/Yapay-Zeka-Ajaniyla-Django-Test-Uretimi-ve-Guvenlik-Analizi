@@ -40,7 +40,7 @@ PROJECTS = {
     "rota_api": (DIAG / "fixtures/rota_api", DIAG / "references/rota_api.json"),
 }
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
-MODEL = os.environ["DIAG_MODEL"]
+MODEL = os.environ.get("DIAG_MODEL", "")
 SECRET = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}")
 
 captured: list[dict] = []
@@ -88,9 +88,10 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
         ok(client.post("/api/reference-requirements/", {**item, "project": project["id"], "source": "JSON_UPLOAD"},
                        format="json"), 201)
     captured.clear()
-    created = ok(client.post("/api/analysis-runs/", {"project": project["id"], "method": method,
-                                                     "llm_provider": "OLLAMA", "llm_model": MODEL,
-                                                     "fallback_enabled": False}, format="json"), 201)
+    payload = {"project": project["id"], "method": method, "fallback_enabled": False}
+    if method != "RULE_BASED":
+        payload.update({"llm_provider": "OLLAMA", "llm_model": MODEL})
+    created = ok(client.post("/api/analysis-runs/", payload, format="json"), 201)
     run = AnalysisRun.objects.get(pk=created["id"])
     rows = []
     for t in GeneratedTest.objects.filter(analysis_run=run).order_by("requirement_code", "id"):
@@ -108,7 +109,10 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
     for r in rows:
         r["llm"] = by_scenario.get(r["scenario"])
     entries = (((run.processing_metadata or {}).get("generation") or {}).get("inputs") or {}).get("reference", {})
+    gen = (run.processing_metadata or {}).get("generation") or {}
     return {"project": name, "method": method, "run_status": run.status, "error_code": run.error_code,
+            "protocol": gen.get("protocol"), "method_used": gen.get("method_used"),
+            "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
             "llm_calls": LlmCall.objects.filter(analysis_run=run).count(), "skipped":
             [e for e in entries.get("entries", []) if e.get("status") == "SKIPPED"], "tests": rows}
 
@@ -132,7 +136,10 @@ def main(out: Path) -> int:
                     total["NoReverseMatch"] += 1
             print(name, method, result["run_status"], result["error_code"], len(result["tests"]), flush=True)
         summary[method] = dict(total)
-    data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"OLLAMA/{MODEL}", "summary": summary, "runs": runs}
+    data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"OLLAMA/{MODEL}", "variant": os.environ.get("DIAG_VARIANT"),
+            "prompt_version": os.environ.get("LLM_PROMPT_VERSION") or None,
+            "direct_reference_filter": os.environ.get("GENERATION_DIRECT_LLM_REFERENCE_FILTER", "true"),
+            "summary": summary, "runs": runs}
     text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
     if SECRET.search(text):
         raise SystemExit("kanıtta sır benzeri değer var")
