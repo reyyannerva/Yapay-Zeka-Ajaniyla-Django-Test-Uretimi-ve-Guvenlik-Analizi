@@ -65,6 +65,8 @@ class GenerationServiceResult:
     error_kind: str = ""
     # H6-02 / #46: üretim girdisi doğrulama özeti (endpoint özeti kaynağı/metot sayıları; sır içermez).
     inputs: dict = field(default_factory=dict)
+    # F-005: yöntemin bilimsel tanımı (istem sürümü, LLM atfı, referans filtresi, güvenlik politikası).
+    protocol: dict = field(default_factory=dict)
 
     @property
     def failed(self) -> bool:
@@ -85,4 +87,5 @@ class GenerationServiceResult:
             "generated_count": len(self.artifacts),
             "diagnostics": list(self.diagnostics),
             "llm_calls": list(self.llm_calls),
+            "protocol": dict(self.protocol),
         }
