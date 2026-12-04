@@ -2,20 +2,30 @@ name: audit-llm-diagnostic
 
 # Hafta 1–7 geriye dönük denetimi: sınırlı LLM teşhis koşusu (geliştirme fixture'ları, gerçek Ollama + Docker).
 on:
-  push:
-    branches: [docs/week-01-07-retrospective-audit]
-    paths:
-      - experiments/audit_llm_diag/**
-      - agent/test_generation/llm/**
-      - backend/core/generation/**
-      - .github/workflows/audit-llm-diagnostic.yml
   workflow_dispatch:
+    inputs:
+      projects:
+        description: "Virgülle ayrılmış geliştirme projeleri"
+        default: "destek_api,ekipman_api,rota_api"
+      matrix:
+        description: "Varyant listesi (JSON)"
+        default: >-
+          [{"variant":"direct-v2","method":"DIRECT_LLM","prompt":"pytest_v2","filter":"true"},
+          {"variant":"direct-v3","method":"DIRECT_LLM","prompt":"pytest_v3","filter":"true"},
+          {"variant":"direct-v4","method":"DIRECT_LLM","prompt":"pytest_v4","filter":"true"},
+          {"variant":"scaffold-v5","method":"DIRECT_LLM","prompt":"pytest_v5_scaffold","filter":"true"},
+          {"variant":"direct-v3-scientific","method":"DIRECT_LLM","prompt":"pytest_v3","filter":"false"},
+          {"variant":"hybrid-v3","method":"HYBRID","prompt":"pytest_v3","filter":"true"},
+          {"variant":"rule-based","method":"RULE_BASED","prompt":"","filter":"true"}]
+      model:
+        description: "Ollama modeli"
+        default: "qwen2.5-coder:1.5b"
 
 permissions:
   contents: read
 
 concurrency:
-  group: audit-llm-diagnostic-${{ github.ref }}
+  group: audit-llm-diagnostic-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -26,14 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {variant: direct-v2, method: DIRECT_LLM, prompt: pytest_v2, filter: "true"}
-          - {variant: direct-v3, method: DIRECT_LLM, prompt: pytest_v3, filter: "true"}
-          - {variant: direct-v4, method: DIRECT_LLM, prompt: pytest_v4, filter: "true"}
-          - {variant: scaffold-v5, method: DIRECT_LLM, prompt: pytest_v5_scaffold, filter: "true"}
-          - {variant: direct-v3-scientific, method: DIRECT_LLM, prompt: pytest_v3, filter: "false"}
-          - {variant: hybrid-v3, method: HYBRID, prompt: pytest_v3, filter: "true"}
-          - {variant: rule-based, method: RULE_BASED, prompt: "", filter: "true"}
+        include: ${{ fromJSON(inputs.matrix) }}
     env:
       DJANGO_DEBUG: "true"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
@@ -45,9 +48,10 @@ jobs:
       GROQ_API_KEY: ""
       GEMINI_API_KEY: ""
       OLLAMA_BASE_URL: http://127.0.0.1:11434
-      OLLAMA_MODEL: qwen2.5-coder:1.5b
-      OLLAMA_ALLOWED_MODELS: qwen2.5-coder:1.5b
-      DIAG_MODEL: qwen2.5-coder:1.5b
+      OLLAMA_MODEL: ${{ inputs.model }}
+      OLLAMA_ALLOWED_MODELS: ${{ inputs.model }}
+      DIAG_MODEL: ${{ inputs.model }}
+      DIAG_PROJECTS: ${{ inputs.projects }}
       DIAG_METHODS: ${{ matrix.method }}
       DIAG_VARIANT: ${{ matrix.variant }}
       LLM_PROMPT_VERSION: ${{ matrix.prompt }}
@@ -98,6 +102,6 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: llm-diagnostic-${{ matrix.variant }}
+          name: llm-diagnostic-${{ matrix.variant }}-${{ github.run_id }}
           path: ${{ runner.temp }}/diag
           retention-days: 30

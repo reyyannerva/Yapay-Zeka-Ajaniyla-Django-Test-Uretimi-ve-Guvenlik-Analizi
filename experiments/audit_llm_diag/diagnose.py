@@ -30,7 +30,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
 from rest_framework.test import APIClient  # noqa: E402
 
 from core.generation import providers  # noqa: E402
-from core.models import AnalysisRun, GeneratedTest, LlmCall, TestExecution  # noqa: E402
+from core.models import AnalysisRun, GeneratedTest, LlmCall, SecurityFinding, TestExecution  # noqa: E402
 
 H703 = ROOT / "experiments/h7_03_surprise_inputs"
 DIAG = ROOT / "experiments/audit_llm_diag"
@@ -38,7 +38,12 @@ PROJECTS = {
     "destek_api": (H703 / "fixtures/destek_api", H703 / "references/destek_api.json"),
     "ekipman_api": (H703 / "fixtures/ekipman_api", H703 / "references/ekipman_api.json"),
     "rota_api": (DIAG / "fixtures/rota_api", DIAG / "references/rota_api.json"),
+    "siparis_api": (ROOT / "experiments/phase2_dev_corpus/fixtures/siparis_api",
+                    ROOT / "experiments/phase2_dev_corpus/references/siparis_api.json"),
+    "kurs_api": (ROOT / "experiments/phase2_dev_corpus/fixtures/kurs_api",
+                 ROOT / "experiments/phase2_dev_corpus/references/kurs_api.json"),
 }
+SELECTED = [p for p in os.environ.get("DIAG_PROJECTS", "destek_api,ekipman_api,rota_api").split(",") if p]
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
 MODEL = os.environ.get("DIAG_MODEL", "")
 SECRET = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}")
@@ -110,8 +115,13 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
         r["llm"] = by_scenario.get(r["scenario"])
     entries = (((run.processing_metadata or {}).get("generation") or {}).get("inputs") or {}).get("reference", {})
     gen = (run.processing_metadata or {}).get("generation") or {}
+    findings = [{"source": f.source, "rule_id": f.rule_id, "classification": f.classification,
+                 "owasp": f.owasp_category, "severity": f.severity, "details": f.details,
+                 "recommendation_key": f.recommendation_key}
+                for f in SecurityFinding.objects.filter(analysis_run=run)]
     return {"project": name, "method": method, "run_status": run.status, "error_code": run.error_code,
-            "protocol": gen.get("protocol"), "method_used": gen.get("method_used"),
+            "protocol": gen.get("protocol"), "method_used": gen.get("method_used"), "findings": findings,
+            "reference": json.loads(ref.read_text(encoding="utf-8")),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
             "llm_calls": LlmCall.objects.filter(analysis_run=run).count(), "skipped":
             [e for e in entries.get("entries", []) if e.get("status") == "SKIPPED"], "tests": rows}
@@ -125,7 +135,7 @@ def main(out: Path) -> int:
     runs, summary = [], {}
     for method in METHODS:
         total = Counter()
-        for name in PROJECTS:
+        for name in SELECTED:
             result = diagnose(name, method, client)
             runs.append(result)
             for t in result["tests"]:
