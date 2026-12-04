@@ -1,0 +1,1300 @@
+[
+  {
+    "method": "GET",
+    "endpoint": "/api/projects/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 5,
+      "name": "Destek API demo mx913xrp",
+      "description": "",
+      "source_type": "ARCHIVE",
+      "validation_status": "VALID",
+      "archive": {
+        "original_name": "destek_api.zip",
+        "size_bytes": 4028,
+        "sha256": "9d41f7d6503f6fa8cc341366e437f315ebf16f738b0be619ed094039a7bf4cac",
+        "uploaded_at": "2026-12-04T16:38:09.868902+03:00"
+      },
+      "validation_report": {
+        "warnings": [
+          "bağımlılık dosyası (requirements.txt / pyproject.toml / Pipfile) bulunamadı"
+        ],
+        "checked_at": "2026-12-04T13:38:09+00:00",
+        "django_apps": [],
+        "drf_detected": true,
+        "schema_version": 1,
+        "manage_py_found": true,
+        "manage_py_paths": [
+          "destek_api/manage.py"
+        ],
+        "rejected_entries": [],
+        "settings_modules": [
+          "destek_api/destek_projesi/settings.py"
+        ],
+        "installed_apps_count": 5,
+        "declared_settings_modules": [
+          "destek_projesi.settings"
+        ]
+      },
+      "analysis_run_count": 0,
+      "created_at": "2026-12-04T16:38:09.868902+03:00",
+      "updated_at": "2026-12-04T16:38:09.868912+03:00"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/reference-requirements/?project={id}",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 26,
+        "project": 5,
+        "requirement_code": "DST-01",
+        "category": "ACCESS_RULE",
+        "source": "JSON_UPLOAD",
+        "title": "Talep açma: giriş ve başlık zorunlu",
+        "description": "",
+        "expected_result": "Anonim 401; başlıksız istek 400.",
+        "specification": {
+          "method": "POST",
+          "endpoint": "/api/talepler/",
+          "schema_version": 1,
+          "expected_status_by_role": {
+            "anonim": 401,
+            "kullanici": 400
+          }
+        },
+        "is_active": true,
+        "revision": 1,
+        "http_method": "POST",
+        "created_at": "2026-12-04T16:38:10.272897+03:00",
+        "updated_at": "2026-12-04T16:38:10.272909+03:00"
+      },
+      {
+        "id": 27,
+        "project": 5,
+        "requirement_code": "DST-02",
+        "category": "ACCESS_RULE",
+        "source": "JSON_UPLOAD",
+        "title": "Talebi yalnızca sahibi ve destek personeli görür",
+        "description": "",
+        "expected_result": "Başka müşteri 403; sahibi ve personel 200.",
+        "specification": {
+          "method": "GET",
+          "endpoint": "/api/talepler/1/",
+          "schema_version": 1,
+          "expected_status_by_role": {
+            "sahip": 200,
+            "yonetici": 200,
+            "kullanici": 403
+          }
+        },
+        "is_active": true,
+        "revision": 1,
+        "http_method": "GET",
+        "created_at": "2026-12-04T16:38:10.326604+03:00",
+        "updated_at": "2026-12-04T16:38:10.326614+03:00"
+      },
+      {
+        "id": 28,
+        "project": 5,
+        "requirement_code": "DST-03",
+        "category": "ACCESS_RULE",
+        "source": "JSON_UPLOAD",
+        "title": "Talebi yalnızca sahibi tamamen günceller",
+        "description": "",
+        "expected_result": "Başka müşteri 403; sahibi geçerli tam gövdeyle 200.",
+        "specification": {
+          "method": "PUT",
+          "endpoint": "/api/talepler/1/",
+          "schema_version": 1,
+          "expected_status_by_role": {
+            "sahip": 200,
+            "kullanici": 403
+          }
+        },
+        "is_active": true,
+        "revision": 1,
+        "http_method": "PUT",
+        "created_at": "2026-12-04T16:38:10.381233+03:00",
+        "updated_at": "2026-12-04T16:38:10.381244+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "id": 5,
+      "project": 5,
+      "status": "ANALYZING",
+      "method": "RULE_BASED",
+      "llm_provider": null,
+      "llm_model": null,
+      "fallback_enabled": true,
+      "celery_task_id": "09f0feb9-24fd-47e5-a8f0-79df1df9e72f",
+      "coverage_percent": null,
+      "error_code": "",
+      "error_message": "",
+      "created_at": "2026-12-04T16:38:11.630433+03:00",
+      "started_at": "2026-12-04T16:38:11.700681+03:00",
+      "finished_at": null,
+      "updated_at": "2026-12-04T16:38:11.727718+03:00",
+      "requirements_snapshot": [
+        {
+          "id": 26,
+          "title": "Talep açma: giriş ve başlık zorunlu",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.272897+03:00",
+          "updated_at": "2026-12-04T16:38:10.272909+03:00",
+          "description": "",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/talepler/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "anonim": 401,
+              "kullanici": 400
+            }
+          },
+          "expected_result": "Anonim 401; başlıksız istek 400.",
+          "requirement_code": "DST-01"
+        },
+        {
+          "id": 27,
+          "title": "Talebi yalnızca sahibi ve destek personeli görür",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.326604+03:00",
+          "updated_at": "2026-12-04T16:38:10.326614+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/talepler/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 200,
+              "yonetici": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Başka müşteri 403; sahibi ve personel 200.",
+          "requirement_code": "DST-02"
+        },
+        {
+          "id": 28,
+          "title": "Talebi yalnızca sahibi tamamen günceller",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.381233+03:00",
+          "updated_at": "2026-12-04T16:38:10.381244+03:00",
+          "description": "",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/talepler/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Başka müşteri 403; sahibi geçerli tam gövdeyle 200.",
+          "requirement_code": "DST-03"
+        },
+        {
+          "id": 29,
+          "title": "Talebi yalnızca sahibi kısmen günceller",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.436069+03:00",
+          "updated_at": "2026-12-04T16:38:10.436079+03:00",
+          "description": "",
+          "http_method": "PATCH",
+          "specification": {
+            "method": "PATCH",
+            "endpoint": "/api/talepler/1/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Başka müşteri 403; sahibi 200.",
+          "requirement_code": "DST-04"
+        },
+        {
+          "id": 30,
+          "title": "Talebi yalnızca sahibi siler",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.490150+03:00",
+          "updated_at": "2026-12-04T16:38:10.490161+03:00",
+          "description": "",
+          "http_method": "DELETE",
+          "specification": {
+            "method": "DELETE",
+            "endpoint": "/api/talepler/2/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "sahip": 204,
+              "anonim": 401,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Anonim 401, başka müşteri 403, sahibi 204.",
+          "requirement_code": "DST-05"
+        },
+        {
+          "id": 31,
+          "title": "Talebi yalnızca personel kapatır (@action)",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.544004+03:00",
+          "updated_at": "2026-12-04T16:38:10.544014+03:00",
+          "description": "",
+          "http_method": "POST",
+          "specification": {
+            "method": "POST",
+            "endpoint": "/api/talepler/1/kapat/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "yonetici": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Müşteri 403; personel 200.",
+          "requirement_code": "DST-06"
+        },
+        {
+          "id": 32,
+          "title": "Talep özeti yalnızca personele (liste action)",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.597802+03:00",
+          "updated_at": "2026-12-04T16:38:10.597812+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/talepler/ozet/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "yonetici": 200,
+              "kullanici": 403
+            }
+          },
+          "expected_result": "Müşteri 403; personel 200.",
+          "requirement_code": "DST-07"
+        },
+        {
+          "id": 33,
+          "title": "Olmayan talep 404 döner",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.651738+03:00",
+          "updated_at": "2026-12-04T16:38:10.651750+03:00",
+          "description": "",
+          "http_method": "GET",
+          "specification": {
+            "method": "GET",
+            "endpoint": "/api/talepler/999/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "kullanici": 404
+            }
+          },
+          "expected_result": "Kayıtlı müşteri için olmayan talep 404.",
+          "requirement_code": "DST-08"
+        },
+        {
+          "id": 34,
+          "title": "Koleksiyon ucunda PUT desteklenmez",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ACCESS_RULE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.706315+03:00",
+          "updated_at": "2026-12-04T16:38:10.706327+03:00",
+          "description": "",
+          "http_method": "PUT",
+          "specification": {
+            "method": "PUT",
+            "endpoint": "/api/talepler/",
+            "schema_version": 1,
+            "expected_status_by_role": {
+              "kullanici": 405
+            }
+          },
+          "expected_result": "Kayıtlı müşteri 405.",
+          "requirement_code": "DST-09"
+        },
+        {
+          "id": 22,
+          "title": "Kimliği doğrulanmamış ziyaretçi",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.102551+03:00",
+          "updated_at": "2026-12-04T16:38:10.102564+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "anonim",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-ANONIM"
+        },
+        {
+          "id": 23,
+          "title": "Kayıtlı kullanıcı (kaynağın sahibi değil)",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.114262+03:00",
+          "updated_at": "2026-12-04T16:38:10.114270+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "kullanici",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-KULLANICI"
+        },
+        {
+          "id": 24,
+          "title": "Kaynağın sahibi",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.166966+03:00",
+          "updated_at": "2026-12-04T16:38:10.166975+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "sahip",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-SAHIP"
+        },
+        {
+          "id": 25,
+          "title": "Personel (is_staff)",
+          "source": "JSON_UPLOAD",
+          "project": 5,
+          "category": "ROLE",
+          "revision": 1,
+          "is_active": true,
+          "created_at": "2026-12-04T16:38:10.218863+03:00",
+          "updated_at": "2026-12-04T16:38:10.218871+03:00",
+          "description": "",
+          "http_method": null,
+          "specification": {
+            "role": "yonetici",
+            "schema_version": 1
+          },
+          "expected_result": "",
+          "requirement_code": "ROL-YONETICI"
+        }
+      ],
+      "generated_test_count": 0,
+      "progress": {
+        "total": 0,
+        "completed": 0,
+        "running": 0,
+        "pending": 0,
+        "by_status": {},
+        "completed_duration_ms_total": 0,
+        "completed_with_duration": 0,
+        "run_started_at": "2026-12-04T13:38:11.700681Z",
+        "percent": null
+      },
+      "generation": null,
+      "execution": null,
+      "security": null
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/ast/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "available": true,
+      "status": "complete",
+      "analyzer": {
+        "name": "testkalkan-django-drf-ast",
+        "version": "1.0.0",
+        "mode": "static_ast_no_import_no_execution"
+      },
+      "root_urlconf": "destek_projesi.urls",
+      "stats": {
+        "issues": 0,
+        "methods": {
+          "GET": 4,
+          "PUT": 1,
+          "POST": 2,
+          "PATCH": 1,
+          "DELETE": 1
+        },
+        "endpoints": 5,
+        "operations": 9,
+        "unresolved": 0,
+        "parsed_modules": 9,
+        "settings_findings": 4
+      },
+      "error_code": null,
+      "operations": [
+        {
+          "endpoint": 35,
+          "endpoint_id": "EP-API-ROOT",
+          "path": "/api/",
+          "http_method": "GET",
+          "url_name": "api-root",
+          "view": {
+            "name": "APIRootView",
+            "module": "rest_framework.routers",
+            "type": "APIView",
+            "kind": "drf_router_root",
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 6
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 6
+          },
+          "action": "list",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated"
+            ],
+            "source": "settings",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "FRAMEWORK_GENERATED_ROOT"
+          ],
+          "is_supported": false,
+          "unsupported_reason": "UNSUPPORTED_VIEW"
+        },
+        {
+          "endpoint": 36,
+          "endpoint_id": "EP-TALEP-LIST",
+          "path": "/api/talepler/",
+          "http_method": "GET",
+          "url_name": "talep-list",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "list",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 37,
+          "endpoint_id": "EP-TALEP-LIST",
+          "path": "/api/talepler/",
+          "http_method": "POST",
+          "url_name": "talep-list",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "create",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 38,
+          "endpoint_id": "EP-TALEP-OZET",
+          "path": "/api/talepler/ozet/",
+          "http_method": "GET",
+          "url_name": "talep-ozet",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/talepler/views.py",
+            "line": 27
+          },
+          "action": "custom_action",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAdminUser"
+            ],
+            "source": "action",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": true,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 39,
+          "endpoint_id": "EP-TALEP-DETAIL",
+          "path": "/api/talepler/{pk}/",
+          "http_method": "GET",
+          "url_name": "talep-detail",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "retrieve",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 40,
+          "endpoint_id": "EP-TALEP-DETAIL",
+          "path": "/api/talepler/{pk}/",
+          "http_method": "PUT",
+          "url_name": "talep-detail",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "update",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 41,
+          "endpoint_id": "EP-TALEP-DETAIL",
+          "path": "/api/talepler/{pk}/",
+          "http_method": "PATCH",
+          "url_name": "talep-detail",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "partial_update",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 42,
+          "endpoint_id": "EP-TALEP-DETAIL",
+          "path": "/api/talepler/{pk}/",
+          "http_method": "DELETE",
+          "url_name": "talep-detail",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/destek_projesi/urls.py",
+            "line": 7
+          },
+          "action": "destroy",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAuthenticated",
+              "TalepErisimi"
+            ],
+            "source": "view_attribute",
+            "evidence": "framework_rule",
+            "object_level": "custom_unverified",
+            "staff_only": false,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [
+            "CUSTOM_PERMISSION"
+          ],
+          "is_supported": true,
+          "unsupported_reason": null
+        },
+        {
+          "endpoint": 43,
+          "endpoint_id": "EP-TALEP-KAPAT",
+          "path": "/api/talepler/{pk}/kapat/",
+          "http_method": "POST",
+          "url_name": "talep-kapat",
+          "view": {
+            "name": "TalepViewSet",
+            "module": "talepler.views",
+            "type": "ViewSet",
+            "kind": "drf_viewset",
+            "file": "destek_api/talepler/views.py",
+            "line": 11
+          },
+          "route_source": {
+            "file": "destek_api/talepler/views.py",
+            "line": 20
+          },
+          "action": "custom_action",
+          "authentication": {
+            "classes": [
+              "BasicAuthentication",
+              "SessionAuthentication"
+            ],
+            "classes_source": "settings",
+            "evidence": "framework_rule",
+            "required_safe": true,
+            "required_unsafe": true
+          },
+          "authorization": {
+            "permission_classes": [
+              "IsAdminUser"
+            ],
+            "source": "action",
+            "evidence": "framework_rule",
+            "object_level": "none",
+            "staff_only": true,
+            "django_permissions": []
+          },
+          "csrf_exempt": false,
+          "uncertainties": [],
+          "is_supported": true,
+          "unsupported_reason": null
+        }
+      ],
+      "settings_findings": [
+        {
+          "rule": "CSRF_COOKIE_SECURE_DISABLED",
+          "setting": "CSRF_COOKIE_SECURE",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "DEBUG_RUNTIME_DEPENDENT",
+          "setting": "DEBUG",
+          "observed": "environment",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": "destek_api/destek_projesi/settings.py",
+          "line": 7,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "SECURE_SSL_REDIRECT_DISABLED",
+          "setting": "SECURE_SSL_REDIRECT",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        },
+        {
+          "rule": "SESSION_COOKIE_SECURE_DISABLED",
+          "setting": "SESSION_COOKIE_SECURE",
+          "observed": "not_set (Django varsayılanı False)",
+          "context": "Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+          "file": null,
+          "line": null,
+          "verified_vulnerability": false
+        }
+      ],
+      "unresolved": [],
+      "excluded_count": 0
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/generated-tests/?analysis_run={id}",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 92,
+        "analysis_run": 5,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_anonymous_delete_anonymous_401",
+        "generation_method": "RULE_BASED",
+        "requirement_code": "DST-05-ANONYMOUS",
+        "role": "anonymous",
+        "expected_status": 401,
+        "is_security_test": true,
+        "http_method": "DELETE",
+        "validation_status": "VALID",
+        "repair_count": 0,
+        "has_original_source": false,
+        "latest_execution_status": "PASS",
+        "created_at": "2026-12-04T16:38:12.061680+03:00",
+        "updated_at": "2026-12-04T16:38:12.061686+03:00"
+      },
+      {
+        "id": 93,
+        "analysis_run": 5,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_owner_delete_owner_204",
+        "generation_method": "RULE_BASED",
+        "requirement_code": "DST-05-OWNER",
+        "role": "owner",
+        "expected_status": 204,
+        "is_security_test": false,
+        "http_method": "DELETE",
+        "validation_status": "VALID",
+        "repair_count": 0,
+        "has_original_source": false,
+        "latest_execution_status": "PASS",
+        "created_at": "2026-12-04T16:38:12.063551+03:00",
+        "updated_at": "2026-12-04T16:38:12.063557+03:00"
+      },
+      {
+        "id": 94,
+        "analysis_run": 5,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_user_delete_user_403",
+        "generation_method": "RULE_BASED",
+        "requirement_code": "DST-05-USER",
+        "role": "user",
+        "expected_status": 403,
+        "is_security_test": true,
+        "http_method": "DELETE",
+        "validation_status": "VALID",
+        "repair_count": 0,
+        "has_original_source": false,
+        "latest_execution_status": "PASS",
+        "created_at": "2026-12-04T16:38:12.065421+03:00",
+        "updated_at": "2026-12-04T16:38:12.065428+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 84,
+        "generated_test": 92,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_anonymous_delete_anonymous_401",
+        "requirement_code": "DST-05-ANONYMOUS",
+        "is_security_test": true,
+        "attempt_number": 1,
+        "status": "PASS",
+        "observed_status": null,
+        "started_at": "2026-12-04T16:38:13.051966+03:00",
+        "finished_at": "2026-12-04T16:38:13.177528+03:00",
+        "duration_ms": 125,
+        "error_type": null,
+        "error_origin": null,
+        "error_summary": "",
+        "skip_reason": null,
+        "pytest_outcome": null
+      },
+      {
+        "id": 85,
+        "generated_test": 93,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_owner_delete_owner_204",
+        "requirement_code": "DST-05-OWNER",
+        "is_security_test": false,
+        "attempt_number": 1,
+        "status": "PASS",
+        "observed_status": null,
+        "started_at": "2026-12-04T16:38:13.183507+03:00",
+        "finished_at": "2026-12-04T16:38:13.186036+03:00",
+        "duration_ms": 2,
+        "error_type": null,
+        "error_origin": null,
+        "error_summary": "",
+        "skip_reason": null,
+        "pytest_outcome": null
+      },
+      {
+        "id": 86,
+        "generated_test": 94,
+        "test_module": "test_delete_generated.py",
+        "test_name": "test_dst_05_user_delete_user_403",
+        "requirement_code": "DST-05-USER",
+        "is_security_test": true,
+        "attempt_number": 1,
+        "status": "PASS",
+        "observed_status": null,
+        "started_at": "2026-12-04T16:38:13.191545+03:00",
+        "finished_at": "2026-12-04T16:38:13.194303+03:00",
+        "duration_ms": 2,
+        "error_type": null,
+        "error_origin": null,
+        "error_summary": "",
+        "skip_reason": null,
+        "pytest_outcome": null
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 200,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": [
+      {
+        "id": 48,
+        "analysis_run": 5,
+        "source": "AUTH_TEST",
+        "sources": [
+          "AUTH_TEST"
+        ],
+        "rule_id": "AUTHZ_OBJECT_ACCESS",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API1:2023",
+        "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PATCH DST-04-USER)",
+        "description": "Gereksinim DST-04-USER (user) için 403 beklendi; izole yürütmede 200 gözlendi.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "expected=403 observed=200 test=test_patch_generated.py::test_dst_04_user_patch_user_403",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "AUTH_TEST",
+            "excerpt": "expected=403 observed=200 test=test_patch_generated.py::test_dst_04_user_patch_user_403",
+            "rule_id": "AUTHZ_OBJECT_ACCESS",
+            "actor_relation": "sahip_olmayan",
+            "classification": "VERIFIED",
+            "expected_status": 403,
+            "observed_status": 200,
+            "requirement_code": "DST-04-USER"
+          }
+        ],
+        "recommendation_key": "AUTHZ_OBJECT_ACCESS",
+        "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol edin.",
+        "endpoint": 41,
+        "test_execution": 94,
+        "created_at": "2026-12-04T16:38:14.205719+03:00"
+      },
+      {
+        "id": 47,
+        "analysis_run": 5,
+        "source": "CHECK_DEPLOY",
+        "sources": [
+          "CHECK_DEPLOY"
+        ],
+        "rule_id": "security.W009",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API8:2023",
+        "title": "check --deploy security.W009",
+        "description": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "CHECK_DEPLOY",
+            "excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+            "rule_id": "security.W009",
+            "check_id": "security.W009",
+            "classification": "VERIFIED"
+          }
+        ],
+        "recommendation_key": "SECRET_KEY_WEAK",
+        "recommendation": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve ortam değişkeninden okuyun.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-04T16:38:14.201169+03:00"
+      },
+      {
+        "id": 42,
+        "analysis_run": 5,
+        "source": "CHECK_DEPLOY",
+        "sources": [
+          "CHECK_DEPLOY",
+          "DJANGO_CHECKLIST"
+        ],
+        "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "classification": "VERIFIED",
+        "owasp_category": "API8:2023",
+        "title": "check --deploy security.W016",
+        "description": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+        "file_path": "",
+        "line_number": null,
+        "evidence_excerpt": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+        "evidence": [
+          {
+            "file": null,
+            "line": null,
+            "source": "DJANGO_CHECKLIST",
+            "excerpt": "CSRF_COOKIE_SECURE = not_set (Django varsayılanı False)",
+            "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+            "classification": "POSSIBLE"
+          },
+          {
+            "file": null,
+            "line": null,
+            "source": "CHECK_DEPLOY",
+            "excerpt": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+            "rule_id": "security.W016",
+            "check_id": "security.W016",
+            "classification": "VERIFIED"
+          }
+        ],
+        "recommendation_key": "CSRF_COOKIE_SECURE_DISABLED",
+        "recommendation": "CSRF_COOKIE_SECURE = True ayarlayın.",
+        "endpoint": null,
+        "test_execution": null,
+        "created_at": "2026-12-04T16:38:11.991092+03:00"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/projects/{id}/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No Project matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/ast/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/executions/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/findings/",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "No AnalysisRun matches the given query.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/generated-tests/?analysis_run={id}",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "Bulunamadı.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/reference-requirements/?project={id}",
+    "status": 404,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": {
+      "detail": "Bulunamadı.",
+      "code": "not_found"
+    }
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/analysis-runs/{id}/",
+    "status": 401,
+    "authorization": "yok",
+    "request": null,
+    "response": {
+      "detail": "Giriş bilgileri verilmedi.",
+      "code": "not_authenticated"
+    }
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/projects/{id}/",
+    "status": 204,
+    "authorization": "Bearer <redakte>",
+    "request": null,
+    "response": null
+  }
+]

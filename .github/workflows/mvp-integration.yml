@@ -270,6 +270,14 @@ jobs:
           E2E_EVIDENCE: ${{ env.EVID }}/h7-02-gercek-docker
           E2E_WORK_DIR: ${{ runner.temp }}/work-h7-02-gercek-docker
         run: bash e2e/h7-02/run_sandbox.sh
+      - name: H7-06 canlı demo provası (gerçek Docker + tarayıcı; LLM çağrısı yok)
+        if: always()
+        timeout-minutes: 25
+        env:
+          E2E_EVIDENCE: ${{ env.EVID }}/h7-06-demo
+          E2E_WORK_DIR: ${{ runner.temp }}/work-h7-06-demo
+          E2E_REDIS_PORT: "6397"
+        run: bash e2e/h7-06/run.sh
       - name: H7-02 sandbox kapalı E2E (sahte sonuç üretilmez)
         if: always()
         env:
