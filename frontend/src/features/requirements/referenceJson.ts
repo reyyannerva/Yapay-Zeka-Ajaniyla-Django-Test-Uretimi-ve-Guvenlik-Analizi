@@ -55,6 +55,9 @@ function validateSpecification(category: RequirementCategory, spec: Record<strin
         `Desteklenmeyen HTTP metodu${typeof method === 'string' && method ? ` "${method}"` : ''}. İzin verilenler: ${HTTP_METHODS.join(', ')}.`,
       );
     }
+    if ('request_body' in spec && !isObject(spec.request_body)) {
+      push('specification.request_body', 'İstek gövdesi bir JSON nesnesi olmalıdır.');
+    }
     const roles = spec.expected_status_by_role;
     if (!isObject(roles) || Object.keys(roles).length === 0) {
       push('specification.expected_status_by_role', 'Rol → beklenen HTTP durum kodu eşlemesi zorunludur.');

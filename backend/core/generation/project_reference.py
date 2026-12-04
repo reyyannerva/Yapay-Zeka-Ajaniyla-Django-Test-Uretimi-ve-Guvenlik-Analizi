@@ -56,6 +56,13 @@ def _scenario_id(code: str, role: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "-", f"{code}-{role}").strip("-").upper()
 
 
+def resource_key(record: dict, lookup_field: str | None):
+    """Fixture kaydının rota arama değeri: ``pk``/``id`` için birincil anahtar, aksi hâlde ilgili alan (slug vb.)."""
+    if not lookup_field or lookup_field in ("pk", "id"):
+        return record.get("pk")
+    return (record.get("fields") or {}).get(lookup_field, record.get("pk"))
+
+
 def _pick_user(role: str, users: list[dict], resource: dict | None, owner_field: str | None) -> str | None:
     """Rol için fixture kullanıcısı. Bulunamazsa ``None`` (çağıran tanı üretir)."""
     ordered = sorted(users, key=lambda u: (str(type(u.get("pk"))), u.get("pk")))
@@ -75,7 +82,8 @@ def _pick_user(role: str, users: list[dict], resource: dict | None, owner_field:
 _PRECONDITION_FREE = {401, 405}
 
 
-def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource, role) -> tuple[str, str] | None:
+def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource, role,
+                                body: dict | None = None) -> tuple[str, str] | None:
     """Referans sözleşmesinin karşılayamadığı ön koşulu döndürür (yoksa ``None``). Hafta 6 nihai denetimi, §11–12.
 
     Referans kaydı istek gövdesi taşımaz ve gövde/kaynak **uydurulmaz**. Bu nedenle:
@@ -98,6 +106,8 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     if lookup is not None and resource is None and status != 404 and ep.model:
         return ("Somut yoldaki kaynak fixture verisinde yok; beklenen sonuç bu ön koşul olmadan doğrulanamaz",
                 f"kaynak={lookup!r}; beklenen={status}; gerekli=fixture kaydı (uydurulmadı)")
+    if body is not None:
+        return None  # Faz C: referans istek gövdesini veriyor (uydurulmuyor); verilen gövde kullanılır
     op = ep.operations.get(method)
     fields = (raw.get("request") or {}).get("writable_fields") or {}
     required = sorted(k for k, v in fields.items() if isinstance(v, dict) and v.get("required"))
@@ -160,16 +170,18 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 continue
             lookup = kwargs.get(ep.route_params[0].name) if ep.route_params else None
             model = (ep.model or "").lower()
+            # F-009: kaynak, rotanın arama alanıyla (pk veya slug gibi lookup_field) eşlenir.
             resource = next((r for r in resources if str(r.get("model", "")).lower() == model
-                             and r.get("pk") == lookup), None) if lookup is not None else None
+                             and resource_key(r, ep.lookup_field) == lookup), None) if lookup is not None else None
             if role != "anonymous" and not users:
                 # H7-05 (H703-INV-12): projede kullanıcı fixture'ı hiç yoksa kimlikli vakaların temel eksiği budur;
                 # kaynak/gövde ön koşullarından önce raporlanır.
                 skip(sid, Code.MISSING_FIXTURE_USER, "Projede kullanıcı fixture verisi yok; kimlikli vaka üretilmedi",
                      f"rol={role}; kullanıcı fixture'ı=yok", ep.endpoint_id)
                 continue
+            body = spec.get("request_body")
             needs_data = _unsatisfiable_precondition(method, status, ep, raw_by_path.get(ep.path, {}),
-                                                     lookup, resource, role)
+                                                     lookup, resource, role, body)
             if needs_data:
                 skip(sid, Code.MISSING_SCENARIO_DATA, needs_data[0], needs_data[1], ep.endpoint_id)
                 continue
@@ -185,13 +197,13 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 scenario_id=sid, http_method=method, user_role=role, expected_status=status,
                 expected_behavior=behavior, label="positive" if isinstance(status, int) and status < 300
                 else "negative", reference_source=REFERENCE_SOURCE, validation_status="project_reference",
-                is_known_flaw=False, security_finding=None, endpoint=path, request_input=None,
+                is_known_flaw=False, security_finding=None, endpoint=path, request_input=body,
                 fixture_user=username, fixture_resource=lookup, category=CATEGORY))
             raw = raw_by_path.get(ep.path, {})
             llm_cases.append(Case(
                 scenario_id=sid, http_method=method, endpoint_path=path, url_name=ep.url_name,
                 pk=lookup if isinstance(lookup, int) else None, user_username=username, user_role=role,
-                request_input=None, writable_fields=raw.get("request", {}).get("writable_fields", {}),
+                request_input=body, writable_fields=raw.get("request", {}).get("writable_fields", {}),
                 category=CATEGORY, expected_secure_status=status, expected_behavior=behavior,
                 url_kwargs=dict(kwargs), session_login=ep.view_type in DJANGO_VIEW_TYPES))
             entries.append({"scenario_id": sid, "status": "PLANNED", "requirement_code": code,
