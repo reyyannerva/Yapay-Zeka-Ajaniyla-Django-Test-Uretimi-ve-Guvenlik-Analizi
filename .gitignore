@@ -1,0 +1,4 @@
+# Python bayt kodu ve yerel önbellekler
+__pycache__/
+*.py[cod]
+.pytest_cache/
