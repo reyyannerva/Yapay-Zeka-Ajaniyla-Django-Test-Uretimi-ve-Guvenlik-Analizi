@@ -6,6 +6,7 @@ deterministik düzeltme → kontrolleri tekrar → sonucu ve yürütmeye-uygunlu
 yeniden geliştirilmez. DB'ye yazmaz."""
 from __future__ import annotations
 
+from .policy import POLICY_VERSION, check_policy
 from .contracts import (
     BLOCKING_ISSUE_TYPES,
     REPAIRABLE_ISSUE_TYPES,
@@ -24,6 +25,7 @@ from .syntax import check_syntax
 
 def _evaluate(
     code: str, reference: dict | None, module_name: str | None, test_name: str | None = None,
+    reference_filtering: bool = True,
 ) -> tuple[list[ValidationIssue], ReferenceAlignment | None, dict | None]:
     """Tek bir kod metnini statik olarak değerlendirir (düzeltme yapmaz)."""
     issues = check_syntax(code)
@@ -32,9 +34,10 @@ def _evaluate(
         return issues, alignment, None  # sözdizimi bozuksa yapı/referans AST'i güvenilmez
     issues += check_structure(code)
     issues += check_module_name(module_name)
+    issues += check_policy(code)
     structure_info = collect_structure_info(code)
     alignment = check_reference_alignment(code, reference, focus_function=test_name)
-    if alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:
+    if reference_filtering and alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:
         issues.append(ValidationIssue(
             IssueType.REFERENCE_MISMATCH,
             "Üretilen test bağımsız referans gereksinimiyle açıkça çelişiyor: " + "; ".join(alignment.details),
@@ -46,6 +49,7 @@ def _classify(
     issues: list[ValidationIssue],
     alignment: ReferenceAlignment | None,
     repair_applied: bool,
+    reference_filtering: bool = True,
 ) -> tuple[ValidationOutcome, bool, list[str], str]:
     """(outcome, execution_ready, unverifiable_conditions, reason)."""
     blocking = [i for i in issues if i.type in BLOCKING_ISSUE_TYPES]
@@ -54,7 +58,7 @@ def _classify(
         return ValidationOutcome.INVALID, False, [], reason
 
     unverifiable: list[str] = []
-    if alignment and alignment.status_consistency == AlignmentStatus.PARTIAL:
+    if reference_filtering and alignment and alignment.status_consistency == AlignmentStatus.PARTIAL:
         unverifiable.extend(alignment.details or ["Referans uyumu statik olarak kesinleşmedi."])
 
     if unverifiable:
@@ -67,14 +71,19 @@ def _classify(
 
 def validate_generated_test(
     code: str, reference: dict | None = None, module_name: str | None = None,
-    test_name: str | None = None,
+    test_name: str | None = None, reference_filtering: bool = True,
 ) -> ValidationResult:
     """Üretilen Pytest kodunu doğrular ve gerekirse en fazla bir kez düzeltir.
 
     ``module_name`` verilirse ``test_*.py`` dosya adı kuralı da denetlenir. ``test_name`` verilirse (çok
-    testli modüllerde) referans uyumu yalnızca o test fonksiyonunun kapsamında değerlendirilir."""
-    issues, alignment, structure_info = _evaluate(code, reference, module_name, test_name)
-    first_outcome, _ready, _unv, _reason = _classify(issues, alignment, repair_applied=False)
+    testli modüllerde) referans uyumu yalnızca o test fonksiyonunun kapsamında değerlendirilir.
+
+    ``reference_filtering=False`` (F-005, bilimsel doğrudan LLM karşılaştırması): referans uyumu hesaplanıp KAYDEDİLİR
+    ama adayı elemek veya "doğrulanamadı" yapmak için KULLANILMAZ. Sözdizimi, yapı ve güvenlik politikası her zaman
+    uygulanır."""
+    issues, alignment, structure_info = _evaluate(code, reference, module_name, test_name, reference_filtering)
+    first_outcome, _ready, _unv, _reason = _classify(issues, alignment, repair_applied=False,
+                                                     reference_filtering=reference_filtering)
 
     repair_applied = False
     repair_count = 0
@@ -89,9 +98,10 @@ def validate_generated_test(
             repair_applied = True
             repair_count = 1
             # Düzeltilmiş kodu yeniden değerlendir — ikinci düzeltme YOK.
-            issues, alignment, structure_info = _evaluate(repaired_code, reference, module_name, test_name)
+            issues, alignment, structure_info = _evaluate(repaired_code, reference, module_name, test_name,
+                                                         reference_filtering)
 
-    outcome, execution_ready, unverifiable, reason = _classify(issues, alignment, repair_applied)
+    outcome, execution_ready, unverifiable, reason = _classify(issues, alignment, repair_applied, reference_filtering)
 
     return ValidationResult(
         outcome=outcome,
@@ -106,4 +116,6 @@ def validate_generated_test(
         reference_alignment=alignment,
         unverifiable_conditions=unverifiable,
         structure_info=structure_info,
+        reference_filtering=reference_filtering,
+        policy_version=POLICY_VERSION,
     )
