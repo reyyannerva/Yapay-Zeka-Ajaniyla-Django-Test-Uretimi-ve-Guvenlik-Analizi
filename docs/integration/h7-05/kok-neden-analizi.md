@@ -103,6 +103,47 @@ tolerans 0 testinde yeniden üretilmiştir.
   `int_query_param` ile 400 `validation_error`. `GeneratedTestViewSet` aynı yardımcıyı kullanır.
 - **Regresyon:** `test_d09_project_and_run_list_filters_are_applied_and_owner_scoped`.
 
+## H7-05 ara ölçümünde (r1) bulunan ve düzeltilen konular
+
+İlk yeniden ölçüm (`d9ec63d`, [evidence/h703-post-r1](evidence/h703-post-r1/)) 80/89 başarı verdi; ancak ayrıntılar
+incelendiğinde aşağıdaki sorunlar görüldü. Başarı sayısı yüksek olsa da sahte bulgu kabul edilemez.
+
+### R1-a — Modelsiz nesne ucunda tahmin edilen aktör sahte VERIFIED bulgu üretti (Yüksek)
+
+- **Gözlenen:** `randevu_api` RDV-03-USER ve RDV-04-USER için `AUTHZ_FUNCTION_ACCESS` VERIFIED bulgu (SEC-07: FP=2).
+- **Kök neden:** D01/D04 sonrası `/api/randevular/{pk}/` gibi modeli bilinmeyen nesne uçlarında vakalar üretildi.
+  Model bilinmediği için kaynağın sahibi fixture'dan belirlenemiyor; "sahip olmayan kullanıcı" olarak seçilen kişi
+  aslında sahip olabiliyordu. Beklenen 403'e karşı 200 gözlendi ve bu bir kusur sanıldı.
+- **Düzeltme:** `project_reference._unsatisfiable_precondition`: modelsiz nesne ucunda `user`/`owner` vakaları
+  `MISSING_SCENARIO_DATA` ("sahiplik bilgisi tahmin edilmedi") ile atlanır. Anonim ve yönetici vakaları kalır.
+- **Regresyon:** `test_modelless_object_endpoint_never_guesses_owner_or_non_owner`.
+- **Sonuç:** RDV-03…06 senaryoları dondurulmuş beklentiye göre FAILURE kalır (vakalar üretilmez). Bu, sahte
+  sonuç üretmekten daha doğru bir durumdur; devir notu A2.
+
+### R1-b — Kullanıcı fixture'ı hiç yokken yanlış atlama nedeni (Düşük, H703-INV-12)
+
+- **Kök neden:** Kaynak/gövde ön koşulu kullanıcı seçiminden önce denetleniyordu; temel eksik (kullanıcı fixture'ı
+  yok) bazı vakalarda `MISSING_SCENARIO_DATA` olarak raporlanıyordu.
+- **Düzeltme:** Projede kullanıcı kaydı yoksa kimlikli vakalar önce `MISSING_FIXTURE_USER` ile atlanır.
+- **Regresyon:** `test_d01_project_without_fixtures_generates_anonymous_and_skips_user_roles` (güncellendi).
+
+### R1-c — Başkasının kaydıyla liste filtresi 200 + boş liste (Düşük, H703-OWN-01)
+
+- **Kök neden:** D09'da filtre uygulanmıştı ama yabancı kimlikle filtre boş liste döndürüyordu. Ayrıntı uçları
+  ise 404 döndürüyor; iki davranış tutarsızdı.
+- **Düzeltme:** `views.require_owned_filter`: yabancı veya olmayan proje/analiz kimliğiyle filtre 404 döner.
+  İki durum ayırt edilemez.
+- **Regresyon:** `test_d09_project_and_run_list_filters_are_applied_and_owner_scoped`; E2E MVP-15 ve H6-06
+  sahiplik testi 404 bekleyecek biçimde sıkılaştırıldı.
+
+### İlk CI turunda bulunan iki kural çakışması
+
+- **Hafta 6 kuralı:** Yalnızca `MISSING_SCENARIO_DATA` ile boş kalan plan (ör. gövdesiz başarılı POST kuralı)
+  `REFERENCE_INVALID` olarak kalır. `test_week06_final_audit` bunu doğruluyor; D07 eşlemesi buna göre düzeltildi.
+- **Kaynak varlığı:** Modeli bilinen uçta kaynak fixture'da yoksa 2xx/403 beklentisi atlanır (Hafta 6). Modeli
+  bilinmeyen uçta varlık "yok" değil "doğrulanamaz" sayılır; anonim/yönetici vakası referansın beklediği durumla
+  üretilir (ör. RDV-07).
+
 ## Devir maddesi — JWT refresh rotasyon yarışı
 
 - **Yeniden üretim:** Tolerans 0 iken: R1 ile yenile → R2; R1 tekrar → 401 (oturum düşer).

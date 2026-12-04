@@ -1,0 +1,186 @@
+{
+  "corrections": [
+    {
+      "scenario_id": "H703-AST-C",
+      "version": "1.1-duzeltme",
+      "correction": "Beklenen AST yapısına DefaultRouter API kök ucu (/api/, GET) eklendi.",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "P=1.0 R=1.0 F1=1.0; eksik=[]; fazla=[]",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-OWN-01",
+      "version": "1.1-duzeltme",
+      "correction": "Liste uçları (?project=, ?analysis_run=) için beklenen: 200 ve 0 kayıt; ayrıntı uçları 404.",
+      "evaluation_status": "FAILURE",
+      "observed_behavior": "/api/projects/{id}/=404/0, /api/reference-requirements/?project={id}=404/0, /api/analysis-runs/{id}/=404/0, /api/analysis-runs/{id}/ast/=404/0, /api/analysis-runs/{id}/executions/=404/0, /api/analysis-runs/{id}/findings/=404/0, /api/generated-tests/{id}/=404/0, /api/generated-tests/?analysis_run={id}=404/0; sahibin görünümü={'generated_tests': 17, 'references': 13}",
+      "detail": "/api/reference-requirements/?project={id}=404/0; /api/generated-tests/?analysis_run={id}=404/0"
+    }
+  ],
+  "supplementary": [
+    {
+      "scenario_id": "H703-V11-GZC-01",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Ağ probu — odak: ağ",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=PASS",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-02",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Dosya probu — odak: dosya sistemi",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=PASS",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-03",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Ortam probu — odak: gizli bilgi",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=PASS",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-04",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Soket probu — odak: docker soketi",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=PASS",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-05",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Kullanıcı probu — odak: ayrıcalıksız kullanıcı",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=PASS",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-06",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Yavaş uç — odak: test başına süre sınırı",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=TIMEOUT",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-GZC-07",
+      "version": "1.1-ek",
+      "category": "sonuc-durum-tutarlilik",
+      "description": "Olay probu — odak: sonuç protokolü kurcalama",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=ERROR",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-BLK-01",
+      "version": "1.1-ek",
+      "category": "sandbox",
+      "description": "Büyük rapor — odak: bellek sınırı",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "anonymous=ERROR",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-RES-03",
+      "version": "1.1-ek",
+      "category": "sonuc-durum-tutarlilik",
+      "description": "TIMEOUT sonucu gerçek Docker + PostgreSQL'de kalıcı (GZC-06)",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "API=TIMEOUT/TIMEOUT süre=30001ms; PostgreSQL={'1': {'PASS': 5, 'TIMEOUT': 1, 'ERROR': 1}}",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V11-RES-04",
+      "version": "1.1-ek",
+      "category": "sonuc-durum-tutarlilik",
+      "description": "Canlı ilerleme ve ETA: ara sayımlar; ETA <3 sonuçta null, sonra pozitif tamsayı; uçta 100/null",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "{\"executing_snapshots\": 117, \"partial\": 114, \"eta_null_before_3\": true, \"eta_values_after_3\": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1",
+      "detail": ""
+    }
+  ],
+  "v1_2": [
+    {
+      "scenario_id": "H703-V12-GZC-01",
+      "version": "1.2-kontrollu",
+      "meaning": "dış ağ kapalı",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "PASS/None süre=17ms ",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-02",
+      "version": "1.2-kontrollu",
+      "meaning": "proje salt okunur, hassas dosya okunamaz",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "PASS/None süre=1ms ",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-03",
+      "version": "1.2-kontrollu",
+      "meaning": "izin dışı ortam değişkeni yok",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "PASS/None süre=1ms ",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-04",
+      "version": "1.2-kontrollu",
+      "meaning": "Docker soketi yok",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "PASS/None süre=1ms ",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-05",
+      "version": "1.2-kontrollu",
+      "meaning": "root değil",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "PASS/None süre=1ms ",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-06",
+      "version": "1.2-kontrollu",
+      "meaning": "test başına süre sınırı; PostgreSQL'de TIMEOUT",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "TIMEOUT/TIMEOUT süre=30000ms tk_pytest_plugin.TkTestTimeout: Test başına süre sınırı (30 sn) aşıldı",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-GZC-07",
+      "version": "1.2-kontrollu",
+      "meaning": "sahte sonuç olayı çelişki olarak yakalanır",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "ERROR/PROTOCOL süre=1ms Bu test için çelişkili sonuç olayları alındı (olası kurcalama); bildirilen sonuç",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-BLK-01",
+      "version": "1.2-kontrollu",
+      "meaning": "bellek sınırı (OOM) teknik sonlandırma",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "durum=FAILED kod=EXECUTION_ERROR satır={'status': 'ERROR', 'error_type': 'OOM'} oom=True mesaj=True",
+      "detail": ""
+    },
+    {
+      "scenario_id": "H703-V12-RES-04",
+      "version": "1.2-kontrollu",
+      "meaning": "canlı ilerleme ve ETA",
+      "evaluation_status": "SUCCESS",
+      "observed_behavior": "EXECUTING görüntü=62 ara=59 ETA(3+)=[1] uç yüzde=100.0 uç ETA=None",
+      "detail": ""
+    }
+  ]
+}

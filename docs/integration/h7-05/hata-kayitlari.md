@@ -29,4 +29,8 @@ sonuçlar [test-sonuclari.md](test-sonuclari.md) dosyasındadır.
 |---|---|---|
 | H3-04 donmuş örnek EX-13 | D04 için Django view desteği ilk sürümde koşulsuzdu; H3-04'ün elle yazılmış özetinde `EX-13 → UNSUPPORTED_VIEW` beklentisi bozuldu. | Destek yalnızca AST'den türetilmiş özetlerde (`ast_integration=true`) açık; H3-04 baseline'ı değişmeden yeniden üretilebilir. |
 | H7-02 sahte yürütücü çıkış kodları | Yeni çıkış kodu ↔ sonuç denetimi, test yardımcısındaki gerçek dışı sabit `exit_code=0` değerlerini reddetti. | `h7_02_helpers` çıkış kodunu, pytest'in gerçek davranışı gibi oturum sonu durumundan türetir. Gerçek Docker testleri etkilenmez. |
+| **R1-a: Sahte VERIFIED bulgu (Yüksek)** | Ara ölçümde (r1) modelsiz nesne ucunda tahmin edilen aktör, RDV-03/04-USER için sahte `AUTHZ_FUNCTION_ACCESS` bulgusu üretti. | Sahiplik belirlenemeyen `user`/`owner` vakaları gerekçeli atlanır; regresyon testi eklendi ([kok-neden-analizi.md](kok-neden-analizi.md), R1-a). |
+| R1-b: INV-12 atlama nedeni | Kullanıcı fixture'ı yokken bazı vakalar `MISSING_SCENARIO_DATA` ile raporlanıyordu. | Önce `MISSING_FIXTURE_USER` denetlenir. |
+| R1-c: OWN-01 yabancı filtre | Başkasının kaydıyla filtre 200 + boş liste dönüyordu. | 404 (ayrıntı uçlarıyla tutarlı). |
+| Hafta 6 `REFERENCE_INVALID` kuralı | D07 eşlemesi yalnız `MISSING_SCENARIO_DATA` içeren boş planı fixture eksikliği sayıyordu. | Hafta 6 kararı korunur: `REFERENCE_INVALID`. |
 | H6-06 E-12 / H6-07 A-10 betik denetimleri | Tarihsel betikler D01'in eski (hatalı) davranışını sabitler. | Betikler değiştirilmedi; CI sarmalayıcısı (`e2e/h7-05/run_h6_scripts.py`) yalnızca bu iki denetimde yeni davranışın beklenen biçimini doğrular. |
