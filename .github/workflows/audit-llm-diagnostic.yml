@@ -1,0 +1,88 @@
+name: audit-llm-diagnostic
+
+# Hafta 1–7 geriye dönük denetimi: sınırlı LLM teşhis koşusu (geliştirme fixture'ları, gerçek Ollama + Docker).
+on:
+  push:
+    branches: [docs/week-01-07-retrospective-audit]
+    paths:
+      - experiments/audit_llm_diag/**
+      - agent/test_generation/llm/**
+      - backend/core/generation/**
+      - .github/workflows/audit-llm-diagnostic.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-llm-diagnostic-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: testkalkan_ci
+      POSTGRES_USER: testkalkan_ci
+      POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      GROQ_API_KEY: ""
+      GEMINI_API_KEY: ""
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: qwen2.5-coder:1.5b
+      OLLAMA_ALLOWED_MODELS: qwen2.5-coder:1.5b
+      DIAG_MODEL: qwen2.5-coder:1.5b
+      DIAG_METHODS: DIRECT_LLM
+      LLM_REQUEST_TIMEOUT: "600"
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      SANDBOX_ENABLED: "true"
+      SANDBOX_AUTO_EXECUTE: "true"
+      SANDBOX_IMAGE: testkalkan-sandbox:h7-02
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Ortam, Ollama ve model
+        run: |
+          set -euo pipefail
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/diag" "$RUNNER_TEMP/sandbox"
+          echo "SANDBOX_WORK_ROOT=$RUNNER_TEMP/sandbox" >> "$GITHUB_ENV"
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$RUNNER_TEMP/diag/sealed_integrity.json"
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+          docker exec ollama ollama pull "$DIAG_MODEL"
+          curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
+          python -m pip install -q -r backend/requirements.txt
+          docker build -q -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
+          (cd backend && python manage.py migrate --noinput > /dev/null)
+      - name: Teşhis koşusu
+        working-directory: backend
+        run: python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: llm-diagnostic
+          path: ${{ runner.temp }}/diag
+          retention-days: 30

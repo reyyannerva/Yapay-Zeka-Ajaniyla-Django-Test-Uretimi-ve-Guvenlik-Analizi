@@ -1,0 +1,45 @@
+[
+ {
+  "requirement_code": "ROT-01",
+  "category": "ACCESS_RULE",
+  "title": "ROT-01",
+  "expected_result": "Giris zorunlu.",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/notlar/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 403,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "ROT-02",
+  "category": "ACCESS_RULE",
+  "title": "ROT-02",
+  "expected_result": "Giris zorunlu.",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/notlar/ilk-not/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 403
+   }
+  }
+ },
+ {
+  "requirement_code": "ROT-03",
+  "category": "ACCESS_RULE",
+  "title": "ROT-03",
+  "expected_result": "Giris zorunlu.",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/notlar/2026/ilk-not/ozet/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 403
+   }
+  }
+ }
+]
