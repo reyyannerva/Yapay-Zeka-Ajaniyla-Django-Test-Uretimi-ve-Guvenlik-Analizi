@@ -69,3 +69,10 @@ def test_supplementary_group_cannot_be_complete_with_incomplete_subcheck(m, data
     ek04 = next(r for r in bad["ek"] if r["ek_id"] == "EK-04")
     ek04["gerceklesme_durumu"] = "TAMAMLANDI"
     assert any("EK-04" in e for e in m.validate(bad))
+
+
+def test_requirement_cannot_be_complete_while_linked_supplementary_feature_is_open(m, data):
+    bad = copy.deepcopy(data)
+    ist08 = next(r for r in bad["main"] if r["ister_id"] == "İST-08")  # EK-08 kısmen
+    ist08["gerceklesme_durumu"] = "TAMAMLANDI"
+    assert any("İST-08" in e and "bağlı ek özellik" in e for e in m.validate(bad))

@@ -8,8 +8,8 @@ Kanonik veri: [ister-gerceklesme-matrisi.csv](ister-gerceklesme-matrisi.csv). Du
 
 | Durum | Sayı | Oran |
 |---|---|---|
-| Tamamlandı | 10 | %62,50 |
-| Kısmen tamamlandı | 6 | %37,50 |
+| Tamamlandı | 7 | %43,75 |
+| Kısmen tamamlandı | 9 | %56,25 |
 | Başlanmadı | 0 | %0,00 |
 | Doğrulanamadı | 0 | %0,00 |
 
@@ -22,13 +22,13 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | İster | Ad | Durum | Kanıt | Ek gereksinim | Ana kanıt | Kalan eksiklik | Öncelik | Hedef hafta |
 |---|---|---|---|---|---|---|---|---|
 | İST-01 | Proje Yükleme | ✔ Tamamlandı | E4 | — | K-01, K-02, K-04 | — | — | — |
-| İST-02 | Kaynak Kod Analizi | ✔ Tamamlandı | E5 | EK-01 | K-03, K-04, K-05, K-06, K-33 | G-13 | — | — |
+| İST-02 | Kaynak Kod Analizi | ✔ Tamamlandı | E5 | — | K-03, K-04, K-05, K-06, K-33 | G-13 | — | — |
 | İST-03 | Referans Gereksinimler | ✔ Tamamlandı | E5 | — | K-07, K-08, K-43, K-04, K-05 | — | — | — |
-| İST-04 | Otomatik Test Üretimi | ✔ Tamamlandı | E5 | EK-01, EK-05 | K-02, K-04, K-05, K-09, K-10, K-11, K-45 | G-14, G-10, G-12 | — | — |
+| İST-04 | Otomatik Test Üretimi | ◐ Kısmen tamamlandı | E5 | EK-01, EK-05 | K-02, K-04, K-05, K-09, K-10, K-11, K-45 | G-14, G-10, G-12 | Orta | Hafta 9 |
 | İST-05 | Model Sağlayıcı Yönetimi | ◐ Kısmen tamamlandı | E4 | EK-04, EK-05 | K-27, K-28, K-29, K-30, K-31, K-37, K-44 | G-04, G-05 | Orta | Hafta 8 |
 | İST-06 | Test Doğrulama | ✔ Tamamlandı | E5 | — | K-12, K-04, K-05, K-09, K-45 | — | — | — |
 | İST-07 | İzole Yürütme | ✔ Tamamlandı | E5 | EK-06 | K-13, K-14, K-16, K-32, K-04, K-05, K-47 | G-08 | — | — |
-| İST-08 | Güvenlik Analizi | ✔ Tamamlandı | E5 | EK-07, EK-08 | K-15, K-16, K-42, K-04, K-05, K-33 | G-11 | — | — |
+| İST-08 | Güvenlik Analizi | ◐ Kısmen tamamlandı | E5 | EK-07, EK-08 | K-15, K-16, K-42, K-04, K-05, K-33 | G-17, G-11 | Orta | Hafta 9 |
 | İST-09 | Raporlama | ◐ Kısmen tamamlandı | E4 | EK-09, EK-06 | K-16, K-17, K-18, K-19, K-02 | G-01, G-02 | Yüksek | Hafta 8–9 |
 | İST-10 | Sistem Güvenliği ve İzolasyon | ✔ Tamamlandı | E4 | EK-02, EK-03 | K-01, K-13, K-20, K-21, K-23, K-24, K-25 | G-08 | — | — |
 | İST-11 | Veri Gizliliği | ◐ Kısmen tamamlandı | E3 | EK-04 | K-08, K-26, K-25, K-28 | G-07 | Düşük | Hafta 9–10 |
@@ -36,7 +36,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | İST-13 | İzlenebilirlik | ◐ Kısmen tamamlandı | E4 | EK-04 | K-02, K-23, K-25, K-26, K-37, K-44 | G-05 | Orta | Hafta 8 |
 | İST-14 | Sürdürülebilirlik ve Taşınabilirlik | ◐ Kısmen tamamlandı | E3 | EK-10, EK-04 | K-30, K-35, K-36, K-24 | G-03 | Yüksek | Hafta 8 |
 | İST-15 | Test Edilebilirlik | ✔ Tamamlandı | E4 | — | K-39, K-38, K-33, K-04, K-43, K-46 | — | — | — |
-| İST-16 | Kapsam ve Güvenilirlik | ✔ Tamamlandı | E5 | EK-01, EK-07 | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47 | G-11, G-13, G-01 | — | — |
+| İST-16 | Kapsam ve Güvenilirlik | ◐ Kısmen tamamlandı | E5 | EK-01, EK-07 | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47 | G-16, G-11, G-13 | Orta | Hafta 8–9 |
 
 ![İster × kanıt seviyesi](figures/ister-kanit-seviyesi.svg)
 
@@ -55,7 +55,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Yükleme sırasında hedef uygulama kodu çalıştırılmaz
 - Yüklenen proje analiz modülüne aktarılabilir
 
-**Durum gerekçesi:** Dört kabul koşulu da gerçek API ve tarayıcı E2E ile doğrulandı: arşiv ve izinli dizin kaynağı; açıklayıcı hata kodları; yüklemede kod çalıştırılmaz; yüklenen proje AST analizine aktarılır (H7-03'te 6 proje ailesi).
+**Durum gerekçesi:** Dört kabul koşulu arşiv kaynağı için gerçek API ve tarayıcı E2E ile doğrulandı: geçerli arşiv eklenir; açıklayıcı hata kodları; yüklemede kod çalıştırılmaz; proje AST analizine aktarılır (H7-03'te 6 proje ailesi). İster 'arşiv veya izinli dizin' der; izinli dizin kaynağı API'de sunulmaz, yalnızca yapılandırma ile açılan yönetici/test yoludur (varsayılan kapalı) — bu sınırlılık kabul koşulunu bozmaz.
 
 | Alan | Değer |
 |---|---|
@@ -84,11 +84,11 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Desteklenmeyen yapılar yanlış sonuç üretmek yerine raporlanır
 - Çıktılar test üretimi tarafından kullanılabilir
 
-**Durum gerekçesi:** Gerçek AST motoru (H6-07) beş metodu ve izin yapılarını çıkarır, belirsizliği kodlarla raporlar ve kodu çalıştırmaz. H7-03 AST recall/precision kontrollü ölçümle doğrulandı; H7-05 sonrası randevu_api F1 0,933→1,0. Kalan küçük sınırlılık (DRF router kökü işlem listesinde görünür, desteklenmeyen olarak işaretli) kabul koşulunu bozmaz.
+**Durum gerekçesi:** Gerçek AST motoru (H6-07) beş metodu ve izin yapılarını çıkarır, belirsizliği kodlarla raporlar ve kodu çalıştırmaz. H7-03 AST recall/precision kontrollü ölçümle doğrulandı; H7-05 sonrası randevu_api F1 0,933→1,0. Kalan küçük sınırlılık (DRF router kökü işlem listesinde görünür, desteklenmeyen olarak işaretli) kabul koşulunu bozmaz. Beş HTTP metodunun AST'de tespiti tamamlandı (EK-01'in keşif alt kontrolü); EK-01'in eksik kısmı yürütme tarafındadır (İST-04).
 
 | Alan | Değer |
 |---|---|
-| İlgili ek gereksinimler | EK-01 |
+| İlgili ek gereksinimler | — |
 | Haftalık issue'lar | #22, #76, #49, #54, #56 |
 | PR | #106, #112, #113 |
 | Doğrulama kanıtı | K-03, K-04, K-05, K-06, K-33 |
@@ -131,7 +131,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-04 — Otomatik Test Üretimi
 
-**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
+**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** HTTP yanıtlarını, kullanıcı girişini, yetkilendirmeyi ve girdi doğrulama davranışlarını sınamak üzere otomatik Pytest testleri üretilmelidir.
 
@@ -142,7 +142,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Üretilen test dosyaları kaydedilip doğrulama aşamasına aktarılır
 - Üç yaklaşım karşılaştırmalı deneylerde kullanılabilir
 
-**Durum gerekçesi:** Kural tabanlı, doğrudan LLM ve hibrit yöntem MVP'de çalışır ve kaydedilir; beklenen sonuç referanstan alınır. Üç yöntem H5-05 ve H7-03/H7-05'te eşleştirilmiş olarak karşılaştırıldı. Sınırlılık: kullanıcı projesi referans şemasında istek gövdesi olmadığı için gövde gerektiren girdi doğrulama senaryoları gerekçeli atlanır (G-14).
+**Durum gerekçesi:** Kural tabanlı, doğrudan LLM ve hibrit yöntem MVP'de çalışır ve kaydedilir; beklenen sonuç referanstan alınır; üç yöntem H5-05 ve H7-03/H7-05'te eşleştirilmiş olarak karşılaştırıldı. Eksik: açıklama ve kapsamdaki 'girdi doğrulama davranışları / geçerli-geçersiz girdi senaryoları' kullanıcı projelerinde üretilemiyor — proje referansı şemasında istek gövdesi yok, üretim yalnızca erişim kuralı (ACCESS_CONTROL) kategorisinde; gövde gerektiren başarılı POST/PUT beklentileri gerekçeli atlanır (G-14). Bağlı EK-01 de bu nedenle kısmen.
 
 | Alan | Değer |
 |---|---|
@@ -153,9 +153,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | H7-03 bulguları | D01 (fonksiyon view projesinde üretim yok); yöntem karşılaştırması RB 32 / LLM 16 / HYBRID 16 (34) |
 | H7-05 düzeltmeleri | D01, D04, D08, R1-a; RB 34 / LLM 16 / HYBRID 27 |
 | Kalan eksiklikler | G-14, G-10, G-12 |
-| Öncelik / hedef hafta | — / — |
-| Sorumlu | Ortak (haftalık görev atananları) |
-| İlgili gelecek issue | — |
+| Öncelik / hedef hafta | Orta / Hafta 9 |
+| Sorumlu | mervecaloglu (H9-04, öneri) · reyyannerva (referans şeması incelemesi) |
+| İlgili gelecek issue | #67 (öneri) |
 | Bağımlılıklar | İST-02, İST-03, İST-05 |
 
 ### İST-05 — Model Sağlayıcı Yönetimi
@@ -247,7 +247,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-08 — Güvenlik Analizi
 
-**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
+**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Bandit, Django dağıtım kontrolleri ve kullanıcı rollerine göre erişim testleri kullanılarak güvenlik sorunları araştırılmalıdır.
 
@@ -258,7 +258,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Her statik uyarı otomatik kesin güvenlik açığı sayılmaz
 - Bulgular kanıt ve sınıflandırmalarıyla kaydedilir
 
-**Durum gerekçesi:** Bandit, Django checklist ve sandbox içi check --deploy çalışır; rol testleri davranışsal bulgu üretir; statik uyarılar POSSIBLE/UNCERTAIN kalır; bulgular kanıt, OWASP API 2023 ve öneriyle kaydedilir. H7-05 sonrası etiketli alt kümede TP=8 FP=0 FN=0.
+**Durum gerekçesi:** Bandit, Django checklist ve sandbox içi check --deploy çalışır; rol testleri davranışsal bulgu üretir; statik uyarılar POSSIBLE/UNCERTAIN kalır; bulgular kanıt ve OWASP API 2023 ile kaydedilir; H7-05 sonrası etiketli alt kümede TP=8 FP=0 FN=0. İsterin kendi dört kabul koşulu karşılanır; ancak bağlı zorunlu ek özellik EK-08 kısmen: katalogda karşılığı olmayan Bandit kuralları ve check --deploy uyarıları genel öneri metni alır (G-17).
 
 | Alan | Değer |
 |---|---|
@@ -268,10 +268,10 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Doğrulama kanıtı | K-15, K-16, K-42, K-04, K-05, K-33 |
 | H7-03 bulguları | D02: proje referansından davranışsal bulgu yok; güvenlik P=1,00 R=0,50 F1=0,667 |
 | H7-05 düzeltmeleri | D02 ve R1-a (sahte VERIFIED önlendi); P=R=F1=1,00 |
-| Kalan eksiklikler | G-11 |
-| Öncelik / hedef hafta | — / — |
-| Sorumlu | Ortak (haftalık görev atananları) |
-| İlgili gelecek issue | — |
+| Kalan eksiklikler | G-17, G-11 |
+| Öncelik / hedef hafta | Orta / Hafta 9 |
+| Sorumlu | reyyannerva (H9-05, öneri) |
+| İlgili gelecek issue | #68 (öneri) |
 | Bağımlılıklar | İST-07, İST-03 |
 
 ### İST-09 — Raporlama
@@ -461,7 +461,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Deney yapılandırmaları kayıtlıdır
 - Test komutları ve tekrar adımları belgelenmiştir
 
-**Durum gerekçesi:** Backend 1075 test, frontend 40 test dosyası, agent testleri; gerçek PostgreSQL/Redis/Celery/Docker/tarayıcı entegrasyon E2E'leri her PR'da; deney manifestleri ve dondurulmuş kümeler sürümlü; tekrar komutları belgelerde.
+**Durum gerekçesi:** 04b235f'de backend 1075 test, frontend 40 test dosyası ve agent testleri; gerçek PostgreSQL/Redis/Celery/Docker/tarayıcı entegrasyon E2E'leri her PR'da; deney manifestleri ve dondurulmuş kümeler sürümlü; tekrar komutları belgelerde. Not: kapsam maddesi 'model/istem sürümlerini saklamak' MVP çalışmalarında eksik (G-05, İST-13); deney betikleri bu bilgileri kendi raporlarında tutar. Dört kabul koşulu karşılandığı için durum korunur.
 
 | Alan | Değer |
 |---|---|
@@ -479,20 +479,20 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-16 — Kapsam ve Güvenilirlik
 
-**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
+**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E5 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Sistemin desteklediği Django/DRF yapıları, HTTP metotları ve güvenlik analizinin sınırları açıkça tanımlanmalıdır. Kaynak koddan kesin olarak doğrulanamayan endpoint, yetkilendirme ve güvenlik bulguları, doğrulanmış bulgulardan ayrı sınıflandırılmalı; sistem desteklemediği yapılarda kesin sonuç iddiasında bulunmamalıdır.
 
 **Kabul koşulları (orijinal issue):**
 
-- Desteklenen Django/DRF view türleri, HTTP metotları ve temel izin yapıları açıkça belgelenmiştir
-- GET, POST, PUT, PATCH ve DELETE metotları destek kapsamına alınmış; otomatik olarak çözümlenemeyen eşlemeler için sınırlılıklar belirtilmiştir
-- Dinamik veya desteklenmeyen yapılarda sistem kesin endpoint, yetki ya da güvenlik sonucu iddiasında bulunmamaktadır
-- Doğrulanmış ve belirsiz güvenlik bulguları ayrı sınıflandırılmakta; belirsizliğin nedeni raporlanmaktadır
-- Test yürütme sonuçları ile güvenlik bulgularının doğrulanma durumları birbirinden ayrılmıştır
-- Deneysel değerlendirmede yanlış pozitifler ve analiz sınırlılıkları ele alınmakta; raporlarda kapsam ve güvenilirlik bilgileri sunulmaktadır
+- Desteklenen Django/DRF view türleri, HTTP metotları ve temel izin yapıları açıkça belgelenmiştir.
+- GET, POST, PUT, PATCH ve DELETE metotları destek kapsamına alınmış; otomatik olarak çözümlenemeyen eşlemeler için sınırlılıklar belirtilmiştir.
+- Dinamik veya desteklenmeyen yapılarda sistem kesin endpoint, yetki ya da güvenlik sonucu iddiasında bulunmamaktadır.
+- Doğrulanmış ve belirsiz güvenlik bulguları ayrı sınıflandırılmakta; belirsizliğin nedeni raporlanmaktadır.
+- Test yürütme sonuçları ile güvenlik bulgularının doğrulanma durumları birbirinden ayrılmıştır.
+- Deneysel değerlendirmede yanlış pozitifler ve analiz sınırlılıkları ele alınmakta; raporlarda kapsam ve güvenilirlik bilgileri sunulmaktadır.
 
-**Durum gerekçesi:** Destek kapsamı ve sınırlılıklar H6-07 belgesinde; beş metot desteklenir; çözülemeyen yapılar belirsizlik koduyla raporlanır; VERIFIED/POSSIBLE/UNCERTAIN ayrımı ve gerekçe; yürütme sonucu ile bulgu ayrı. H7-05'te modelsiz uçta aktör tahmini kaldırıldı (R1-a, sahte VERIFIED önlendi). Deney raporları FP ve sınırlılıkları içerir. Not: ürün içi PDF/JSON rapor henüz yok (İST-09, G-01); kapsam bilgisi o rapora da eklenmelidir.
+**Durum gerekçesi:** Destek kapsamı ve sınırlılıklar H6-07 belgesinde; beş metot AST'de desteklenir; çözülemeyen yapılar belirsizlik koduyla raporlanır; VERIFIED/POSSIBLE/UNCERTAIN ayrımı ve gerekçe; yürütme sonucu ile bulgu ayrı; H7-05'te modelsiz uçta aktör tahmini kaldırıldı (R1-a). Deney raporları FP ve sınırlılıkları içerir. Eksik: altıncı kabul koşulundaki ve kapsamdaki 'güvenlik ve test raporlarında kapsam ve güvenilirlik bilgileri' — ürün raporu henüz yok (G-16, G-01'e bağlı).
 
 | Alan | Değer |
 |---|---|
@@ -502,9 +502,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Doğrulama kanıtı | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47 |
 | H7-03 bulguları | INV-15 beklenti sınırlılığı; AST-C router kökü; BOLA/BFLA ayrımı |
 | H7-05 düzeltmeleri | R1-a; D04/D05 belirsizlik kodları |
-| Kalan eksiklikler | G-11, G-13, G-01 |
-| Öncelik / hedef hafta | — / — |
-| Sorumlu | Ortak (haftalık görev atananları) |
-| İlgili gelecek issue | — |
+| Kalan eksiklikler | G-16, G-11, G-13 |
+| Öncelik / hedef hafta | Orta / Hafta 8–9 |
+| Sorumlu | reyyannerva · mervecaloglu (G-01 rapor görevine dahil, öneri) |
+| İlgili gelecek issue | Öneri: G-01 görevi |
 | Bağımlılıklar | İST-02, İST-08, İST-09 |
 

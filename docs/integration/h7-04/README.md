@@ -6,9 +6,9 @@
 |---|---|
 | Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
 | Değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
-| Ana isterler (payda 16) | **10 tamamlandı (%62,50)** · **6 kısmen tamamlandı (%37,50)** · 0 başlanmadı (%0,00) · 0 doğrulanamadı (%0,00) |
-| Ek özellik grupları (payda 10, ayrı) | 7 tamamlandı (%70,00) · 1 kısmen (%10,00) · 2 başlanmadı (%20,00) · 0 doğrulanamadı |
-| Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
+| Ana isterler (payda 16) | **7 tamamlandı (%43,75)** · **9 kısmen tamamlandı (%56,25)** · 0 başlanmadı (%0,00) · 0 doğrulanamadı (%0,00) |
+| Ek özellik grupları (payda 10, ayrı) | 5 tamamlandı (%50,00) · 3 kısmen (%30,00) · 2 başlanmadı (%20,00) · 0 doğrulanamadı |
+| Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
 | Ekip incelemesi | **Bekliyor** (AC11) — [ekip-kontrolu.md](ekip-kontrolu.md) |
 
 Eksik bir isterin doğru belgelenmesi bu denetimin başarısızlığı değildir. H7-04 gerçekleşme durumunu ölçer;
@@ -20,7 +20,7 @@ gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez
 | [ek-gereksinimler.md](ek-gereksinimler.md) · [CSV](ek-gereksinimler.csv) · [alt kontroller](ek-alt-kontroller.csv) | EK-01…EK-10 |
 | [kanit-kaydi.csv](kanit-kaydi.csv) | 47 kanıt kaydı (K-01…K-47) |
 | [metrik-hedefleri.md](metrik-hedefleri.md) | F1, ilk geçiş çalıştırılabilirliği ve mutasyon skoru |
-| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-15 |
+| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-17 |
 | [hafta-8-10-tamamlama-plani.md](hafta-8-10-tamamlama-plani.md) | Görev eşlemesi ve iş yükü |
 | [ekip-kontrolu.md](ekip-kontrolu.md) · [ekip-incelemesi.json](ekip-incelemesi.json) | İnceleme paketi ve durumu |
 | [izlenebilirlik.md](izlenebilirlik.md) | 15 görev ve 11 kabul kriteri |
@@ -79,21 +79,21 @@ tamamlanabilir; gerçek Docker yürütmesi diyagram veya mock ile tamamlanamaz.
 ### Oranlar
 
 Ana ister oranı = durum sayısı / **16** × 100. Kısmen tamamlanan ister tamamlanmış sayılmaz; kesirli ağırlık
-kullanılmaz. Ek gruplar (payda 10) ve 22 alt kontrol ayrı raporlanır. Kapanmış issue oranı ve deney başarı
+kullanılmaz. Ek gruplar (payda 10) ve 25 alt kontrol ayrı raporlanır. Kapanmış issue oranı ve deney başarı
 oranı gerçekleşme oranı yerine kullanılmaz.
 
 ## 4. Sonuç
 
 | İster | Durum | Kanıt | Kalan eksiklik |
 |---|---|---|---|
-| İST-01 Proje Yükleme | Tamamlandı | E4 | — |
+| İST-01 Proje Yükleme | Tamamlandı | E4 | İzinli dizin kaynağı API'de yok (sınırlılık) |
 | İST-02 Kaynak Kod Analizi | Tamamlandı | E5 | G-13 (düşük) |
 | İST-03 Referans Gereksinimler | Tamamlandı | E5 | — |
-| İST-04 Otomatik Test Üretimi | Tamamlandı | E5 | G-14, G-10, G-12 (sınırlılık) |
+| İST-04 Otomatik Test Üretimi | **Kısmen** | E5 | Kullanıcı projelerinde gövdeli girdi doğrulama senaryoları yok (G-14); G-10, G-12 |
 | İST-05 Model Sağlayıcı Yönetimi | Kısmen | E4 | Gemini canlı yok; çağrı ayarları kaydedilmiyor (G-04, G-05) |
 | İST-06 Test Doğrulama | Tamamlandı | E5 | — |
 | İST-07 İzole Yürütme | Tamamlandı | E5 | G-08 (#114, mimari) |
-| İST-08 Güvenlik Analizi | Tamamlandı | E5 | G-11 (düşük) |
+| İST-08 Güvenlik Analizi | **Kısmen** | E5 | Bağlı EK-08: katalog dışı bulgulara genel öneri (G-17); G-11 |
 | İST-09 Raporlama | Kısmen | E4 | Rapor/PDF/JSON indirme ve metrik gösterimi yok (G-01, G-02) |
 | İST-10 Sistem Güvenliği ve İzolasyon | Tamamlandı | E4 | — |
 | İST-11 Veri Gizliliği | Kısmen | E3 | Bütünleşik veri paylaşım politikası yok (G-07) |
@@ -101,7 +101,7 @@ oranı gerçekleşme oranı yerine kullanılmaz.
 | İST-13 İzlenebilirlik | Kısmen | E4 | İstem sürümü ve çağrı ayarları saklanmıyor (G-05) |
 | İST-14 Sürdürülebilirlik ve Taşınabilirlik | Kısmen | E3 | Docker Compose kurulumu yok (G-03) |
 | İST-15 Test Edilebilirlik | Tamamlandı | E4 | — |
-| İST-16 Kapsam ve Güvenilirlik | Tamamlandı | E5 | Ürün raporunda kapsam bilgisi G-01'e bağlı |
+| İST-16 Kapsam ve Güvenilirlik | **Kısmen** | E5 | Ürün raporunda kapsam/güvenilirlik bilgisi yok (G-16, G-01'e bağlı) |
 
 ## 5. Çapraz bileşen denetimi (özet)
 
@@ -134,16 +134,19 @@ oranı gerçekleşme oranı yerine kullanılmaz.
 H7-03'ün ayrıca raporlanan v1.1 yorumu (%69,66) ve v1.2 kontrollü sandbox ölçümü (9/9) birincil sonuçtan ayrı
 tutulur (K-47). Tüm H7-03/H7-05 ölçümleri geliştirme/kontrollü kümelerdir; nihai bağımsız sonuç değildir.
 **Durum etkisi:** H7-05 ile İST-02, İST-04, İST-06, İST-07, İST-08 ve İST-16'nın H7-03'te kısıtlayıcı olan
-kusurları giderildi; bu isterler güncel kanıtla tamamlandı sayıldı.
+kusurları giderildi. İST-02, İST-06 ve İST-07 güncel kanıtla tamamlandı sayıldı; İST-04, İST-08 ve İST-16 ise
+H7-03/H7-05 dışındaki zorunlu koşullar (girdi doğrulama, EK-08, ürün raporu) nedeniyle kısmen kaldı.
 
 ## 7. Akademik özet
 
 TestKalkan MVP'si, ana akışın tamamını (yükleme → gerçek AST → bağımsız referans → üç yöntemle üretim →
 doğrulama/düzeltme → gerçek Docker yürütmesi → güvenlik analizi → canlı izleme) gerçek bileşenlerle ve her PR'da
-çalışan uçtan uca testlerle karşılar. 16 isterin 10'u tamamlanmış, 6'sı kısmen tamamlanmıştır. Kısmi isterlerin
-ortak noktası **çıktı ve dağıtım katmanı**dır (rapor/PDF, Docker Compose) ile **tekrarlanabilirlik ve ölçüm
-ayrıntıları**dır (çağrı ayarlarının kaydı, kaynak tüketimi, sağlayıcı çeşitliliği, politika belgesi). Bilimsel
-hedefler geliştirme deneylerinde karşılanmış; nihai bağımsız değerlendirme Hafta 9–10'a bırakılmıştır. En
+çalışan uçtan uca testlerle karşılar. 16 isterin 7'si tamamlanmış, 9'u kısmen tamamlanmıştır. Kısmi isterlerin
+ortak noktası **çıktı ve dağıtım katmanı** (rapor/PDF, Docker Compose), **kapsam ayrıntıları** (gövdeli girdi
+doğrulama senaryoları, her bulguya özel öneri) ve **tekrarlanabilirlik/ölçüm ayrıntılarıdır** (çağrı ayarlarının
+kaydı, kaynak tüketimi, sağlayıcı çeşitliliği, politika belgesi). Bilimsel hedefler MVP öncesi baseline'da ve
+geliştirme deneylerinde karşılanmış; nihai bağımsız değerlendirme Hafta 9–10'a bırakılmıştır ve temiz bir
+saklanan küme kararı gerektirir (metrik-hedefleri.md §4). En
 önemli açıklar: seçilebilir PDF rapor (geliştirme görevi henüz tanımlı değil), Docker Compose kurulumu (Hafta 8)
 ve nihai değerlendirme. MVP, sınırlılıkları açıkça söylenerek H7-06 demosuna hazırdır.
 

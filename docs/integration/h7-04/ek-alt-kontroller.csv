@@ -1,7 +1,7 @@
 ek_id,alt_kontrol,durum,kanit,not
 EK-01,GET,TAMAMLANDI,K-04|K-05|K-16,Gerçek yürütmede PASS gözlendi
-EK-01,POST,TAMAMLANDI,K-04|K-05,Başarılı oluşturma gövde gerektirdiğinde gerekçeli atlanır
-EK-01,PUT,TAMAMLANDI,K-04|K-05|K-16,
+EK-01,POST,KISMEN TAMAMLANDI,K-04|K-05,Kullanıcı projelerinde yalnızca gövdesiz/olumsuz beklentiler; başarılı 2xx gövdeli istek üretilemez (G-14)
+EK-01,PUT,KISMEN TAMAMLANDI,K-04|K-05|K-16,Kullanıcı projelerinde yalnızca gövdesiz/olumsuz beklentiler; başarılı 2xx gövdeli istek üretilemez (G-14)
 EK-01,PATCH,TAMAMLANDI,K-04|K-05|K-16,
 EK-01,DELETE,TAMAMLANDI,K-04|K-05|K-16,
 EK-02,Üç başarısız denemede kilit,TAMAMLANDI,K-20|K-21,LOCK-1/LOCK-2
@@ -21,3 +21,6 @@ EK-09,Seçilebilir bölümler (dahil/hariç),BAŞLANMADI,K-18,Yalnızca tasarım
 EK-09,İndirme ve erişim denetimi,BAŞLANMADI,K-18,DEMO JSON indirme örnek veridir
 EK-10,"Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery)",BAŞLANMADI,K-36,
 EK-10,Kurulum belgesi ve bütünleşik başlatma,BAŞLANMADI,K-36,
+EK-08,"Davranışsal, AST ve Django ayar bulgularına özel öneri",TAMAMLANDI,K-42|K-15,
+EK-08,Tüm Bandit ve check --deploy bulgularına özel öneri,KISMEN TAMAMLANDI,K-42|K-05,Katalog dışı kurallar genel metin alır
+EK-08,OWASP API 2023 eşlemesi ve arayüzde gösterim,TAMAMLANDI,K-42|K-16,

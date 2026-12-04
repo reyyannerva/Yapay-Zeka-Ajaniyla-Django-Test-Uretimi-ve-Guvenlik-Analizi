@@ -3,14 +3,14 @@
   "ana_isterler": {
     "payda": 16,
     "sayilar": {
-      "TAMAMLANDI": 10,
-      "KISMEN TAMAMLANDI": 6,
+      "TAMAMLANDI": 7,
+      "KISMEN TAMAMLANDI": 9,
       "BAŞLANMADI": 0,
       "DOĞRULANAMADI": 0
     },
     "yuzdeler": {
-      "TAMAMLANDI": "62,50",
-      "KISMEN TAMAMLANDI": "37,50",
+      "TAMAMLANDI": "43,75",
+      "KISMEN TAMAMLANDI": "56,25",
       "BAŞLANMADI": "0,00",
       "DOĞRULANAMADI": "0,00"
     }
@@ -18,23 +18,23 @@
   "ek_ozellik_gruplari": {
     "payda": 10,
     "sayilar": {
-      "TAMAMLANDI": 7,
-      "KISMEN TAMAMLANDI": 1,
+      "TAMAMLANDI": 5,
+      "KISMEN TAMAMLANDI": 3,
       "BAŞLANMADI": 2,
       "DOĞRULANAMADI": 0
     },
     "yuzdeler": {
-      "TAMAMLANDI": "70,00",
-      "KISMEN TAMAMLANDI": "10,00",
+      "TAMAMLANDI": "50,00",
+      "KISMEN TAMAMLANDI": "30,00",
       "BAŞLANMADI": "20,00",
       "DOĞRULANAMADI": "0,00"
     }
   },
   "ek_alt_kontroller": {
-    "payda": 22,
+    "payda": 25,
     "sayilar": {
       "TAMAMLANDI": 15,
-      "KISMEN TAMAMLANDI": 0,
+      "KISMEN TAMAMLANDI": 3,
       "BAŞLANMADI": 6,
       "DOĞRULANAMADI": 1
     },
@@ -46,12 +46,12 @@
     "E5": 7
   },
   "kanit_sayisi": 47,
-  "eksiklik_sayisi": 15,
+  "eksiklik_sayisi": 17,
   "eksiklik_oncelik": {
     "Kritik": 0,
     "Yüksek": 3,
-    "Orta": 6,
-    "Düşük": 6
+    "Orta": 7,
+    "Düşük": 7
   },
   "ekip_incelemesi": "BEKLİYOR"
 }

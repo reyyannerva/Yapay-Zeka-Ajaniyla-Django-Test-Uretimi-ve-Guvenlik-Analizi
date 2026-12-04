@@ -17,12 +17,14 @@ Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Y
 | G-06 | İST-12 | Eksik doğrulama | Bellek/CPU tüketiminin ölçülmesi ve deneylerde karşılaştırılması | Orta | reyyannerva (H9-03) | Hafta 9 | #66 | Hayır |
 | G-08 | İST-07 | Mimari sınırlılık | Sonuç protokolü güven sınırı (süreç dışı gözlemci) | Orta | Atanmamış (öneri: reyyannerva, H9-05) | Hafta 9 | #114·#68 | Hayır |
 | G-14 | İST-04 / EK-01 | Eksik işlev | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Orta | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
+| G-16 | İST-16 | Eksik işlev | Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması | Orta | reyyannerva · mervecaloglu (G-01 ile birlikte, öneri) | Hafta 8–9 | Öneri: G-01 görevi | Hayır |
 | G-07 | İST-11 | Belgeleme eksikliği | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Düşük | reyyannerva (öneri) | Hafta 9–10 | #68·#70 | Hayır |
 | G-10 | İST-04 | Bilinen ürün kusuru | Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06) | Düşük | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
 | G-11 | İST-08 / EK-07 | Bilinen ürün kusuru | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Düşük | reyyannerva (H9-05, öneri) | Hafta 9 | #68 (öneri) | Hayır |
 | G-12 | İST-04 / EK-05 | Bilinen ürün kusuru | Hibritte yürütme sonrası ERROR veren LLM testinin ikamesi | Düşük | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
 | G-13 | İST-02 | Bilinen ürün kusuru | DRF DefaultRouter kökünün (/api/) AST işlem listesinde görünmesi (H7-03 AST-C) | Düşük | reyyannerva (H9-01, öneri) | Hafta 9 | #64 (öneri) | Hayır |
 | G-15 | — | Belgeleme eksikliği | Önceki izlenebilirlik belgelerinde İST başlıklarının orijinal issue'larla uyuşmaması | Düşük | reyyannerva | Hafta 10 | #70·#71 | Hayır |
+| G-17 | İST-08 / EK-08 | Eksik işlev | Katalog dışı Bandit kuralları ve check --deploy uyarıları için bulguya özel öneri | Düşük | reyyannerva (H9-05, öneri) | Hafta 9 | #68 (öneri) | Hayır |
 
 ## Ayrıntılar
 
@@ -119,10 +121,10 @@ Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Y
 | Alan | Değer |
 |---|---|
 | Mevcut davranış | Yalnızca geliştirme/kontrollü ölçümler var |
-| Gereken davranış | Mühürlü küme üzerinde yetkili tek nihai değerlendirme |
+| Gereken davranış | Ekip kararıyla belirlenecek, daha önce ifşa edilmemiş ve geliştirmede kullanılmamış bir kümede yetkili tek nihai değerlendirme (H3-03 kümesi içeriği depoda açık olduğundan temiz bir saklanan küme değildir) |
 | Teknik / güvenlik / akademik etki | — / — / Bilimsel hedeflerin doğrulanması için zorunlu |
 | Bağımlılıklar | Ürün özelliklerinin dondurulması |
-| Sonraki adım | H9-06 / H10-02 |
+| Sonraki adım | H9-06'da nihai küme kararı ve protokolün dondurulması; H10-02'de raporlama |
 | Gerekli doğrulama | Dondurulmuş protokolle tek koşu |
 
 ### G-10 — Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06)
@@ -190,4 +192,26 @@ Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Y
 | Bağımlılıklar | — |
 | Sonraki adım | Bu matris kanonik kaynaktır; eski belgeler tarihsel kayıt olarak korunur, final raporda kanonik başlıklar kullanılır |
 | Gerekli doğrulama | Belge incelemesi |
+
+### G-16 — Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması
+
+| Alan | Değer |
+|---|---|
+| Mevcut davranış | Bilgiler belgelerde ve bulgu ekranında; ürün raporu yok |
+| Gereken davranış | G-01 raporunun kapsam ve güvenilirlik bölümü içermesi |
+| Teknik / güvenlik / akademik etki | Rapor içeriği / Kesin olmayan sonuçların yanlış yorumlanması önlenir / İST-16 altıncı kabul koşulu |
+| Bağımlılıklar | G-01 |
+| Sonraki adım | G-01 görev tanımına eklenmesi |
+| Gerekli doğrulama | Rapor içeriği testi |
+
+### G-17 — Katalog dışı Bandit kuralları ve check --deploy uyarıları için bulguya özel öneri
+
+| Alan | Değer |
+|---|---|
+| Mevcut davranış | BANDIT_GENERIC / CHECK_DEPLOY genel metni |
+| Gereken davranış | Her bulgu türü için özel, uygulanabilir öneri |
+| Teknik / güvenlik / akademik etki | Öneri kataloğu genişletmesi / Genel öneri düzeltmeyi yönlendirmez / EK-08 kabulü |
+| Bağımlılıklar | — |
+| Sonraki adım | Gözlenen kuralların kataloğa eklenmesi; kalanlar için kurala göre şablon |
+| Gerekli doğrulama | Birim testi: bilinen her kural özel anahtar alır |
 

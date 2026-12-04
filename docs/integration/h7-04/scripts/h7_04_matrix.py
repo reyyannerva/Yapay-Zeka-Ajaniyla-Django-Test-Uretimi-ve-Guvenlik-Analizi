@@ -192,6 +192,18 @@ def validate(data: dict) -> list[str]:
             if not any(i == g["ek_id"] for g in data["gaps"]):
                 e.append(f"{i}: tamamlanmamış ek grubun eksiklik kaydı yok")
 
+    # Zorunlu ek özellik tamamlanmamışken ona bağlı ana ister TAMAMLANDI olamaz (README §3 karar kuralı).
+    ek_status = {r["ek_id"]: r["gerceklesme_durumu"] for r in data["ek"]}
+    for r in data["main"]:
+        if r["gerceklesme_durumu"] == "TAMAMLANDI":
+            open_ek = [x for x in split(r["ilgili_ek_gereksinimler"]) if ek_status.get(x) != "TAMAMLANDI"]
+            if open_ek:
+                e.append(f"{r['ister_id']}: tamamlanmamış bağlı ek özellik varken TAMAMLANDI: {open_ek}")
+        for x in split(r["ilgili_ek_gereksinimler"]):
+            ek_row = next((k for k in data["ek"] if k["ek_id"] == x), None)
+            if ek_row is not None and r["ister_id"] not in split(ek_row["ust_isterler"]):
+                e.append(f"{r['ister_id']}: {x} bağlı ama {x} bu isteri üst ister olarak listelemiyor")
+
     for s in data["sub"]:
         if s["ek_id"] not in EK_IDS or s["durum"] not in STATUSES:
             e.append(f"alt kontrol geçersiz: {s}")

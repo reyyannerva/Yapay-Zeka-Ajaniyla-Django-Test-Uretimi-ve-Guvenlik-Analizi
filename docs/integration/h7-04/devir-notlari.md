@@ -26,8 +26,8 @@
 
 ### Güncel gerçekleşme dağılımı
 
-Ana isterler (16): 10 tamamlandı (%62,50) · 6 kısmen (%37,50) · 0 başlanmadı · 0 doğrulanamadı.
-Ek gruplar (10): 7 tamamlandı · 1 kısmen · 2 başlanmadı. Kaynak: [ozet.json](ozet.json).
+Ana isterler (16): 7 tamamlandı (%43,75) · 9 kısmen (%56,25) · 0 başlanmadı · 0 doğrulanamadı.
+Ek gruplar (10): 5 tamamlandı · 3 kısmen · 2 başlanmadı. Kaynak: [ozet.json](ozet.json).
 
 ### Demo teslim engelleri
 
@@ -40,7 +40,7 @@ kısımları açıkça söylenmelidir.
 |---|---|---|---|
 | D-01 | Hafta 1–7 kabul kriterleri | Kapanmış haftalık issue'ların kutucukları GitHub'da işaretsiz; issue bazında kabul kanıtı denetimi | GitHub issue gövdeleri |
 | D-02 | İzlenebilirlik | Önceki entegrasyon belgelerinde İST başlıklarının orijinal issue'larla uyuşmaması (G-15); tarihsel belgeler korunur | H7-02/H7-05 `izlenebilirlik.md` |
-| D-03 | Deney yöntemi | Mühürlü H3-03 kümesinin H3-06'da kullanılmış olması; nihai değerlendirme kümesi kararı | `metrik-hedefleri.md` §4 |
+| D-03 | Deney yöntemi | Mühürlü H3-03 kümesi H3-04/H3-05'te üretici girdisi, H3-06'da değerlendirme; içeriği depoda açık; ürün sample_app için çalışma zamanında okur. Temiz saklanan küme kararı | `metrik-hedefleri.md` §4 |
 | D-04 | Deney yöntemi | Mutasyon skoru hedefi (≥ %50) ölçülmedi | README "Deneysel Değerlendirme" |
 | D-05 | Kapsam | README'de temel hedef uygulama PyGoat; kullanılmadı | README |
 | D-06 | Güvenlik | Runner güven sınırı (#114); BOLA/BFLA ayrımı (G-11) | H7-05 devir A1, A3 |
@@ -50,3 +50,5 @@ kısımları açıkça söylenmelidir.
 | D-10 | Dağıtım | Compose, sağlık kontrolleri, çok süreçli JWT tolerans önbelleği (Redis) | EK-10, H7-05 A6 |
 | D-11 | Belgeleme | Bütünleşik veri paylaşım politikası (G-07); H6-07 belgesindeki H7-05 öncesi ifadeler | İST-11, K-06 |
 | D-12 | Teknik borç | AST router kökü (G-13); hibrit yürütme sonrası ikame (G-12); modelsiz sahiplik (G-10) | H7-05 devir A2, A4, A5 |
+| D-13 | Kapsam | Gövdeli girdi doğrulama senaryoları (G-14); izinli dizin kaynağının API'de olmaması | İST-04, İST-01 |
+| D-14 | Güvenlik raporlama | Katalog dışı bulgulara genel öneri (G-17); ürün raporunda kapsam bilgisi (G-16) | EK-08, İST-16 |
