@@ -438,7 +438,16 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     expect(fixtureErrors.length === 0, `fixture kurulum hatası: ${fixtureErrors.length}`);
     const db = probe('run', run.body.id);
     const findings = await api(st.token, 'GET', `/api/analysis-runs/${run.body.id}/findings/?source=AUTH_TEST`);
-    return { run: run.body.id, counts, methods: db.methods_latest,
+    // Sonuç olmayan her satırın gerekçesi (beklenen/gözlenen durum, güvenlik testi mi) kanıta yazılır: "bulgu yok"
+    // sonucunun nedeni denetlenebilir olmalı.
+    const nonPass = ex.body.filter((x) => x.status !== 'PASS').map((x) => {
+      const m = /expected=(\d+) observed=(\d+)/.exec(x.error_summary || '');
+      return { req: x.requirement_code, status: x.status, security: x.is_security_test,
+        expected: m ? Number(m[1]) : null, observed: m ? Number(m[2]) : x.observed_status,
+        error_type: x.error_type, error_origin: x.error_origin,
+        summary: (x.error_summary || '').split('\n')[0].slice(0, 200) };
+    });
+    return { run: run.body.id, counts, methods: db.methods_latest, non_pass: nonPass,
       behavioural: findings.body.map((x) => ({ rule: x.rule_id, owasp: x.owasp_category, cls: x.classification })),
       original_h5_06_demo: 'değiştirilmedi (tarihsel 15 ERROR korunur)' };
   });
