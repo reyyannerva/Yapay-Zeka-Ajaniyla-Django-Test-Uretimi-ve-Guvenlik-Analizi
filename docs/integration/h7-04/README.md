@@ -9,7 +9,7 @@
 | Ana isterler (payda 16) | **7 tamamlandı (%43,75)** · **9 kısmen tamamlandı (%56,25)** · 0 başlanmadı (%0,00) · 0 doğrulanamadı (%0,00) |
 | Ek özellik grupları (payda 10, ayrı) | 5 tamamlandı (%50,00) · 3 kısmen (%30,00) · 2 başlanmadı (%20,00) · 0 doğrulanamadı |
 | Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
-| Ekip incelemesi | **Bekliyor** (AC11) — [ekip-kontrolu.md](ekip-kontrolu.md) |
+| Ekip incelemesi | **Tamamlandı** — mervecaloglu, 2026-12-04 ([PR #115 incelemesi](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); kararlar: [ekip-kontrolu.md](ekip-kontrolu.md) |
 
 Eksik bir isterin doğru belgelenmesi bu denetimin başarısızlığı değildir. H7-04 gerçekleşme durumunu ölçer;
 gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez.

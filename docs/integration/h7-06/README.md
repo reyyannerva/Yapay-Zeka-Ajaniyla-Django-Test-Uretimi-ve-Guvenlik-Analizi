@@ -6,7 +6,7 @@
 | Demo projesi | `destek_api` (H7-03 kontrollü ailesi; salt okunur): beş HTTP metodu, dört rol, nesne sahipliği, kontrollü BOLA kusuru (DST-04) |
 | Canlı prova | `e2e/h7-06/run.sh` — gerçek PostgreSQL, Redis, Celery, Docker, Chromium; **13/13 PASS** ([CI 47345231947](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47345231947), `77df7f9`) |
 | Sonuç | 17 test (beş metot) gerçek Docker'da: 16 PASS, 1 FAIL (gerçek kusur) → VERIFIED API1:2023 bulgusu; kontrollü fallback; sahiplik 404 |
-| İster durumu | 16 ana ister: 7 tamamlandı / 9 kısmen; 10 ek grup: 5 / 3 / 2 (H7-04; ekip incelemesi bekliyor) |
+| İster durumu | 16 ana ister: 7 tamamlandı / 9 kısmen; 10 ek grup: 5 / 3 / 2 (H7-04; ekip tarafından onaylandı) |
 | Bilimsel hedefler | Baseline ve geliştirme deneylerinde ulaşıldı; nihai bağımsız değerlendirme yapılmadı |
 
 ## Belgeler

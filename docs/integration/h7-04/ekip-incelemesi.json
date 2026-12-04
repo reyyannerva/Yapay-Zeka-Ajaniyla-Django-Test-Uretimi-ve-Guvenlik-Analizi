@@ -1,6 +1,19 @@
 {
-  "durum": "BEKLİYOR",
-  "aciklama": "Issue #55 kabul kriteri AC11, matrisin ekip tarafından gerçekten kontrol edilmesini ister. Merve Çaloğlu (mervecaloglu) incelemesi PR üzerinden talep edilecektir. Gerçek bir PR incelemesi olmadan bu alan TAMAMLANDI yapılamaz (doğrulama betiği bunu reddeder).",
-  "inceleyenler": [],
-  "kanit_baglantilari": []
+  "durum": "TAMAMLANDI",
+  "aciklama": "Merve Çaloğlu (mervecaloglu) matrisi PR #115 üzerinde kendi hesabıyla inceledi ve AC11'in karşılandığını yazdı.",
+  "inceleyenler": [
+    "mervecaloglu"
+  ],
+  "tarih": "2026-12-04T17:10:57Z",
+  "kanit_baglantilari": [
+    "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560"
+  ],
+  "kararlar": {
+    "S1": "7 tamamlandı / 9 kısmen dağılımı onaylandı; tamamlandı sayılan isterlere itiraz yok.",
+    "S2": "Seçilebilir PDF rapor (G-01) için yeni issue açılacak; kişi bazlı bölme yok, ilgili haftanın sorumlusu tamamlar.",
+    "S3": "Groq canlı doğrulaması H8-03 (#60); Gemini anahtarı mervecaloglu tarafından temin edilecek ve aynı issue'da canlı doğrulanacak; doğrulanamazsa tamamlanmış sayılmaz.",
+    "S4": "Nihai değerlendirme daha önce ifşa edilmemiş, geliştirmede kullanılmamış yeni bir kümeyle H9-06'da (#69) tek koşu; küme kararı orada kayda geçer.",
+    "S5": "Mutasyon skoru H9-06'da karara bağlanacak; PyGoat kullanılmadığı için README ifadesi düzeltilecek.",
+    "not": "Hafta 7'de repoya giren .pyc dosyaları Hafta 8'de kök .gitignore ile temizlenecek."
+  }
 }

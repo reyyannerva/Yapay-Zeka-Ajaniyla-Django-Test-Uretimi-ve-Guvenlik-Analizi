@@ -1,6 +1,23 @@
 # H7-04 — Ekip Kontrolü (İnceleme Paketi)
 
-**Durum: BEKLİYOR.** Issue #55'in AC11 kriteri, tablonun ekip tarafından gerçekten kontrol edilmesini ister.
+**Durum: TAMAMLANDI.** Merve Çaloğlu (mervecaloglu) matrisi 2026-12-04'te PR #115 üzerinde kendi hesabıyla
+inceledi ve AC11'in karşılandığını yazdı: [inceleme kaydı](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560). Kararlar aşağıda ve
+[ekip-incelemesi.json](ekip-incelemesi.json) dosyasındadır.
+
+## Ekip kararları (S1–S5)
+
+| # | Karar |
+|---|---|
+| S1 | 7 tamamlandı / 9 kısmen dağılımı onaylandı |
+| S2 | PDF rapor (G-01) için yeni issue; kişi bazlı bölme yok, ilgili haftanın sorumlusu tamamlar |
+| S3 | Groq ve Gemini canlı doğrulaması H8-03'te (#60); Gemini anahtarını mervecaloglu sağlar; doğrulanamazsa tamamlanmış sayılmaz |
+| S4 | Nihai değerlendirme yeni, ifşa edilmemiş bir kümeyle H9-06'da (#69) tek koşu |
+| S5 | Mutasyon skoru kararı H9-06'da; README'deki PyGoat ifadesi düzeltilecek |
+| Not | Repoya giren `.pyc` dosyaları Hafta 8'de `.gitignore` ile temizlenecek |
+
+## İnceleme talebi (tarihsel)
+
+Aşağıdaki bölüm inceleme öncesinde hazırlanan talep metnidir. Issue #55'in AC11 kriteri, tablonun ekip tarafından gerçekten kontrol edilmesini ister.
 Bu belge bir inceleme **talebidir**; inceleme kanıtı değildir. Gerçek inceleme yalnızca PR üzerindeki
 inceleme kaydıyla (GitHub "Review") belgelenir ve [ekip-incelemesi.json](ekip-incelemesi.json) yalnızca o
 bağlantılar eklendiğinde güncellenir. Doğrulama betiği bağlantısız bir "TAMAMLANDI" durumunu reddeder.

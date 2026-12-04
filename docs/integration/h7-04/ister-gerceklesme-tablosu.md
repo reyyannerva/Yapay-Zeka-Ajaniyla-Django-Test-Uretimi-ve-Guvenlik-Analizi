@@ -299,7 +299,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | H7-05 düzeltmeleri | İlerleme/özet anlık görüntü senkronu |
 | Kalan eksiklikler | G-01, G-02 |
 | Öncelik / hedef hafta | Yüksek / Hafta 8–9 |
-| Sorumlu | reyyannerva (öneri: backend rapor/PDF servisi ve API) · mervecaloglu (öneri: bölüm seçimi arayüzü, indirme ve E2E) |
+| Sorumlu | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) |
 | İlgili gelecek issue | Öneri: yeni görev (mevcut H8–H10 issue'larında rapor üretimi geliştirme görevi yok) |
 | Bağımlılıklar | İST-07, İST-08, İST-13 |
 
