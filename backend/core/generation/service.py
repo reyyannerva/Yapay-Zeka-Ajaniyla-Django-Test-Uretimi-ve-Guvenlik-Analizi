@@ -7,6 +7,7 @@ veya — H6-07 / #76 sonrası varsayılan görev yolunda — gerçek AST analizi
 """
 from __future__ import annotations
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from . import _agentpath  # noqa: F401
@@ -33,11 +34,31 @@ def _reference_for(a: GeneratedArtifact) -> dict | None:
     }
 
 
-def _validate(a: GeneratedArtifact) -> GeneratedArtifact:
+def _validate(a: GeneratedArtifact, reference_filtering: bool = True) -> GeneratedArtifact:
     from agent.test_generation.validation.service import validate_generated_test
     a.validation = validate_generated_test(a.source_code, _reference_for(a), module_name=a.test_module,
-                                           test_name=a.test_name)
+                                           test_name=a.test_name, reference_filtering=reference_filtering)
     return a
+
+
+def generation_protocol(method: GenerationMethod) -> dict:
+    """Bilimsel yöntem tanımının çalışma kaydı (F-005). Üründe doğrudan LLM de referansla doğrulanır; deney
+    protokolünde (``GENERATION_DIRECT_LLM_REFERENCE_FILTER=false``) öneri formundaki "referans doğrulaması olmayan
+    doğrudan LLM" uygulanır: referans uyumu kaydedilir ama aday elemek için kullanılmaz. Sözdizimi, yapı, güvenlik
+    politikası ve izole yürütme her durumda zorunludur."""
+    from agent.test_generation.llm import PROMPT_VERSION, SCAFFOLD_ASSISTED
+    from agent.test_generation.validation.policy import POLICY_VERSION
+    version = getattr(settings, "LLM_PROMPT_VERSION", "") or PROMPT_VERSION
+    direct_filter = bool(getattr(settings, "GENERATION_DIRECT_LLM_REFERENCE_FILTER", True))
+    llm = method is not GenerationMethod.RULE_BASED
+    return {
+        "protocol_version": "generation_protocol_v1",
+        "prompt_version": version if llm else None,
+        "llm_attribution": (None if not llm else "scaffold_assisted_llm" if version in SCAFFOLD_ASSISTED
+                            else "unstructured_llm" if version == "pytest_v1" else "structured_context_llm"),
+        "reference_filtering": direct_filter if method is GenerationMethod.DIRECT_LLM else True,
+        "security_policy": POLICY_VERSION,
+    }
 
 
 def generate_tests(
@@ -57,6 +78,7 @@ def generate_tests(
     (H3-04 elle hazırlanmış özet) kullanılır; bu yol yalnızca servis birim testleri ve deney araçları içindir
     ve sonuçta ``source_kind = manual_fixture_metadata`` olarak raporlanır."""
     result = GenerationServiceResult(method_requested=method, method_used=method)
+    result.protocol = generation_protocol(method)
     if bundle is None:
         bundle, result.inputs = _load_validated_bundle()
     elif inputs is not None:
@@ -78,12 +100,14 @@ def generate_tests(
     # LiteLLM öneki ("groq/", "ollama/") yalnızca çağrı yönlendirmesidir; kayıtta sağlayıcının model adı tutulur.
     result.model_used = native_model_name(provider, client.model)
     try:
-        llm_artifacts, llm_calls = run_llm(bundle, client, limit=limit)
+        llm_artifacts, llm_calls = run_llm(bundle, client, limit=limit,
+                                           prompt_version=result.protocol.get("prompt_version"))
     except LLMProviderError as exc:
         return _fallback_or_fail(result, bundle, fallback_enabled, exc.kind, exc.message)
 
     result.llm_calls = llm_calls
-    validated = [_validate(a) for a in llm_artifacts]
+    filtering = result.protocol["reference_filtering"] if method is GenerationMethod.DIRECT_LLM else True
+    validated = [_validate(a, filtering) for a in llm_artifacts]
     if method is GenerationMethod.DIRECT_LLM and not any(
             getattr(a.validation, "execution_ready", False) for a in validated):
         # H6-02 / #46: modelin hiçbir çıktısı yürütmeye uygun değil -> "geçersiz model çıktısı" sınıfı;

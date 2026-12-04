@@ -10,4 +10,8 @@ Not: Bu modül gizli bilgi (API anahtarı) içermez; anahtar ortam değişkenind
 """
 
 VERSION = "1.0.0"
-PROMPT_VERSION = "pytest_v1"
+#: Ürünün varsayılan istem sürümü (sürüm seçimi: docs/audit/week-01-07/istem-deneyleri.md).
+PROMPT_VERSION = "pytest_v3"
+PROMPT_VERSIONS = ("pytest_v1", "pytest_v2", "pytest_v3", "pytest_v4", "pytest_v5_scaffold")
+#: İskelet destekli sürümler doğrudan LLM olarak raporlanmaz.
+SCAFFOLD_ASSISTED = frozenset({"pytest_v5_scaffold"})

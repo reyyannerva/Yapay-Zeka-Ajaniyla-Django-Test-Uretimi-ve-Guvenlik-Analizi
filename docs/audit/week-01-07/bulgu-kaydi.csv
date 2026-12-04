@@ -1,0 +1,24 @@
+id,oncelik,issue,ister,oneri_taahhudu,kanit,kok_neden,onerilen_duzeltme,bagimlilik,efor_gun,dogrulama,asama,durum
+F-001,P1,"#31,#45","İST-04",İlk geçiş >= %70,"Teşhis: 36 üretimde 9 NoReverseMatch","İstem pk'sız rotada kwargs={'pk': None} istiyor; slug/çoklu parametre aktarılmıyor",URL ve kimlik satırını rota bilgisinden üret (pytest_v2),—,1,Önce/sonra teşhis + regresyon (16/34 -> 26/34),Bu dalda,Düzeltildi (birleştirme onayı bekliyor)
+F-002,P0,"#29,#32","İST-03",Sabitlenmiş bağımsız etiketler,Üst veri ve belgeler,Küme üretici girdisi olarak kullanıldı ve içeriği açık,Yeni nihai protokol ve küme,Ekip kararı (S4),5,Dondurma + hash,Hafta 9 öncesi,Açık
+F-003,P1,"#31","İST-04",İlk geçiş >= %70,"12 UNVERIFIABLE: model tek testte birden çok rolün durum kodunu assert ediyor",İstemdeki beklenen davranış metni tüm rolleri anlatıyor,Rol bazlı tek beklenti ver; tek istek tek assert iste (yeni deney),F-001,1,Aynı alt küme önce/sonra,Sonraki deney (onay),Açık
+F-004,P1,"#48","İST-06,İST-10",Testlerin güvenli yürütülmesi,subprocess çağıran test VALID ve yürütmeye hazır,Doğrulayıcıda kod politikası yok,İzin listesi tabanlı import/çağrı politikası; REJECTED_POLICY,#114,2,Birim testleri + kural tabanlı regresyon,Onay sonrası,Açık
+F-005,P0,"#42,#43,#45",İST-04,Referans doğrulaması olmadan doğrudan LLM,service.py DIRECT_LLM çıktısını doğrulayıp eler,Karşılaştırma tanımından sapma,Deney modunda referans doğrulamasız DIRECT (güvenlik politikası korunur) veya ekipçe tanım değişikliği,F-004,2,Üç yöntem yeniden ölçüm,Nihai değerlendirme öncesi,Açık
+F-006,P0,"#32","İST-09",Senaryo F1 dört koşul,Değerlendirme betikleri yalnızca FAIL/PASS bakıyor,Açıklık türü ve kanıt eşlemesi yok,Senaryo puanlayıcısı (endpoint+tür+davranış+kanıt),F-002,3,Birim testli puanlayıcı,Hafta 9,Açık
+F-007,P2,"#55","İST-09",İlk geçiş >= %70,"MVP doğrudan LLM 14/32",H7-04 yalnız H3/H5 ölçümlerini raporladı,Güncel matriste MVP ölçümünü yaz,—,0.5,Belge,Bu denetim,Düzeltildi (güncel matris)
+F-008,P1,"#32",İST-09,Mutasyon >= %50,Harness yok,Planlanıp yapılmadı,Mutasyon planı,F-002,5,CI matrisi,Hafta 9,Açık
+F-009,P2,"#76,#50",İST-02,Rota parametreleri,project_reference kaynak eşlemesi yalnız pk,slug rotalarında 2xx vakaları atlanır,lookup_field ile fixture eşleme,—,1,Regresyon,Hafta 9,Açık
+F-010,P2,"#38",İST-14,Tekrarlanabilirlik,requirements.txt 4/14 sabit,Aralıklı sürümler,Kilit dosyası,—,0.5,CI,Hafta 8,Açık
+F-011,P1,"#27",İST-16,PyGoat hedef proje,benchmarks/pygoat yalnız README,Uygulanmadı,Uyumluluk taraması + senaryolar,F-002,5,CI taraması,Hafta 9,Açık
+F-012,P1,"#25,#40",İST-09,PDF veya JSON rapor,Rapor sekmesi boş,Geliştirme görevi tanımlanmadı,Rapor servisi (JSON önce) + PDF seçilebilir bölüm,Yeni issue (S2),5,E2E,Hafta 8-9,Açık
+F-013,P1,"#58-#63",İST-14,Docker dağıtımı ve canlı demo bağlantısı,Compose yok,Hafta 8,Compose + dağıtım ortamı kararı,—,5,CI compose duman testi,Hafta 8,Açık
+F-014,P2,"#45",İST-05,Gemini/Groq,Güncel canlı yok,Anahtar yok,H8-03 sınırlı doğrulama,Anahtar (S3),0.5,LlmCall SUCCESS,Hafta 8,Açık
+F-015,P2,"#47",İST-13,Model/istem/sürüm kaydı,Commit ve sürüm kaydı yok,Alan yok,processing_metadata'ya sürüm,—,0.5,Test,Hafta 8,Kısmen (istem+ayar bu dalda)
+F-016,P2,"#53",İST-12,Bellek/kaynak ve maliyet ölçümü,Tüketim kaydı yok,Ölçülmedi,Sandbox istatistikleri,—,2,CI,Hafta 9,Açık
+F-017,P2,"#53",İST-12,Stres testi,Yok,Hafta 9 planı,H9-03,—,3,Rapor,Hafta 9,Açık
+F-018,P3,"Tümü",İST-15,İzlenebilirlik,968 maddenin 910'u GitHub'da işaretsiz; madde bazında doğrulanmadı,Süreç,Madde bazında doğrulama,—,3,İnceleme,Hafta 10,Açık
+F-019,P2,"#53",İST-07,İzolasyon,Süreç içi sonuç protokolü,Mimari,Süreç dışı gözlemci,—,4,Saldırı testi,Hafta 9 (#114),Açık
+F-020,P2,"#55",İST-09,Endpoint ve kod kapsamı,Hesaplanmıyor,Uygulanmadı,Endpoint kapsamı + coverage.py (sandbox),—,2,Test,Hafta 9,Açık
+F-021,P2,"#38",İST-10,.env.example,Sandbox/izin listesi değişkenleri yok,Güncellenmedi,Ekle,—,0.2,İnceleme,Hafta 8,Açık
+F-022,P3,"#43",İST-09,Senaryo başarısı,Beklenen atlama başarı sayılıyor (34 vakada 2),Puanlama kuralı,Üretim başarısından ayrı raporla,—,0.5,Betik,Hafta 9,Açık
+F-023,P1,"#31,#45","İST-04",İlk geçiş >= %70,"Teşhis sonrası: 4 NameError, 2 atlanan kimlik satırı",İstemde talimat cümleleri/yorumlar; küçük model,"İstemi tam iskelet koduna çevir (yeni deney); model taraması",F-001,1,Aynı alt küme önce/sonra,Sonraki deney (onay),Açık

@@ -1,0 +1,11 @@
+[
+  {
+    "model": "notlar.not",
+    "pk": 1,
+    "fields": {
+      "baslik": "Ilk",
+      "slug": "ilk-not",
+      "sahip": 2
+    }
+  }
+]

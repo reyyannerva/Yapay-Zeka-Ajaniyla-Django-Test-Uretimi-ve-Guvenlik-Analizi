@@ -30,6 +30,14 @@ class Case:
     is_known_flaw: bool = False
     deviation_kind: Optional[str] = None       # "status" | "content" | None
     observed_flawed_status: Optional[int] = None
+    # --- Rota ve kimlik bilgisi (pytest_v2) ---
+    url_kwargs: Optional[dict] = None          # None: eski sözleşme (yalnızca pk)
+    session_login: bool = False                # DRF dışı Django view'ı: force_login
+
+    def route_kwargs(self) -> dict:
+        if self.url_kwargs is not None:
+            return dict(self.url_kwargs)
+        return {"pk": self.pk} if self.pk is not None else {}
 
     def prompt_fields(self) -> dict[str, Any]:
         """LLM istemine verilecek alanlar (yalnızca üretim girdisi; cevap anahtarı yok)."""

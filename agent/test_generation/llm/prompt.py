@@ -1,4 +1,20 @@
-"""Prompt şablonu (pytest_v1) — H3-05 / Issue #31.
+"""Sürümlü prompt şablonları — H3-05 / Issue #31; Hafta 1–7 denetimi düzeltmeleri.
+
+Sürümler (her biri ayrı ölçülür; ``render(case, version=...)``):
+* ``pytest_v1`` — özgün tarihsel şablon (``prompt_v1.py``; değiştirilmez).
+* ``pytest_v2`` — URL ve kimlik doğrulama satırı rota bilgisinden (aşağıdaki açıklama).
+* ``pytest_v3`` — v2 + istek satırı ``response = ...`` atamasıyla birlikte verilir (v2'de istek satırı atamasız
+  verildiği için model ``response`` tanımlamadan assert yazabiliyordu: NameError gerilemesi).
+* ``pytest_v4`` — v3 + TEK ROLE ÖZGÜ bağlam: beklenen davranış yalnızca bu senaryonun aktörü için yazılır
+  (referans metnindeki diğer rollerin beklentileri verilmez); aktörün kaynakla ilişkisi açıkça yazılır.
+* ``pytest_v5_scaffold`` — v4 + tam kod iskeleti; model yalnızca durum kodu doğrulamasını tamamlar.
+  **İskelet destekli LLM**: test mantığının büyük kısmı deterministiktir; doğrudan LLM olarak raporlanmaz.
+
+pytest_v2 ayrıntısı:
+
+pytest_v1'den farklar (özgün metin ``prompt_v1.py``): URL ve kimlik doğrulama satırı gerçek rota bilgisinden
+KOŞULLU üretilir (pk'sız rotada ``kwargs={"pk": None}`` talimatı verilmez; adlandırılmış/çoklu parametreler
+desteklenir; url adı yoksa somut yol kullanılır) ve örnek uygulamaya özgü "makale" ifadesi kaldırılmıştır.
 
 İsteme yalnızca ÜRETİM girdisi (metot, endpoint, rol, girdi, beklenen güvenli durum/davranış)
 verilir. Cevap anahtarı meta (is_known_flaw, observed_flawed_status, dev/test ayrımı) KONMAZ.
@@ -7,7 +23,7 @@ from __future__ import annotations
 
 import json
 
-from . import PROMPT_VERSION
+from . import PROMPT_VERSION, PROMPT_VERSIONS
 from .contracts import Case
 
 SYSTEM = (
@@ -21,18 +37,17 @@ Aşağıdaki kontrollü DRF uç noktası için tek bir Pytest test fonksiyonu ya
 
 Ortam (hazır verilenler):
 - pytest-django kullanılır; modül başında `pytestmark = pytest.mark.django_db` bulunur.
-- İki fixture hazırdır (conftest.py sağlar): `seeded_db` (kullanıcı ve makale fixture'larını yükler)
-  ve `api_client` (DRF APIClient). Test fonksiyonu bu ikisini parametre olarak ALMALIDIR.
-- Kimlik doğrulama: `api_client.force_authenticate(user=User.objects.get(username="<kullanıcı>"))`.
-  Anonim istekte force_authenticate ÇAĞRILMAZ.
-- URL üretimi: pk varsa `reverse("{url_name}", kwargs={{"pk": {pk}}})`, yoksa `reverse("{url_name}")`.
-- İstek: `api_client.{method_lower}(url, <gövde>, format="json")` (GET/DELETE'te gövde gönderilmez).
+- İki fixture hazırdır (conftest.py sağlar): `seeded_db` (projenin fixture verisini yükler; veritabanında
+  yalnızca bu veriler vardır) ve `api_client` (DRF APIClient). Test fonksiyonu bu ikisini parametre olarak ALMALIDIR.
+- Başka yardımcı fonksiyon veya fixture YOKTUR; kendin nesne oluşturma.
+- Kimlik doğrulama satırı: {auth_line}
+- URL (bu satırı AYNEN kullan): `{url_line}`
+- İstek: {request_line}
 
 Test edilecek durum:
 - Senaryo kimliği: {scenario_id}
 - HTTP metodu: {http_method}
-- reverse url adı: {url_name}
-- pk: {pk}
+- Uç nokta: {endpoint_path}
 - Kullanıcı: {user_display} (rol: {user_role})
 - İstek gövdesi (JSON): {request_input}
 - Endpoint yazılabilir alanları: {writable_fields}
@@ -42,7 +57,7 @@ Test edilecek durum:
 Gereksinimler:
 - Fonksiyon adı tam olarak: {test_name}
 - Parametreler: (seeded_db, api_client)
-- Gerekliyse önce `force_authenticate` ile kullanıcıyı doğrula (anonimse atla).
+- Fonksiyonun ilk satırları, yukarıdaki kimlik doğrulama satırı (varsa) ve URL satırıdır; kodu aynen yaz.
 - İsteği gönder ve `assert response.status_code == {expected_status}` ile doğrula.
 - Importlar: `import pytest`, `from django.contrib.auth.models import User`, `from django.urls import reverse`.
 - Modül başında `pytestmark = pytest.mark.django_db` bulunsun.
@@ -50,18 +65,137 @@ Gereksinimler:
 """
 
 
+_ROLE_TEXT = {
+    "anonymous": "kimliği doğrulanmamış ziyaretçi (oturum açmamış)",
+    "user": "oturum açmış sıradan kullanıcı; hedef kaynağın SAHİBİ DEĞİL",
+    "owner": "oturum açmış kullanıcı; hedef kaynağın SAHİBİ",
+    "admin": "oturum açmış yönetici (is_staff)",
+}
+
+_TEMPLATE_V4 = """\
+Aşağıdaki kontrollü DRF uç noktası için TEK bir Pytest test fonksiyonu yaz.
+
+Ortam (hazır verilenler):
+- pytest-django kullanılır; modül başında `pytestmark = pytest.mark.django_db` bulunur.
+- İki fixture hazırdır (conftest.py sağlar): `seeded_db` (projenin fixture verisini yükler; veritabanında
+  yalnızca bu veriler vardır) ve `api_client` (DRF APIClient). Test fonksiyonu bu ikisini parametre olarak ALMALIDIR.
+- Başka yardımcı fonksiyon veya fixture YOKTUR; kendin nesne veya kullanıcı oluşturma.
+
+Bu testin TEK senaryosu:
+- Senaryo kimliği: {scenario_id}
+- Uç nokta: {http_method} {endpoint_path}
+- Aktör: {actor}
+- İstek gövdesi (JSON): {request_input}
+- Bu aktör için BEKLENEN HTTP durum kodu: {expected_status}
+
+Kod satırları (sırasıyla ve AYNEN yaz):
+{code_lines}
+- Son satır: `assert response.status_code == {expected_status}`
+
+Kurallar:
+- Fonksiyon adı tam olarak: {test_name}; parametreler: (seeded_db, api_client).
+- Yalnızca BU aktörü test et: tek istek, tek durum kodu doğrulaması. Başka rolleri, başka kullanıcıları veya
+  ikinci bir isteği EKLEME.
+- Importlar: `import pytest`, `from django.contrib.auth.models import User`, `from django.urls import reverse`.
+- SADECE Python kodunu TEK bir ```python kod bloğu içinde döndür. Başka hiçbir şey yazma.
+"""
+
+_TEMPLATE_V5 = """\
+Aşağıdaki Pytest testindeki `<DOĞRULAMA>` yer tutucusunu, yanıtın durum kodunu doğrulayan TEK bir assert satırıyla
+değiştir. Diğer satırları değiştirme.
+
+Senaryo: {scenario_id} — {http_method} {endpoint_path}; aktör: {actor}; beklenen HTTP durum kodu: {expected_status}.
+
+```python
+import pytest
+from django.contrib.auth.models import User
+from django.urls import reverse
+
+pytestmark = pytest.mark.django_db
+
+
+def {test_name}(seeded_db, api_client):
+{body}    <DOĞRULAMA>
+```
+
+SADECE tamamlanmış Python kodunu TEK bir ```python kod bloğu içinde döndür.
+"""
+
+
+def request_line(method: str, request_input) -> str:
+    m = method.lower()
+    if request_input and m not in ("get", "delete"):
+        return f"response = api_client.{m}(url, {request_input!r}, format='json')"
+    return f"response = api_client.{m}(url, format='json')"
+
+
+def _actor(case) -> str:
+    who = case.user_username or "anonim"
+    text = _ROLE_TEXT.get(case.user_role, case.user_role)
+    if case.user_role == "user" and not case.route_kwargs():
+        text = "oturum açmış sıradan kullanıcı (yönetici değil)"  # koleksiyon ucunda sahiplik yok
+    return f"{text} — kullanıcı adı: {who}"
+
+
+def _code_lines(case) -> list[str]:
+    lines = []
+    if case.user_username:
+        call = "force_login(User.objects.get(username={u!r}))" if case.session_login \
+            else "force_authenticate(user=User.objects.get(username={u!r}))"
+        lines.append("api_client." + call.format(u=case.user_username))
+    lines.append(url_line(case.url_name, case.route_kwargs(), case.endpoint_path))
+    lines.append(request_line(case.http_method, case.request_input))
+    return lines
+
+
+def url_line(url_name: str | None, url_kwargs: dict, endpoint_path: str) -> str:
+    """Testin kullanacağı URL satırı. Parametre uydurulmaz: yalnızca rota çözümlemesinden gelen adlar kullanılır;
+    url adı bilinmiyorsa referanstaki somut yol yazılır."""
+    if url_name:
+        if url_kwargs:
+            return f"url = reverse({url_name!r}, kwargs={url_kwargs!r})"
+        if "{" not in endpoint_path:
+            return f"url = reverse({url_name!r})"
+    return f"url = {endpoint_path!r}"
+
+
+def auth_line(username: str | None, session_login: bool) -> str:
+    if not username:
+        return "YOK (bu istek ANONİM; force_authenticate veya force_login YAZMA)."
+    call = "force_login(User.objects.get(username={u!r}))" if session_login \
+        else "force_authenticate(user=User.objects.get(username={u!r}))"
+    return "(bu satırı AYNEN kullan) `api_client." + call.format(u=username) + "`"
+
+
 def test_name(scenario_id: str) -> str:
     return "test_" + scenario_id.lower().replace("-", "_")
 
 
-def render(case: Case) -> str:
+def render(case: Case, version: str | None = None) -> str:
+    version = version or PROMPT_VERSION
+    if version == "pytest_v1":
+        from .prompt_v1 import render as render_v1
+        return render_v1(case)
+    if version not in PROMPT_VERSIONS:
+        raise ValueError(f"Bilinmeyen prompt sürümü: {version}")
     f = case.prompt_fields()
     body = json.dumps(f["request_input"], ensure_ascii=False) if f["request_input"] else "(gövde yok)"
+    if version in ("pytest_v4", "pytest_v5_scaffold"):
+        lines = _code_lines(case)
+        common = dict(scenario_id=f["scenario_id"], http_method=f["http_method"], endpoint_path=f["endpoint_path"],
+                      actor=_actor(case), expected_status=f["expected_status"], test_name=test_name(f["scenario_id"]))
+        if version == "pytest_v4":
+            return _TEMPLATE_V4.format(request_input=body, code_lines="\n".join(f"- `{x}`" for x in lines), **common)
+        return _TEMPLATE_V5.format(body="".join(f"    {x}\n" for x in lines), **common)
     writable = json.dumps(f["writable_fields"], ensure_ascii=False) if f["writable_fields"] else "(yok)"
+    request = (f"`{request_line(f['http_method'], f['request_input'])}` (bu satırı AYNEN kullan)"
+               if version == "pytest_v3" else
+               f'`api_client.{f["http_method"].lower()}(url, <gövde>, format="json")` (GET/DELETE\'te gövde gönderilmez).')
     return _TEMPLATE.format(
-        url_name=f["url_name"],
-        pk=f["pk"],
-        method_lower=f["http_method"].lower(),
+        url_line=url_line(f["url_name"], case.route_kwargs(), f["endpoint_path"]),
+        auth_line=auth_line(f["user_username"], case.session_login),
+        request_line=request,
+        endpoint_path=f["endpoint_path"],
         scenario_id=f["scenario_id"],
         http_method=f["http_method"],
         user_display=f["user_username"] or "anonim",

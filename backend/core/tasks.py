@@ -41,7 +41,7 @@ def _map_validation(vr):
     elif vr.outcome == ValidationOutcome.UNVERIFIABLE:
         # H6-03 / #47: statik olarak kesinleşemedi -> "geçerli" sayılMAZ (ayrı durum).
         status = GeneratedTest.ValidationStatus.UNVERIFIABLE
-    elif any(i.type == IssueType.REFERENCE_MISMATCH for i in vr.issues):
+    elif any(i.type in (IssueType.REFERENCE_MISMATCH, IssueType.SECURITY_POLICY) for i in vr.issues):
         status = GeneratedTest.ValidationStatus.REJECTED_POLICY
     else:
         status = GeneratedTest.ValidationStatus.INVALID_SYNTAX

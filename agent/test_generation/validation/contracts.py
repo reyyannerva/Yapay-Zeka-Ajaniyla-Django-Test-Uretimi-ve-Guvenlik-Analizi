@@ -28,6 +28,7 @@ class IssueType(str, Enum):
     MISSING_TEST_FUNCTION = "MISSING_TEST_FUNCTION"
     STRUCTURAL_ERROR = "STRUCTURAL_ERROR"
     REFERENCE_MISMATCH = "REFERENCE_MISMATCH"
+    SECURITY_POLICY = "SECURITY_POLICY"   # F-004: üretilen kod güvenlik politikası ihlali (düzeltilmez)
 
 
 class AlignmentStatus(str, Enum):
@@ -47,6 +48,7 @@ BLOCKING_ISSUE_TYPES = frozenset({
     IssueType.MISSING_TEST_FUNCTION,
     IssueType.STRUCTURAL_ERROR,
     IssueType.REFERENCE_MISMATCH,
+    IssueType.SECURITY_POLICY,
 })
 
 # Yalnızca bu teknik hatalar için otomatik düzeltme denenir.
@@ -100,6 +102,8 @@ class ValidationResult:
     reference_alignment: ReferenceAlignment | None = None
     unverifiable_conditions: list[str] = field(default_factory=list)
     structure_info: dict | None = None
+    reference_filtering: bool = True
+    policy_version: str | None = None
 
     def to_metadata(self) -> dict:
         """#47 (H6-03) kaydına eşlenebilir güvenli özet (sır/hassas bilgi içermez)."""
@@ -115,4 +119,6 @@ class ValidationResult:
             "reference_alignment": self.reference_alignment.as_dict() if self.reference_alignment else None,
             "unverifiable_conditions": list(self.unverifiable_conditions),
             "structure_info": self.structure_info,
+            "reference_filtering": self.reference_filtering,
+            "policy_version": self.policy_version,
         }
