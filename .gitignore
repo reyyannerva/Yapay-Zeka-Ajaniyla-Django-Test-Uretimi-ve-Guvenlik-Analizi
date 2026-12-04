@@ -1,0 +1,19 @@
+# Depo geneli yok sayma kuralları (H8-01 / #58). Alt dizinlerdeki .gitignore dosyaları ayrıca geçerlidir.
+
+# Gizli değerler: Compose'un okuduğu kök .env ve tüm yerel .env dosyaları (örnek dosyalar hariç)
+.env
+.env.*
+!.env.example
+!.env.docker.example
+!**/.env.example
+
+# Python derleme çıktıları
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Araç önbellekleri
+.vite/
+
+# H8-01 E2E betiğinin fazlar arası yerel durum dosyası (parola içerir)
+.tk-e2e-state.json

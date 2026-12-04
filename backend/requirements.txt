@@ -1,19 +1,5 @@
-# H4-01 / Issue #33 — backend bağımlılıkları (sürümler bu ortamda doğrulanmıştır)
-Django>=5.2,<5.3
-djangorestframework>=3.15
-djangorestframework-simplejwt>=5.3  # H4-02 / Issue #34 (JWT + token blacklist)
-psycopg[binary]>=3.2,<4
-django-axes==9.0.0
-django-cors-headers>=4.0  # H4-06 / Issue #38 (frontend origin'leri için CORS/CSRF)
-drf-spectacular==0.30.0  # H4-05 / Issue #37 (OpenAPI 3)
-drf-spectacular-sidecar==2026.10.1  # Swagger UI/ReDoc dosyaları yerelden
-python-dotenv>=1.0
-# H6-01 / Issue #45 (asenkron test üretimi görevleri). H6-02 / #46: Redis istemcisi Celery'nin `redis`
-# eklentisiyle çözülür; önceki `redis>=5,<6` sınırı kombu 5.7'nin `redis>=6.4` gereksinimiyle çakışıyor ve
-# gerçek broker'a görev yayınlamayı engelliyordu (VersionMismatch → her istek 503 QUEUE_ERROR).
-celery[redis]>=5.4,<6
-litellm>=1.40   # H6-01 / Issue #45 (Groq/Gemini/Ollama ortak model çağrı katmanı)
+# Geliştirme/CI bağımlılıkları: çalışma zamanı paketleri + test araçları.
+# Çalışma zamanı paketleri requirements-runtime.txt'dedir (H8-01 / #58: Docker imajı test araçlarını içermez).
+-r requirements-runtime.txt
 pytest>=8.0
 pytest-django>=4.8
-# H7-02 / Issue #53: statik güvenlik taraması (hedef kodu import etmez, AST okur).
-bandit==1.8.6

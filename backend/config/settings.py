@@ -118,6 +118,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# H8-01 / #58: Docker imajında gunicorn statik dosya sunmaz; admin ve Swagger UI/ReDoc dosyaları (imaj
+# oluşturulurken collectstatic ile toplanır) WhiteNoise ile sunulur. Geliştirmede kapalıdır (runserver sunar).
+SERVE_STATIC = env_bool("DJANGO_SERVE_STATIC", False)
+if SERVE_STATIC:
+    MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1,
+                      "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "media/"
 
@@ -249,6 +259,9 @@ SANDBOX = {
     "AUTO_EXECUTE": env_bool("SANDBOX_AUTO_EXECUTE", True),
     "IMAGE": env_str("SANDBOX_IMAGE", "testkalkan-sandbox:h7-02"),
     "DOCKER_BINARY": env_str("SANDBOX_DOCKER_BINARY", "docker"),
+    # H8-01 / #58: Compose dağıtımında worker daemon'a yalnızca erişimi kısıtlı socket proxy üzerinden ulaşır
+    # (ör. tcp://socket-proxy:2375). Boşsa Docker CLI varsayılanı kullanılır (geliştirme makinesi).
+    "DOCKER_HOST": env_str("SANDBOX_DOCKER_HOST", ""),
     "WORK_ROOT": env_str("SANDBOX_WORK_ROOT", ""),
     "LIMITS": {
         "total_timeout_s": env_int("SANDBOX_TOTAL_TIMEOUT_S", 300, minimum=10),
@@ -319,6 +332,9 @@ os.makedirs(LITELLM_TIKTOKEN_CACHE_DIR, exist_ok=True)
 
 # --- Üretim güvenlik sertleştirmesi (DEBUG kapalıyken; check --deploy uyarıları) ---
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# H8-01 / #58: container healthcheck'leri servis içinden düz HTTP ile yapılır; sağlık uçları HTTPS
+# yönlendirmesinden muaftır (yanıtlarında gizli veya kullanıcıya ait bilgi yoktur).
+SECURE_REDIRECT_EXEMPT = [r"^api/health/"]
 if not DEBUG:
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", True)
     CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", True)

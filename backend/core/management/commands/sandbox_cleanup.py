@@ -30,7 +30,7 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         live = set(AnalysisRun.objects.filter(status__in=_LIVE).values_list("id", flat=True))
         sandbox = SandboxSettings.from_settings()
-        executor = DockerExecutor(sandbox.docker_binary)
+        executor = DockerExecutor(sandbox.docker_binary, sandbox.docker_host)
         ok, _detail = executor.available()
         orphans = []
         if ok:

@@ -1,0 +1,21 @@
+# docker compose ps -a (2026-12-04T18:33:47Z)
+SERVICE           IMAGE                                                                                               STATE     STATUS                      PORTS
+backend           testkalkan-backend:h8-01                                                                            running   Up 11 minutes (healthy)     127.0.0.1:8000->8000/tcp
+migrate           testkalkan-backend:h8-01                                                                            exited    Exited (0) 11 minutes ago   
+ollama            ollama/ollama:0.9.0                                                                                 running   Up 14 minutes (healthy)     11434/tcp
+postgres          postgres:16.16-bookworm                                                                             running   Up 14 minutes (healthy)     5432/tcp
+redis             redis:7.4.12-alpine                                                                                 running   Up 12 minutes (healthy)     6379/tcp
+sandbox-image     testkalkan-sandbox:h7-02                                                                            exited    Exited (0) 11 minutes ago   
+sandbox-workdir   testkalkan-backend:h8-01                                                                            exited    Exited (0) 11 minutes ago   
+socket-proxy      wollomatic/socket-proxy:1@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045   running   Up 14 minutes (healthy)     2375/tcp
+worker            testkalkan-worker:h8-01                                                                             running   Up 11 minutes (healthy)     
+
+# imajlar
+testkalkan-worker:h8-01  696729dc3ae4  820MB
+testkalkan-backend:h8-01  812518b43b39  758MB
+testkalkan-sandbox:h7-02  db263872a256  269MB
+
+# Celery: kayıtlı görevler
+->  worker@39f077ee24e0: OK
+    * core.tasks.run_test_execution
+    * core.tasks.run_test_generation

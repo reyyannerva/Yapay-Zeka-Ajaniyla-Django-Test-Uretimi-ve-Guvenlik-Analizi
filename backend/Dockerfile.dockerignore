@@ -1,0 +1,27 @@
+# backend/Dockerfile için derleme bağlamı filtresi (bağlam: depo kökü) — H8-01 / Issue #58.
+# İZİN LİSTESİ: her şey dışlanır, yalnızca imajın gerçekten kullandığı yollar eklenir. Böylece .env, sanal
+# ortamlar, yüklenen arşivler, deney çıktıları ve yerel dosyalar imaja ve derleme önbelleğine giremez.
+*
+!agent/
+!benchmarks/drf_fixtures/
+!benchmarks/reference_cases/
+!experiments/h3_04_rule_based_baseline/endpoint_summary.json
+!backend/
+
+# İzin verilen dizinlerin içinde yine de dışlananlar
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.env
+**/.env.*
+!**/.env.example
+agent/**/tests/
+backend/bvenv/
+backend/.venv/
+backend/venv/
+backend/private_storage/
+backend/media/
+backend/staticfiles/
+backend/core/tests/
+backend/Dockerfile
+backend/Dockerfile.dockerignore

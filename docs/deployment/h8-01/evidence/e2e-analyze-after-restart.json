@@ -1,0 +1,578 @@
+{
+  "report": "H8-01 Docker Compose doğrulaması (analyze)",
+  "issue": "#58",
+  "phase": "analyze",
+  "started_utc": "2026-12-04T18:19:22+00:00",
+  "steps": [
+    {
+      "id": "H8-E2E-01",
+      "title": "Sağlık uçları (live/ready)",
+      "result": "PASS",
+      "observed": {
+        "live": [
+          200,
+          {
+            "status": "ok"
+          }
+        ],
+        "ready": [
+          200,
+          {
+            "status": "ok",
+            "checks": {
+              "database": "ok",
+              "broker": "ok"
+            }
+          }
+        ]
+      },
+      "utc": "2026-12-04T18:19:22+00:00"
+    },
+    {
+      "id": "H8-E2E-02",
+      "title": "İki kullanıcı oluşturuldu ve JWT ile giriş yaptı (parolalar kaydedilmez)",
+      "result": "PASS",
+      "observed": {
+        "users": [
+          "h801_a_87c152",
+          "h801_b_87c152"
+        ]
+      },
+      "utc": "2026-12-04T18:19:27+00:00"
+    },
+    {
+      "id": "H8-E2E-03",
+      "title": "Kontrollü destek_api arşivi yüklendi (backend → archives volume)",
+      "result": "PASS",
+      "observed": {
+        "http": 201,
+        "project_id": 2,
+        "validation_status": "VALID",
+        "archive_bytes": 4028
+      },
+      "utc": "2026-12-04T18:19:27+00:00"
+    },
+    {
+      "id": "H8-E2E-04",
+      "title": "Bağımsız referans JSON kuralları kaydedildi",
+      "result": "PASS",
+      "observed": {
+        "posted": 13,
+        "http_201": 13
+      },
+      "utc": "2026-12-04T18:19:27+00:00"
+    },
+    {
+      "id": "H8-E2E-05",
+      "title": "RULE_BASED analiz kuyruğa alındı (API → Redis)",
+      "result": "PASS",
+      "observed": {
+        "http": 201,
+        "run": {
+          "id": 2,
+          "project": 2,
+          "status": "QUEUED",
+          "method": "RULE_BASED",
+          "llm_provider": null,
+          "llm_model": null,
+          "fallback_enabled": true,
+          "celery_task_id": "e3bd7bab-2b06-4187-b71b-a1a9cc63f4e5",
+          "coverage_percent": null,
+          "error_code": "",
+          "error_message": "",
+          "created_at": "2026-12-04T21:19:28.027674+03:00",
+          "started_at": null,
+          "finished_at": null,
+          "updated_at": "2026-12-04T21:19:28.027685+03:00",
+          "requirements_snapshot": [
+            {
+              "id": 18,
+              "title": "Talep açma: giriş ve başlık zorunlu",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.875673+03:00",
+              "updated_at": "2026-12-04T21:19:27.875683+03:00",
+              "description": "",
+              "http_method": "POST",
+              "specification": {
+                "method": "POST",
+                "endpoint": "/api/talepler/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "anonim": 401,
+                  "kullanici": 400
+                }
+              },
+              "expected_result": "Anonim 401; başlıksız istek 400.",
+              "requirement_code": "DST-01"
+            },
+            {
+              "id": 19,
+              "title": "Talebi yalnızca sahibi ve destek personeli görür",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.884078+03:00",
+              "updated_at": "2026-12-04T21:19:27.884088+03:00",
+              "description": "",
+              "http_method": "GET",
+              "specification": {
+                "method": "GET",
+                "endpoint": "/api/talepler/1/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "sahip": 200,
+                  "yonetici": 200,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Başka müşteri 403; sahibi ve personel 200.",
+              "requirement_code": "DST-02"
+            },
+            {
+              "id": 20,
+              "title": "Talebi yalnızca sahibi tamamen günceller",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.893633+03:00",
+              "updated_at": "2026-12-04T21:19:27.893641+03:00",
+              "description": "",
+              "http_method": "PUT",
+              "specification": {
+                "method": "PUT",
+                "endpoint": "/api/talepler/1/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "sahip": 200,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Başka müşteri 403; sahibi geçerli tam gövdeyle 200.",
+              "requirement_code": "DST-03"
+            },
+            {
+              "id": 21,
+              "title": "Talebi yalnızca sahibi kısmen günceller",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.923802+03:00",
+              "updated_at": "2026-12-04T21:19:27.923811+03:00",
+              "description": "",
+              "http_method": "PATCH",
+              "specification": {
+                "method": "PATCH",
+                "endpoint": "/api/talepler/1/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "sahip": 200,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Başka müşteri 403; sahibi 200.",
+              "requirement_code": "DST-04"
+            },
+            {
+              "id": 22,
+              "title": "Talebi yalnızca sahibi siler",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.933251+03:00",
+              "updated_at": "2026-12-04T21:19:27.933261+03:00",
+              "description": "",
+              "http_method": "DELETE",
+              "specification": {
+                "method": "DELETE",
+                "endpoint": "/api/talepler/2/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "sahip": 204,
+                  "anonim": 401,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Anonim 401, başka müşteri 403, sahibi 204.",
+              "requirement_code": "DST-05"
+            },
+            {
+              "id": 23,
+              "title": "Talebi yalnızca personel kapatır (@action)",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.941515+03:00",
+              "updated_at": "2026-12-04T21:19:27.941524+03:00",
+              "description": "",
+              "http_method": "POST",
+              "specification": {
+                "method": "POST",
+                "endpoint": "/api/talepler/1/kapat/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "yonetici": 200,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Müşteri 403; personel 200.",
+              "requirement_code": "DST-06"
+            },
+            {
+              "id": 24,
+              "title": "Talep özeti yalnızca personele (liste action)",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.969225+03:00",
+              "updated_at": "2026-12-04T21:19:27.969235+03:00",
+              "description": "",
+              "http_method": "GET",
+              "specification": {
+                "method": "GET",
+                "endpoint": "/api/talepler/ozet/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "yonetici": 200,
+                  "kullanici": 403
+                }
+              },
+              "expected_result": "Müşteri 403; personel 200.",
+              "requirement_code": "DST-07"
+            },
+            {
+              "id": 25,
+              "title": "Olmayan talep 404 döner",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.978159+03:00",
+              "updated_at": "2026-12-04T21:19:27.978167+03:00",
+              "description": "",
+              "http_method": "GET",
+              "specification": {
+                "method": "GET",
+                "endpoint": "/api/talepler/999/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "kullanici": 404
+                }
+              },
+              "expected_result": "Kayıtlı müşteri için olmayan talep 404.",
+              "requirement_code": "DST-08"
+            },
+            {
+              "id": 26,
+              "title": "Koleksiyon ucunda PUT desteklenmez",
+              "source": "FORM",
+              "project": 2,
+              "category": "ACCESS_RULE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.986523+03:00",
+              "updated_at": "2026-12-04T21:19:27.986530+03:00",
+              "description": "",
+              "http_method": "PUT",
+              "specification": {
+                "method": "PUT",
+                "endpoint": "/api/talepler/",
+                "schema_version": 1,
+                "expected_status_by_role": {
+                  "kullanici": 405
+                }
+              },
+              "expected_result": "Kayıtlı müşteri 405.",
+              "requirement_code": "DST-09"
+            },
+            {
+              "id": 14,
+              "title": "Kimliği doğrulanmamış ziyaretçi",
+              "source": "FORM",
+              "project": 2,
+              "category": "ROLE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.737601+03:00",
+              "updated_at": "2026-12-04T21:19:27.737613+03:00",
+              "description": "",
+              "http_method": null,
+              "specification": {
+                "role": "anonim",
+                "schema_version": 1
+              },
+              "expected_result": "",
+              "requirement_code": "ROL-ANONIM"
+            },
+            {
+              "id": 15,
+              "title": "Kayıtlı kullanıcı (kaynağın sahibi değil)",
+              "source": "FORM",
+              "project": 2,
+              "category": "ROLE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.746543+03:00",
+              "updated_at": "2026-12-04T21:19:27.746553+03:00",
+              "description": "",
+              "http_method": null,
+              "specification": {
+                "role": "kullanici",
+                "schema_version": 1
+              },
+              "expected_result": "",
+              "requirement_code": "ROL-KULLANICI"
+            },
+            {
+              "id": 16,
+              "title": "Kaynağın sahibi",
+              "source": "FORM",
+              "project": 2,
+              "category": "ROLE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.755605+03:00",
+              "updated_at": "2026-12-04T21:19:27.755615+03:00",
+              "description": "",
+              "http_method": null,
+              "specification": {
+                "role": "sahip",
+                "schema_version": 1
+              },
+              "expected_result": "",
+              "requirement_code": "ROL-SAHIP"
+            },
+            {
+              "id": 17,
+              "title": "Personel (is_staff)",
+              "source": "FORM",
+              "project": 2,
+              "category": "ROLE",
+              "revision": 1,
+              "is_active": true,
+              "created_at": "2026-12-04T21:19:27.863790+03:00",
+              "updated_at": "2026-12-04T21:19:27.863804+03:00",
+              "description": "",
+              "http_method": null,
+              "specification": {
+                "role": "yonetici",
+                "schema_version": 1
+              },
+              "expected_result": "",
+              "requirement_code": "ROL-YONETICI"
+            }
+          ],
+          "generated_test_count": 0,
+          "progress": {
+            "total": 0,
+            "completed": 0,
+            "running": 0,
+            "pending": 0,
+            "by_status": {},
+            "completed_duration_ms_total": 0,
+            "completed_with_duration": 0,
+            "run_started_at": null,
+            "percent": null
+          },
+          "generation": null,
+          "execution": null,
+          "security": null
+        }
+      },
+      "utc": "2026-12-04T18:19:28+00:00"
+    },
+    {
+      "id": "H8-E2E-06",
+      "title": "Celery worker görevi Redis'ten aldı; durum geçişleri gözlendi",
+      "result": "PASS",
+      "observed": {
+        "transitions": [
+          {
+            "status": "ANALYZING",
+            "utc": "2026-12-04T18:19:28+00:00"
+          },
+          {
+            "status": "EXECUTING",
+            "utc": "2026-12-04T18:19:29+00:00"
+          },
+          {
+            "status": "SCANNING",
+            "utc": "2026-12-04T18:19:31+00:00"
+          },
+          {
+            "status": "COMPLETED",
+            "utc": "2026-12-04T18:19:32+00:00"
+          }
+        ],
+        "final": "COMPLETED"
+      },
+      "utc": "2026-12-04T18:19:32+00:00"
+    },
+    {
+      "id": "H8-E2E-07",
+      "title": "Testler gerçek Docker sandbox'ta (socket proxy üzerinden) yürütüldü",
+      "result": "PASS",
+      "observed": {
+        "generation": {
+          "method_requested": "RULE_BASED",
+          "method_used": "RULE_BASED",
+          "fallback_applied": false
+        },
+        "execution": {
+          "state": "COMPLETED",
+          "outcome": "COMPLETED",
+          "counts": {
+            "FAIL": 1,
+            "PASS": 16
+          },
+          "percent": 100.0,
+          "eta_seconds": null
+        },
+        "isolation": {
+          "executor": "docker",
+          "user": "10001:10001",
+          "network_mode": "none",
+          "privileged": false,
+          "readonly_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges"
+          ],
+          "pid_mode": "private",
+          "ipc_mode": "private",
+          "pids_limit": 256,
+          "memory_bytes": 805306368,
+          "memory_swap_bytes": 805306368,
+          "nano_cpus": 1000000000,
+          "tmpfs": [
+            "/sandbox/home",
+            "/tmp"
+          ],
+          "mounts": [
+            {
+              "rw": false,
+              "type": "bind",
+              "destination": "/sandbox/work"
+            }
+          ],
+          "docker_socket_mounted": false,
+          "container_removed": true,
+          "available": true
+        }
+      },
+      "utc": "2026-12-04T18:19:32+00:00"
+    },
+    {
+      "id": "H8-E2E-08",
+      "title": "Üretilen testler, yürütme kayıtları ve güvenlik bulguları PostgreSQL'de",
+      "result": "PASS",
+      "observed": {
+        "generated_tests": 17,
+        "executions": 17,
+        "findings": 7,
+        "reference_requirements": 13,
+        "finding_kinds": [
+          [
+            "API1:2023",
+            "VERIFIED"
+          ],
+          [
+            "API8:2023",
+            "UNCERTAIN"
+          ],
+          [
+            "API8:2023",
+            "VERIFIED"
+          ]
+        ]
+      },
+      "utc": "2026-12-04T18:19:32+00:00"
+    },
+    {
+      "id": "H8-E2E-09",
+      "title": "Sahiplik dağıtımda korunuyor (B: 404, anonim: 401)",
+      "result": "PASS",
+      "observed": {
+        "user_b": {
+          "/api/projects/2/": 404,
+          "/api/analysis-runs/2/": 404,
+          "/api/analysis-runs/2/findings/": 404
+        },
+        "anonymous": 401
+      },
+      "utc": "2026-12-04T18:19:32+00:00"
+    },
+    {
+      "id": "H8-E2E-10",
+      "title": "Ollama servisine backend ve worker'dan erişiliyor; qwen2.5-coder:1.5b indirilmiş",
+      "result": "PASS",
+      "observed": {
+        "backend": {
+          "models": [
+            "qwen2.5-coder:1.5b"
+          ]
+        },
+        "worker": {
+          "models": [
+            "qwen2.5-coder:1.5b"
+          ]
+        }
+      },
+      "utc": "2026-12-04T18:19:33+00:00"
+    },
+    {
+      "id": "H8-E2E-11",
+      "title": "Arşiv dosyası volume'da; içerik özeti veritabanı kaydıyla aynı",
+      "result": "PASS",
+      "observed": {
+        "file_sha256": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b",
+        "db_archive_sha256": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b",
+        "storage_name": "project_archives/2026/12/a216395dd9334154a20346849d8469f8.zip"
+      },
+      "utc": "2026-12-04T18:19:36+00:00"
+    }
+  ],
+  "state_for_persist": {
+    "users": {
+      "a": "h801_a_87c152"
+    },
+    "project_id": 2,
+    "run_id": 2,
+    "counts": {
+      "generated_tests": 17,
+      "executions": 17,
+      "findings": 7,
+      "reference_requirements": 13
+    },
+    "archive": {
+      "file_sha256": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b",
+      "db_archive_sha256": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b",
+      "storage_name": "project_archives/2026/12/a216395dd9334154a20346849d8469f8.zip"
+    },
+    "final_status": "COMPLETED"
+  },
+  "finished_utc": "2026-12-04T18:19:36+00:00",
+  "summary": {
+    "total": 11,
+    "passed": 11
+  }
+}
