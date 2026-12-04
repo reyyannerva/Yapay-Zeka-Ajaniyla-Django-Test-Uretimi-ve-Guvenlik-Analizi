@@ -28,7 +28,7 @@ Ortam (hazır verilenler):
 - İki fixture hazırdır (conftest.py sağlar): `seeded_db` (projenin fixture verisini yükler; veritabanında
   yalnızca bu veriler vardır) ve `api_client` (DRF APIClient). Test fonksiyonu bu ikisini parametre olarak ALMALIDIR.
 - Başka yardımcı fonksiyon veya fixture YOKTUR; kendin nesne oluşturma.
-- Kimlik doğrulama: {auth_line}
+- Kimlik doğrulama satırı: {auth_line}
 - URL (bu satırı AYNEN kullan): `{url_line}`
 - İstek: `api_client.{method_lower}(url, <gövde>, format="json")` (GET/DELETE'te gövde gönderilmez).
 
@@ -45,7 +45,7 @@ Test edilecek durum:
 Gereksinimler:
 - Fonksiyon adı tam olarak: {test_name}
 - Parametreler: (seeded_db, api_client)
-- Kimlik doğrulama ve URL satırlarını yukarıda verildiği gibi yaz.
+- Fonksiyonun ilk satırları, yukarıdaki kimlik doğrulama satırı (varsa) ve URL satırıdır; kodu aynen yaz.
 - İsteği gönder ve `assert response.status_code == {expected_status}` ile doğrula.
 - Importlar: `import pytest`, `from django.contrib.auth.models import User`, `from django.urls import reverse`.
 - Modül başında `pytestmark = pytest.mark.django_db` bulunsun.
@@ -66,10 +66,10 @@ def url_line(url_name: str | None, url_kwargs: dict, endpoint_path: str) -> str:
 
 def auth_line(username: str | None, session_login: bool) -> str:
     if not username:
-        return "bu istek ANONİM; force_authenticate veya force_login YAZMA."
+        return "YOK (bu istek ANONİM; force_authenticate veya force_login YAZMA)."
     call = "force_login(User.objects.get(username={u!r}))" if session_login \
         else "force_authenticate(user=User.objects.get(username={u!r}))"
-    return "istekten önce `api_client." + call.format(u=username) + "` satırını yaz."
+    return "(bu satırı AYNEN kullan) `api_client." + call.format(u=username) + "`"
 
 
 def test_name(scenario_id: str) -> str:

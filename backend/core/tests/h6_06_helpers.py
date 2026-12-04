@@ -46,8 +46,9 @@ def upload_references(api, project_id: int, items: list[dict]) -> list[dict]:
 
 
 _FIELD = {k: re.compile(rf"^- {re.escape(label)}: (.+)$", re.M) for k, label in {
-    "method": "HTTP metodu", "url_name": "reverse url adı", "pk": "pk", "user": "Kullanıcı",
-    "status": "BEKLENEN HTTP durum kodu"}.items()}
+    "method": "HTTP metodu", "status": "BEKLENEN HTTP durum kodu"}.items()}
+_URL = re.compile(r"^- URL \(bu satırı AYNEN kullan\): `(url = .+)`$", re.M)
+_AUTH = re.compile(r"^- Kimlik doğrulama satırı: .*?`(api_client\.force_\w+\(.*\))`$", re.M)
 _NAME = re.compile(r"Fonksiyon adı tam olarak: (\w+)")
 
 
@@ -55,13 +56,12 @@ def scripted_test(prompt: str, *, broken: bool = False, fenced_prose: bool = Fal
     """İstemdeki alanlardan, istenen biçimde tek bir Pytest testi yazar (iyi davranan model taklidi)."""
     f = {k: rx.search(prompt).group(1).strip() for k, rx in _FIELD.items()}
     name = _NAME.search(prompt).group(1)
-    user = f["user"].split(" (rol")[0]
-    url = (f'reverse("{f["url_name"]}", kwargs={{"pk": {f["pk"]}}})' if f["pk"] != "None"
-           else f'reverse("{f["url_name"]}")')
-    auth = "" if user == "anonim" else f'    api_client.force_authenticate(user=User.objects.get(username="{user}"))\n'
+    url_line = _URL.search(prompt).group(1)
+    found = _AUTH.search(prompt)
+    auth = f"    {found.group(1)}\n" if found else ""
     body = ("import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\n"
             "pytestmark = pytest.mark.django_db\n\n\n"
-            f"def {name}(seeded_db, api_client):\n{auth}    url = {url}\n"
+            f"def {name}(seeded_db, api_client):\n{auth}    {url_line}\n"
             f'    response = api_client.{f["method"].lower()}(url, format="json")\n'
             f'    assert response.status_code == {f["status"]}\n')
     if broken:
