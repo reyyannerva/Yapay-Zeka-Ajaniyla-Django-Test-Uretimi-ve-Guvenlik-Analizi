@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="196" viewBox="0 0 640 196" role="img" aria-label="Zorunlu ek özellikler — durum (payda 10)" font-family="Segoe UI, Arial, sans-serif">
+<title>Zorunlu ek özellikler — durum (payda 10)</title>
+<rect width="640" height="196" fill="#ffffff"/>
+<text x="16" y="26" font-size="15" font-weight="600" fill="#1e2a4a">Zorunlu ek özellikler — durum (payda 10)</text>
+<text x="16" y="67" font-size="13" fill="#1e2a4a">✔ Tamamlandı</text>
+<rect x="190" y="54" width="360" height="18" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="190" y="54" width="180" height="18" fill="#0f766e"/>
+<text x="560" y="67" font-size="13" fill="#1e2a4a">5/10 (%50,00)</text>
+<text x="16" y="101" font-size="13" fill="#1e2a4a">◐ Kısmen tamamlandı</text>
+<rect x="190" y="88" width="360" height="18" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="190" y="88" width="108" height="18" fill="#b45309"/>
+<text x="560" y="101" font-size="13" fill="#1e2a4a">3/10 (%30,00)</text>
+<text x="16" y="135" font-size="13" fill="#1e2a4a">○ Başlanmadı</text>
+<rect x="190" y="122" width="360" height="18" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="190" y="122" width="72" height="18" fill="#6b7280"/>
+<text x="560" y="135" font-size="13" fill="#1e2a4a">2/10 (%20,00)</text>
+<text x="16" y="169" font-size="13" fill="#1e2a4a">? Doğrulanamadı</text>
+<rect x="190" y="156" width="360" height="18" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="560" y="169" font-size="13" fill="#1e2a4a">0/10 (%0,00)</text>
+</svg>

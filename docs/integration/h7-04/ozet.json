@@ -1,0 +1,57 @@
+{
+  "degerlendirme_tabani": "04b235f (main, H7-05 birleştirme commit'i)",
+  "ana_isterler": {
+    "payda": 16,
+    "sayilar": {
+      "TAMAMLANDI": 7,
+      "KISMEN TAMAMLANDI": 9,
+      "BAŞLANMADI": 0,
+      "DOĞRULANAMADI": 0
+    },
+    "yuzdeler": {
+      "TAMAMLANDI": "43,75",
+      "KISMEN TAMAMLANDI": "56,25",
+      "BAŞLANMADI": "0,00",
+      "DOĞRULANAMADI": "0,00"
+    }
+  },
+  "ek_ozellik_gruplari": {
+    "payda": 10,
+    "sayilar": {
+      "TAMAMLANDI": 5,
+      "KISMEN TAMAMLANDI": 3,
+      "BAŞLANMADI": 2,
+      "DOĞRULANAMADI": 0
+    },
+    "yuzdeler": {
+      "TAMAMLANDI": "50,00",
+      "KISMEN TAMAMLANDI": "30,00",
+      "BAŞLANMADI": "20,00",
+      "DOĞRULANAMADI": "0,00"
+    }
+  },
+  "ek_alt_kontroller": {
+    "payda": 25,
+    "sayilar": {
+      "TAMAMLANDI": 15,
+      "KISMEN TAMAMLANDI": 3,
+      "BAŞLANMADI": 6,
+      "DOĞRULANAMADI": 1
+    },
+    "not": "Yalnızca bilgi amaçlı; ana ister oranına katılmaz."
+  },
+  "kanit_seviyesi_dagilimi": {
+    "E3": 2,
+    "E4": 7,
+    "E5": 7
+  },
+  "kanit_sayisi": 47,
+  "eksiklik_sayisi": 17,
+  "eksiklik_oncelik": {
+    "Kritik": 0,
+    "Yüksek": 3,
+    "Orta": 7,
+    "Düşük": 7
+  },
+  "ekip_incelemesi": "BEKLİYOR"
+}
