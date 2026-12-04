@@ -1,12 +1,11 @@
 # Ekip Kontrolü (H7-06)
 
-**Durum:** Teknik teslim tamamlandı. Görev 25'teki ekip kontrolü ve görev 8'deki "Reyyan ile birlikte"
-doğrulama için **Merve Çaloğlu'nun (mervecaloglu, #57 atananı) onayı henüz kayda geçmedi.** Bu belge bir
-kontrol listesidir; onay kanıtı değildir. Otomatik bağımsız inceleme insan incelemesinin yerine geçmez.
+**Durum: TAMAMLANDI.** Merve Çaloğlu (mervecaloglu, #57 atananı) Hafta 7 teslimini 2026-12-04'te PR #116
+üzerinde kendi hesabıyla inceledi ve ekip olarak onayladı: [inceleme kaydı](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/116#pullrequestreview-6193316046). Sunum ortamı kararı:
+Merve'nin Docker'lı makinesinde **Plan A** (tam canlı); altyapı sorununda Plan B/C. H7-04 AC11 incelemesi PR #115
+üzerinde verildi ([kayıt](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)).
 
-#57'nin kabul kriterleri ekip onayını ayrıca şart koşmaz. Bu nedenle issue, kabul kriterleri karşılandığı için
-kapatılabilir. Ekip kontrolü yine de önerilir: herhangi bir itiraz olursa issue yeniden açılabilir. #55'in AC11'i
-ise ekip kontrolünü açıkça şart koştuğundan #55 açık kalır.
+Aşağıdaki kontrol listesi inceleme öncesinde hazırlanmıştır (tarihsel).
 
 ## Kontrol listesi (≈ 15 dakika)
 

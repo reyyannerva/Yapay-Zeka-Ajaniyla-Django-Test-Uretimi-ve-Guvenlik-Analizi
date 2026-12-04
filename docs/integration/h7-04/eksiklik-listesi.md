@@ -8,16 +8,16 @@ Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Y
 
 | ID | İster / EK | Tür | Eksik | Öncelik | Sorumlu | Hedef | Issue | Teslim engeli |
 |---|---|---|---|---|---|---|---|---|
-| G-01 | İST-09 / EK-09 | Eksik işlev | Gerçek analiz için rapor üretimi; seçilebilir bölümlü PDF ve JSON indirme | Yüksek | reyyannerva (öneri: backend rapor/PDF servisi ve API) · mervecaloglu (öneri: bölüm seçimi arayüzü, indirme ve E2E) | Hafta 8–9 | Öneri: yeni görev | Hayır (H7-06'da tamamlanmış gibi gösterilmemeli) |
+| G-01 | İST-09 / EK-09 | Eksik işlev | Gerçek analiz için rapor üretimi; seçilebilir bölümlü PDF ve JSON indirme | Yüksek | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) | Hafta 8–9 | Öneri: yeni görev | Hayır (H7-06'da tamamlanmış gibi gösterilmemeli) |
 | G-03 | İST-14 / EK-10 | Planlı sonraki hafta teslimi | Docker Compose ile bütünleşik kurulum ve belgesi | Yüksek | reyyannerva (H8-01, H8-05) · mervecaloglu (H8-02, H8-06) | Hafta 8 | #58·#59·#62·#63 | Hayır |
 | G-09 | İST-04 | Planlı sonraki hafta teslimi | Nihai bağımsız değerlendirme (F1 ≥ 0,80; ilk geçiş ≥ %70) | Yüksek | mervecaloglu (H9-06, H10-02) | Hafta 9–10 | #69·#71 | Hayır |
-| G-02 | İST-09 | Eksik işlev | Gerçek analizde başarı metriklerinin gösterimi (çalıştırılabilirlik; varsa precision/recall/F1) | Orta | mervecaloglu (öneri) | Hafta 9 | Öneri: G-01 görevi | Hayır |
+| G-02 | İST-09 | Eksik işlev | Gerçek analizde başarı metriklerinin gösterimi (çalıştırılabilirlik; varsa precision/recall/F1) | Orta | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) | Hafta 9 | Öneri: G-01 görevi | Hayır |
 | G-04 | İST-05 / EK-04 | Dış sağlayıcı sınırlılığı | Gemini canlı doğrulaması; güncel commit'te Groq yeniden doğrulaması | Orta | mervecaloglu (H8-03) | Hafta 8 | #60 | Hayır |
 | G-05 | İST-13 | Eksik işlev | İstem sürümü ve çağrı ayarlarının (temperature, max_tokens) çalışma bazında kaydı | Orta | reyyannerva (öneri) | Hafta 8 | #61 (öneri) | Hayır |
 | G-06 | İST-12 | Eksik doğrulama | Bellek/CPU tüketiminin ölçülmesi ve deneylerde karşılaştırılması | Orta | reyyannerva (H9-03) | Hafta 9 | #66 | Hayır |
 | G-08 | İST-07 | Mimari sınırlılık | Sonuç protokolü güven sınırı (süreç dışı gözlemci) | Orta | Atanmamış (öneri: reyyannerva, H9-05) | Hafta 9 | #114·#68 | Hayır |
 | G-14 | İST-04 / EK-01 | Eksik işlev | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Orta | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
-| G-16 | İST-16 | Eksik işlev | Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması | Orta | reyyannerva · mervecaloglu (G-01 ile birlikte, öneri) | Hafta 8–9 | Öneri: G-01 görevi | Hayır |
+| G-16 | İST-16 | Eksik işlev | Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması | Orta | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) | Hafta 8–9 | Öneri: G-01 görevi | Hayır |
 | G-07 | İST-11 | Belgeleme eksikliği | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Düşük | reyyannerva (öneri) | Hafta 9–10 | #68·#70 | Hayır |
 | G-10 | İST-04 | Bilinen ürün kusuru | Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06) | Düşük | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
 | G-11 | İST-08 / EK-07 | Bilinen ürün kusuru | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Düşük | reyyannerva (H9-05, öneri) | Hafta 9 | #68 (öneri) | Hayır |

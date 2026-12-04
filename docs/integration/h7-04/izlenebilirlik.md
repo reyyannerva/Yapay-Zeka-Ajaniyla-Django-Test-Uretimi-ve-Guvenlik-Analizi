@@ -19,7 +19,7 @@ Durum değerleri: **Karşılandı** (kanıtla), **Bekliyor** (gerçek insan eyle
 | 11 | Tablo alanları (kimlik, açıklama, durum, issue/PR, kanıt, eksiklik, sorumlu, hafta) | Karşılandı | [ister-gerceklesme-matrisi.csv](ister-gerceklesme-matrisi.csv) (20 sütun) |
 | 12 | Sayı ve oranlar; kısmen tamamlananlar tamamlanmış sayılmaz | Karşılandı | [ozet.json](ozet.json); betik paydanın 16 ve toplamın %100 olduğunu denetler |
 | 13 | Önceliklendirme ve Hafta 8–10 görevlerine yönlendirme | Karşılandı | [eksiklik-listesi.md](eksiklik-listesi.md), [hafta-8-10-tamamlama-plani.md](hafta-8-10-tamamlama-plani.md) |
-| 14 | Merve ile gerçek MVP üzerinde kontrol; H7-05 sonrası güncelleme | **Bekliyor** (H7-05 güncellemesi karşılandı; ortak kontrol bekliyor) | H7-05 sonuçları K-05/K-33/K-34; [ekip-kontrolu.md](ekip-kontrolu.md) |
+| 14 | Merve ile gerçek MVP üzerinde kontrol; H7-05 sonrası güncelleme | Karşılandı | H7-05 sonuçları K-05/K-33/K-34; mervecaloglu incelemesi ([PR #115](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); H7-06 canlı prova |
 | 15 | Tablo, kanıt bağlantıları ve eksiklik listesinin repoya eklenmesi | Karşılandı | Bu klasör; H7-04 PR'ı |
 
 ## 2. Kabul kriterleri (11)
@@ -36,4 +36,4 @@ Durum değerleri: **Karşılandı** (kanıtla), **Bekliyor** (gerçek insan eyle
 | AC08 | Gerçekleşme oranları doğru | Karşılandı | 7/16 = %43,75; 9/16 = %56,25; 0; 0 — betik ve test (bağımsız inceleme sonrası) |
 | AC09 | Eksikler önceliklendirilmiş; sorumlu ve hedef hafta belli | Karşılandı (sorumluluk önerileri ekip onayı bekler) | [eksiklik-listesi.md](eksiklik-listesi.md) |
 | AC10 | H7-03 bulguları ve H7-05 sonuçları yansıtılmış | Karşılandı | [README.md](README.md) §6; K-04/K-05 |
-| AC11 | Tablo ekip tarafından kontrol edilmiş ve repoya eklenmiş | Bekliyor | Repoya ekleme PR ile yapılır; **gerçek ekip incelemesi bekleniyor** ([ekip-kontrolu.md](ekip-kontrolu.md)) |
+| AC11 | Tablo ekip tarafından kontrol edilmiş ve repoya eklenmiş | Karşılandı | mervecaloglu incelemesi, 2026-12-04 ([PR #115](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); repoya PR #115 ile eklendi ([ekip-incelemesi.json](ekip-incelemesi.json)) |

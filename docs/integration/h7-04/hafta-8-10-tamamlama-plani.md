@@ -42,6 +42,9 @@ API reyyannerva'ya, bölüm seçimi arayüzü, indirme ve E2E mervecaloglu'ya (H
 tasarlayan kişi, #25). Zor teknik işler (runner güven sınırı, dağıtım güvenliği, nihai değerlendirme) iki
 kişiye dağılmış durumdadır. **Bu öneri ekip onayı gerektirir; atamalar değiştirilmemiştir.**
 
+**Ekip kararı (2026-12-04, S2):** G-01 için yeni issue açılacak; haftalık çalışma modeli gereği kişi bazlı bölme
+yapılmayacak, ilgili haftanın sorumlusu tamamlayacak. Yukarıdaki bölme önerisi bu kararla geçerliliğini yitirmiştir.
+
 ## 3. Nihai değerlendirme ilkesi
 
 Model/istem ayarı ve hata düzeltme yalnızca geliştirme ve kontrollü kümelerle yapılır. Mühürlü küme

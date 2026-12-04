@@ -50,8 +50,8 @@ Y: Geliştirme projelerinde görünmeyen sorunları ortaya çıkardı. Örneğin
 **S: 16 isterin kaçı tamam?**
 Y: Bağımsız teknik inceleme sonrası 7'si tamamlandı, 9'u kısmen tamamlandı; başlanmayan yok. Kısmen tamamlanan
 isterlerde eksik kalanlar şunlar: PDF rapor, Docker Compose kurulumu, gövdeli girdi doğrulama senaryoları,
-sağlayıcı çeşitliliği (Gemini) ve kayıt/ölçüm ayrıntıları. Tablo henüz ekip tarafından gözden geçirilmedi
-(#55, AC11).
+sağlayıcı çeşitliliği (Gemini) ve kayıt/ölçüm ayrıntıları. Tablo ekip tarafından gözden geçirilip
+onaylandı (#55, AC11).
 
 **S: PDF rapor indirebilir miyiz?**
 Y: Hayır, henüz yok. Rapor sekmesi bunu açıkça söyler. DEMO ekranındaki JSON indirme yalnızca örnek veridir.

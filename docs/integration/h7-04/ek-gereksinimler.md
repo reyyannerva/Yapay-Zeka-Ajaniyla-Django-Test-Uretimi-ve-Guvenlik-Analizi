@@ -27,7 +27,7 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 | EK-06 | Test bazında canlı yürütme takibi ve tahmini kalan süre (ETA) | İST-07, İST-09, İST-12 | ✔ Tamamlandı | E4 | K-32, K-16, K-33, K-05 | — | — / — |
 | EK-07 | Doğrulanmış, olası ve belirsiz güvenlik bulgularının ayrılması | İST-08, İST-16 | ✔ Tamamlandı | E4 | K-15, K-42, K-33, K-05 | — | — / — |
 | EK-08 | Güvenlik bulgularına özel düzeltme önerileri | İST-08 | ◐ Kısmen tamamlandı | E4 | K-42, K-15, K-05 | Genel geri dönüş metni alan bulgular için özel öneri (ör. H7-03'te B404, security.W004) | reyyannerva (H9-05, öneri) / Hafta 9 |
-| EK-09 | Kullanıcı tarafından seçilebilir PDF rapor bölümleri | İST-09 | ○ Başlanmadı | E2 | K-17, K-18, K-19 | Rapor üretim servisi; PDF motoru; bölüm seçimi arayüzü ve API'si; indirme; erişim denetimi; testler | reyyannerva (öneri: backend rapor/PDF servisi ve API) · mervecaloglu (öneri: bölüm seçimi arayüzü, indirme ve E2E) / Hafta 8–9 |
+| EK-09 | Kullanıcı tarafından seçilebilir PDF rapor bölümleri | İST-09 | ○ Başlanmadı | E2 | K-17, K-18, K-19 | Rapor üretim servisi; PDF motoru; bölüm seçimi arayüzü ve API'si; indirme; erişim denetimi; testler | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) / Hafta 8–9 |
 | EK-10 | Docker Compose üzerinden bütünleşik sistem kurulumu | İST-14 | ○ Başlanmadı | E0 | K-36 | Tüm Compose yapılandırması ve kurulum belgesi | reyyannerva (H8-01, H8-05) · mervecaloglu (H8-02, H8-06) / Hafta 8 |
 
 ## 3. Ayrıntılar ve alt kontroller

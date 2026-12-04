@@ -1,8 +1,8 @@
 # Özellik Hazırlık Durumu ve Bilinen Sınırlılıklar (H7-06)
 
 Kanonik ister durumu: [H7-04 ister matrisi](../h7-04/ister-gerceklesme-tablosu.md)
-(bağımsız teknik inceleme sonrası: ana isterler 7 tamamlandı / 9 kısmen; ek gruplar 5 / 3 / 2; ekip incelemesi
-bekliyor, #55 AC11).
+(bağımsız teknik inceleme sonrası: ana isterler 7 tamamlandı / 9 kısmen; ek gruplar 5 / 3 / 2; ekip tarafından
+onaylandı, #55 AC11).
 
 ## 1. Sınıflandırma
 
