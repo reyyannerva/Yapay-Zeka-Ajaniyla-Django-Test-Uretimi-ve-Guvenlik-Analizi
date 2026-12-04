@@ -60,6 +60,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
     """LLM generatörünü (H3-05) bellek içinde çalıştırır. İlk LLM hatasını yükseltir (servis fallback'i).
 
     ``limit`` verilirse yalnızca ilk N senaryo üretilir (kota/süre kontrolü)."""
+    from agent.test_generation.llm import PROMPT_VERSION
     from agent.test_generation.llm.extract import extract_code
     from agent.test_generation.llm.prompt import SYSTEM, render, test_name
 
@@ -88,5 +89,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
             "prompt_tokens": comp.prompt_tokens, "completion_tokens": comp.completion_tokens,
             "latency_ms": comp.latency_ms,
+            "settings": {"prompt_version": PROMPT_VERSION, "temperature": getattr(client, "temperature", None),
+                         "max_tokens": getattr(client, "max_tokens", None)},
         })
     return artifacts, llm_calls

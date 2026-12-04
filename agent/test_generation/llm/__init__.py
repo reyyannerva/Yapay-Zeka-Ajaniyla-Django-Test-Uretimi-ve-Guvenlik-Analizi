@@ -10,4 +10,4 @@ Not: Bu modül gizli bilgi (API anahtarı) içermez; anahtar ortam değişkenind
 """
 
 VERSION = "1.0.0"
-PROMPT_VERSION = "pytest_v1"
+PROMPT_VERSION = "pytest_v2"

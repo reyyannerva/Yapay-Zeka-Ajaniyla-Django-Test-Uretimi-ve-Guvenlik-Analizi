@@ -113,6 +113,7 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
 
     Dönüş: (rb_cases, llm_cases, rb_diagnostics, rapor). Rapor, her referans girdisinin akıbetini taşır."""
     from agent.test_generation.llm.contracts import Case
+    from agent.test_generation.rule_based.contracts import DJANGO_VIEW_TYPES
     from agent.test_generation.rule_based.contracts import Code, Diagnostic, ReferenceCase, Severity
     from agent.test_generation.rule_based.planner import resolve_endpoint
 
@@ -191,7 +192,8 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 scenario_id=sid, http_method=method, endpoint_path=path, url_name=ep.url_name,
                 pk=lookup if isinstance(lookup, int) else None, user_username=username, user_role=role,
                 request_input=None, writable_fields=raw.get("request", {}).get("writable_fields", {}),
-                category=CATEGORY, expected_secure_status=status, expected_behavior=behavior))
+                category=CATEGORY, expected_secure_status=status, expected_behavior=behavior,
+                url_kwargs=dict(kwargs), session_login=ep.view_type in DJANGO_VIEW_TYPES))
             entries.append({"scenario_id": sid, "status": "PLANNED", "requirement_code": code,
                             "endpoint_id": ep.endpoint_id, "role": role, "user": username,
                             "expected_status": status})
