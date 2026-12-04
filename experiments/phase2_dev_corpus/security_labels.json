@@ -1,0 +1,7 @@
+{
+ "description": "Faz C geliştirme külliyatı güvenlik etiketleri. Erişim reddi bekleyen her rol senaryosu bir güvenlik senaryosudur; kasıtlı kusurlar vulnerable=true. Üretim yöntemlerine verilmez.",
+ "vulnerable": {
+  "SIP-16-USER": "BFLA",
+  "KRS-12-USER": "BFLA"
+ }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "model": "kurslar.kurs",
+    "pk": 1,
+    "fields": {
+      "kod": "MAT101",
+      "ad": "Matematik",
+      "kontenjan": 30
+    }
+  },
+  {
+    "model": "kurslar.kurs",
+    "pk": 2,
+    "fields": {
+      "kod": "FIZ201",
+      "ad": "Fizik",
+      "kontenjan": 1
+    }
+  },
+  {
+    "model": "kurslar.kayit",
+    "pk": 1,
+    "fields": {
+      "kurs": 2,
+      "ogrenci": 3,
+      "aciklama": ""
+    }
+  }
+]

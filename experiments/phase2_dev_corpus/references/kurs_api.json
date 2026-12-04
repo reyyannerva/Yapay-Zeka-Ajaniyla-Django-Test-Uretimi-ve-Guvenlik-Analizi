@@ -1,0 +1,330 @@
+[
+ {
+  "requirement_code": "ROL-ANONIM",
+  "category": "ROLE",
+  "title": "Ziyaretçi",
+  "specification": {
+   "schema_version": 1,
+   "role": "anonim"
+  }
+ },
+ {
+  "requirement_code": "ROL-KULLANICI",
+  "category": "ROLE",
+  "title": "Kayıtlı kullanıcı",
+  "specification": {
+   "schema_version": 1,
+   "role": "kullanici"
+  }
+ },
+ {
+  "requirement_code": "ROL-SAHIP",
+  "category": "ROLE",
+  "title": "Kaynağın sahibi",
+  "specification": {
+   "schema_version": 1,
+   "role": "sahip"
+  }
+ },
+ {
+  "requirement_code": "ROL-YONETICI",
+  "category": "ROLE",
+  "title": "Personel",
+  "specification": {
+   "schema_version": 1,
+   "role": "yonetici"
+  }
+ },
+ {
+  "requirement_code": "KRS-01",
+  "category": "ACCESS_RULE",
+  "title": "Kurs listesi herkese açık",
+  "expected_result": "Kurs listesi herkese açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-02",
+  "category": "ACCESS_RULE",
+  "title": "Kursu yalnızca personel açar",
+  "expected_result": "Kursu yalnızca personel açar",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 403,
+    "yonetici": 201
+   },
+   "request_body": {
+    "kod": "KIM301",
+    "ad": "Kimya",
+    "kontenjan": 40
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-03",
+  "category": "ACCESS_RULE",
+  "title": "Kurs kodu biçimi zorunlu",
+  "expected_result": "Kurs kodu biçimi zorunlu",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kod": "kim301",
+    "ad": "Kimya",
+    "kontenjan": 40
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-04",
+  "category": "ACCESS_RULE",
+  "title": "Kontenjan en az 1",
+  "expected_result": "Kontenjan en az 1",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kod": "BIO401",
+    "ad": "Biyoloji",
+    "kontenjan": 0
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-05",
+  "category": "ACCESS_RULE",
+  "title": "Kontenjan üst sınırı 200 kabul edilir",
+  "expected_result": "Kontenjan üst sınırı 200 kabul edilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 201
+   },
+   "request_body": {
+    "kod": "BIO401",
+    "ad": "Biyoloji",
+    "kontenjan": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-06",
+  "category": "ACCESS_RULE",
+  "title": "Kurs adı zorunlu",
+  "expected_result": "Kurs adı zorunlu",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kod": "BIO401",
+    "kontenjan": 20
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-07",
+  "category": "ACCESS_RULE",
+  "title": "Kurs kodu tekil olmalı",
+  "expected_result": "Kurs kodu tekil olmalı",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kod": "MAT101",
+    "ad": "Tekrar",
+    "kontenjan": 10
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-08",
+  "category": "ACCESS_RULE",
+  "title": "Kurs ayrıntısı herkese açık",
+  "expected_result": "Kurs ayrıntısı herkese açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-09",
+  "category": "ACCESS_RULE",
+  "title": "Kursu yalnızca personel kısmen günceller",
+  "expected_result": "Kursu yalnızca personel kısmen günceller",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "PATCH",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 403,
+    "yonetici": 200
+   },
+   "request_body": {
+    "kontenjan": 25
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-10",
+  "category": "ACCESS_RULE",
+  "title": "Kontenjan sayı olmalı",
+  "expected_result": "Kontenjan sayı olmalı",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "PATCH",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kontenjan": "çok"
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-11",
+  "category": "ACCESS_RULE",
+  "title": "Kursu yalnızca personel tamamen günceller",
+  "expected_result": "Kursu yalnızca personel tamamen günceller",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "PUT",
+   "expected_status_by_role": {
+    "kullanici": 403,
+    "yonetici": 200
+   },
+   "request_body": {
+    "kod": "MAT101",
+    "ad": "Matematik I",
+    "kontenjan": 35
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-12",
+  "category": "ACCESS_RULE",
+  "title": "Kursu yalnızca personel siler",
+  "expected_result": "Kursu yalnızca personel siler",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "DELETE",
+   "expected_status_by_role": {
+    "kullanici": 403,
+    "yonetici": 204
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-13",
+  "category": "ACCESS_RULE",
+  "title": "Olmayan kurs 404",
+  "expected_result": "Olmayan kurs 404",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/YOK999/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 404
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-14",
+  "category": "ACCESS_RULE",
+  "title": "Kursa kayıt girişe açık",
+  "expected_result": "Kursa kayıt girişe açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/kayit/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 201
+   },
+   "request_body": {
+    "aciklama": "İlk kayıt"
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-15",
+  "category": "ACCESS_RULE",
+  "title": "Dolu kursa kayıt reddedilir",
+  "expected_result": "Dolu kursa kayıt reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/FIZ201/kayit/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {}
+  }
+ },
+ {
+  "requirement_code": "KRS-16",
+  "category": "ACCESS_RULE",
+  "title": "Servis durumu herkese açık (düz Django view)",
+  "expected_result": "Servis durumu herkese açık (düz Django view)",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/saglik/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-17",
+  "category": "ACCESS_RULE",
+  "title": "Kayıt açıklaması en fazla 200 karakter",
+  "expected_result": "Kayıt açıklaması en fazla 200 karakter",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/kayit/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "aciklama": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  }
+ }
+]

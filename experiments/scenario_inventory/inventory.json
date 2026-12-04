@@ -1,0 +1,84 @@
+{
+ "definition": "anlamsal senaryo = (aile, metot, normalize uç nokta, rol, beklenen durum, gövde)",
+ "sealed_h3_03_not_opened": {
+  "documented_count": 38,
+  "note": "18 test + 20 geliştirme; tekilleştirmeye katılmadı"
+ },
+ "total_rows": 198,
+ "unique": 190,
+ "duplicates": 8,
+ "families": 13,
+ "by_source": {
+  "H7-03": 79,
+  "H6-06/H6-07": 30,
+  "H5-06/H7-05 demo": 20,
+  "Denetim teşhisi": 4,
+  "H5-05": 17,
+  "H6 Katman C": 40
+ },
+ "by_family": {
+  "h703:bellek_api": 1,
+  "h703:destek_api": 18,
+  "h703:ekipman_api": 16,
+  "h703:ekipman_varyant": 7,
+  "h703:etkinlik_api": 15,
+  "h703:gozcu_api": 7,
+  "h703:randevu_api": 15,
+  "h606:kutuphane_api": 15,
+  "h606:sample_app": 15,
+  "demo:magaza": 20,
+  "audit:rota_api": 4,
+  "h505:layer_b": 17,
+  "h3:sample_app_layer_c": 40
+ },
+ "by_method": {
+  "GET": 68,
+  "POST": 30,
+  "PUT": 27,
+  "PATCH": 35,
+  "DELETE": 30
+ },
+ "by_role": {
+  "anonymous": 56,
+  "user": 68,
+  "owner": 39,
+  "admin": 27
+ },
+ "with_request_body": 28,
+ "positive_2xx": 92,
+ "errors": [],
+ "duplicate_rows": [
+  {
+   "id": "SC-IDV-002",
+   "duplicate_of": "SC-IDV-001"
+  },
+  {
+   "id": "SC-IDV-003",
+   "duplicate_of": "SC-IDV-001"
+  },
+  {
+   "id": "SC-IDV-006",
+   "duplicate_of": "SC-IDV-005"
+  },
+  {
+   "id": "SC-IDV-009",
+   "duplicate_of": "SC-IDV-008"
+  },
+  {
+   "id": "SC-MAS-004",
+   "duplicate_of": "SC-MAS-003"
+  },
+  {
+   "id": "SC-MAS-006",
+   "duplicate_of": "SC-IDV-010"
+  },
+  {
+   "id": "SC-STA-004",
+   "duplicate_of": "SC-IDV-010"
+  },
+  {
+   "id": "SC-HTB-002",
+   "duplicate_of": "SC-OBJ-002"
+  }
+ ]
+}

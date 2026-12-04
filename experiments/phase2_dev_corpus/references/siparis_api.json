@@ -1,0 +1,309 @@
+[
+ {
+  "requirement_code": "ROL-ANONIM",
+  "category": "ROLE",
+  "title": "Ziyaretçi",
+  "specification": {
+   "schema_version": 1,
+   "role": "anonim"
+  }
+ },
+ {
+  "requirement_code": "ROL-KULLANICI",
+  "category": "ROLE",
+  "title": "Kayıtlı kullanıcı",
+  "specification": {
+   "schema_version": 1,
+   "role": "kullanici"
+  }
+ },
+ {
+  "requirement_code": "ROL-SAHIP",
+  "category": "ROLE",
+  "title": "Kaynağın sahibi",
+  "specification": {
+   "schema_version": 1,
+   "role": "sahip"
+  }
+ },
+ {
+  "requirement_code": "ROL-YONETICI",
+  "category": "ROLE",
+  "title": "Personel",
+  "specification": {
+   "schema_version": 1,
+   "role": "yonetici"
+  }
+ },
+ {
+  "requirement_code": "SIP-01",
+  "category": "ACCESS_RULE",
+  "title": "Sipariş oluşturma girişe açık",
+  "expected_result": "Sipariş oluşturma girişe açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 201
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": 2
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-02",
+  "category": "ACCESS_RULE",
+  "title": "Ürün alanı zorunlu",
+  "expected_result": "Ürün alanı zorunlu",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "adet": 2
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-03",
+  "category": "ACCESS_RULE",
+  "title": "Adet tam sayı olmalı",
+  "expected_result": "Adet tam sayı olmalı",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": "iki"
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-04",
+  "category": "ACCESS_RULE",
+  "title": "Adet en az 1",
+  "expected_result": "Adet en az 1",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": 0
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-05",
+  "category": "ACCESS_RULE",
+  "title": "Adet üst sınırı 100 kabul edilir",
+  "expected_result": "Adet üst sınırı 100 kabul edilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 201
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": 100
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-06",
+  "category": "ACCESS_RULE",
+  "title": "Adet 100'ü aşamaz",
+  "expected_result": "Adet 100'ü aşamaz",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": 101
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-07",
+  "category": "ACCESS_RULE",
+  "title": "Boş gövde reddedilir",
+  "expected_result": "Boş gövde reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {}
+  }
+ },
+ {
+  "requirement_code": "SIP-08",
+  "category": "ACCESS_RULE",
+  "title": "Ürün adı en fazla 40 karakter",
+  "expected_result": "Ürün adı en fazla 40 karakter",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 400
+   },
+   "request_body": {
+    "urun": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "adet": 1
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-09",
+  "category": "ACCESS_RULE",
+  "title": "Siparişi yalnızca sahibi tamamen günceller",
+  "expected_result": "Siparişi yalnızca sahibi tamamen günceller",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/",
+   "method": "PUT",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 404,
+    "sahip": 200
+   },
+   "request_body": {
+    "urun": "Defter",
+    "adet": 3
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-10",
+  "category": "ACCESS_RULE",
+  "title": "Kısmi güncellemede geçersiz adet reddedilir",
+  "expected_result": "Kısmi güncellemede geçersiz adet reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/",
+   "method": "PATCH",
+   "expected_status_by_role": {
+    "sahip": 400
+   },
+   "request_body": {
+    "adet": 0
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-11",
+  "category": "ACCESS_RULE",
+  "title": "Siparişi yalnızca sahibi kısmen günceller",
+  "expected_result": "Siparişi yalnızca sahibi kısmen günceller",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/",
+   "method": "PATCH",
+   "expected_status_by_role": {
+    "kullanici": 404,
+    "sahip": 200
+   },
+   "request_body": {
+    "adet": 5
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-12",
+  "category": "ACCESS_RULE",
+  "title": "Siparişi yalnızca sahibi siler",
+  "expected_result": "Siparişi yalnızca sahibi siler",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/2/",
+   "method": "DELETE",
+   "expected_status_by_role": {
+    "kullanici": 404,
+    "sahip": 204
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-13",
+  "category": "ACCESS_RULE",
+  "title": "Siparişi yalnızca sahibi iptal eder",
+  "expected_result": "Siparişi yalnızca sahibi iptal eder",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/iptal/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 404,
+    "sahip": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-14",
+  "category": "ACCESS_RULE",
+  "title": "Sipariş listesi girişe açık",
+  "expected_result": "Sipariş listesi girişe açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-15",
+  "category": "ACCESS_RULE",
+  "title": "Olmayan sipariş 404",
+  "expected_result": "Olmayan sipariş 404",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/999/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "sahip": 404
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-16",
+  "category": "ACCESS_RULE",
+  "title": "Toplam sipariş raporu yalnızca personele açık",
+  "expected_result": "Toplam sipariş raporu yalnızca personele açık",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/rapor/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "kullanici": 403,
+    "yonetici": 200
+   }
+  }
+ }
+]
