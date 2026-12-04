@@ -1,0 +1,345 @@
+{
+  "generated_at": "2026-12-04T13:38:30.118Z",
+  "commit": "9a8a7ca9ad720db048a78de73bcd691c6f6d09b9",
+  "workflow_run": "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47345231947",
+  "environment": {
+    "docker_server": "28.0.4",
+    "image": "testkalkan-sandbox:h7-02",
+    "database": "PostgreSQL (gerçek)",
+    "broker": "Redis (gerçek)",
+    "worker": "Celery (gerçek, solo)",
+    "browser": "Chromium (Playwright)",
+    "llm": "Gerçek LLM çağrısı yok (RULE_BASED + kontrollü sağlayıcı hatası)"
+  },
+  "demo_project": "experiments/h7_03_surprise_inputs/fixtures/destek_api (salt okunur)",
+  "reference": "experiments/h7_03_surprise_inputs/references/destek_api.json (salt okunur)",
+  "passed": 13,
+  "failed": 0,
+  "steps": [
+    {
+      "id": "DEMO-00",
+      "title": "Ortam: gerçek Docker daemon ve sandbox image erişilebilir; sandbox etkin",
+      "status": "PASS",
+      "detail": {
+        "docker_server": "28.0.4",
+        "image": "testkalkan-sandbox:h7-02"
+      },
+      "ms": 21
+    },
+    {
+      "id": "DEMO-01",
+      "title": "Giriş ve gösterge paneli (kontrollü demo hesabı)",
+      "status": "PASS",
+      "detail": {
+        "user": "e2e_kullanici_a (kontrollü, parola her çalıştırmada rastgele)"
+      },
+      "ms": 1398
+    },
+    {
+      "id": "DEMO-02",
+      "title": "Kontrollü Django/DRF projesi (destek_api) arşivle yüklenir",
+      "status": "PASS",
+      "detail": {
+        "project": 5,
+        "source_type": "ARCHIVE"
+      },
+      "ms": 747
+    },
+    {
+      "id": "DEMO-03",
+      "title": "Bağımsız referans JSON arayüzden yüklenir ve şemayla doğrulanır (beş HTTP metodu)",
+      "status": "PASS",
+      "detail": {
+        "requirements": 13,
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      },
+      "ms": 1375
+    },
+    {
+      "id": "DEMO-04",
+      "title": "RULE_BASED analiz arayüzden başlatılır; gerçek Docker yürütmesi zaman damgalı ilerleme ve ETA ile izlenir",
+      "status": "PASS",
+      "detail": {
+        "run": 5,
+        "states_observed": [
+          "ANALYZING",
+          "EXECUTING",
+          "SCANNING",
+          "COMPLETED"
+        ],
+        "snapshots": 7,
+        "executing_snapshots_with_eta": 1,
+        "eta_unknown_before_enough_data": true,
+        "final_counts": {
+          "FAIL": 1,
+          "PASS": 16
+        }
+      },
+      "ms": 2963
+    },
+    {
+      "id": "DEMO-05",
+      "title": "Gerçek AST: uç noktalar ve beş HTTP metodu",
+      "status": "PASS",
+      "detail": {
+        "methods_in_ast": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      },
+      "ms": 1275
+    },
+    {
+      "id": "DEMO-06",
+      "title": "Üretilen Pytest kodu, doğrulama ve düzeltme bilgisi",
+      "status": "PASS",
+      "detail": {
+        "generated": 17,
+        "by_validation": {
+          "VALID": 17
+        },
+        "by_method": {
+          "DELETE": 3,
+          "GET": 6,
+          "PATCH": 2,
+          "POST": 4,
+          "PUT": 2
+        },
+        "by_engine": {
+          "RULE_BASED": 17
+        },
+        "repaired": 0,
+        "security_tests": 8
+      },
+      "ms": 1299
+    },
+    {
+      "id": "DEMO-07",
+      "title": "Gerçek yürütme sonuçları (PostgreSQL ve API aynı)",
+      "status": "PASS",
+      "detail": {
+        "api_counts": {
+          "PASS": 16,
+          "FAIL": 1
+        },
+        "db_methods_latest": {
+          "DELETE": {
+            "PASS": 3
+          },
+          "GET": {
+            "PASS": 6
+          },
+          "PATCH": {
+            "PASS": 1,
+            "FAIL": 1
+          },
+          "POST": {
+            "PASS": 4
+          },
+          "PUT": {
+            "PASS": 2
+          }
+        },
+        "fails": [
+          {
+            "req": "DST-04-USER",
+            "security": true,
+            "observed": 200,
+            "summary": "AssertionError: [H304] scenario=DST-04-USER check=status expected=403 observed=200 | Başka müşteri 403; sahibi 200. | yanıt: {\"id\":1,\"baslik\":\"Fatura görüntülen"
+          }
+        ],
+        "db_vendor": "postgresql"
+      },
+      "ms": 1708
+    },
+    {
+      "id": "DEMO-08",
+      "title": "Güvenlik bulguları: sınıflandırma, OWASP API 2023 ve bulguya özel öneri",
+      "status": "PASS",
+      "detail": {
+        "findings": 7,
+        "by_classification": {
+          "VERIFIED": 6,
+          "UNCERTAIN": 1
+        },
+        "by_source": {
+          "AUTH_TEST": 1,
+          "CHECK_DEPLOY": 5,
+          "DJANGO_CHECKLIST": 1
+        },
+        "behavioural": [
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "owasp": "API1:2023",
+            "cls": "VERIFIED",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PATCH DST-04-USER)"
+          }
+        ],
+        "examples": [
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "cls": "VERIFIED",
+            "severity": "HIGH",
+            "owasp": "API1:2023",
+            "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request"
+          },
+          {
+            "rule": "security.W009",
+            "cls": "VERIFIED",
+            "severity": "HIGH",
+            "owasp": "API8:2023",
+            "recommendation": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve o"
+          },
+          {
+            "rule": "CSRF_COOKIE_SECURE_DISABLED",
+            "cls": "VERIFIED",
+            "severity": "MEDIUM",
+            "owasp": "API8:2023",
+            "recommendation": "CSRF_COOKIE_SECURE = True ayarlayın."
+          },
+          {
+            "rule": "SECURE_SSL_REDIRECT_DISABLED",
+            "cls": "VERIFIED",
+            "severity": "MEDIUM",
+            "owasp": "API8:2023",
+            "recommendation": "SECURE_SSL_REDIRECT = True ayarlayın (veya yönlendirmeyi ters vekilde yapın)."
+          },
+          {
+            "rule": "security.W004",
+            "cls": "VERIFIED",
+            "severity": "MEDIUM",
+            "owasp": "API8:2023",
+            "recommendation": "Django dağıtım denetimi uyarısını giderin (bkz. bulgu açıklamasındaki ayar)."
+          },
+          {
+            "rule": "SESSION_COOKIE_SECURE_DISABLED",
+            "cls": "VERIFIED",
+            "severity": "MEDIUM",
+            "owasp": "API8:2023",
+            "recommendation": "SESSION_COOKIE_SECURE = True ayarlayın (yalnızca HTTPS üzerinden çerez)."
+          }
+        ]
+      },
+      "ms": 1751
+    },
+    {
+      "id": "DEMO-09",
+      "title": "Sayfa yenilemede durum ve sonuçlar korunur",
+      "status": "PASS",
+      "detail": {
+        "status": "COMPLETED",
+        "generated_test_count": 17
+      },
+      "ms": 1745
+    },
+    {
+      "id": "DEMO-10",
+      "title": "Sahiplik yalıtımı: ikinci kullanıcı 404, anonim 401",
+      "status": "PASS",
+      "detail": {
+        "user_b": {
+          "/api/projects/{id}/": 404,
+          "/api/analysis-runs/{id}/": 404,
+          "/api/analysis-runs/{id}/ast/": 404,
+          "/api/analysis-runs/{id}/executions/": 404,
+          "/api/analysis-runs/{id}/findings/": 404,
+          "/api/generated-tests/?analysis_run={id}": 404,
+          "/api/reference-requirements/?project={id}": 404
+        },
+        "anonymous": 401
+      },
+      "ms": 450
+    },
+    {
+      "id": "DEMO-11",
+      "title": "HYBRID + erişilemeyen Ollama + fallback: kural tabanlıya kontrollü geçiş açıkça gösterilir",
+      "status": "PASS",
+      "detail": {
+        "run": 6,
+        "final_status": "COMPLETED",
+        "method_requested": "HYBRID",
+        "method_used": "RULE_BASED",
+        "fallback_applied": true,
+        "provider_requested": "OLLAMA",
+        "model_requested": "llama3",
+        "llm_error_code": "LLM_CONNECTION",
+        "note": "Kontrollü sağlayıcı hatası (OLLAMA_BASE_URL kapalı port); gerçek LLM çağrısı yapılmadı"
+      },
+      "ms": 6732
+    },
+    {
+      "id": "CLEAN",
+      "title": "Demo projeleri API ile silinir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 25
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "ekran-goruntuleri/01-giris.png",
+      "caption": "Giriş ekranı",
+      "url": "/login"
+    },
+    {
+      "file": "ekran-goruntuleri/02-gosterge-paneli.png",
+      "caption": "Gösterge paneli (gerçek API verisi)",
+      "url": "/dashboard"
+    },
+    {
+      "file": "ekran-goruntuleri/03-proje-yukleme.png",
+      "caption": "Proje yükleme formu (arşiv seçildi)",
+      "url": "/projects/new"
+    },
+    {
+      "file": "ekran-goruntuleri/04-referans-gereksinimler.png",
+      "caption": "Bağımsız referans gereksinimleri (doğrulandı ve kaydedildi)",
+      "url": "/projects/5"
+    },
+    {
+      "file": "ekran-goruntuleri/05-canli-ilerleme-1.png",
+      "caption": "Canlı ilerleme anlık görüntüsü 1 (0/17, ETA bilinmiyor)",
+      "url": "/analyses/5/summary"
+    },
+    {
+      "file": "ekran-goruntuleri/06-ast-uc-noktalar.png",
+      "caption": "Kaynak kod (AST) analizi: uç noktalar ve metotlar",
+      "url": "/analyses/5/endpoints"
+    },
+    {
+      "file": "ekran-goruntuleri/07-uretilen-testler.png",
+      "caption": "Üretilen Pytest testleri; doğrulama sonucu ve kod",
+      "url": "/analyses/5/tests"
+    },
+    {
+      "file": "ekran-goruntuleri/08-yurutme-sonuclari.png",
+      "caption": "Test sonuçları (gerçek Docker sandbox)",
+      "url": "/analyses/5/results"
+    },
+    {
+      "file": "ekran-goruntuleri/09-guvenlik-bulgulari.png",
+      "caption": "Güvenlik bulguları: güven sınıfı, OWASP, kanıt ve öneri",
+      "url": "/analyses/5/findings"
+    },
+    {
+      "file": "ekran-goruntuleri/10-ozet-yenileme-sonrasi.png",
+      "caption": "Analiz özeti (sayfa yenilendikten sonra; tamamlandı)",
+      "url": "/analyses/5/summary"
+    },
+    {
+      "file": "ekran-goruntuleri/11-hibrit-fallback.png",
+      "caption": "HYBRID istendi; sağlayıcı erişilemedi; kural tabanlı yedek kullanıldı (kayıtlı neden)",
+      "url": "/analyses/6/summary"
+    }
+  ],
+  "console_errors": []
+}
