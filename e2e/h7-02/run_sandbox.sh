@@ -39,4 +39,5 @@ BROKER="redis://127.0.0.1:${REDIS_PORT}/0"
 # Sandbox AÇIK: worker yalnızca sabit argv ile docker CLI'yi çağırır; container'a socket/env/sır aktarılmaz.
 export E2E_BACKEND_ENV='{"LOGIN_THROTTLE_RATE":"200/min","CELERY_BROKER_URL":"'"$BROKER"'","CELERY_RESULT_BACKEND":"'"$BROKER"'","CELERY_TASK_ALWAYS_EAGER":"false","GROQ_API_KEY":"","GEMINI_API_KEY":"","OLLAMA_BASE_URL":"http://127.0.0.1:9","LLM_REQUEST_TIMEOUT":"10","SANDBOX_ENABLED":"true","SANDBOX_AUTO_EXECUTE":"true","SANDBOX_IMAGE":"'"$IMAGE"'","SANDBOX_WORK_ROOT":"'"$WORK/sandbox"'"}'
 export E2E_WORK_DIR="$WORK" E2E_CREDS="$WORK/creds.json"
-NODE_PATH="${NODE_PATH:-$(npm root -g)}" node "$HERE/run_e2e_sandbox.cjs"
+# E2E_SCRIPT: aynı gerçek altyapıyla başka bir senaryo çalıştırmak için (ör. H7-06 demo provası).
+NODE_PATH="${NODE_PATH:-$(npm root -g)}" node "${E2E_SCRIPT:-$HERE/run_e2e_sandbox.cjs}"
