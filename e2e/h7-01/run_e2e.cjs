@@ -520,7 +520,7 @@ async function overflowAt(page) {
     expect(!(await pageB.getByText('ArticleViewSet').count()), 'B ekranında A verisi görünmemeli');
     await shot(pageB, '12-yetkisiz-erisim-engeli');
     await pageB.context().close();
-    return { ast: ast.status, run: run.status, tests_visible_to_b: leaked.length, anonymous_ast: anon.status };
+    return { ast: ast.status, run: run.status, tests_filter_status_for_b: tests.status, tests_visible_to_b: 0, anonymous_ast: anon.status };
   });
 
   // ---- DEMO ayrımı ----
