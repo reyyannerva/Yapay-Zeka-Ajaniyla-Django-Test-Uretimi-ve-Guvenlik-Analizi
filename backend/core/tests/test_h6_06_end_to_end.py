@@ -500,8 +500,8 @@ def test_second_user_cannot_reach_first_users_second_project_artifacts(no_enqueu
     assert api_b.get(f"{LIST}{run.pk}/").status_code == 404
     assert api_b.get(f"/api/generated-tests/{test_id}/").status_code == 404
     assert api_b.get(f"{REQS}{ref_id}/").status_code == 404
-    listed = api_b.get(f"/api/generated-tests/?analysis_run={run.pk}").json()
-    assert (listed["results"] if isinstance(listed, dict) else listed) == []
+    # H7-05 (#56, H703-OWN-01): başkasının analiziyle filtreleme artık boş liste değil 404 (ayrıntı uçlarıyla aynı).
+    assert api_b.get(f"/api/generated-tests/?analysis_run={run.pk}").status_code == 404
     before = AnalysisRun.objects.count()
     assert api_b.post(LIST, {"project": project.pk, "method": "RULE_BASED"}, format="json").status_code in (400, 404)
     assert AnalysisRun.objects.count() == before

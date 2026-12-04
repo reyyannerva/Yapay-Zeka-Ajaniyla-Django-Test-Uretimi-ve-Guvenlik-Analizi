@@ -510,8 +510,9 @@ async function overflowAt(page) {
     const tests = await api(tokenB, 'GET', `/api/generated-tests/?analysis_run=${state.runId}`);
     const anon = await api(null, 'GET', `/api/analysis-runs/${state.runId}/ast/`);
     expect(ast.status === 404 && run.status === 404 && anon.status === 401, `ast=${ast.status} run=${run.status} anon=${anon.status}`);
-    const leaked = (tests.body && (tests.body.results || tests.body)) || [];
-    expect(Array.isArray(leaked) && leaked.length === 0, `B, A testlerini gördü: ${JSON.stringify(tests.body).slice(0, 200)}`);
+    // H7-05 (H703-OWN-01): başkasının analiziyle filtreleme 404 döner (önceden 200 + boş liste).
+    expect(tests.status === 404 && !Array.isArray(tests.body) && !(tests.body && tests.body.results),
+      `B, A testlerini filtreledi: ${tests.status} ${JSON.stringify(tests.body).slice(0, 200)}`);
     const pageB = await newPage(browser);
     await login(pageB, B);
     await pageB.goto(`${FRONT}/analyses/${state.runId}/endpoints`);

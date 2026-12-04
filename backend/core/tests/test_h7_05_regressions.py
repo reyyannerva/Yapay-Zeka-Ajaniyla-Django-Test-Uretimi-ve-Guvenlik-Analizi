@@ -88,6 +88,19 @@ def test_d01_function_view_project_generates_instead_of_failing():
     assert set(skipped.values()) <= {"MISSING_SCENARIO_DATA", "MISSING_FIXTURE_USER"}
 
 
+def test_modelless_object_endpoint_never_guesses_owner_or_non_owner():
+    """H7-05 yeniden ölçümünde bulundu: modeli bilinmeyen /api/randevular/{pk}/ ucunda "user" (sahip olmayan) ve
+    "owner" aktörleri fixture'dan belirlenemez. Tahmin edilen aktör sahte FAIL ve sahte VERIFIED bulgu üretti
+    (RDV-03-USER, RDV-04-USER). Bu vakalar üretilmez, gerekçeli atlanır; anonim vakalar üretilir."""
+    _o, api, project = _dir_project("h705_own", "randevu_api")
+    _out, run = _execute(_start(api, project.pk))
+    tests = GeneratedTest.objects.filter(analysis_run=run, endpoint__path="/api/randevular/{pk}/")
+    assert tests.exists() and set(tests.values_list("role", flat=True)) <= {"anonymous", "admin"}
+    skipped = {e["scenario_id"]: e for e in _entries(run) if e["status"] == "SKIPPED"}
+    for sid in ("RDV-03-USER", "RDV-03-OWNER", "RDV-04-USER", "RDV-05-OWNER", "RDV-06-OWNER"):
+        assert skipped[sid]["code"] == "MISSING_SCENARIO_DATA" and "sahiplik bilgisi" in skipped[sid]["detail"], sid
+
+
 def test_d01_project_without_fixtures_generates_anonymous_and_skips_user_roles():
     """before (INV-12): FAILED / FIXTURE_DATA_MISSING. after: anonim vakalar üretilir, kimlikli roller
     MISSING_FIXTURE_USER ile atlanır."""
@@ -106,8 +119,10 @@ def test_d01_project_without_fixtures_generates_anonymous_and_skips_user_roles()
     assert run.status == "GENERATED"
     roles = set(GeneratedTest.objects.filter(analysis_run=run).values_list("role", flat=True))
     assert roles == {"anonymous"}
-    skipped = {e["code"] for e in _entries(run) if e["status"] == "SKIPPED"}
-    assert "MISSING_FIXTURE_USER" in skipped
+    # Kullanıcı fixture'ı hiç yoksa kimlikli rollerin tümü aynı temel nedenle atlanır (H703-INV-12).
+    skipped = {e["scenario_id"]: e["code"] for e in _entries(run) if e["status"] == "SKIPPED"}
+    authed = {sid: c for sid, c in skipped.items() if not sid.endswith("-ANONYMOUS")}
+    assert authed and set(authed.values()) == {"MISSING_FIXTURE_USER"}
 
 
 def test_d01_django_view_uses_session_login_for_authenticated_roles():
@@ -283,8 +298,8 @@ def test_trust_exit_code_must_match_reported_results(exit_code, statuses, collec
 # ------------------------------------------------------------------------------------------ D09
 
 def test_d09_project_and_run_list_filters_are_applied_and_owner_scoped():
-    """before: ?project= yok sayılıyordu (sahibe tüm kayıtlar). after: filtre uygulanır, yabancı proje boş döner,
-    geçersiz değer 400 validation_error."""
+    """before: ?project= yok sayılıyordu (sahibe tüm kayıtlar). after: filtre uygulanır; yabancı/olmayan proje veya
+    analiz ile filtreleme 404 (ayrıntı uçlarıyla aynı yalıtım, H703-OWN-01); geçersiz değer 400 validation_error."""
     a, b = make_user("h705_fa"), make_user("h705_fb")
     api_a, api_b = client_for(a), client_for(b)
     from core.models import Project
@@ -303,8 +318,11 @@ def test_d09_project_and_run_list_filters_are_applied_and_owner_scoped():
     assert len(items(api_a.get("/api/reference-requirements/"))) == len(_refs("destek_api")) + len(_refs("ekipman_api"))
     runs1 = items(api_a.get(f"/api/analysis-runs/?project={p1.pk}"))
     assert [x["id"] for x in runs1] == [r1]
-    assert items(api_b.get(f"/api/reference-requirements/?project={p1.pk}")) == []
-    assert items(api_b.get(f"/api/analysis-runs/?project={p1.pk}")) == []
+    for url in (f"/api/reference-requirements/?project={p1.pk}", f"/api/analysis-runs/?project={p1.pk}",
+                f"/api/generated-tests/?analysis_run={r1}", "/api/analysis-runs/?project=999999"):
+        resp = api_b.get(url)
+        assert resp.status_code == 404 and resp.json()["code"] == "not_found", url
+    assert api_a.get(f"/api/generated-tests/?analysis_run={r1}").status_code == 200
     for url in ("/api/reference-requirements/?project=abc", "/api/analysis-runs/?project=0",
                 "/api/generated-tests/?analysis_run=x"):
         resp = api_a.get(url)
