@@ -45,6 +45,16 @@ def int_query_param(request, name: str) -> int | None:
     return value
 
 
+def require_owned_filter(request, model, pk: int | None, owner_path: str) -> None:
+    """H7-05 (H703-OWN-01): başka kullanıcıya ait ya da var olmayan kayıtla filtreleme 404 döner. Ayrıntı uçlarıyla
+    aynı yalıtım kuralı uygulanır (önceden 200 + boş liste dönüyordu); iki durum ayırt edilemez."""
+    if pk is None:
+        return
+    if not model.objects.filter(pk=pk, **{owner_path: request.user}).exists():
+        from rest_framework.exceptions import NotFound
+        raise NotFound()
+
+
 class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.ListModelMixin,
                          mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Analiz oluşturma (QUEUED + test üretimi görevi), listeleme ve detay. Güncelleme/silme kapsam dışıdır.
@@ -66,6 +76,7 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         qs = super().get_queryset()  # yalnızca sahibin kayıtları
         if self.action == "list":
             project_id = int_query_param(self.request, "project")  # H7-05 (H703-D09)
+            require_owned_filter(self.request, Project, project_id, "owner")
             if project_id is not None:
                 qs = qs.filter(project_id=project_id)
         return qs
@@ -279,6 +290,8 @@ class GeneratedTestViewSet(OwnedQuerysetMixin, mixins.ListModelMixin, mixins.Ret
     def get_queryset(self):
         qs = super().get_queryset()  # OwnedQuerysetMixin: yalnızca sahibin kayıtları
         run_id = int_query_param(self.request, "analysis_run")
+        if self.action == "list":
+            require_owned_filter(self.request, AnalysisRun, run_id, "project__owner")
         if run_id is not None:
             qs = qs.filter(analysis_run_id=run_id)
         validation_status = self.request.query_params.get("validation_status")
@@ -297,6 +310,7 @@ class ReferenceRequirementViewSet(OwnedQuerysetMixin, viewsets.ModelViewSet):
         qs = super().get_queryset()  # yalnızca sahibin kayıtları
         if self.action == "list":
             project_id = int_query_param(self.request, "project")  # H7-05 (H703-D09)
+            require_owned_filter(self.request, Project, project_id, "owner")
             if project_id is not None:
                 qs = qs.filter(project_id=project_id)
         return qs
