@@ -1,0 +1,340 @@
+# TestKalkan — bütünleşik Docker Compose dağıtımı (H8-01 / Issue #58).
+#
+# Kurulum: .env.docker.example dosyasını .env olarak kopyalayın, zorunlu gizli değerleri üretin, ardından
+#   docker compose up -d --build --wait && docker compose run --rm ollama-init
+# Ayrıntılar ve doğrulama kanıtları: docs/deployment/h8-01/README.md
+#
+# Servisler
+#   postgres          PostgreSQL 16 (yalnızca iç "data" ağında; host'a port açılmaz)
+#   redis             Celery broker/sonuç deposu (parolalı, AOF kalıcılığı; yalnızca "data" ağında)
+#   migrate           tek seferlik: advisory lock altında migration (backend ve worker bunu bekler)
+#   backend           gunicorn + Django/DRF API (host'ta yalnızca 127.0.0.1:${BACKEND_PORT} açılır)
+#   worker            Celery worker: test üretimi, Docker sandbox yürütmesi, güvenlik analizi
+#   socket-proxy      Docker daemon'a erişimi kısıtlı proxy (yalnızca worker erişebilir; tek socket sahibi)
+#   sandbox-image     tek seferlik: güvenilmeyen testlerin çalıştığı sandbox imajını oluşturur
+#   sandbox-workdir   tek seferlik: sandbox çalışma alanı kökünü hazırlar (sahiplik/izin)
+#   ollama            yerel LLM servisi (LiteLLM üzerinden); model volume'da kalıcı
+#   ollama-init       (profil: setup) kurulumda bir kez: OLLAMA_MODEL modelini indirir
+#   mailpit           (profil: mail) yerel SMTP + web arayüzü; şifre sıfırlama akışını doğrulamak için
+#
+# Ağlar
+#   edge              internete çıkış (Groq/Gemini, SMTP, model indirme) ve host'a yayınlanan backend portu.
+#                     H8-02 frontend servisi bu ağa katılır ve backend'e http://backend:8000 ile ulaşır.
+#   data              internal: PostgreSQL/Redis yalnızca backend, worker ve migrate'e açıktır.
+#   sandbox-control   internal: yalnızca worker ↔ socket-proxy.
+
+name: testkalkan
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# Backend, worker ve migrate'in ortak ortamı. Zorunlu gizli değerler eksikse Compose başlamaz (":?").
+x-app-env: &app-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?DJANGO_SECRET_KEY .env dosyasında tanımlı olmalı}
+  DJANGO_DEBUG: "false"
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+  POSTGRES_DB: ${POSTGRES_DB:-testkalkan}
+  POSTGRES_USER: ${POSTGRES_USER:-testkalkan}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlı olmalı}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_CONN_MAX_AGE: ${POSTGRES_CONN_MAX_AGE:-60}
+  CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD .env dosyasında tanımlı olmalı}@redis:6379/0
+  CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/1
+  JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
+  JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
+  AXES_FAILURE_LIMIT: ${AXES_FAILURE_LIMIT:-3}
+  AXES_COOLOFF_MINUTES: ${AXES_COOLOFF_MINUTES:-15}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+  FRONTEND_PASSWORD_RESET_URL: ${FRONTEND_PASSWORD_RESET_URL:-http://localhost:8080/reset-password}
+  EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-noreply@localhost}
+  EMAIL_HOST: ${EMAIL_HOST:-mailpit}
+  EMAIL_PORT: ${EMAIL_PORT:-1025}
+  EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+  EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+  EMAIL_USE_TLS: ${EMAIL_USE_TLS:-false}
+  EMAIL_USE_SSL: ${EMAIL_USE_SSL:-false}
+  LLM_DEFAULT_PROVIDER: ${LLM_DEFAULT_PROVIDER:-ollama}
+  LLM_REQUEST_TIMEOUT: ${LLM_REQUEST_TIMEOUT:-120}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-1.5-flash}
+  OLLAMA_BASE_URL: http://ollama:11434
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:1.5b}
+  OLLAMA_ALLOWED_MODELS: ${OLLAMA_ALLOWED_MODELS:-qwen2.5-coder:1.5b}
+  SANDBOX_ENABLED: ${SANDBOX_ENABLED:-true}
+  API_DOCS_PUBLIC: ${API_DOCS_PUBLIC:-false}
+  # Yerel HTTP kurulumu varsayılanları. HTTPS sonlandıran bir ters vekil arkasında hepsi true yapılmalıdır.
+  SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-false}
+  SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+  CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-false}
+  SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-0}
+  SECURE_PROXY_SSL_HEADER: ${SECURE_PROXY_SSL_HEADER:-false}
+  LOG_LEVEL: ${LOG_LEVEL:-WARNING}
+  CORE_LOG_LEVEL: ${CORE_LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-testkalkan}
+      POSTGRES_USER: ${POSTGRES_USER:-testkalkan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlı olmalı}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    shm_size: 128mb
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  redis:
+    image: redis:7.4.12-alpine
+    # Parola komut satırına Compose tarafından değil container içinde ortamdan eklenir ($$).
+    command: ["sh", "-c", "exec redis-server --appendonly yes --save '' --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD .env dosyasında tanımlı olmalı}
+    volumes:
+      - redisdata:/data
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    logging: *default-logging
+
+  migrate:
+    build: &backend-build
+      context: .
+      dockerfile: backend/Dockerfile
+      target: web
+    image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    command: ["migrate"]
+    environment: *app-env
+    networks: [data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=64m", "/home/app:size=16m,uid=10002,gid=10002,mode=0700"]
+    restart: "no"
+    logging: *default-logging
+
+  backend:
+    build: *backend-build
+    image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    command: ["web"]
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - archives:/var/lib/testkalkan/archives
+      - appcache:/var/lib/testkalkan/cache
+    networks: [edge, data]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    init: true
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=128m", "/home/app:size=64m,uid=10002,gid=10002,mode=0700"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready/', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    logging: *default-logging
+
+  worker:
+    build:
+      <<: *backend-build
+      target: worker
+    image: testkalkan-worker:${TK_IMAGE_TAG:-h8-01}
+    command: ["worker"]
+    environment:
+      <<: *app-env
+      CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-2}
+      # Daemon'a tek erişim yolu: kısıtlı socket proxy (container'a Docker socket'i bağlanmaz).
+      SANDBOX_DOCKER_HOST: tcp://socket-proxy:2375
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-testkalkan-sandbox:h7-02}
+      # Çalışma alanı yolu worker içinde ve daemon tarafında AYNIDIR (sandbox bind mount kaynağı geçerli olsun).
+      SANDBOX_WORK_ROOT: ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+      SANDBOX_AUTO_EXECUTE: ${SANDBOX_AUTO_EXECUTE:-true}
+      SANDBOX_TOTAL_TIMEOUT_S: ${SANDBOX_TOTAL_TIMEOUT_S:-300}
+      SANDBOX_PER_TEST_TIMEOUT_S: ${SANDBOX_PER_TEST_TIMEOUT_S:-30}
+      SANDBOX_MEMORY_MB: ${SANDBOX_MEMORY_MB:-768}
+      SANDBOX_PIDS: ${SANDBOX_PIDS:-256}
+    volumes:
+      - archives:/var/lib/testkalkan/archives
+      - appcache:/var/lib/testkalkan/cache
+      - ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}:${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+    networks: [edge, data, sandbox-control]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      socket-proxy:
+        condition: service_healthy
+      sandbox-image:
+        condition: service_completed_successfully
+      sandbox-workdir:
+        condition: service_completed_successfully
+    init: true
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=256m", "/home/app:size=64m,uid=10002,gid=10002,mode=0700"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping --destination \"worker@$${HOSTNAME}\" --timeout 10 >/dev/null"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+    # Sürmekte olan görev için süre (acks_late: yarım kalan görev yeniden teslim edilir, kayıt çoğalmaz).
+    stop_grace_period: 60s
+    restart: unless-stopped
+    logging: *default-logging
+
+  socket-proxy:
+    image: wollomatic/socket-proxy:1@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    # nobody kullanıcısı + socket'in grubu (Docker Desktop: 0; Linux'ta genellikle "docker" grubunun GID'i).
+    user: "65534:${DOCKER_SOCKET_GID:-0}"
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=worker
+      - -allowhealthcheck
+      - -watchdoginterval=30
+      - -stoponwatchdog
+      - -shutdowngracetime=5
+      # Bind mount yalnızca sandbox çalışma alanı kökünden yapılabilir (/, docker.sock vb. reddedilir).
+      - -allowbindmountfrom=${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+      # İzin listesi: sandbox yaşam döngüsünün gerektirdiği uçlar dışında her şey 403 (image/volume/network/exec/
+      # build/swarm/system yok). Container kimliği 64 hex veya testkalkan-run-<id>-<token> adı olmalıdır.
+      - -allowHEAD=^(/v1\.[0-9]{1,3})?/_ping$$
+      - -allowGET=^(/v1\.[0-9]{1,3})?/(_ping|version|containers/json|containers/([a-f0-9]{64}|testkalkan-run-[0-9]{1,18}-[a-f0-9]{8,32})/json)$$
+      - -allowPOST=^(/v1\.[0-9]{1,3})?/containers/(create|([a-f0-9]{64}|testkalkan-run-[0-9]{1,18}-[a-f0-9]{8,32})/(start|attach|wait|kill|resize))$$
+      - -allowDELETE=^(/v1\.[0-9]{1,3})?/containers/([a-f0-9]{64}|testkalkan-run-[0-9]{1,18}-[a-f0-9]{8,32})$$
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [sandbox-control]
+    <<: *hardening
+    read_only: true
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "/healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *default-logging
+
+  sandbox-image:
+    build:
+      context: ./sandbox
+    image: ${SANDBOX_IMAGE:-testkalkan-sandbox:h7-02}
+    # Yalnızca imajın oluşturulduğunu doğrular; sandbox'lar bu servis değil, worker tarafından başlatılır.
+    command: ["-c", "print('sandbox imaji hazir')"]
+    network_mode: none
+    <<: *hardening
+    read_only: true
+    restart: "no"
+    logging: *default-logging
+
+  sandbox-workdir:
+    build: *backend-build
+    image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "install -d -o 10002 -g 10002 -m 0700 \"$$SANDBOX_WORK_ROOT\" && echo hazir"]
+    environment:
+      SANDBOX_WORK_ROOT: ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+    volumes:
+      - ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}:${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    restart: "no"
+    logging: *default-logging
+
+  ollama:
+    image: ollama/ollama:0.9.0
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [edge]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    logging: *default-logging
+
+  ollama-init:
+    # Kurulum adımı (profil "setup"): docker compose run --rm ollama-init
+    # Yığının parçası değildir; böylece "up --wait" tek seferlik çıkışını hata saymaz ve yeniden başlatmalar
+    # internet gerektirmez. Model ollama_models volume'unda kalıcıdır; tekrar çalıştırmak yalnızca günceller.
+    profiles: [setup]
+    image: ollama/ollama:0.9.0
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5-coder:1.5b}"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    networks: [edge]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    logging: *default-logging
+
+  mailpit:
+    profiles: [mail]
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    networks: [edge]
+    <<: *hardening
+    restart: unless-stopped
+    logging: *default-logging
+
+networks:
+  edge: {}
+  data:
+    internal: true
+  sandbox-control:
+    internal: true
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  archives: {}
+  appcache: {}
+  ollama_models: {}

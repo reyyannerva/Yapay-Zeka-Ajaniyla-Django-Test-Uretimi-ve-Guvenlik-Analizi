@@ -67,12 +67,17 @@ def _redact(line: str) -> str:
 
 
 class DockerExecutor:
-    """Gerçek Docker CLI yürütücüsü. Kabuk kullanılmaz; ortam değişkenleri yalnızca PATH/HOME ile sınırlıdır."""
+    """Gerçek Docker CLI yürütücüsü. Kabuk kullanılmaz; ortam değişkenleri yalnızca PATH/HOME ile sınırlıdır.
+
+    H8-01 / #58: ``docker_host`` verilirse CLI'ya yalnızca ``DOCKER_HOST`` eklenir (doğrulanmış adres; ör. Compose
+    içindeki erişimi kısıtlı socket proxy'si). Backend ortamının geri kalanı CLI'ya yine aktarılmaz."""
     name = "docker"
 
-    def __init__(self, binary: str = "docker"):
+    def __init__(self, binary: str = "docker", docker_host: str = ""):
         self.binary = binary
         self._env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp"}
+        if docker_host:
+            self._env["DOCKER_HOST"] = config.validate_docker_host(docker_host)
 
     def _run(self, args: list[str], timeout: float = 30) -> subprocess.CompletedProcess:
         return subprocess.run([self.binary, *args], capture_output=True, timeout=timeout, env=self._env,
@@ -171,7 +176,7 @@ def _resource_kill(evidence: dict, exit_code: int | None, host_killed: bool) -> 
 class SandboxRunner:
     def __init__(self, sandbox: config.SandboxSettings, executor: Executor | None = None):
         self.sandbox = sandbox
-        self.executor = executor or DockerExecutor(sandbox.docker_binary)
+        self.executor = executor or DockerExecutor(sandbox.docker_binary, sandbox.docker_host)
         self._host_killed: set[str] = set()
 
     def _kill(self, name: str) -> None:

@@ -2,8 +2,13 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+from core.api import health
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # H8-01 / Issue #58 — container healthcheck'leri (kimlik doğrulamasız; yanıtta yalnızca ok/unavailable)
+    path("api/health/live/", health.live, name="health-live"),
+    path("api/health/ready/", health.ready, name="health-ready"),
     path("api/auth/", include("core.auth.urls")),  # H4-02 / Issue #34
     path("api/", include("core.projects.urls")),  # H4-03 / Issue #35
     path("api/", include("core.api.urls")),  # H4-04 / Issue #36 (analysis-runs, reference-requirements)

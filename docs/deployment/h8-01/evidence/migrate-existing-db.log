@@ -1,0 +1,10 @@
+time="2026-12-04T21:18:43+03:00" level=warning msg="No services to build"
+time="2026-12-04T21:18:43+03:00" level=warning msg="No services to build"
+ Container testkalkan-migrate-run-05992b8f7f84 Creating 
+ Container testkalkan-migrate-run-05992b8f7f84 Created 
+Migration kilidi alındı.
+Operations to perform:
+  Apply all migrations: admin, auth, axes, contenttypes, core, sessions, token_blacklist
+Running migrations:
+  No migrations to apply.
+Migration kilidi bırakıldı.
