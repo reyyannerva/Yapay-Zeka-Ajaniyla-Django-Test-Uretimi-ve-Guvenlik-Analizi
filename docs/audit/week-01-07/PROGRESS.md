@@ -1,12 +1,17 @@
 # Hafta 1–7 Geriye Dönük Denetim — İlerleme
 
-Taban: `main` @ `aef5f1c`. Dal: `docs/week-01-07-retrospective-audit`.
+Taban: `main` @ `aef5f1c`. Dal: `docs/week-01-07-retrospective-audit`. Taslak PR #118 (birleştirilmedi).
 
 | Adım | Durum |
 |---|---|
-| Depo eşitleme, denetim dalı | Tamam |
-| Model başarısızlık analizi (ara) | Tamam — [model-basarisizlik-analizi.md](model-basarisizlik-analizi.md) |
-| Orijinal proje öneri formu | **Bekliyor: dosya kullanıcıdan istendi** |
-| Öneri uyum matrisi, issue denetimi, bilimsel yöntem, ürün/güvenlik denetimi, yol haritası | Başlanmadı |
+| Öneri formu uyumu | Tamam |
+| Issue denetimi (issue düzeyi; 968 madde listelendi) | Tamam (madde bazında doğrulama yapılmadı: F-018) |
+| İster/ek/çıktı matrisi | Tamam |
+| Bilimsel yöntem, veri bağımsızlığı, yeni küme protokolü | Tamam |
+| Ürün ve güvenlik değerlendirmesi (hedefli) | Tamam |
+| Mutasyon ve PyGoat planı | Tamam |
+| LLM teşhisi (öncesi/ara/sonrası), pytest_v2 | Tamam |
+| Yol haritası ve iş yükü | Tamam |
+| Onay bekleyen | PR #118; F-003/F-004/F-005 kararları; yeni deneyler |
 
-Kurallar: mühürlü H3-03 kümesi açılmaz; ürün kodu bu aşamada değiştirilmez; Hafta 8 başlatılmaz.
+Yerelde uygulama açma işi (D: sanal ortam kurulumu) başarısız kaldı; denetimden bağımsızdır.
