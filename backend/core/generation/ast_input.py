@@ -78,6 +78,23 @@ def may_use_benchmark_reference(project) -> bool:
     return any(rooted_digest(tree, root) == target for root in candidate_roots(tree))
 
 
+#: H7-05 (H703-D07): boş üretim planının gerçek nedeni. Referans uyuşmazlığı ↔ eksik veri ↔ desteklenmeyen uç.
+_REFERENCE_CODES = {"UNRESOLVED_ROUTE", "AMBIGUOUS_ENDPOINT", "MISSING_ROUTE_PARAM", "UNKNOWN_ROLE"}
+_FIXTURE_CODES = {"MISSING_FIXTURE_USER", "MISSING_SCENARIO_DATA"}
+
+
+def empty_plan_reason(entries: list[dict]) -> tuple[str, str]:
+    codes = {e.get("code") for e in entries if e.get("status") == "SKIPPED"}
+    # Yalnızca MISSING_SCENARIO_DATA: referans kuralı karşılanamaz (ör. gövdesiz POST) → Hafta 6 kararı korunur.
+    if not codes or codes <= _REFERENCE_CODES | {"MISSING_SCENARIO_DATA"}:
+        return "REFERENCE_INVALID", ("Projenin referans gereksinimleri analiz edilen projeyle eşleşmiyor; test "
+                                     "üretilmedi.")
+    if codes <= _FIXTURE_CODES and "MISSING_FIXTURE_USER" in codes:
+        return "FIXTURE_DATA_MISSING", "Referans geçerli; ancak vakaların gerektirdiği fixture verisi projede yok."
+    return "NO_APPLICABLE_CASES", ("Referans geçerli; ancak hiçbir vaka bu projede üretilebilir değil: "
+                                   + ", ".join(sorted(c for c in codes if c)))
+
+
 def build_ast_bundle(summary: dict, fixtures: dict[str, bytes], *, expected_project_id: int | None,
                      summary_project_id: int | None,
                      references: list[dict] | None = None) -> tuple[ControlledBundle, dict]:
@@ -97,6 +114,9 @@ def build_ast_bundle(summary: dict, fixtures: dict[str, bytes], *, expected_proj
     if not report.ok:
         raise GenerationInputError(report.status, "Endpoint/AST özeti kullanılamaz.", report.issues)
     parsed = rb_loaders.parse_endpoint_summary(summary)
+    if not parsed.users_fixture or not parsed.resources_fixture:
+        # Kontrollü H3-03 ground truth'u fixture kullanıcılarına ve kaynaklarına bağlıdır: burada eksiklik gerçektir.
+        raise GenerationInputError("FIXTURE_DATA_MISSING", "Projede kullanıcı ve kaynak fixture'ı bulunamadı.")
     try:
         rb_cases, join_diags = rb_loaders.load_references(
             PATHS["ground_truth"], PATHS["ground_truth_schema"], PATHS["scenarios"], PATHS["scenarios_schema"])
@@ -136,22 +156,30 @@ def _build_project_reference_bundle(summary: dict, fixtures: dict[str, bytes], r
     if not report.ok:
         raise GenerationInputError(report.status, "Endpoint/AST özeti kullanılamaz.", report.issues)
     parsed = rb_loaders.parse_endpoint_summary(summary)
+
+    def _records(path):
+        # H7-05 (H703-D01): fixture dosyası yoksa boş liste; gerektiren vakalar build_cases'te gerekçeli atlanır.
+        if not path:
+            return []
+        data = json.loads(fixtures[path].decode("utf-8"))
+        if not isinstance(data, list):
+            raise ValueError
+        return data
     try:
-        users = json.loads(fixtures[parsed.users_fixture].decode("utf-8"))
-        resources = json.loads(fixtures[parsed.resources_fixture].decode("utf-8"))
-    except (KeyError, UnicodeDecodeError, json.JSONDecodeError):
-        raise GenerationInputError("FIXTURE_DATA_MISSING", "Projenin fixture verisi okunamadı.") from None
-    if not isinstance(users, list) or not isinstance(resources, list):
-        raise GenerationInputError("FIXTURE_DATA_MISSING", "Fixture dosyaları kayıt listesi olmalıdır.")
+        users = _records(parsed.users_fixture)
+        resources = _records(parsed.resources_fixture)
+    except (KeyError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        raise GenerationInputError("FIXTURE_DATA_MISSING", "Projenin fixture verisi okunamadı veya kayıt listesi "
+                                   "değil.") from None
     rb_cases, llm_cases, diags, ref_report = build_cases(references, summary, parsed, users, resources)
     if not rb_cases:
         issues = [f"{e['scenario_id']}: {e['code']} ({e['detail']})" for e in ref_report["entries"]][:20]
-        raise GenerationInputError("REFERENCE_INVALID", "Projenin referans gereksinimleri analiz edilen projeyle "
-                                   "eşleşmiyor; test üretilmedi.", issues)
+        code, message = empty_plan_reason(ref_report["entries"])
+        raise GenerationInputError(code, message, issues)
     digests = {"endpoint_summary(ast)": hashlib.sha256(_canonical(summary)).hexdigest(),
                "reference_requirements(project)": ref_report["sha256"],
-               parsed.users_fixture: hashlib.sha256(fixtures[parsed.users_fixture]).hexdigest(),
-               parsed.resources_fixture: hashlib.sha256(fixtures[parsed.resources_fixture]).hexdigest()}
+               **{p: hashlib.sha256(fixtures[p]).hexdigest() for p in (parsed.users_fixture, parsed.resources_fixture)
+                  if p}}
     bundle = ControlledBundle(summary=parsed, rb_cases=rb_cases, users=users, resources=resources, digests=digests,
                               join_diagnostics=diags, llm_cases=llm_cases)
     return bundle, {"endpoint_summary": report.as_metadata(), "scenario_count": len(rb_cases),

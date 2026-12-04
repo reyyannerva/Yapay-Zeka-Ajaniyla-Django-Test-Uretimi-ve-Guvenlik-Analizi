@@ -202,8 +202,11 @@ def test_project_without_fixture_data_fails_honestly():
             if "/fixtures/" not in info.filename:
                 dst.writestr(info, src.read(info))
     run = make_run(_archive_project(make_user("ast_nofix"), buf.getvalue()))
-    assert _run_task(run)["error_code"] == "FIXTURE_DATA_MISSING"
-    assert run.error_message.startswith("Analiz edilen projede test verisi")
+    # H7-05 (#56, H703-D01): fixture eksikliği artık özetin tamamını reddetmez (vaka düzeyinde gerekçeli atlama).
+    # Referansı da olmayan bu proje bir sonraki dürüst denetimde, REFERENCE_MISSING ile düşer; veri uydurulmaz.
+    assert _run_task(run)["error_code"] == "REFERENCE_MISSING"
+    run.refresh_from_db()
+    assert run.status == "FAILED" and not run.generated_tests.exists()
 
 
 def test_project_mismatch_is_rejected_by_real_service():

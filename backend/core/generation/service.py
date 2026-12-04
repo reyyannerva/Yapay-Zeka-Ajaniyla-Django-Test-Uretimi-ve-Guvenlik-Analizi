@@ -142,19 +142,37 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message) -> Genera
     return result
 
 
-def _apply_hybrid_policy(llm_artifacts, bundle, result) -> list[GeneratedArtifact]:
-    """Hibrit politika: geçersiz LLM testini, aynı senaryonun kural tabanlı testiyle değiştir.
+#: Yürütmeye alınan doğrulama sonuçları (DB'de VALID; ``core.test_execution.eligible_tests`` ile aynı küme).
+_EXECUTABLE_OUTCOMES = {"VALID", "REPAIRED"}
 
-    (H5-05 hibrit yaklaşımıyla uyumlu: LLM önce, başarısız üretimde kural tabanlı güvence.)"""
+
+def _outcome(a) -> str | None:
+    out = getattr(a.validation, "outcome", None)
+    return getattr(out, "value", out)
+
+
+def _apply_hybrid_policy(llm_artifacts, bundle, result) -> list[GeneratedArtifact]:
+    """Hibrit politika: YÜRÜTMEYE UYGUN OLMAYAN LLM testini aynı senaryonun kural tabanlı testiyle değiştir.
+
+    H7-05 (H703-D08): önceki ölçüt ``execution_ready`` idi. UNVERIFIABLE sonuç ``execution_ready=True`` taşıdığı
+    halde yürütmeye alınmaz (yalnızca VALID/REPAIRED alınır), bu yüzden hibrit kapsam sessizce düşüyordu. Şimdi
+    ölçüt yürütme uygunluğudur: INVALID ve UNVERIFIABLE LLM adayı, eşdeğer kural tabanlı test varsa onunla
+    değiştirilir. Özgün adayın doğrulama sonucu ve kod özeti ``hybrid_replaced`` ile saklanır; aday yürütülmez,
+    geçerli sayılmaz ve ek onarım denemesi yapılmaz. Eşdeğer yoksa aday (yürütülmeyecek biçimde) korunur."""
+    import hashlib
     rb_by_req: dict[str, GeneratedArtifact] = {}
     for a in run_rule_based(bundle):
         rb_by_req.setdefault(a.requirement_code, a)
     final: list[GeneratedArtifact] = []
     substituted = 0
     for a in llm_artifacts:
-        ok = getattr(a.validation, "execution_ready", False)
+        ok = _outcome(a) in _EXECUTABLE_OUTCOMES
         if not ok and a.requirement_code in rb_by_req:
-            final.append(_validate(rb_by_req[a.requirement_code]))
+            rb = _validate(rb_by_req[a.requirement_code])
+            rb.hybrid_replaced = {"engine": "LLM", "validation_outcome": _outcome(a),
+                                  "code_sha256": hashlib.sha256((a.source_code or "").encode("utf-8")).hexdigest(),
+                                  "reason": "LLM adayı yürütmeye uygun değildi (VALID/REPAIRED değil)"}
+            final.append(rb)
             substituted += 1
         else:
             final.append(a)

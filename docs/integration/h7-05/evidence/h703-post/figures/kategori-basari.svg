@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="374" font-family="sans-serif" font-size="13">
+<text x="10" y="24" font-size="15" font-weight="bold">Kategoriye göre SUCCESS</text>
+<text x="10" y="58">ast</text>
+<rect x="230" y="40" width="55" height="26" fill="#3b6e8f"/>
+<text x="291" y="58">3</text>
+<text x="10" y="94">endpoint-metot-girdi</text>
+<rect x="230" y="76" width="350" height="26" fill="#3b6e8f"/>
+<text x="586" y="94">19</text>
+<text x="10" y="130">gecersiz-girdi</text>
+<rect x="230" y="112" width="257" height="26" fill="#3b6e8f"/>
+<text x="493" y="130">14</text>
+<text x="10" y="166">guvenlik-bulgusu</text>
+<rect x="230" y="148" width="128" height="26" fill="#3b6e8f"/>
+<text x="364" y="166">7</text>
+<text x="10" y="202">kimlik-yetki-sahiplik</text>
+<rect x="230" y="184" width="184" height="26" fill="#3b6e8f"/>
+<text x="420" y="202">10</text>
+<text x="10" y="238">llm-saglayici-onarim</text>
+<rect x="230" y="220" width="239" height="26" fill="#3b6e8f"/>
+<text x="475" y="238">13</text>
+<text x="10" y="274">platform-sahiplik</text>
+<rect x="230" y="256" width="36" height="26" fill="#3b6e8f"/>
+<text x="272" y="274">2</text>
+<text x="10" y="310">sandbox</text>
+<rect x="230" y="292" width="147" height="26" fill="#3b6e8f"/>
+<text x="383" y="310">8</text>
+<text x="10" y="346">sonuc-durum-tutarlilik</text>
+<rect x="230" y="328" width="128" height="26" fill="#3b6e8f"/>
+<text x="364" y="346">7</text>
+</svg>

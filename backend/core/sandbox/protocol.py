@@ -78,6 +78,22 @@ class ProtocolState:
         return bool(self.conflicted) or self.authenticated_violations > 0
 
 
+def check_exit_result_consistency(state: ProtocolState, exit_code: int | None, *, killed: bool) -> None:
+    """H7-05 (güven sınırı): host'un gözlediği container çıkış kodu, bildirilen sonuç kümesiyle uyumlu olmalı.
+
+    Pytest sözleşmesi: tüm testler PASS/SKIPPED ise çıkış 0; en az bir FAIL/ERROR/TIMEOUT varsa 1. Çelişki,
+    olay akışının (veya çıkış kodunun) test süreci içinden değiştirildiğini gösterir → akış şüphelidir. Toplama
+    hatası (``collect_errors``) da 1'e yol açabileceği için 1 + yalnızca PASS durumu toplama hatası varsa kabul edilir."""
+    if killed or exit_code is None or state.session_end is None or not state.finished:
+        return
+    # Katı olmayan XPASS pytest'te çıkış 0 verir; eklenti onu ERROR olarak sınıflandırır → hesaba katılmaz.
+    failing = any(r["status"] in ("FAIL", "ERROR", "TIMEOUT") and r.get("pytest_outcome") != "xpassed"
+                  for r in state.finished.values())
+    if (exit_code == 0 and failing) or (exit_code == 1 and not failing and not state.collect_errors):
+        state.violate("EXIT_RESULT_MISMATCH")
+        state.authenticated_violations += 1
+
+
 def check_exit_consistency(state: ProtocolState, exit_code: int | None, *, killed: bool) -> None:
     """Container'ın host tarafından gözlenen çıkış kodu ile eklentinin bildirdiği ``exitstatus`` uyuşmalı.
 

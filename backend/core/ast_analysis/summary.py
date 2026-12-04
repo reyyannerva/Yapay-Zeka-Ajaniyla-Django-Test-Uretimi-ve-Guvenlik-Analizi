@@ -71,14 +71,14 @@ def _permission_names(ep: dict) -> list[str]:
 
 
 def _unsupported_reason(ep: dict) -> str | None:
-    view = ep["view"]
+    """Ucun test üretimince desteklenip desteklenmediği.
+
+    H7-05 (H703-D04): Modeli çözümlenemeyen uç ve DRF dışı Django view'ı artık kendiliğinden "desteklenmeyen"
+    değildir. Model ve fixture gereksinimi vaka düzeyinde değerlendirilir: kaynak gerektiren beklenti, fixture
+    kaydı yoksa ``MISSING_SCENARIO_DATA`` ile gerekçeli atlanır; kaynak gerektirmeyen beklentiler (anonim/rol
+    erişimi, sağlık ucu, istatistik) üretilir. Yalnızca çerçevenin ürettiği API kökü kapsam dışı kalır."""
     if "FRAMEWORK_GENERATED_ROOT" in ep["uncertainties"]:
         return "Çerçevenin ürettiği API kök görünümü (DefaultRouter); kaynak modeli yok."
-    if view["type"] not in _DRF_TYPES:
-        return f"Django view'ı ({view['type']}); kural tabanlı üretici yalnızca DRF view'larını destekler."
-    res = ep.get("resource") or {}
-    if not res.get("model") or not _MODEL_LABEL.match(res["model"]):
-        return "Kaynak modeli statik olarak çözümlenemedi."
     return None
 
 
@@ -130,10 +130,10 @@ def to_endpoint_summary(report: dict, fixtures: dict[str, bytes], target_path: s
         endpoints.append(entry)
     if not endpoints:
         raise SummaryError("AST_NO_ENDPOINTS", "NO_ENDPOINTS", "Kaynak kodda test üretilebilir endpoint bulunamadı.")
+    # H7-05 (H703-D01): fixture yokluğu özeti düşürmez. Kullanıcı/kaynak dosyası yoksa ``None`` kalır; fixture
+    # gerektiren vakalar üretim aşamasında gerekçeli atlanır (MISSING_FIXTURE_USER / MISSING_SCENARIO_DATA) ve
+    # hiç vaka kalmazsa gerçek neden raporlanır. Kayıt uydurulmaz.
     chosen = select_fixtures(report, fixtures)
-    if not chosen["users"] or not chosen["resources"]:
-        raise SummaryError("FIXTURE_DATA_MISSING", "FIXTURE_DATA_MISSING",
-                           "Projede kullanıcı ve kaynak kayıtlarını içeren fixture JSON'u bulunamadı.")
     rf = report["settings"]["rest_framework"]
     mechanisms = sorted(rf["default_authentication_classes"] or []) if rf["source"] == "observed" \
         and rf["default_authentication_classes"] is not None else (

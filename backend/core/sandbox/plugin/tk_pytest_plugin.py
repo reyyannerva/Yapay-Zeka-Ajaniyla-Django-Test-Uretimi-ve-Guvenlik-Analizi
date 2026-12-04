@@ -109,6 +109,12 @@ def _origin(report) -> str:
         paths = [e.reprfileloc.path for e in entries if getattr(e, "reprfileloc", None)]
     except AttributeError:
         return "TEST_CODE"
+    # H7-05 (H703-D06): yapılandırılmış traceback kanıtı — fixture yükleme/serileştirme çerçevesi varsa hata
+    # hedef projenin fixture VERİSİNDEN kaynaklanır (ileti metnine bakılmaz).
+    norm = [str(p).replace(os.sep, "/") for p in paths]
+    if any(p.endswith("/django/core/management/commands/loaddata.py") or "/django/core/serializers/" in p
+           for p in norm):
+        return "TARGET_APP"
     for path in reversed(paths):
         p = str(path)
         if "site-packages" in p or p.startswith(sys.prefix) or p.endswith("tk_pytest_plugin.py"):

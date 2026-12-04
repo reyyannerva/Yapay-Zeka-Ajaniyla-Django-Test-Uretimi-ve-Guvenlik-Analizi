@@ -510,8 +510,9 @@ async function overflowAt(page) {
     const tests = await api(tokenB, 'GET', `/api/generated-tests/?analysis_run=${state.runId}`);
     const anon = await api(null, 'GET', `/api/analysis-runs/${state.runId}/ast/`);
     expect(ast.status === 404 && run.status === 404 && anon.status === 401, `ast=${ast.status} run=${run.status} anon=${anon.status}`);
-    const leaked = (tests.body && (tests.body.results || tests.body)) || [];
-    expect(Array.isArray(leaked) && leaked.length === 0, `B, A testlerini gördü: ${JSON.stringify(tests.body).slice(0, 200)}`);
+    // H7-05 (H703-OWN-01): başkasının analiziyle filtreleme 404 döner (önceden 200 + boş liste).
+    expect(tests.status === 404 && !Array.isArray(tests.body) && !(tests.body && tests.body.results),
+      `B, A testlerini filtreledi: ${tests.status} ${JSON.stringify(tests.body).slice(0, 200)}`);
     const pageB = await newPage(browser);
     await login(pageB, B);
     await pageB.goto(`${FRONT}/analyses/${state.runId}/endpoints`);
@@ -519,7 +520,7 @@ async function overflowAt(page) {
     expect(!(await pageB.getByText('ArticleViewSet').count()), 'B ekranında A verisi görünmemeli');
     await shot(pageB, '12-yetkisiz-erisim-engeli');
     await pageB.context().close();
-    return { ast: ast.status, run: run.status, tests_visible_to_b: leaked.length, anonymous_ast: anon.status };
+    return { ast: ast.status, run: run.status, tests_filter_status_for_b: tests.status, tests_visible_to_b: 0, anonymous_ast: anon.status };
   });
 
   // ---- DEMO ayrımı ----
@@ -553,6 +554,22 @@ async function overflowAt(page) {
       await p.context().close();
     }
     expect(problems.length === 0, problems.join(', '));
+  });
+
+  await step('JWT-RACE', 'H7-05: hızlı ardışık sayfa yenilemelerinde (refresh rotasyon yarışı) oturum düşmez', async () => {
+    // Her yükleme refresh token'ı döndürür; önceki yüklemenin yanıtı gelmeden yenilenen sayfa eski token'ı tekrar
+    // gönderir. H7-05 öncesi bu durum "Oturum süreniz doldu" ekranına düşüyordu (H7-01 devir §3.1).
+    await page.goto(`${FRONT}/dashboard`);
+    await page.waitForURL(/\/dashboard$/, { timeout: 15000 });
+    for (let i = 0; i < 5; i += 1) {
+      page.reload({ waitUntil: 'commit' }).catch(() => {});
+      await sleep(150);
+    }
+    await page.reload();
+    await page.waitForTimeout(2500);
+    const expired = await page.getByText('Oturum süreniz doldu').count();
+    expect(!expired && /\/dashboard$/.test(page.url()), `oturum düştü: ${page.url()}`);
+    return { url: page.url().replace(FRONT, ''), session_expired_screen: expired > 0 };
   });
 
   await step('MVP-18', 'Çıkış yapılır; korumalı analiz sayfası tekrar açılamaz', async () => {
@@ -632,6 +649,9 @@ async function overflowAt(page) {
       expect(!(await panel.getByText('Dil modeli kullanılmadı').count()), 'başarılı LLM koşusu "kullanılmadı" gösteriyor');
       await shot(page, '17-gercek-ollama-kullanilan-model');
       await page.goto(`${FRONT}/analyses/${state.ollamaRun}/tests`);
+      // H7-05 (D08): hibritte yürütülemeyen LLM adayları kural tabanlıyla değiştirildiği için ilk test kural tabanlı
+      // olabilir; model bilgisi yalnızca LLM motorlu testte gösterilir. Motor filtresiyle LLM testi seçilir.
+      await page.getByRole('group', { name: 'Üretim motoru' }).getByRole('button', { name: 'LLM', exact: true }).click();
       await page.getByText(OLLAMA_MODEL).first().waitFor({ timeout: 20000 });
       await shot(page, '18-gercek-ollama-uretilen-testler');
       return { run: state.ollamaRun, requested: { provider: gen.provider_requested, model: gen.model_requested },

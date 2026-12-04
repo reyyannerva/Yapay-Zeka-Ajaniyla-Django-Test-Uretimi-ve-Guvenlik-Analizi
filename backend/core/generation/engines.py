@@ -11,6 +11,22 @@ from .fixtures import ControlledBundle
 from .providers import LLMClient, native_model_name
 
 
+def access_denial_expected(status, role: str, *, resource_exists: bool | None = None,
+                           has_lookup: bool = False) -> bool:
+    """H7-05 (H703-D02): referans bir erişim REDDİ bekliyorsa test bir güvenlik gereksinimini sınar.
+
+    * 401 → kimlik doğrulama; 403 → yetkilendirme (rol/işlev veya nesne).
+    * 404 yalnızca kimliği doğrulanmış, sahibi olmayan kullanıcı için ve hedef nesne mevcutken (nesne gizleme).
+      Olmayan kaynak için 404, 400 girdi doğrulaması ve 405 işlevsel beklentilerdir.
+    Bu işaret tek başına bulgu üretmez: davranışsal bulgu yalnızca reddin beklendiği testte gerçek yürütmede
+    2xx GÖZLENDİĞİNDE (ve sonuç olay akışı güvenilir olduğunda) oluşur (core.security_analysis)."""
+    if status in (401, 403):
+        return True
+    if status == 404 and role == "user":
+        return bool(resource_exists) if resource_exists is not None else has_lookup
+    return False
+
+
 def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
     """Kural tabanlı generatörü (H3-04) çağırır; üretilen her senaryoyu bir artefakta eşler."""
     from agent.test_generation.rule_based.contracts import Status
@@ -31,7 +47,8 @@ def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
                 requirement_code=p.scenario_id,
                 role=p.user_role,
                 expected_status=p.expected_status,
-                is_security_test=bool(p.security_finding),
+                is_security_test=bool(p.security_finding) or access_denial_expected(
+                    p.expected_status, p.user_role, resource_exists=p.resource_exists),
                 endpoint_id=p.endpoint_id,
                 endpoint_path=p.path,
             ))
@@ -62,7 +79,8 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             requirement_code=case.scenario_id,
             role=case.user_role,
             expected_status=case.expected_secure_status,
-            is_security_test=bool(case.is_known_flaw),
+            is_security_test=bool(case.is_known_flaw) or access_denial_expected(
+                case.expected_secure_status, case.user_role, has_lookup=case.pk is not None),
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
         ))

@@ -25,6 +25,7 @@ from .contracts import (
     SUPPORTED_METHODS,
     SUPPORTED_STATUSES,
     SUPPORTED_VIEW_TYPES,
+    DJANGO_VIEW_TYPES,
     Code,
     Diagnostic,
     Endpoint,
@@ -162,7 +163,10 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
     if not ep.supported:
         return _fail(case, [_err(Code.UNSUPPORTED_ENDPOINT, "Endpoint desteklenmiyor olarak işaretli", case,
                                  ep.endpoint_id, ep.unsupported_reason or "")])
-    if ep.view_type not in SUPPORTED_VIEW_TYPES:
+    # H7-05 (D04): düz Django view'ları yalnızca AST'den türetilmiş özetlerde (MVP yolu) desteklenir; elle yazılmış
+    # H3-04 özeti (ast_integration=false) donmuş baseline davranışını korur (EX-13 → UNSUPPORTED_VIEW).
+    allowed_views = SUPPORTED_VIEW_TYPES | DJANGO_VIEW_TYPES if summary.ast_integration else SUPPORTED_VIEW_TYPES
+    if ep.view_type not in allowed_views:
         return _fail(case, [_err(Code.UNSUPPORTED_VIEW, "View türü bu baseline tarafından desteklenmiyor "
                                  "(yalnızca DRF ViewSet/APIView/GenericAPIView)", case, ep.endpoint_id,
                                  f"view={ep.view_module}.{ep.view_name} ({ep.view_type})")])
@@ -185,7 +189,7 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         diags.append(_warn(Code.ROUTE_PARAM_MISMATCH, "Koleksiyon ucunda kaynak referansı verilmiş; yok sayıldı",
                            case, ep.endpoint_id, f"fixture_ref.article={case.fixture_resource!r}"))
     # 5) Kullanıcı ve sahiplik (fixture verisinden)
-    model_label = ep.model.lower()
+    model_label = (ep.model or "").lower()  # H7-05 (D01/D04): modeli çözümlenemeyen uç
     users_by_name = {u["fields"]["username"]: u for u in users}
     res_by_pk = {r["pk"]: r for r in resources if str(r.get("model", "")).lower() == model_label}
     username = case.fixture_user
@@ -250,7 +254,9 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         model=ep.model, lookup_value=lookup, resource_exists=exists, writable_fields=ep.writable_fields,
         is_known_flaw=case.is_known_flaw, security_finding=case.security_finding,
         intentionally_insecure_endpoint=ep.intentionally_insecure,
-        side_effect_check=side_effect_rule(action, method, method_allowed, status, exists),
+        # Model bilinmiyorsa kayıt sayımı/anlık görüntü yapılamaz: yan etki kontrolü uydurulmaz.
+        side_effect_check=side_effect_rule(action, method, method_allowed, status, exists) if ep.model else "none",
         warnings=list(diags),
+        session_login=ep.view_type in DJANGO_VIEW_TYPES,
     )
     return ScenarioOutcome(case.scenario_id, Status.GENERATED, plan, diags)

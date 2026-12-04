@@ -277,9 +277,14 @@ def test_request_method_branches_are_inferred_with_uncertainty():
     assert "PLAIN_VIEW_ACCEPTS_ANY_METHOD" in e["uncertainties"]
 
 
-def test_plain_function_view_never_defaults_to_get():
+def test_plain_function_view_reports_get_as_framework_rule_with_uncertainty():
+    # H7-05 (#56, H703-D05): önceki beklenti "metot kanıtı yoksa işlem yok" idi; bu, uç noktanın analiz
+    # sonucundan sessizce kaybolmasına yol açtı (H7-03 AST-A, R=0,875). Kısıtsız düz Django view'ı Django
+    # tarafından her metotla çağrılır; GET kesin olarak işlenir. GET kanıt türüyle (framework_rule) raporlanır,
+    # diğer metotlar sıralanmaz ve belirsizlik açıkça yazılır: bilgi kesinmiş gibi sunulmaz.
     e = ep(lab("django_lab"), "/")
-    assert e["operations"] == {} and "HTTP_METHODS_UNRESOLVED" in e["uncertainties"]
+    assert set(e["operations"]) == {"GET"} and e["operations"]["GET"]["method_evidence"] == "framework_rule"
+    assert "PLAIN_VIEW_ACCEPTS_ANY_METHOD" in e["uncertainties"]
 
 
 def test_django_class_views_handlers_and_mixins():

@@ -256,5 +256,9 @@ def test_refresh_rotation_blacklists_previous_refresh(user_a):
     tokens = APIClient().post("/api/auth/login/", {"username": "kullanici_a", "password": PASSWORD}, format="json").data
     first = APIClient().post("/api/auth/refresh/", {"refresh": tokens["refresh"]}, format="json")
     assert first.status_code == 200 and first.data["refresh"] != tokens["refresh"]
-    # Eski refresh ikinci kez kullanılamaz (frontend bu yüzden yenilemeyi tek uçuşta yapar).
+    # H7-05 (#56): eski refresh YENİ bir oturum zinciri açamaz. Kısa tolerans süresinde (yanıtı kaybolmuş sayfa
+    # yenilemesi) yalnızca daha önce verilmiş AYNI çift döner; tolerans bitince eski refresh 401 alır.
+    replay = APIClient().post("/api/auth/refresh/", {"refresh": tokens["refresh"]}, format="json")
+    assert replay.status_code == 200 and replay.data["refresh"] == first.data["refresh"]
+    cache.clear()  # tolerans süresinin dolması
     assert APIClient().post("/api/auth/refresh/", {"refresh": tokens["refresh"]}, format="json").status_code == 401

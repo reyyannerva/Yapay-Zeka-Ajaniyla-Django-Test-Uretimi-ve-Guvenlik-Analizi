@@ -1,0 +1,4 @@
+[
+  {"model": "magaza.article", "pk": 1, "fields": {"title": "Demo makalesi", "body": "Örnek içerik", "is_published": true, "owner": 2, "created_at": "2026-01-01T09:00:00Z"}},
+  {"model": "magaza.article", "pk": 2, "fields": {"title": "İkinci makale", "body": "Örnek içerik", "is_published": false, "owner": 3, "created_at": "2026-01-02T09:00:00Z"}}
+]

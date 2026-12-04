@@ -1,0 +1,227 @@
+{
+  "scripts": {
+    "h6-02": {
+      "exit_code": 0,
+      "checks": [
+        {
+          "id": "R-00",
+          "status": "PASS"
+        },
+        {
+          "id": "R-01",
+          "status": "PASS"
+        },
+        {
+          "id": "R-01c",
+          "status": "PASS"
+        },
+        {
+          "id": "R-02",
+          "status": "PASS"
+        },
+        {
+          "id": "R-03",
+          "status": "PASS"
+        },
+        {
+          "id": "R-04",
+          "status": "PASS"
+        },
+        {
+          "id": "R-05",
+          "status": "PASS"
+        },
+        {
+          "id": "R-06",
+          "status": "PASS"
+        },
+        {
+          "id": "R-07",
+          "status": "PASS"
+        },
+        {
+          "id": "R-12",
+          "status": "PASS"
+        },
+        {
+          "id": "R-10",
+          "status": "PASS"
+        },
+        {
+          "id": "R-11",
+          "status": "PASS"
+        }
+      ],
+      "unexpected_failures": [],
+      "intended_changes": []
+    },
+    "h6-06": {
+      "exit_code": 1,
+      "checks": [
+        {
+          "id": "E-00",
+          "status": "PASS"
+        },
+        {
+          "id": "E-01",
+          "status": "PASS"
+        },
+        {
+          "id": "E-02",
+          "status": "PASS"
+        },
+        {
+          "id": "E-03",
+          "status": "PASS"
+        },
+        {
+          "id": "E-04",
+          "status": "PASS"
+        },
+        {
+          "id": "E-05",
+          "status": "PASS"
+        },
+        {
+          "id": "E-06",
+          "status": "PASS"
+        },
+        {
+          "id": "E-07",
+          "status": "PASS"
+        },
+        {
+          "id": "E-08",
+          "status": "PASS"
+        },
+        {
+          "id": "E-09",
+          "status": "PASS"
+        },
+        {
+          "id": "E-10",
+          "status": "PASS"
+        },
+        {
+          "id": "E-11",
+          "status": "PASS"
+        },
+        {
+          "id": "E-12",
+          "status": "FAIL"
+        },
+        {
+          "id": "E-13",
+          "status": "PASS"
+        },
+        {
+          "id": "E-14",
+          "status": "PASS"
+        },
+        {
+          "id": "E-15",
+          "status": "PASS"
+        }
+      ],
+      "unexpected_failures": [],
+      "intended_changes": [
+        {
+          "id": "E-12",
+          "reason": "D01: fixture'sız proje FIXTURE_DATA_MISSING ile düşmez; diğer iki hata kodu aynı kalır",
+          "detail": {
+            "error_codes": [
+              "REFERENCE_MISSING(400)",
+              "",
+              "REFERENCE_INVALID"
+            ]
+          }
+        }
+      ]
+    },
+    "h6-07": {
+      "exit_code": 1,
+      "checks": [
+        {
+          "id": "A-00",
+          "status": "PASS"
+        },
+        {
+          "id": "A-01",
+          "status": "PASS"
+        },
+        {
+          "id": "A-02",
+          "status": "PASS"
+        },
+        {
+          "id": "A-03",
+          "status": "PASS"
+        },
+        {
+          "id": "A-04",
+          "status": "PASS"
+        },
+        {
+          "id": "A-05",
+          "status": "PASS"
+        },
+        {
+          "id": "A-06",
+          "status": "PASS"
+        },
+        {
+          "id": "A-07",
+          "status": "PASS"
+        },
+        {
+          "id": "A-08",
+          "status": "PASS"
+        },
+        {
+          "id": "A-09",
+          "status": "PASS"
+        },
+        {
+          "id": "A-10",
+          "status": "FAIL"
+        },
+        {
+          "id": "A-11",
+          "status": "PASS"
+        },
+        {
+          "id": "A-12",
+          "status": "PASS"
+        }
+      ],
+      "unexpected_failures": [],
+      "intended_changes": [
+        {
+          "id": "A-10",
+          "reason": "D01: fixture'sız demo projesi FIXTURE_DATA_MISSING ile düşmez; AST yine 3 uç bulur",
+          "detail": {
+            "error_code": "",
+            "ast_stats": {
+              "issues": 1,
+              "methods": {
+                "GET": 3,
+                "PUT": 1,
+                "POST": 1,
+                "PATCH": 1,
+                "DELETE": 1
+              },
+              "endpoints": 3,
+              "operations": 7,
+              "unresolved": 1,
+              "parsed_modules": 11,
+              "settings_findings": 7
+            },
+            "endpoint_rows": 7
+          }
+        }
+      ]
+    }
+  },
+  "llm_calls": 0,
+  "ok": true
+}

@@ -42,6 +42,8 @@ class GeneratedArtifact:
     endpoint_path: str = ""
     # agent.test_generation.validation.contracts.ValidationResult (tür bağımlılığı yaratmamak için Any).
     validation: object | None = None
+    # H7-05 (H703-D08): hibrit politikada yerine kural tabanlı test konan LLM adayının özeti (geçmiş korunur).
+    hybrid_replaced: dict | None = None
 
 
 @dataclass

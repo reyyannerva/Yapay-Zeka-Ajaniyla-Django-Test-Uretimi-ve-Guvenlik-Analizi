@@ -33,7 +33,9 @@ def script(results: dict[str, dict], *, collected=None, end=True, extra=None, co
             out.append(ev(nonce, "test_result", nodeid=nid, **{"duration_ms": 12, **r}))
         out += list(extra or [])
         if end:
-            out.append(ev(nonce, "session_end", exitstatus=0))
+            # Gerçek pytest sözleşmesi: FAIL/ERROR/TIMEOUT varsa çıkış 1 (H7-05 çıkış-sonuç tutarlılığı).
+            failing = any(r.get("status") in ("FAIL", "ERROR", "TIMEOUT") for r in results.values())
+            out.append(ev(nonce, "session_end", exitstatus=1 if failing or collect_errors else 0))
         return out
     return build
 
@@ -65,6 +67,14 @@ class FakeProc:
         return next(self._lines, b"")
 
     def wait(self, timeout=None):
+        if self.exit_code is None:
+            # Varsayılan: senaryonun bildirdiği oturum sonu durumu (gerçek pytest süreç çıkış kodu ile aynıdır).
+            for chunk in self.build(self.nonce.strip(), self.argv):
+                for line in chunk.splitlines():
+                    if b'"session_end"' in line:
+                        import json as _json
+                        return _json.loads(line.split(b" ", 2)[2]).get("exitstatus", 0)
+            return 0
         return self.exit_code
 
     def kill(self):
@@ -75,7 +85,7 @@ class FakeExecutor:
     name = "mock"
     binary = "docker"
 
-    def __init__(self, build=None, *, available=True, exit_code=0, inspect=None, command_build=None,
+    def __init__(self, build=None, *, available=True, exit_code=None, inspect=None, command_build=None,
                  command_exit=0):
         self.build = build or script({})
         self.available_ok = available

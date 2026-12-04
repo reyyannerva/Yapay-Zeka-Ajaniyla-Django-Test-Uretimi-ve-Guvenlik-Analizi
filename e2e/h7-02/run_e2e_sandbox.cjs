@@ -415,8 +415,45 @@ const SECRETISH = /(SECRET_KEY\s*=\s*['"][^'"]{8,}|demo-only-not-a-real-secret|g
     return { containers: 0, workspaces: 0, work_root_checked: !!SANDBOX_WORK };
   });
 
+  await step('H702D-10', 'H7-05 demo v2 (created_at düzeltilmiş ayrı sürüm): fixture kurulum hatası yok; gerçek dağılım kaydedilir', async () => {
+    const DEMO2 = path.join(ROOT, 'docs/demo/h7-05/demo-verileri');
+    const form = new FormData();
+    form.append('name', `H7-05 demo v2 ${tag}`);
+    form.append('archive', new Blob([fs.readFileSync(path.join(DEMO2, 'ornek-proje.zip'))], { type: 'application/zip' }), 'ornek-proje.zip');
+    const up = await api(st.token, 'POST', '/api/projects/', form, true);
+    expect(up.status === 201, `yükleme ${up.status}`);
+    st.project4 = up.body.id;
+    for (const item of JSON.parse(fs.readFileSync(path.join(DEMO2, 'referans-gereksinimler.json'), 'utf8'))) {
+      const r = await api(st.token, 'POST', '/api/reference-requirements/', { ...item, project: st.project4, source: 'JSON_UPLOAD' });
+      expect(r.status === 201, `referans ${r.status}`);
+    }
+    const run = await api(st.token, 'POST', '/api/analysis-runs/', { project: st.project4, method: 'RULE_BASED' });
+    expect(run.status === 201, `analiz ${run.status}`);
+    const w = await watch(st.token, run.body.id, 'demo-v2');
+    expect(w.final.status === 'COMPLETED', `demo v2 son durum ${w.final.status}`);
+    const ex = await api(st.token, 'GET', `/api/analysis-runs/${run.body.id}/executions/`);
+    const counts = {};
+    for (const x of ex.body) counts[x.status] = (counts[x.status] || 0) + 1;
+    const fixtureErrors = ex.body.filter((x) => x.status === 'ERROR' && x.error_type === 'FIXTURE');
+    expect(fixtureErrors.length === 0, `fixture kurulum hatası: ${fixtureErrors.length}`);
+    const db = probe('run', run.body.id);
+    const findings = await api(st.token, 'GET', `/api/analysis-runs/${run.body.id}/findings/?source=AUTH_TEST`);
+    // Sonuç olmayan her satırın gerekçesi (beklenen/gözlenen durum, güvenlik testi mi) kanıta yazılır: "bulgu yok"
+    // sonucunun nedeni denetlenebilir olmalı.
+    const nonPass = ex.body.filter((x) => x.status !== 'PASS').map((x) => {
+      const m = /expected=(\d+) observed=(\d+)/.exec(x.error_summary || '');
+      return { req: x.requirement_code, status: x.status, security: x.is_security_test,
+        expected: m ? Number(m[1]) : null, observed: m ? Number(m[2]) : x.observed_status,
+        error_type: x.error_type, error_origin: x.error_origin,
+        summary: (x.error_summary || '').split('\n')[0].slice(0, 200) };
+    });
+    return { run: run.body.id, counts, methods: db.methods_latest, non_pass: nonPass,
+      behavioural: findings.body.map((x) => ({ rule: x.rule_id, owasp: x.owasp_category, cls: x.classification })),
+      original_h5_06_demo: 'değiştirilmedi (tarihsel 15 ERROR korunur)' };
+  });
+
   await step('CLEAN', 'E2E projeleri API ile silinir', async () => {
-    for (const p of [st.projectId, st.project2, st.project3].filter(Boolean)) {
+    for (const p of [st.projectId, st.project2, st.project3, st.project4].filter(Boolean)) {
       const r = await api(st.token, 'DELETE', `/api/projects/${p}/`);
       expect(r.status === 204, `silme ${r.status}`);
     }

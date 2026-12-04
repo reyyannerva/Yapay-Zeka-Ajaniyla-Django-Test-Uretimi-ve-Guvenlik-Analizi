@@ -82,7 +82,11 @@ def build_test_function(p: TestPlan) -> ast.FunctionDef:
     body: list[ast.stmt] = [ast.Expr(ast.Constant(_docstring(p)))]
     sid, model, fields = p.scenario_id, p.model, list(p.writable_fields)
     if p.username is not None:
-        body += stmts("api_client.force_authenticate(user=User.objects.get(username=__USER__))", USER=p.username)
+        if getattr(p, "session_login", False):
+            # H7-05 (H703-D04): DRF dışı Django view'ı; oturum açılır (force_authenticate yalnızca DRF'de geçerli).
+            body += stmts("api_client.force_login(User.objects.get(username=__USER__))", USER=p.username)
+        else:
+            body += stmts("api_client.force_authenticate(user=User.objects.get(username=__USER__))", USER=p.username)
     if p.url_kwargs:
         body += stmts("url = reverse(__NAME__, kwargs=__KWARGS__)", NAME=p.url_name, KWARGS=p.url_kwargs)
     else:

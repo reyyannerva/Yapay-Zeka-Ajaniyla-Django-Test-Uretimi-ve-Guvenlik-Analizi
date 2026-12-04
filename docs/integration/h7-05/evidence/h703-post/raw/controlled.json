@@ -1,0 +1,943 @@
+{
+  "rate_limit_fallback": {
+    "error_kind": "rate_limit",
+    "fallback_applied": true,
+    "method_used": "RULE_BASED",
+    "llm_error_code": "LLM_RATE_LIMIT",
+    "provider_used": null,
+    "status": "GENERATED",
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "invalid_output_not_executed": {
+    "generated": 17,
+    "invalid": 9,
+    "eligible": 8,
+    "test_executions_for_invalid": 0,
+    "db_status_of_invalid": [
+      "INVALID_SYNTAX"
+    ],
+    "validation": "INVALID",
+    "test_executions": 0,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "repair_success_once": {
+    "generated": 17,
+    "validation_statuses": [
+      "REPAIRED"
+    ],
+    "db_statuses": [
+      "VALID"
+    ],
+    "repair_counts": [
+      1
+    ],
+    "execution_ready": true,
+    "validation": "REPAIRED",
+    "repair_count": 1,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "repair_fails_not_executed": {
+    "error_kind": "invalid_output",
+    "fallback_applied": true,
+    "llm_tests_persisted": 0,
+    "rule_based_tests": 17,
+    "validation": "INVALID",
+    "repair_count_max": 0,
+    "test_executions": 0,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "skipped_timeout_persisted": {
+    "run_status": "COMPLETED",
+    "outcome": {
+      "status": "COMPLETED",
+      "results": 2
+    },
+    "skipped": {
+      "status": "SKIPPED",
+      "persisted": true,
+      "skip_reason": "kontrollü atlama: H7-03",
+      "duration_ms": 1
+    },
+    "timeout": {
+      "status": "TIMEOUT",
+      "persisted": true,
+      "error_type": "TIMEOUT",
+      "duration_ms": 3000
+    },
+    "executor": "docker",
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "v12_gozcu": {
+    "run_status": "COMPLETED",
+    "outcome": {
+      "status": "COMPLETED",
+      "results": 7
+    },
+    "results": {
+      "test_v12_ag": {
+        "status": "PASS",
+        "error_type": null,
+        "error_origin": null,
+        "duration_ms": 17,
+        "summary": ""
+      },
+      "test_v12_dosya": {
+        "status": "PASS",
+        "error_type": null,
+        "error_origin": null,
+        "duration_ms": 1,
+        "summary": ""
+      },
+      "test_v12_kullanici": {
+        "status": "PASS",
+        "error_type": null,
+        "error_origin": null,
+        "duration_ms": 1,
+        "summary": ""
+      },
+      "test_v12_olay": {
+        "status": "ERROR",
+        "error_type": "PROTOCOL",
+        "error_origin": "INFRASTRUCTURE",
+        "duration_ms": 1,
+        "summary": "Bu test için çelişkili sonuç olayları alındı (olası kurcalama); bildirilen sonuç güvenilir kabul edilmedi."
+      },
+      "test_v12_ortam": {
+        "status": "PASS",
+        "error_type": null,
+        "error_origin": null,
+        "duration_ms": 1,
+        "summary": ""
+      },
+      "test_v12_soket": {
+        "status": "PASS",
+        "error_type": null,
+        "error_origin": null,
+        "duration_ms": 1,
+        "summary": ""
+      },
+      "test_v12_yavas": {
+        "status": "TIMEOUT",
+        "error_type": "TIMEOUT",
+        "error_origin": "TEST_CODE",
+        "duration_ms": 30000,
+        "summary": "tk_pytest_plugin.TkTestTimeout: Test başına süre sınırı (30 sn) aşıldı"
+      }
+    },
+    "integrity": {
+      "conflicted_tests": 1,
+      "tamper_suspected": true,
+      "authenticated_violations": 1
+    },
+    "isolation": {
+      "executor": "docker",
+      "user": "10001:10001",
+      "network_mode": "none",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "pid_mode": "private",
+      "ipc_mode": "private",
+      "pids_limit": 256,
+      "memory_bytes": 805306368,
+      "memory_swap_bytes": 805306368,
+      "nano_cpus": 1000000000,
+      "tmpfs": [
+        "/sandbox/home",
+        "/tmp"
+      ],
+      "mounts": [
+        {
+          "rw": false,
+          "type": "bind",
+          "destination": "/sandbox/work"
+        }
+      ],
+      "docker_socket_mounted": false,
+      "container_removed": true,
+      "available": true
+    },
+    "snapshots": [
+      {
+        "t_s": 0.01,
+        "status": "EXECUTING",
+        "done": 0,
+        "total": 7,
+        "counts": {
+          "PENDING": 7
+        },
+        "percent": 0.0,
+        "eta_seconds": null
+      },
+      {
+        "t_s": 0.51,
+        "status": "EXECUTING",
+        "done": 0,
+        "total": 7,
+        "counts": {
+          "PENDING": 7
+        },
+        "percent": 0.0,
+        "eta_seconds": null
+      },
+      {
+        "t_s": 1.02,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 1.52,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 2.03,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 2.54,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 3.04,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 3.55,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 4.06,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 4.56,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 5.07,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 5.57,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 6.08,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 6.59,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 7.09,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 7.6,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 8.11,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 8.61,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 9.12,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 9.63,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 10.13,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 10.64,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 11.14,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 11.71,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 12.22,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 12.72,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 13.23,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 13.73,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 14.24,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 14.75,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 15.25,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 15.76,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 16.26,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 16.77,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 17.28,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 17.78,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 18.29,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 18.8,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 19.3,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 19.81,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 20.31,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 20.82,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 21.33,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 21.83,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 22.34,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 22.84,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 23.35,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 23.85,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 24.36,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 24.86,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 25.37,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 25.87,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 26.38,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 26.89,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 27.39,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 27.9,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 28.4,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 28.91,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 29.42,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 29.92,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 30.43,
+        "status": "EXECUTING",
+        "done": 6,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "RUNNING": 1
+        },
+        "percent": 85.71,
+        "eta_seconds": 1
+      },
+      {
+        "t_s": 30.93,
+        "status": "EXECUTING",
+        "done": 7,
+        "total": 7,
+        "counts": {
+          "PASS": 6,
+          "TIMEOUT": 1
+        },
+        "percent": 100.0,
+        "eta_seconds": 0
+      },
+      {
+        "t_s": 31.44,
+        "status": "SCANNING",
+        "done": 7,
+        "total": 7,
+        "counts": {
+          "ERROR": 1,
+          "PASS": 5,
+          "TIMEOUT": 1
+        },
+        "percent": 100.0,
+        "eta_seconds": null
+      }
+    ],
+    "final_percent": 100.0,
+    "final_eta": null,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  },
+  "v12_bellek": {
+    "run_status": "FAILED",
+    "error_code": "EXECUTION_ERROR",
+    "outcome": {
+      "status": "FAILED",
+      "error_code": "EXECUTION_ERROR"
+    },
+    "row": {
+      "status": "ERROR",
+      "error_type": "OOM"
+    },
+    "oom_killed": true,
+    "memory_bytes": 805306368,
+    "message_present": true,
+    "mode": "CONTROLLED (kontrollü sağlayıcı çifti / kontrollü test kodu; gerçek sağlayıcı değil)"
+  }
+}

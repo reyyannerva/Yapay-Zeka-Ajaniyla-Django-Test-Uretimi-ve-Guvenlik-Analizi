@@ -87,7 +87,15 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     Ön koşul gerektirmeyen (ör. anonim 401, 405) beklentiler engellenmez."""
     if not isinstance(status, int) or status in _PRECONDITION_FREE or (role == "anonymous" and status >= 400):
         return None
-    if lookup is not None and resource is None and status != 404:
+    # H7-05: modeli çözümlenemeyen nesne ucunda sahiplik fixture'dan belirlenemez. "Sahip" ve "sahip olmayan
+    # kullanıcı" vakaları için seçilecek kullanıcı tahmin olur; yanlış aktör sahte FAIL ve sahte VERIFIED güvenlik
+    # bulgusu üretir (H7-05 yeniden ölçümünde RDV-03/04-USER). Bu vakalar gerekçeli atlanır; anonim/yönetici kalır.
+    if lookup is not None and not ep.model and role in ("user", "owner"):
+        return ("Uç noktanın modeli statik olarak çözümlenemedi; kaynağın sahibi fixture verisinden belirlenemez",
+                f"kaynak={lookup!r}; rol={role}; beklenen={status}; gerekli=sahiplik bilgisi (tahmin edilmedi)")
+    # H7-05 (H703-D01/D04): modeli çözümlenemeyen uçta kaynağın varlığı "yok" değil "doğrulanamaz"dır; fixture
+    # eşlemesi yapılamaz. Beklenen sonuç referanstan alınır, veri uydurulmaz (yalnızca istek gönderilir).
+    if lookup is not None and resource is None and status != 404 and ep.model:
         return ("Somut yoldaki kaynak fixture verisinde yok; beklenen sonuç bu ön koşul olmadan doğrulanamaz",
                 f"kaynak={lookup!r}; beklenen={status}; gerekli=fixture kaydı (uydurulmadı)")
     op = ep.operations.get(method)
@@ -153,6 +161,12 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
             model = (ep.model or "").lower()
             resource = next((r for r in resources if str(r.get("model", "")).lower() == model
                              and r.get("pk") == lookup), None) if lookup is not None else None
+            if role != "anonymous" and not users:
+                # H7-05 (H703-INV-12): projede kullanıcı fixture'ı hiç yoksa kimlikli vakaların temel eksiği budur;
+                # kaynak/gövde ön koşullarından önce raporlanır.
+                skip(sid, Code.MISSING_FIXTURE_USER, "Projede kullanıcı fixture verisi yok; kimlikli vaka üretilmedi",
+                     f"rol={role}; kullanıcı fixture'ı=yok", ep.endpoint_id)
+                continue
             needs_data = _unsatisfiable_precondition(method, status, ep, raw_by_path.get(ep.path, {}),
                                                      lookup, resource, role)
             if needs_data:

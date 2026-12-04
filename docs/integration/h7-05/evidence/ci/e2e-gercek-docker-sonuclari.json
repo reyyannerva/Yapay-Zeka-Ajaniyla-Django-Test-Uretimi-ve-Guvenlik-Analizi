@@ -1,0 +1,587 @@
+{
+  "generated_at": "2026-12-04T09:36:40.832Z",
+  "commit": "6e38a07586fd1cdbd48e3cd6de90f02580d9941a",
+  "workflow_run": "https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47307622153",
+  "environment": {
+    "database": "PostgreSQL (gerçek)",
+    "broker": "Redis (gerçek)",
+    "worker": "Celery (gerçek, solo)",
+    "browser": "Chromium (Playwright)",
+    "sandbox": "Docker (gerçek) — testkalkan-sandbox:h7-02",
+    "llm": "Kullanılmadı (RULE_BASED)"
+  },
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "id": "H702D-00",
+      "title": "Ortam: Docker daemon erişilebilir, sandbox image var, sandbox etkin, artık container yok",
+      "status": "PASS",
+      "detail": {
+        "docker_server": "28.0.4",
+        "image": "testkalkan-sandbox:h7-02",
+        "image_id": "sha256:1f1b9d628053"
+      },
+      "ms": 55
+    },
+    {
+      "id": "H702D-01",
+      "title": "Kullanıcı A (arayüz): demo ZIP + bağımsız referans JSON → RULE_BASED analiz; canlı izleme",
+      "status": "PASS",
+      "detail": {
+        "run": 1,
+        "statuses": [
+          "ANALYZING",
+          "EXECUTING",
+          "SCANNING",
+          "COMPLETED"
+        ],
+        "snapshots": 19,
+        "ui_live_seen": false
+      },
+      "ms": 6369
+    },
+    {
+      "id": "H702D-02",
+      "title": "Canlı ilerleme: yürütme sırasında ara sayımlar; ETA yetersiz veride null, sonra gerçek; uçta 100/null",
+      "status": "PASS",
+      "detail": {
+        "executing_snapshots": 13,
+        "partial_snapshots": 7,
+        "eta_snapshots": 6,
+        "sample": [
+          {
+            "at": "2026-12-04T09:36:13.759Z",
+            "t_ms": 1595,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 1,
+            "total": 15,
+            "counts": {
+              "ERROR": 1,
+              "PENDING": 13,
+              "RUNNING": 1
+            },
+            "percent": 6.67,
+            "eta_seconds": null
+          },
+          {
+            "at": "2026-12-04T09:36:13.979Z",
+            "t_ms": 1815,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 3,
+            "total": 15,
+            "counts": {
+              "ERROR": 3,
+              "PENDING": 11,
+              "RUNNING": 1
+            },
+            "percent": 20,
+            "eta_seconds": 1
+          },
+          {
+            "at": "2026-12-04T09:36:14.201Z",
+            "t_ms": 2037,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 5,
+            "total": 15,
+            "counts": {
+              "ERROR": 5,
+              "PENDING": 9,
+              "RUNNING": 1
+            },
+            "percent": 33.33,
+            "eta_seconds": 1
+          },
+          {
+            "at": "2026-12-04T09:36:14.420Z",
+            "t_ms": 2256,
+            "status": "EXECUTING",
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "collected": 15,
+            "done": 7,
+            "total": 15,
+            "counts": {
+              "ERROR": 7,
+              "PENDING": 7,
+              "RUNNING": 1
+            },
+            "percent": 46.67,
+            "eta_seconds": 1
+          }
+        ],
+        "collected": 15,
+        "isolation": {
+          "executor": "docker",
+          "user": "10001:10001",
+          "network_mode": "none",
+          "privileged": false,
+          "readonly_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges"
+          ],
+          "pid_mode": "private",
+          "ipc_mode": "private",
+          "pids_limit": 256,
+          "memory_bytes": 805306368,
+          "memory_swap_bytes": 805306368,
+          "nano_cpus": 1000000000,
+          "tmpfs": [
+            "/sandbox/home",
+            "/tmp"
+          ],
+          "mounts": [
+            {
+              "rw": false,
+              "type": "bind",
+              "destination": "/sandbox/work"
+            }
+          ],
+          "docker_socket_mounted": false,
+          "container_removed": true,
+          "available": true
+        }
+      },
+      "ms": 0
+    },
+    {
+      "id": "H702D-03",
+      "title": "Test bazında gerçek sonuçlar: her satır uç durumda; yürütülenlerin süresi var; 5 HTTP metodu PostgreSQL'de",
+      "status": "PASS",
+      "detail": {
+        "counts": {
+          "ERROR": 15
+        },
+        "methods": {
+          "DELETE": {
+            "ERROR": 4
+          },
+          "GET": {
+            "ERROR": 4
+          },
+          "PATCH": {
+            "ERROR": 4
+          },
+          "POST": {
+            "ERROR": 1
+          },
+          "PUT": {
+            "ERROR": 2
+          }
+        },
+        "executed": 15,
+        "error_types": [
+          "FIXTURE"
+        ]
+      },
+      "ms": 535
+    },
+    {
+      "id": "H702D-04",
+      "title": "Güvenlik: Bandit, checklist, AST ve gerçek check --deploy OK; VERIFIED yalnızca yürütme kanıtıyla; tekilleştirme",
+      "status": "PASS",
+      "detail": {
+        "tools": {
+          "bandit": {
+            "status": "OK",
+            "findings": 1,
+            "files_scanned": 11,
+            "version": "1.8.6",
+            "parse_errors": 0
+          },
+          "ast_access": {
+            "status": "OK",
+            "findings": 0
+          },
+          "behavioural": {
+            "status": "OK",
+            "findings": 0
+          },
+          "check_deploy": {
+            "status": "OK",
+            "findings": 7,
+            "exit_code": 1
+          },
+          "django_checklist": {
+            "status": "OK",
+            "findings": 8
+          }
+        },
+        "total": 10,
+        "by_classification": {
+          "POSSIBLE": 3,
+          "VERIFIED": 7
+        },
+        "by_source": {
+          "CHECK_DEPLOY": 7,
+          "DJANGO_CHECKLIST": 3
+        },
+        "verified": [
+          {
+            "rule": "DEBUG_ENABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "security.W009",
+            "sources": [
+              "CHECK_DEPLOY"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "MIDDLEWARE_MISSING",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "MIDDLEWARE_MISSING",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "SECURE_SSL_REDIRECT_DISABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "security.W004",
+            "sources": [
+              "CHECK_DEPLOY"
+            ],
+            "owasp": "API8:2023"
+          },
+          {
+            "rule": "SESSION_COOKIE_SECURE_DISABLED",
+            "sources": [
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "owasp": "API8:2023"
+          }
+        ]
+      },
+      "ms": 18
+    },
+    {
+      "id": "H702D-05",
+      "title": "Arayüz: gerçek test satırları (durum, süre) ve bulgular (sınıf, önem, OWASP, öneri); yenilemede kalıcı",
+      "status": "PASS",
+      "detail": {
+        "ui_live_seen": false
+      },
+      "ms": 1743
+    },
+    {
+      "id": "H702D-06",
+      "title": "İkinci kontrollü proje (H6-06 kutuphane_api) API ile: gerçek yürütme + check --deploy; proje koda bağlı değil",
+      "status": "PASS",
+      "detail": {
+        "run": 2,
+        "attempts": {
+          "1": {
+            "PASS": 15
+          }
+        },
+        "methods": {
+          "DELETE": {
+            "PASS": 3
+          },
+          "GET": {
+            "PASS": 6
+          },
+          "PATCH": {
+            "PASS": 4
+          },
+          "POST": {
+            "PASS": 1
+          },
+          "PUT": {
+            "PASS": 1
+          }
+        },
+        "findings": {
+          "CHECK_DEPLOY": 5,
+          "DJANGO_CHECKLIST": 3
+        },
+        "execution": {
+          "collected": 15,
+          "counts": {
+            "PASS": 15
+          }
+        }
+      },
+      "ms": 3393
+    },
+    {
+      "id": "H702D-06B",
+      "title": "Orijinal kontrollü sample_app (H3, bilinen BOLA): gerçek PASS ve FAIL; davranışsal VERIFIED bulgu; 5 metot hedefe ulaştı",
+      "status": "PASS",
+      "detail": {
+        "run": 3,
+        "attempts": {
+          "1": {
+            "PASS": 36,
+            "FAIL": 2
+          }
+        },
+        "methods": {
+          "DELETE": {
+            "PASS": 6,
+            "FAIL": 1
+          },
+          "GET": {
+            "PASS": 10
+          },
+          "PATCH": {
+            "PASS": 4
+          },
+          "POST": {
+            "PASS": 9
+          },
+          "PUT": {
+            "PASS": 7,
+            "FAIL": 1
+          }
+        },
+        "reached_methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "behavioural": [
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "owasp": "API1:2023",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PUT SC-FLW-001)"
+          },
+          {
+            "rule": "AUTHZ_OBJECT_ACCESS",
+            "owasp": "API1:2023",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (DELETE SC-FLW-002)"
+          }
+        ],
+        "findings": {
+          "AUTH_TEST": 2,
+          "CHECK_DEPLOY": 7,
+          "DJANGO_CHECKLIST": 4
+        }
+      },
+      "ms": 5106
+    },
+    {
+      "id": "H702D-07",
+      "title": "Tekrar: tamamlanmış analiz yeniden yürütülemez (409); aynı görevin yeniden teslimi kayıtları çoğaltmaz",
+      "status": "PASS",
+      "detail": {
+        "execute_status": 409,
+        "redelivered_attempt": 1,
+        "attempts": {
+          "1": {
+            "ERROR": 15
+          }
+        },
+        "findings": 10,
+        "status": "COMPLETED"
+      },
+      "ms": 9573
+    },
+    {
+      "id": "H702D-08",
+      "title": "Sahiplik: kullanıcı B 404, anonim 401 (detay, yürütme, bulgu, execute)",
+      "status": "PASS",
+      "detail": {
+        "detail": 404,
+        "executions/": 404,
+        "findings/": 404,
+        "execute/": 404,
+        "anonymous": 401
+      },
+      "ms": 342
+    },
+    {
+      "id": "H702D-09",
+      "title": "Temizlik: sandbox container ve tk-run çalışma alanı kalmadı",
+      "status": "PASS",
+      "detail": {
+        "containers": 0,
+        "workspaces": 0,
+        "work_root_checked": true
+      },
+      "ms": 12
+    },
+    {
+      "id": "H702D-10",
+      "title": "H7-05 demo v2 (created_at düzeltilmiş ayrı sürüm): fixture kurulum hatası yok; gerçek dağılım kaydedilir",
+      "status": "PASS",
+      "detail": {
+        "run": 4,
+        "counts": {
+          "FAIL": 9,
+          "PASS": 5,
+          "ERROR": 1
+        },
+        "methods": {
+          "DELETE": {
+            "FAIL": 3,
+            "PASS": 1
+          },
+          "GET": {
+            "PASS": 3,
+            "ERROR": 1
+          },
+          "PATCH": {
+            "FAIL": 3,
+            "PASS": 1
+          },
+          "POST": {
+            "FAIL": 1
+          },
+          "PUT": {
+            "FAIL": 2
+          }
+        },
+        "non_pass": [
+          {
+            "req": "REQ-ART-DELETE-ADMIN",
+            "status": "FAIL",
+            "security": false,
+            "expected": 204,
+            "observed": 404,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-DELETE-ADMIN check=status expected=204 observed=404 | Sahip/yönetici 204; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"No Article matches the given quer"
+          },
+          {
+            "req": "REQ-ART-DELETE-ANONYMOUS",
+            "status": "FAIL",
+            "security": true,
+            "expected": 401,
+            "observed": 403,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-DELETE-ANONYMOUS check=status expected=401 observed=403 | Sahip/yönetici 204; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"Giriş bilgileri verilmedi.\"}"
+          },
+          {
+            "req": "REQ-ART-DELETE-USER",
+            "status": "FAIL",
+            "security": true,
+            "expected": 403,
+            "observed": 404,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-DELETE-USER check=status expected=403 observed=404 | Sahip/yönetici 204; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"No Article matches the given query"
+          },
+          {
+            "req": "REQ-ART-LIST-ANONYMOUS",
+            "status": "ERROR",
+            "security": true,
+            "expected": null,
+            "observed": null,
+            "error_type": "OTHER",
+            "error_origin": "TARGET_APP",
+            "summary": "TypeError: Field 'id' expected a number but got <django.contrib.auth.models.AnonymousUser object at 0x7f0d603d2060>."
+          },
+          {
+            "req": "REQ-ART-PATCH-ADMIN",
+            "status": "FAIL",
+            "security": false,
+            "expected": 200,
+            "observed": 404,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-PATCH-ADMIN check=status expected=200 observed=404 | Sahip/yönetici 200; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"No Article matches the given query"
+          },
+          {
+            "req": "REQ-ART-PATCH-ANONYMOUS",
+            "status": "FAIL",
+            "security": true,
+            "expected": 401,
+            "observed": 403,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-PATCH-ANONYMOUS check=status expected=401 observed=403 | Sahip/yönetici 200; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"Giriş bilgileri verilmedi.\"}"
+          },
+          {
+            "req": "REQ-ART-PATCH-USER",
+            "status": "FAIL",
+            "security": true,
+            "expected": 403,
+            "observed": 404,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-PATCH-USER check=status expected=403 observed=404 | Sahip/yönetici 200; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"No Article matches the given query."
+          },
+          {
+            "req": "REQ-ART-CREATE-ANONYMOUS",
+            "status": "FAIL",
+            "security": true,
+            "expected": 401,
+            "observed": 403,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-CREATE-ANONYMOUS check=status expected=401 observed=403 | Anonim 401; kullanıcı 201. | yanıt: {\"detail\":\"Giriş bilgileri verilmedi.\"}"
+          },
+          {
+            "req": "REQ-ART-REPLACE-ANONYMOUS",
+            "status": "FAIL",
+            "security": true,
+            "expected": 401,
+            "observed": 403,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-REPLACE-ANONYMOUS check=status expected=401 observed=403 | Sahip/yönetici 200; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"Giriş bilgileri verilmedi.\"}"
+          },
+          {
+            "req": "REQ-ART-REPLACE-USER",
+            "status": "FAIL",
+            "security": true,
+            "expected": 403,
+            "observed": 404,
+            "error_type": null,
+            "error_origin": null,
+            "summary": "AssertionError: [H304] scenario=REQ-ART-REPLACE-USER check=status expected=403 observed=404 | Sahip/yönetici 200; başka kullanıcı 403; anonim 401. | yanıt: {\"detail\":\"No Article matches the given quer"
+          }
+        ],
+        "behavioural": [],
+        "original_h5_06_demo": "değiştirilmedi (tarihsel 15 ERROR korunur)"
+      },
+      "ms": 3451
+    },
+    {
+      "id": "CLEAN",
+      "title": "E2E projeleri API ile silinir",
+      "status": "PASS",
+      "detail": null,
+      "ms": 175
+    }
+  ],
+  "console_issues": []
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="158" font-family="sans-serif" font-size="13">
+<text x="10" y="24" font-size="15" font-weight="bold">Ortak alt kümede doğru sonuç (yöntem)</text>
+<text x="10" y="58">RULE_BASED</text>
+<rect x="230" y="40" width="350" height="26" fill="#3b6e8f"/>
+<text x="586" y="58">34</text>
+<text x="10" y="94">DIRECT_LLM</text>
+<rect x="230" y="76" width="164" height="26" fill="#3b6e8f"/>
+<text x="400" y="94">16</text>
+<text x="10" y="130">HYBRID</text>
+<rect x="230" y="112" width="277" height="26" fill="#3b6e8f"/>
+<text x="513" y="130">27</text>
+</svg>

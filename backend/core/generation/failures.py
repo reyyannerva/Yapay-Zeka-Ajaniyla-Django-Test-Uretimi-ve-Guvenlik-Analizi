@@ -35,6 +35,9 @@ FAILURE_MESSAGES = {
     "REFERENCE_INVALID": "Bağımsız referans gereksinim verisi geçersiz.",
     "REFERENCE_MISSING": "Projenin bağımsız referans gereksinimi (erişim kuralı) yok; beklenen sonuç uydurulmadan test üretilemez.",
     "FIXTURE_DATA_MISSING": "Analiz edilen projede test verisi (kullanıcı/kaynak fixture JSON'u) bulunamadı.",
+    # H7-05 (H703-D07): referans geçerli ama hiçbir vaka bu projede üretilebilir değil (desteklenmeyen uç ve
+    # eksik veri gibi farklı nedenler birlikte); nedenler hata ayrıntısında listelenir.
+    "NO_APPLICABLE_CASES": "Referans geçerli, ancak hiçbir vaka bu projede üretilebilir değil (desteklenmeyen uç veya eksik test verisi).",
     "LLM_AUTH": "LLM sağlayıcısında kimlik doğrulama veya yapılandırma hatası.",
     "LLM_QUOTA": "LLM sağlayıcısının kullanım kotası aşıldı.",
     "LLM_RATE_LIMIT": "LLM sağlayıcısının istek hızı sınırına ulaşıldı.",
