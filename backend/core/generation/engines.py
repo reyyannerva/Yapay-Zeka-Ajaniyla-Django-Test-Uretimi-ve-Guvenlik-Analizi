@@ -55,8 +55,8 @@ def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
     return artifacts
 
 
-def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = None
-            ) -> tuple[list[GeneratedArtifact], list[dict]]:
+def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = None,
+            prompt_version: str | None = None) -> tuple[list[GeneratedArtifact], list[dict]]:
     """LLM generatörünü (H3-05) bellek içinde çalıştırır. İlk LLM hatasını yükseltir (servis fallback'i).
 
     ``limit`` verilirse yalnızca ilk N senaryo üretilir (kota/süre kontrolü)."""
@@ -64,11 +64,12 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
     from agent.test_generation.llm.extract import extract_code
     from agent.test_generation.llm.prompt import SYSTEM, render, test_name
 
+    version = prompt_version or PROMPT_VERSION
     cases = bundle.llm_cases if limit is None else bundle.llm_cases[:limit]
     artifacts: list[GeneratedArtifact] = []
     llm_calls: list[dict] = []
     for case in cases:
-        comp = client.complete(SYSTEM, render(case))  # LLMProviderError -> servis yakalar
+        comp = client.complete(SYSTEM, render(case, version))  # LLMProviderError -> servis yakalar
         code = extract_code(comp.text)
         tname = test_name(case.scenario_id)
         artifacts.append(GeneratedArtifact(
@@ -89,7 +90,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
             "prompt_tokens": comp.prompt_tokens, "completion_tokens": comp.completion_tokens,
             "latency_ms": comp.latency_ms,
-            "settings": {"prompt_version": PROMPT_VERSION, "temperature": getattr(client, "temperature", None),
+            "settings": {"prompt_version": version, "temperature": getattr(client, "temperature", None),
                          "max_tokens": getattr(client, "max_tokens", None)},
         })
     return artifacts, llm_calls

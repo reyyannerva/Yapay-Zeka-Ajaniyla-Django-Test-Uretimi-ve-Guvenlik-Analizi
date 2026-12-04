@@ -1,7 +1,7 @@
 """pytest_v2 istem düzeltmesinin regresyonları: URL ve kimlik doğrulama satırı gerçek rota bilgisinden üretilir."""
 import pytest
 
-from agent.test_generation.llm import PROMPT_VERSION, prompt, prompt_v1
+from agent.test_generation.llm import PROMPT_VERSION, PROMPT_VERSIONS, prompt, prompt_v1
 from agent.test_generation.llm.contracts import Case
 
 
@@ -39,9 +39,44 @@ def test_authentication_line_matches_view_type_and_anonymity():
     assert "ANONİM" in anon and "User.objects.get" not in anon
 
 
-def test_prompt_has_no_example_project_wording_and_is_versioned():
-    assert "makale" not in prompt.render(case()).lower()
-    assert PROMPT_VERSION == prompt.version() == "pytest_v2"
+@pytest.mark.parametrize("version", ["pytest_v2", "pytest_v3", "pytest_v4", "pytest_v5_scaffold"])
+def test_prompt_has_no_example_project_wording(version):
+    assert "makale" not in prompt.render(case(), version).lower()
+
+
+def test_default_version_is_registered():
+    assert PROMPT_VERSION == prompt.version() == "pytest_v3" and PROMPT_VERSION in PROMPT_VERSIONS
+    with pytest.raises(ValueError):
+        prompt.render(case(), "pytest_v99")
+
+
+@pytest.mark.parametrize("version", ["pytest_v3", "pytest_v4", "pytest_v5_scaffold"])
+def test_request_line_always_assigns_response(version):
+    """DST-09-USER gerilemesi (v2): istek satırı atamasız verildiği için model `response` tanımlamadı."""
+    text = prompt.render(case(http_method="PUT", endpoint_path="/api/talepler/", url_name="talep-list",
+                              expected_secure_status=405, url_kwargs={}), version)
+    assert "response = api_client.put(url, format='json')" in text
+
+
+def test_request_line_includes_body_only_for_body_methods():
+    assert prompt.request_line("POST", {"baslik": "a"}) == "response = api_client.post(url, {'baslik': 'a'}, format='json')"
+    assert prompt.request_line("GET", {"q": 1}) == "response = api_client.get(url, format='json')"
+
+
+@pytest.mark.parametrize("role, user, kwargs, expected", [
+    ("anonymous", None, {"pk": 1}, "kimliği doğrulanmamış ziyaretçi"),
+    ("user", "u1", {"pk": 1}, "SAHİBİ DEĞİL"),
+    ("owner", "u2", {"pk": 1}, "hedef kaynağın SAHİBİ"),
+    ("admin", "a1", {"pk": 1}, "yönetici (is_staff)"),
+    ("user", "u1", {}, "sıradan kullanıcı (yönetici değil)"),
+])
+def test_v4_role_specific_context_without_other_roles(role, user, kwargs, expected):
+    c = case(user_role=role, user_username=user, url_kwargs=kwargs,
+             expected_behavior="Anonim 401; başka müşteri 403; sahibi 200.")
+    text = prompt.render(c, "pytest_v4")
+    assert expected in text
+    assert "başka müşteri 403" not in text and "Anonim 401" not in text  # diğer rollerin beklentisi verilmez
+    assert ("User.objects.get" in text) == (user is not None)
 
 
 def test_original_v1_prompt_is_preserved_for_historical_reproduction():
