@@ -112,9 +112,11 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                      "execution": execution_row(ex) if ex else None})
     # İstem ↔ test eşlemesi: her istem sürümü test fonksiyon adını AYNEN içerir (v1–v4 "Fonksiyon adı tam olarak",
     # v5 iskeleti "def <ad>("). Önceki "Senaryo kimliği:" deseni v5 istemiyle eşleşmiyordu → llm kaydı boş kalıyordu.
+    # Proje adını tutan ``name`` parametresi burada ezilmez (önceki sürümde çıktının "project" alanı son testin adı
+    # oluyor, proje bazlı hibrit/F1 hesapları bozuluyordu).
     for r in rows:
-        name = re.escape(r["test_name"] or "")
-        match = [c for c in captured if name and re.search(rf"\b{name}\b", c["prompt"])]
+        pattern = re.escape(r["test_name"] or "")
+        match = [c for c in captured if pattern and re.search(rf"\b{pattern}\b", c["prompt"])]
         r["llm"] = match[0] if len(match) == 1 else None
         r["llm_match_count"] = len(match)
     entries = (((run.processing_metadata or {}).get("generation") or {}).get("inputs") or {}).get("reference", {})
