@@ -9,4 +9,5 @@ class CoreConfig(AppConfig):
     def ready(self):
         # H4-05: drf-spectacular görünüm uzantılarını kaydet (yalnızca şema üretimini etkiler).
         from .api import schema  # noqa: F401
+        from . import checks  # noqa: F401  (sistem kontrolleri kaydı)
 
