@@ -28,6 +28,7 @@ verilir. Cevap anahtarı meta (is_known_flaw, observed_flawed_status, dev/test a
 """
 from __future__ import annotations
 
+import ast
 import json
 
 from . import PROMPT_VERSION, PROMPT_VERSIONS
@@ -107,13 +108,10 @@ Kurallar:
 - SADECE Python kodunu TEK bir ```python kod bloğu içinde döndür. Başka hiçbir şey yazma.
 """
 
-_TEMPLATE_V5 = """\
-Aşağıdaki Pytest testindeki `<DOĞRULAMA>` yer tutucusunu, yanıtın durum kodunu doğrulayan TEK bir assert satırıyla
-değiştir. Diğer satırları değiştirme.
+SCAFFOLD_PLACEHOLDER = "<DOĞRULAMA>"
 
-Senaryo: {scenario_id} — {http_method} {endpoint_path}; aktör: {actor}; beklenen HTTP durum kodu: {expected_status}.
-
-```python
+#: v5 iskeleti (deterministik); istem metnine olduğu gibi gömülür ve yanıt birleştirmesinde yeniden kullanılır.
+_SCAFFOLD_V5 = """\
 import pytest
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -123,7 +121,16 @@ pytestmark = pytest.mark.django_db
 
 def {test_name}(seeded_db, api_client):
 {body}    <DOĞRULAMA>
-```
+"""
+
+_TEMPLATE_V5 = """\
+Aşağıdaki Pytest testindeki `<DOĞRULAMA>` yer tutucusunu, yanıtın durum kodunu doğrulayan TEK bir assert satırıyla
+değiştir. Diğer satırları değiştirme.
+
+Senaryo: {scenario_id} — {http_method} {endpoint_path}; aktör: {actor}; beklenen HTTP durum kodu: {expected_status}.
+
+```python
+{scaffold}```
 
 SADECE tamamlanmış Python kodunu TEK bir ```python kod bloğu içinde döndür.
 """
@@ -226,7 +233,7 @@ def render(case: Case, version: str | None = None) -> str:
             return _TEMPLATE_V6.format(request_input=body, code_lines="\n".join(lines), anonymous_note=note, **common)
         if version == "pytest_v4":
             return _TEMPLATE_V4.format(request_input=body, code_lines="\n".join(f"- `{x}`" for x in lines), **common)
-        return _TEMPLATE_V5.format(body="".join(f"    {x}\n" for x in lines), **common)
+        return _TEMPLATE_V5.format(scaffold=scaffold_module(case), **common)
     writable = json.dumps(f["writable_fields"], ensure_ascii=False) if f["writable_fields"] else "(yok)"
     request = (f"`{request_line(f['http_method'], f['request_input'])}` (bu satırı AYNEN kullan)"
                if version == "pytest_v3" else
@@ -246,6 +253,28 @@ def render(case: Case, version: str | None = None) -> str:
         expected_behavior=f["expected_behavior"],
         test_name=test_name(f["scenario_id"]),
     )
+
+
+def scaffold_module(case: Case) -> str:
+    """pytest_v5_scaffold'un deterministik iskeleti (``<DOĞRULAMA>`` yer tutucusuyla)."""
+    body = "".join(f"    {x}\n" for x in _code_lines(case))
+    return _SCAFFOLD_V5.format(test_name=test_name(case.prompt_fields()["scenario_id"]), body=body)
+
+
+def assemble_scaffold(case: Case, code: str) -> tuple[str, bool]:
+    """İskelet protokolü: model yalnızca yer tutucunun yerine geçen TEK assert ifadesini döndürdüyse onu iskelete
+    yerleştirir ve ``(modül, True)`` döner. Başka her yanıt (tam modül dahil) değiştirilmeden ``(code, False)`` döner;
+    geçersiz yanıt doğrulamada geçersiz kalır. Modelin katkısı yalnızca assert ifadesidir (iskelet destekli LLM)."""
+    snippet = (code or "").strip()
+    if not snippet:
+        return code, False
+    try:
+        tree = ast.parse(snippet)
+    except SyntaxError:
+        return code, False
+    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Assert) or "\n" in snippet:
+        return code, False
+    return scaffold_module(case).replace(SCAFFOLD_PLACEHOLDER, snippet), True
 
 
 def version() -> str:

@@ -130,6 +130,8 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
             "reference": json.loads(ref.read_text(encoding="utf-8")),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
             "llm_calls": LlmCall.objects.filter(analysis_run=run).count(), "captured_llm_calls": len(captured),
+            # PDQ-AI (D-5): iskelet protokolünde model yanıtı yalnızca assert olup iskelete yerleştirilen çağrı sayısı.
+            "scaffold_assembled": sum(1 for c in gen.get("llm_calls") or [] if c.get("scaffold_assembled")),
             "skipped":
             [e for e in entries.get("entries", []) if e.get("status") == "SKIPPED"], "tests": rows}
 
