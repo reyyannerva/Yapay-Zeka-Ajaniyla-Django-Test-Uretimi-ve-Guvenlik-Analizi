@@ -51,6 +51,8 @@ def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
                     p.expected_status, p.user_role, resource_exists=p.resource_exists),
                 endpoint_id=p.endpoint_id,
                 endpoint_path=p.path,
+                actor_username=p.username,
+                session_login=bool(getattr(p, "session_login", False)),
             ))
     return artifacts
 
@@ -85,6 +87,8 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
                 case.expected_secure_status, case.user_role, has_lookup=case.pk is not None),
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
+            actor_username=case.user_username,
+            session_login=bool(case.session_login),
         ))
         llm_calls.append({
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),

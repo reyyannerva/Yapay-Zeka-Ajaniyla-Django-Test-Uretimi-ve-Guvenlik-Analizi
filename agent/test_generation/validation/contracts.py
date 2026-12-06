@@ -29,6 +29,7 @@ class IssueType(str, Enum):
     STRUCTURAL_ERROR = "STRUCTURAL_ERROR"
     REFERENCE_MISMATCH = "REFERENCE_MISMATCH"
     SECURITY_POLICY = "SECURITY_POLICY"   # F-004: üretilen kod güvenlik politikası ihlali (düzeltilmez)
+    UNDEFINED_NAME = "UNDEFINED_NAME"     # PDQ-AI: yürütmede NameError verecek tanımsız ad (statik)
 
 
 class AlignmentStatus(str, Enum):
@@ -49,12 +50,15 @@ BLOCKING_ISSUE_TYPES = frozenset({
     IssueType.STRUCTURAL_ERROR,
     IssueType.REFERENCE_MISMATCH,
     IssueType.SECURITY_POLICY,
+    IssueType.UNDEFINED_NAME,
 })
 
-# Yalnızca bu teknik hatalar için otomatik düzeltme denenir.
+# Yalnızca bu teknik hatalar için otomatik düzeltme denenir. UNDEFINED_NAME yalnızca eksik ad ortam sözleşmesindeki
+# standart importlardan biriyse düzeltilir (``names.CONTRACT_IMPORTS``); diğer tanımsız adlar düzeltilmez.
 REPAIRABLE_ISSUE_TYPES = frozenset({
     IssueType.BROKEN_OUTPUT_FORMAT,
     IssueType.SYNTAX_ERROR,
+    IssueType.UNDEFINED_NAME,
 })
 
 

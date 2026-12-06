@@ -1,6 +1,6 @@
 """Ortak doğrulama servisi (orkestrasyon) — H6-04 / Issue #48.
 
-Akış: sözdizim → (geçerse) yapı + referans uyumu → yalnızca izin verilen teknik hata varsa ≤1
+Akış: sözdizim → (geçerse) yapı + güvenlik politikası + tanımsız ad + referans/aktör uyumu → yalnızca izin verilen teknik hata varsa ≤1
 deterministik düzeltme → kontrolleri tekrar → sonucu ve yürütmeye-uygunluğu gerekçesiyle sonlandır.
 İkinci düzeltme denemesi yapılmaz. H6-01 (#45) bu servisi çağırır; doğrulama/düzeltme #45'te
 yeniden geliştirilmez. DB'ye yazmaz."""
@@ -17,6 +17,7 @@ from .contracts import (
     ValidationOutcome,
     ValidationResult,
 )
+from .names import undefined_names
 from .reference import check_reference_alignment
 from .repair import repair
 from .structure import check_module_name, check_structure, collect_structure_info
@@ -35,6 +36,12 @@ def _evaluate(
     issues += check_structure(code)
     issues += check_module_name(module_name)
     issues += check_policy(code)
+    missing = sorted(undefined_names(code))
+    if missing:
+        issues.append(ValidationIssue(
+            IssueType.UNDEFINED_NAME,
+            "Tanımsız ad(lar) yürütmede NameError verir: " + ", ".join(missing),
+        ))
     structure_info = collect_structure_info(code)
     alignment = check_reference_alignment(code, reference, focus_function=test_name)
     if reference_filtering and alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:

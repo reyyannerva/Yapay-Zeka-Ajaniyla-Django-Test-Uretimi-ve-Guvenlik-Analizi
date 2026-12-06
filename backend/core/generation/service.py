@@ -20,7 +20,11 @@ from ..security.redaction import redact
 
 
 def _reference_for(a: GeneratedArtifact) -> dict | None:
-    """Artefakttan #48 referans uyumu için ACCESS_RULE referansı kurar (varsa)."""
+    """Artefakttan #48 referans uyumu için ACCESS_RULE referansı kurar (varsa).
+
+    PDQ-AI: senaryonun aktörü de (rol, kullanıcı adı, oturumlu görünüm) eklenir; doğrulayıcı testin isteği bu aktörle
+    gönderip göndermediğini denetler. Referans filtresi kapalı bilimsel doğrudan LLM'de bu denetim yalnızca kaydedilir,
+    aday elemek için kullanılmaz (``validate_generated_test(reference_filtering=False)``)."""
     if a.expected_status is None or not a.role or not a.endpoint_path:
         return None
     return {
@@ -30,6 +34,7 @@ def _reference_for(a: GeneratedArtifact) -> dict | None:
             "endpoint": a.endpoint_path,
             "method": a.http_method,
             "expected_status_by_role": {a.role: a.expected_status},
+            "actor": {"role": a.role, "username": a.actor_username, "session_login": a.session_login},
         },
     }
 

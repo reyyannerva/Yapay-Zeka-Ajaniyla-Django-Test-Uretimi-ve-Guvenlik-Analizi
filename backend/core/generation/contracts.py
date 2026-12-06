@@ -40,6 +40,9 @@ class GeneratedArtifact:
     is_security_test: bool = False
     endpoint_id: str | None = None
     endpoint_path: str = ""
+    # PDQ-AI: senaryonun aktörü (referans farkındalıklı doğrulamada aktör sözleşmesi için; anonimse None).
+    actor_username: str | None = None
+    session_login: bool = False
     # agent.test_generation.validation.contracts.ValidationResult (tür bağımlılığı yaratmamak için Any).
     validation: object | None = None
     # H7-05 (H703-D08): hibrit politikada yerine kural tabanlı test konan LLM adayının özeti (geçmiş korunur).
