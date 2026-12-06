@@ -164,12 +164,3 @@ export function FindingsLivePage() {
     </section>
   );
 }
-
-export function ReportLivePage() {
-  return (
-    <EmptyState
-      title="Rapor henüz oluşturulamıyor"
-      description="Rapor; gerçek yürütme sonuçları ve güvenlik bulgularıyla birlikte üretilecektir (H7-02 sonrası). Şu an mevcut gerçek veriler Özet, Kaynak kod analizi ve Üretilen testler sekmelerindedir."
-    />
-  );
-}

@@ -164,6 +164,9 @@ EXPECTED_OPERATIONS = {
     ("/api/reference-requirements/", "get"), ("/api/reference-requirements/", "post"),
     ("/api/reference-requirements/{id}/", "get"), ("/api/reference-requirements/{id}/", "put"),
     ("/api/reference-requirements/{id}/", "patch"), ("/api/reference-requirements/{id}/", "delete"),
+    ("/api/analysis-runs/{id}/reports/", "get"), ("/api/analysis-runs/{id}/reports/", "post"),  # PDQ-REPORT
+    ("/api/reports/", "get"), ("/api/reports/{id}/", "get"), ("/api/reports/{id}/", "delete"),
+    ("/api/reports/{id}/download/", "get"),
 }
 
 
@@ -189,10 +192,11 @@ def test_every_operation_has_tag_summary_and_documented_statuses(schema):
         assert any(code.startswith("2") for code in op["responses"]), (path, method)
 
 
-def test_tags_are_the_six_functional_groups(schema):
+def test_tags_are_the_functional_groups(schema):
+    # Altı H4 grubu + PDQ-REPORT raporlama grubu.
     assert [t["name"] for t in schema["tags"]] == [
         "Kimlik Doğrulama", "Parola İşlemleri", "Proje Yükleme", "Proje Yönetimi", "Analiz İşlemleri",
-        "Referans Gereksinimler"]
+        "Referans Gereksinimler", "Raporlar"]
 
 
 # ====================================================================== güvenlik şeması

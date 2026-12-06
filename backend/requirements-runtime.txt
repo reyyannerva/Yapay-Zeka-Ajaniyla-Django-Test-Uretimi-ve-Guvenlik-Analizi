@@ -28,3 +28,6 @@ bandit==1.8.6
 # sunumu (admin, Swagger UI/ReDoc; yalnızca DJANGO_SERVE_STATIC=true iken etkin).
 gunicorn>=23.0,<24
 whitenoise>=6.7,<7
+# PDQ-REPORT (İST-09): PDF rapor üretimi (BSD). Pillow (HPND) ve charset-normalizer (MIT) bağımlılıklarıdır.
+# Türkçe karakterler için DejaVu yazı tipleri depodadır (core/reporting/fonts, Bitstream Vera lisansı).
+reportlab==5.1.0

@@ -3,3 +3,5 @@
 -r requirements-runtime.txt
 pytest>=8.0
 pytest-django>=4.8
+# PDQ-REPORT: üretilen PDF'lerin metnini testlerde doğrulamak için (BSD-3).
+pypdf>=5,<8

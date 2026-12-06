@@ -1026,6 +1026,262 @@
                 }
             }
         },
+        "/api/analysis-runs/{id}/reports/": {
+            "get": {
+                "operationId": "analysis_runs_reports_list",
+                "description": "Analiz için oluşturulmuş raporlar, yeniden eskiye. Sunucu dosya yolu dönmez.",
+                "summary": "Analizin raporları (PDQ-REPORT)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Analiz çalıştırması kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Report"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "analysis_runs_reports_create",
+                "description": "Seçilen bölümlerle PDF veya JSON rapor üretir (İST-09). Bölümler: `ANALYSIS_SUMMARY`, `GENERATED_TESTS`, `EXECUTION_RESULTS`, `SECURITY_FINDINGS`, `EVALUATION_METRICS`; kanonik sırayla saklanır. `EVALUATION_METRICS` (Precision/Recall/F1) yalnızca analize bağlı bağımsız altın etiketli değerlendirme verisi varsa seçilebilir; ürün analizlerinde bu veri yoktur ve istek 400 ile reddedilir (metrik uydurulmaz). Tamamlanmış analizin raporu `FULL`, `GENERATED`/`FAILED`/`CANCELLED` analizinki `PARTIAL`'dır; aktif analiz için 409 `report_not_ready`. Analiz başına rapor sayısı ve dosya boyutu sınırlıdır.",
+                "summary": "Rapor oluştur (PDF veya JSON, seçilebilir bölümler)",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Analiz çalıştırması kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        },
+                        "description": "Doğrulama hatası (H6-02 standart biçimi). Gövde `code` (`validation_error`), güvenli `detail` mesajı ve alan adı → hata iletileri eşlemesi olan `errors` içerir. Geriye dönük uyumluluk için aynı alan hataları gövdenin üst düzeyinde de bulunur (DRF standardı); nesne düzeyi hatalar `non_field_errors` altındadır. İstek gövdesi geçerli JSON değilse `code: parse_error`, tanımsız alan gönderilirse alan hatası `Bu alan kabul edilmez.` döner."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "AnalizSürüyor": {
+                                        "value": {
+                                            "detail": "Rapor yalnızca üretimi tamamlanmış ya da sonuçlanmış analiz için hazırlanabilir.",
+                                            "code": "report_not_ready"
+                                        },
+                                        "summary": "Analiz sürüyor"
+                                    },
+                                    "Sınır": {
+                                        "value": {
+                                            "detail": "Bu analiz için saklanabilecek rapor sayısına ulaşıldı.",
+                                            "code": "report_limit_reached"
+                                        },
+                                        "summary": "Sınır"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "ÇokBüyük": {
+                                        "value": {
+                                            "detail": "Rapor izin verilen dosya boyutunu aşıyor.",
+                                            "code": "report_too_large"
+                                        },
+                                        "summary": "Çok büyük"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/analysis-runs/generation-options/": {
             "get": {
                 "operationId": "analysis_runs_generation_options",
@@ -3640,6 +3896,366 @@
                     }
                 }
             }
+        },
+        "/api/reports/": {
+            "get": {
+                "operationId": "reports_list",
+                "description": "Kullanıcının tüm analizlerindeki raporlar, yeniden eskiye. Sunucu dosya yolu dönmez; dosya `download_url` ile indirilir.",
+                "summary": "Raporlarımı listele",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "analysis_run",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Belirli bir AnalysisRun'ın raporlarıyla sınırla (başkasının ya da var olmayan analiz 404)."
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Report"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No AnalysisRun matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
+        },
+        "/api/reports/{id}/": {
+            "get": {
+                "operationId": "reports_retrieve",
+                "description": "PDQ-REPORT: kullanıcının raporları (liste, meta veri, indirme, silme). Başkasının raporu 404\n(``OwnedQuerysetMixin``). Liste yeniden eskiye sıralıdır ve ``?analysis_run=<id>`` ile süzülebilir.\n\nSilme kaydı ve dosyayı kaldırır (dosya işlem commit edildikten sonra silinir). Oluşturma analiz altındadır:\n``POST /api/analysis-runs/{id}/reports/``.",
+                "summary": "Rapor meta verisi",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Rapor kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Report"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No Report matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "reports_destroy",
+                "description": "PDQ-REPORT: kullanıcının raporları (liste, meta veri, indirme, silme). Başkasının raporu 404\n(``OwnedQuerysetMixin``). Liste yeniden eskiye sıralıdır ve ``?analysis_run=<id>`` ile süzülebilir.\n\nSilme kaydı ve dosyayı kaldırır (dosya işlem commit edildikten sonra silinir). Oluşturma analiz altındadır:\n``POST /api/analysis-runs/{id}/reports/``.",
+                "summary": "Raporu ve dosyasını sil",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Rapor kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No Report matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
+        },
+        "/api/reports/{id}/download/": {
+            "get": {
+                "operationId": "reports_download",
+                "description": "Ek olarak indirilir (`Content-Disposition: attachment`). Başkasının raporu 404.",
+                "summary": "Rapor dosyasını indir",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Rapor kimliği.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Raporlar"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TokenError"
+                                },
+                                "examples": {
+                                    "TokenYok": {
+                                        "value": {
+                                            "detail": "Giriş bilgileri verilmedi.",
+                                            "code": "not_authenticated"
+                                        },
+                                        "summary": "Token yok"
+                                    },
+                                    "GeçersizVeyaSüresiDolmuşToken": {
+                                        "value": {
+                                            "detail": "Verilen token hiçbir token tipi için geçerli değil",
+                                            "code": "token_not_valid",
+                                            "messages": [
+                                                {
+                                                    "token_class": "AccessToken",
+                                                    "token_type": "access",
+                                                    "message": "Token is invalid"
+                                                }
+                                            ]
+                                        },
+                                        "summary": "Geçersiz veya süresi dolmuş token"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kimlik doğrulama yok, token geçersiz veya süresi dolmuş."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DetailError"
+                                },
+                                "examples": {
+                                    "Bulunamadı": {
+                                        "value": {
+                                            "detail": "No Report matches the given query.",
+                                            "code": "not_found"
+                                        },
+                                        "summary": "Bulunamadı"
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Kayıt yok **veya başka kullanıcıya ait** (sahiplik süzgeci; varlığı ifşa edilmez)."
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -4653,7 +5269,7 @@
                 "properties": {
                     "code": {
                         "type": "string",
-                        "description": "Makine tarafından okunabilir hata kodu (ör. `active_run_exists`, `authentication_failed`, `bad_request`, `conflict`, `execution_not_allowed`, `internal_error`, `llm_provider_unavailable`, `method_not_allowed`, `no_executable_tests`, `not_authenticated`, `not_found`, `parse_error`, `payload_too_large`, `permission_denied`, `queue_unavailable`, `sandbox_unavailable`, `service_unavailable`, `throttled`, `unsupported_media_type`, `validation_error`, `token_not_valid`, `account_locked`)."
+                        "description": "Makine tarafından okunabilir hata kodu (ör. `active_run_exists`, `authentication_failed`, `bad_request`, `conflict`, `execution_not_allowed`, `internal_error`, `llm_provider_unavailable`, `method_not_allowed`, `no_executable_tests`, `not_authenticated`, `not_found`, `parse_error`, `payload_too_large`, `permission_denied`, `queue_unavailable`, `report_limit_reached`, `report_not_ready`, `report_too_large`, `sandbox_unavailable`, `service_unavailable`, `throttled`, `unsupported_media_type`, `validation_error`, `token_not_valid`, `account_locked`)."
                     },
                     "detail": {
                         "type": "string",
@@ -4756,6 +5372,14 @@
                 ],
                 "type": "string",
                 "description": "* `HIGH` - Yüksek\n* `MEDIUM` - Orta\n* `LOW` - Düşük\n* `UNKNOWN` - Bilinmiyor"
+            },
+            "FormatEnum": {
+                "enum": [
+                    "PDF",
+                    "JSON"
+                ],
+                "type": "string",
+                "description": "* `PDF` - PDF\n* `JSON` - JSON"
             },
             "GeneratedTest": {
                 "type": "object",
@@ -5644,6 +6268,94 @@
                     }
                 ]
             },
+            "Report": {
+                "type": "object",
+                "description": "Rapor meta verisi. Sunucu dosya yolu dönmez; dosya yalnızca indirme ucundan verilir.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "analysis_run": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "project": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "project_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "format": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FormatEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "scope": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ScopeEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "sections": {
+                        "readOnly": true
+                    },
+                    "file_size_bytes": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "download_url": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "analysis_run",
+                    "created_at",
+                    "download_url",
+                    "file_size_bytes",
+                    "format",
+                    "id",
+                    "project",
+                    "project_name",
+                    "scope",
+                    "sections"
+                ]
+            },
+            "ReportCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "format": {
+                        "$ref": "#/components/schemas/FormatEnum"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                        },
+                        "maxItems": 10,
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "format",
+                    "sections"
+                ]
+            },
             "RequirementCategoryEnum": {
                 "enum": [
                     "ROLE",
@@ -5697,6 +6409,14 @@
                     "role",
                     "schema_version"
                 ]
+            },
+            "ScopeEnum": {
+                "enum": [
+                    "FULL",
+                    "PARTIAL"
+                ],
+                "type": "string",
+                "description": "* `FULL` - Tam\n* `PARTIAL` - Kısmi"
             },
             "SecurityFinding": {
                 "type": "object",
@@ -6237,6 +6957,10 @@
         {
             "name": "Referans Gereksinimler",
             "description": "Bağımsız referans gereksinim JSON'u (ROLE, ACCESS_RULE, DEPLOY_EXPECTATION) CRUD."
+        },
+        {
+            "name": "Raporlar",
+            "description": "Analiz raporu (PDF/JSON, seçilebilir bölümler) oluşturma, listeleme, sahiplik denetimli indirme ve silme."
         }
     ]
 }

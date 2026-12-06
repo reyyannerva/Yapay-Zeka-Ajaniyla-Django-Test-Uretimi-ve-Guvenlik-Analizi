@@ -443,8 +443,14 @@ async function overflowAt(page) {
     // H7-02 / #53: statik güvenlik taraması gerçek kayıttır; araç durumları gösterilir (örnek bulgu yok).
     await page.getByText('Araç durumları').first().waitFor();
     await page.goto(`${FRONT}/analyses/${state.runId}/report`);
-    await page.getByText('Rapor henüz oluşturulamıyor').first().waitFor();
-    expect(!(await page.getByText(/\b(PASS|FAIL)\b/).count()), 'gerçek yürütme olmadan PASS/FAIL gösterilmemeli');
+    // PDQ-REPORT (İST-09): rapor sekmesi gerçek rapor servisine bağlıdır. Hazır/sahte rapor yoktur; yalnızca bölüm
+    // seçimi ve boş rapor listesi görünür. Bölüm açıklamasındaki "PASS / FAIL / ERROR / TIMEOUT ayrıntıları" metni bir
+    // sonuç değil, bölüm tanımıdır; onun dışında PASS/FAIL görünmemelidir.
+    const raporlama = page.getByRole('region', { name: 'Raporlama' });
+    await raporlama.waitFor();
+    await raporlama.getByText('Bu analiz için henüz rapor oluşturulmadı').waitFor();
+    const metin = (await raporlama.innerText()).replace('PASS / FAIL / ERROR / TIMEOUT ayrıntıları', '');
+    expect(!/\b(PASS|FAIL)\b/.test(metin), 'gerçek yürütme olmadan PASS/FAIL gösterilmemeli');
   });
 
   await step('MVP-12', 'Sayfa yenilemede sonuçlar backend\'den yeniden okunur; yeni analiz (POST) oluşmaz', async () => {

@@ -1,0 +1,177 @@
+{
+  "report": "PDQ-REPORT gerçek tarayıcı uçtan uca doğrulaması",
+  "issue": "deploy öncesi kalite (İST-09)",
+  "phase": "pdq-report",
+  "started_utc": "2026-12-06T12:27:21+00:00",
+  "steps": [
+    {
+      "id": "R-01",
+      "title": "Gerçek RULE_BASED analiz (Celery + Docker sandbox) tamamlandı",
+      "result": "PASS",
+      "observed": {
+        "run": 2,
+        "status": "COMPLETED",
+        "api_counts": {
+          "generated_tests": 17,
+          "executions": 17,
+          "findings": 7,
+          "reference_requirements": 13
+        }
+      },
+      "utc": "2026-12-06T12:27:31+00:00"
+    },
+    {
+      "id": "R-UI-01",
+      "title": "Arayüzden giriş",
+      "result": "PASS",
+      "observed": null,
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-02",
+      "title": "Rapor sekmesi: varsayılan dört bölüm, değerlendirme metrikleri seçilemez",
+      "result": "PASS",
+      "observed": {
+        "selected": [
+          "Analiz özeti",
+          "Üretilen testler",
+          "Test yürütme sonuçları",
+          "Güvenlik bulguları"
+        ]
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-03",
+      "title": "PDF raporu (4 bölüm) oluşturuldu ve tarayıcıdan indirildi",
+      "result": "PASS",
+      "observed": {
+        "readyText": "Rapor #3 hazır: PDF · tam · 4 bölüm · 113,2 KiB\n\nPDF indir",
+        "file": "docs\\integration\\pdq-report\\evidence\\indirilenler\\testkalkan-analiz-2-rapor-3.pdf",
+        "suggested": "testkalkan-analiz-2-rapor-3.pdf"
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-04",
+      "title": "JSON raporu (2 bölüm: özet + bulgular) oluşturuldu ve indirildi",
+      "result": "PASS",
+      "observed": {
+        "readyText": "Rapor #4 hazır: JSON · tam · 2 bölüm · 16,8 KiB\n\nJSON indir",
+        "file": "docs\\integration\\pdq-report\\evidence\\indirilenler\\testkalkan-analiz-2-rapor-4.json",
+        "suggested": "testkalkan-analiz-2-rapor-4.json",
+        "listedReports": 2
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-05",
+      "title": "Kenar çubuğu \"Raporlar\" gerçek sayfayı açar ve iki raporu listeler",
+      "result": "PASS",
+      "observed": {
+        "rows": 2,
+        "first": "6 Ara 2026 15:27 Rapor E2E destek_api Şçğıİöü 096fe0 #2 JSON Tam Analiz özeti, Güvenlik bulguları 16,8 KiB İndir Sil"
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-06",
+      "title": "Rapor arayüzden onayla silinir (vazgeçilirse silinmez)",
+      "result": "PASS",
+      "observed": {
+        "deleted": "Rapor #4 sil",
+        "remaining": 1,
+        "deletedId": 4
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-UI-99",
+      "title": "Tarayıcı konsolunda hata yok",
+      "result": "PASS",
+      "observed": {
+        "console": [],
+        "fatal": null
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-03",
+      "title": "İndirilen PDF gerçek kayıtlarla tutarlı (Türkçe metin, bölümler, test sayısı)",
+      "result": "PASS",
+      "observed": {
+        "checks": {
+          "pdf_imzasi": true,
+          "proje_adi_turkce": true,
+          "bolum_basliklari": true,
+          "test_sayisi": true,
+          "kapsam_ve_sinirliliklar": true,
+          "dosya_adi": true
+        },
+        "bytes": 115871,
+        "pages_text_chars": 75084
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-04",
+      "title": "İndirilen JSON yalnızca seçilen bölümleri ve API ile aynı kayıtları içerir",
+      "result": "PASS",
+      "observed": {
+        "checks": {
+          "yalnizca_secilen_bolumler": true,
+          "secilmeyen_bolum_icerigi_yok": true,
+          "proje_adi": true,
+          "analiz": true,
+          "bulgu_sayisi_api_ile_ayni": true,
+          "bulgu_kimlikleri_api_ile_ayni": true,
+          "ic_kimlik_ve_depolama_yolu_yok": true
+        },
+        "findings": 7,
+        "api_tests": 17
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-05",
+      "title": "Sahiplik ve indirme başlıkları (B: 404, anonim: 401, B silemez)",
+      "result": "PASS",
+      "observed": {
+        "owner": 200,
+        "other_user": 404,
+        "anonymous": 401,
+        "other_meta": 404,
+        "other_list": [],
+        "other_delete": 404,
+        "content_type": "application/pdf",
+        "content_disposition": "attachment; filename=\"testkalkan-analiz-2-rapor-3.pdf\"",
+        "cache_control": "private, no-store"
+      },
+      "utc": "2026-12-06T12:27:40+00:00"
+    },
+    {
+      "id": "R-06",
+      "title": "Silinen raporun dosyası volume'dan kalktı; kalan dosya 0600, dizin 0700",
+      "result": "PASS",
+      "observed": {
+        "deleted_report_download": 404,
+        "files_in_volume": [
+          [
+            "600",
+            "115871",
+            "8e6f5b2128d44b9c832cb3a50981abfe.pdf"
+          ]
+        ],
+        "dir_mode": "700",
+        "reports_in_api": 1
+      },
+      "utc": "2026-12-06T12:27:41+00:00"
+    }
+  ],
+  "browser_raw_stderr_tail": "",
+  "finished_utc": "2026-12-06T12:27:41+00:00",
+  "summary": {
+    "total": 12,
+    "passed": 12
+  }
+}
