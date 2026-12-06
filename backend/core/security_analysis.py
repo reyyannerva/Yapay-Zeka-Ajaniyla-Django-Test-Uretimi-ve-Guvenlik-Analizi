@@ -46,6 +46,25 @@ BANDIT_TIMEOUT_S = 120
 BANDIT_MAX_FILES = 4000
 BANDIT_MAX_BYTES = 40 * 1024 * 1024
 _OBSERVED_RX = re.compile(r"check=status expected=(\d{3}) observed=(\d{3})")
+# PDQ-AI: H3-04 işareti olmayan (LLM üretimi) testlerde pytest'in assert yeniden yazım çıktısı:
+#   "assert 204 == 403\n +  where 204 = <Response status_code=204>.status_code"
+# Sol işlenenin bir yanıtın durum kodu olduğu "where N = <Response status_code=N" kanıtıyla doğrulanır.
+_PYTEST_STATUS_RX = re.compile(r"assert (\d{3}) == (\d{3})\b.*?where \1 = <\w*Response[^>]*status_code=\1\b", re.S)
+
+
+def observed_status_from_failure(summary: str, expected: int | None) -> tuple[int, int, bool] | None:
+    """FAIL mesajından ``(beklenen, gözlenen, h304_işareti)``; çıkarılamazsa ``None``.
+
+    Önce kural tabanlı testin yapılandırılmış işareti okunur. Yoksa yalnızca durum kodu assert'i kabul edilir:
+    sağ işlenen testin referanstan gelen beklenen durumuna (``expected``; modelin yazdığı değer değil) eşit olmalı ve
+    sol işlenenin bir HTTP yanıtının ``status_code``'u olduğu pytest çıktısında görünmelidir."""
+    m = _OBSERVED_RX.search(summary or "")
+    if m:
+        return int(m.group(1)), int(m.group(2)), True
+    m = _PYTEST_STATUS_RX.search(summary or "")
+    if m and expected is not None and int(m.group(2)) == expected:
+        return expected, int(m.group(1)), False
+    return None
 
 # ------------------------------------------------------------------------------------------- katalog
 
@@ -533,19 +552,25 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     """Güvenlik testi 401/403/404 beklerken gerçek yürütmede 2xx gözlendiyse **VERIFIED** bulgu.
 
     Yalnızca bu denemede FAIL olan, doğrulanmış (VALID) ve ``is_security_test`` testleri kullanılır. Gözlenen
-    durum H3-04 test mesajından (``check=status expected=X observed=Y``) okunur; biçim yoksa bulgu üretilmez."""
+    durum H3-04 test mesajından (``check=status expected=X observed=Y``) ya da — işaretsiz LLM testlerinde — pytest'in
+    durum kodu assert çıktısından okunur (``observed_status_from_failure``); ikisi de yoksa bulgu üretilmez."""
     out = []
     rows = (TestExecution.objects.select_related("generated_test")
             .filter(generated_test__analysis_run=run, attempt_number=attempt, status=TestExecution.Status.FAIL,
                     generated_test__is_security_test=True))
     for ex in rows:
         gt = ex.generated_test
-        m = _OBSERVED_RX.search(ex.error_summary or "")
-        if not m:
+        parsed = observed_status_from_failure(ex.error_summary or "", gt.expected_status)
+        if parsed is None:
             continue
-        expected, observed = int(m.group(1)), int(m.group(2))
+        expected, observed, structured = parsed
         if expected not in (401, 403, 404) or not (200 <= observed < 300):
             continue
+        # İşaretsiz (LLM) testte aktörün referansla uyumu statik olarak kesin değilse (ör. yönetici ile yazılmış
+        # "kullanıcı" testi) 2xx gerçek bir atlatma olmayabilir: bulgu doğrulanmış sayılmaz, olası kalır.
+        alignment = (((gt.generation_metadata or {}).get("validation") or {}).get("reference_alignment") or {})
+        classification = ("VERIFIED" if structured or alignment.get("status_consistency") == "certain"
+                          else "POSSIBLE")
         if ex.observed_status != observed:
             ex.observed_status = observed
             ex.save(update_fields=["observed_status"])
@@ -561,7 +586,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             rule = "AUTHZ_FUNCTION_ACCESS"
         method = (gt.generation_metadata or {}).get("http_method") or ""
         out.append(Candidate(
-            source="AUTH_TEST", rule_id=rule, severity="HIGH", classification="VERIFIED",
+            source="AUTH_TEST", rule_id=rule, severity="HIGH", classification=classification,
             title=f"{_TITLES[rule]} ({method} {gt.requirement_code or gt.test_name})",
             description=f"Gereksinim {gt.requirement_code or '-'} ({gt.role or 'rol yok'}) için {expected} beklendi; "
                         f"izole yürütmede {observed} gözlendi.",
