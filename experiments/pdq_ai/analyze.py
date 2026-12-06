@@ -89,7 +89,9 @@ def one(data: dict, rb_scenarios: dict[str, set[str]] | None) -> dict:
     base = compare.summarize(data)
     tests = [(run["project"], t) for run in data["runs"] for t in run["tests"]]
     llm_tests = [t for _p, t in tests if t.get("engine") == "LLM"]
-    linked = [t["llm"] for t in llm_tests if t.get("llm")]
+    # Ürün kaydı (LlmCall.generated_test, DB) birincil kaynaktır; yoksa tanı betiğinin bellek içi yakalaması kullanılır.
+    linked = [(t.get("db_llm_calls") or [None])[0] or t.get("llm") for t in llm_tests]
+    linked = [x for x in linked if x]
     issues = Counter(k for _p, t in tests for k in _issues(t))
     out = {
         "label": method_label(data), "model": data.get("model"), "prompt_version": data.get("prompt_version"),
