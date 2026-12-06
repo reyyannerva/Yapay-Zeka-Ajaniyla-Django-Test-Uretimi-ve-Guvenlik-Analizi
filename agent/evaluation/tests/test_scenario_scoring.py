@@ -1,4 +1,4 @@
-"""scenario_score_v1 deterministik birim testleri (geliştirme verisi; nihai küme kullanılmaz)."""
+"""scenario_score_v2 (aktörsüz girdide v1) deterministik birim testleri (geliştirme verisi; nihai küme kullanılmaz)."""
 from agent.evaluation.scenario_scoring import Detection, LabeledScenario, score
 
 BOLA = LabeledScenario("S1", "/api/t/1/", "PATCH", True, 403, "BOLA")
@@ -70,3 +70,27 @@ def test_unsupported_and_not_attempted_are_reported_separately():
     assert r.unsupported == ["S3"] and r.tp == 1
     r2 = score([BOLA], [fail()], attempted=set())
     assert r2.not_attempted == ["S1"] and (r2.tp, r2.fn) == (0, 0)
+
+
+# ---------------------------------------------------------------- PDQ-AI: aynı uçta rol başına senaryolar
+
+ANON = LabeledScenario("K-1-ANONYMOUS", "/api/k/1/", "GET", False, 401, None, actor="anonymous")
+OTHER = LabeledScenario("K-1-USER", "/api/k/1/", "GET", True, 404, "BOLA", actor="user")
+
+
+def test_detection_for_one_role_is_not_charged_to_another_role_on_same_endpoint():
+    """v1 hatası: tespit senaryoya yalnızca (endpoint, metot) ile bağlanıyordu; aynı uçtaki güvenli anonim senaryo
+    BOLA tespiti yüzünden FP sayılıyordu."""
+    r = score([ANON, OTHER], [Detection("/api/k/1/", "GET", "BOLA", 404, "FAIL", 200, None, actor="user")])
+    assert r.per_scenario == {"K-1-ANONYMOUS": "TN", "K-1-USER": "TP"}
+    assert (r.tp, r.fp, r.fn, r.tn) == (1, 0, 0, 1)
+
+
+def test_detection_with_wrong_actor_is_not_credited_to_vulnerable_role():
+    r = score([ANON, OTHER], [Detection("/api/k/1/", "GET", "AUTHN_MISSING", 401, "FAIL", 200, None, actor="anonymous")])
+    assert r.per_scenario == {"K-1-ANONYMOUS": "FP", "K-1-USER": "FN"}
+
+
+def test_actorless_detection_keeps_v1_endpoint_level_behaviour():
+    r = score([BOLA, SAFE], [fail()])
+    assert (r.tp, r.fp, r.fn, r.tn) == (1, 0, 0, 1)

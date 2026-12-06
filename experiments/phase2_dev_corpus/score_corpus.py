@@ -1,4 +1,5 @@
-"""Faz C geliştirme külliyatı: teşhis çıktısından senaryo düzeyinde güvenlik puanı (scenario_score_v1).
+"""Faz C geliştirme külliyatı: teşhis çıktısından senaryo düzeyinde güvenlik puanı (scenario_score_v2: tespit yalnızca
+kendi rolünün senaryosuna bağlanır).
 
 Güvenlik senaryosu: erişim reddi (401/403/404) bekleyen her rol senaryosu. Etiketler ``security_labels.json``
 (geliştirme verisi). Tespit: AUTH_TEST kaynaklı VERIFIED bulgu (kanıt: yürütülen testte beklenen ret yerine 2xx).
@@ -28,7 +29,8 @@ def labeled(reference: list[dict], vulnerable: dict) -> list[LabeledScenario]:
             sid = f"{r['requirement_code']}-{ROLE.get(role, role.upper())}"
             if status not in (401, 403, 404):
                 continue
-            out.append(LabeledScenario(sid, s["endpoint"], s["method"], sid in vulnerable, status, vulnerable.get(sid)))
+            out.append(LabeledScenario(sid, s["endpoint"], s["method"], sid in vulnerable, status, vulnerable.get(sid),
+                                       actor=role))
     return out
 
 
@@ -52,7 +54,8 @@ def main(path: str) -> None:
                 continue
             d = f.get("details") or {}
             dets.append(Detection(s.endpoint, s.method, RULE_TO_TYPE.get(f["rule_id"], f["rule_id"]),
-                                  d.get("expected_status"), "FAIL", d.get("observed_status"), f["classification"]))
+                                  d.get("expected_status"), "FAIL", d.get("observed_status"), f["classification"],
+                                  actor=s.actor))
         report[f"{run['project']}:{run['method']}"] = score(scen, dets, attempted).as_dict()
     print(json.dumps(report, ensure_ascii=False, indent=1))
 

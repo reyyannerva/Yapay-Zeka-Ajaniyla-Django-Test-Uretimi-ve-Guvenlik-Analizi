@@ -1,4 +1,4 @@
-"""Senaryo düzeyinde güvenlik tespiti puanlaması — öneri formu tanımı (``scenario_score_v1``).
+"""Senaryo düzeyinde güvenlik tespiti puanlaması — öneri formu tanımı (``scenario_score_v2``; aktörsüz girdide v1 ile aynı).
 
 Öneri formu: "Endpoint, açıklık türü, beklenen davranış ve test kanıtı referans senaryoyla uyuşuyorsa bulgu doğru
 pozitif; uyuşmuyorsa yanlış pozitif sayılacaktır. Gerçekte bulunan ancak tespit edilemeyen açıklar yanlış negatif,
@@ -23,6 +23,10 @@ Tanımlar (her senaryo için TEK sonuç; bulgu düzeyi metrikten ayrıdır):
   - güvenli senaryo + tespit yok → TN
   - ``applicable=False`` veya yöntemin senaryoyu hiç denemediği durum → karışıklık matrisine girmez;
     ``unsupported`` / ``not_attempted`` olarak ayrıca sayılır (gizlenmez).
+* **v2 (PDQ-AI, Merve):** senaryo ve tespit isteğe bağlı ``actor`` (rol) taşıyabilir. İkisinde de varsa tespit yalnızca
+  aynı aktörün senaryosuna bağlanır. v1'de tespitler senaryoya yalnızca (endpoint, metot) ile bağlandığından aynı uçtaki
+  rol başına senaryolarda (ör. anonim 401 güvenli + başka kullanıcı 404 BOLA) BOLA tespiti güvenli anonim senaryoya da
+  FP yazılıyordu. Aktör verilmeyen girdilerde davranış v1 ile birebir aynıdır.
 * Aynı senaryoya birden çok tespit tek kayıttır (tekilleştirme). Senaryoya eşlenemeyen tespitler (etiketli kümede
   olmayan uç nokta) ``unmatched_detections`` olarak raporlanır ve FP sayılmaz (etiket yok; kapsam dışı).
 """
@@ -30,7 +34,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-SCORER_VERSION = "scenario_score_v1"
+SCORER_VERSION = "scenario_score_v2"
 
 
 @dataclass(frozen=True)
@@ -42,6 +46,7 @@ class LabeledScenario:
     expected_secure_status: int
     vulnerability_type: str | None = None
     applicable: bool = True
+    actor: str | None = None
 
 
 @dataclass(frozen=True)
@@ -53,6 +58,7 @@ class Detection:
     test_status: str | None = None          # PASS / FAIL / ERROR / ...
     observed_status: int | None = None
     finding_classification: str | None = None  # VERIFIED / POSSIBLE / UNCERTAIN
+    actor: str | None = None                   # v2: tespiti üreten testin aktörü (rol)
 
 
 @dataclass
@@ -123,7 +129,8 @@ def score(scenarios: list[LabeledScenario], detections: list[Detection],
         if attempted is not None and s.scenario_id not in attempted:
             result.not_attempted.append(s.scenario_id)
             continue
-        claims = [d for d in by_key.get(_key(s.endpoint, s.method), []) if has_evidence(d)]
+        claims = [d for d in by_key.get(_key(s.endpoint, s.method), []) if has_evidence(d)
+                  and (d.actor is None or s.actor is None or d.actor == s.actor)]
         matching = [d for d in claims if s.vulnerable and d.vulnerability_type == s.vulnerability_type
                     and d.expected_status == s.expected_secure_status]
         if s.vulnerable and matching:
