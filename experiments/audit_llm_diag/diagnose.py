@@ -46,6 +46,7 @@ PROJECTS = {
 SELECTED = [p for p in os.environ.get("DIAG_PROJECTS", "destek_api,ekipman_api,rota_api").split(",") if p]
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
 MODEL = os.environ.get("DIAG_MODEL", "")
+PROVIDER = os.environ.get("DIAG_PROVIDER", "OLLAMA").upper()
 SECRET = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}")
 
 captured: list[dict] = []
@@ -95,7 +96,7 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
     captured.clear()
     payload = {"project": project["id"], "method": method, "fallback_enabled": False}
     if method != "RULE_BASED":
-        payload.update({"llm_provider": "OLLAMA", "llm_model": MODEL})
+        payload.update({"llm_provider": PROVIDER, "llm_model": MODEL})
     created = ok(client.post("/api/analysis-runs/", payload, format="json"), 201)
     run = AnalysisRun.objects.get(pk=created["id"])
     rows = []
@@ -106,13 +107,13 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                      "validation": (t.generation_metadata or {}).get("validation"),
                      "source_code": t.source_code, "original_source_code": t.original_source_code,
                      "execution": execution_row(ex) if ex else None})
-    # Üretim sırası, planlanan LLM vakalarının sırasıdır: istem içindeki senaryo kimliğiyle eşlenir.
-    by_scenario = {}
-    for c in captured:
-        m = re.search(r"Senaryo kimliği: (\S+)", c["prompt"])
-        by_scenario[m.group(1) if m else str(len(by_scenario))] = c
+    # İstem ↔ test eşlemesi: her istem sürümü test fonksiyon adını AYNEN içerir (v1–v4 "Fonksiyon adı tam olarak",
+    # v5 iskeleti "def <ad>("). Önceki "Senaryo kimliği:" deseni v5 istemiyle eşleşmiyordu → llm kaydı boş kalıyordu.
     for r in rows:
-        r["llm"] = by_scenario.get(r["scenario"])
+        name = re.escape(r["test_name"] or "")
+        match = [c for c in captured if name and re.search(rf"{name}", c["prompt"])]
+        r["llm"] = match[0] if len(match) == 1 else None
+        r["llm_match_count"] = len(match)
     entries = (((run.processing_metadata or {}).get("generation") or {}).get("inputs") or {}).get("reference", {})
     gen = (run.processing_metadata or {}).get("generation") or {}
     findings = [{"source": f.source, "rule_id": f.rule_id, "classification": f.classification,
@@ -146,7 +147,7 @@ def main(out: Path) -> int:
                     total["NoReverseMatch"] += 1
             print(name, method, result["run_status"], result["error_code"], len(result["tests"]), flush=True)
         summary[method] = dict(total)
-    data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"OLLAMA/{MODEL}", "variant": os.environ.get("DIAG_VARIANT"),
+    data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"{PROVIDER}/{MODEL}", "variant": os.environ.get("DIAG_VARIANT"),
             "prompt_version": os.environ.get("LLM_PROMPT_VERSION") or None,
             "direct_reference_filter": os.environ.get("GENERATION_DIRECT_LLM_REFERENCE_FILTER", "true"),
             "summary": summary, "runs": runs}
