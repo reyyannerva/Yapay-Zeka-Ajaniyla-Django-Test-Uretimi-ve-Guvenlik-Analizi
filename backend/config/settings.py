@@ -193,6 +193,10 @@ SIMPLE_JWT = {
 }
 # Döndürülmüş refresh token'ın aynı çifti yeniden alabileceği süre (sn). 0 = SimpleJWT varsayılanı (tolerans yok).
 JWT_REFRESH_REUSE_GRACE_SECONDS = env_int("JWT_REFRESH_REUSE_GRACE_SECONDS", 10, minimum=0)
+# Rotasyonu jti başına tekilleştiren kilit (core/auth/locks.py): kilidin kendiliğinden düşme süresi ve kilidi alamayan
+# isteğin önbellekteki çifti bekleme üst sınırı (sn). Bekleme dolarsa 503 (ikinci rotasyon yapılmaz).
+JWT_REFRESH_LOCK_TTL_SECONDS = env_int("JWT_REFRESH_LOCK_TTL_SECONDS", 10, minimum=1, maximum=60)
+JWT_REFRESH_LOCK_WAIT_SECONDS = env_int("JWT_REFRESH_LOCK_WAIT_SECONDS", 3, minimum=0, maximum=30)
 
 # E-posta (şifre sıfırlama). Testte ve varsayılan geliştirmede konsol/locmem; üretimde SMTP (#38).
 EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
@@ -235,6 +239,28 @@ EMAIL_HOST_PASSWORD = env_str("EMAIL_HOST_PASSWORD", "")  # yalnızca ortamdan; 
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 10, minimum=1)
+
+# --- Paylaşılan önbellek (deploy öncesi kalite çalışması, PDQ-AUTH) ---
+# İstek sınırları (throttle), JWT refresh grace önbelleği ve rotasyon kilidi önbellek üzerinden çalışır. Çok süreçli
+# dağıtımda (gunicorn worker'ları + Celery) bu durumun PAYLAŞILMASI gerekir; aksi halde hız sınırları worker sayısıyla
+# çarpılır ve refresh yarışı süreçler arasında korunamaz. CACHE_URL verilirse Django'nun yerleşik Redis arka ucu
+# kullanılır; verilmezse süreç içi önbellek yalnızca DEBUG/test içindir — üretimde sistem kontrolü (core/checks.py)
+# başlatmayı durdurur (ALLOW_PROCESS_LOCAL_CACHE=true ile yalnızca tek süreçli kurulumda bilerek açılabilir).
+CACHE_URL = env_str("CACHE_URL", "")
+if CACHE_URL:
+    if not CACHE_URL.startswith(("redis://", "rediss://")):
+        raise ImproperlyConfigured("CACHE_URL redis:// veya rediss:// ile başlamalıdır")
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+            "KEY_PREFIX": "tk",
+            "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "testkalkan-local"}}
+ALLOW_PROCESS_LOCAL_CACHE = env_bool("ALLOW_PROCESS_LOCAL_CACHE", False)
 
 # --- Redis / Celery (asenkron analiz/test üretimi — H6-01 / #45) ---
 CELERY_BROKER_URL = env_str("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")

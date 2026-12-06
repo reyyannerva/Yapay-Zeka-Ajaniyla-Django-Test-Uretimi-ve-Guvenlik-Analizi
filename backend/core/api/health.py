@@ -3,7 +3,8 @@
 Docker Compose healthcheck'leri ve dağıtım doğrulaması için iki uç:
 
 * ``GET /api/health/live/``  — süreç ayakta mı (bağımlılık denetlemez; yeniden başlatma kararı için).
-* ``GET /api/health/ready/`` — istek kabul etmeye hazır mı: PostgreSQL ve Redis (Celery broker) erişimi.
+* ``GET /api/health/ready/`` — istek kabul etmeye hazır mı: PostgreSQL, Redis (Celery broker) ve paylaşılan önbellek
+  (hız sınırları + JWT rotasyon kilidi; PDQ-AUTH) erişimi.
 
 Uçlar kimlik doğrulama istemez; bu yüzden yanıtlarda yalnızca bileşen adı ve ``ok``/``unavailable`` durumu
 bulunur. Hata metni, adres, sürüm, kullanıcı veya yapılandırma bilgisi **yazılmaz** (bilgi sızıntısı olmaz);
@@ -46,6 +47,21 @@ def _check_broker() -> bool:
         return False
 
 
+def _check_cache() -> bool:
+    """Paylaşılan önbellek yazılıp okunabiliyor mu (Redis kesintisinde refresh 503 verir; hazır sayılmamalı)."""
+    import uuid
+
+    from django.core.cache import cache
+
+    key, token = "tk:health:probe", uuid.uuid4().hex
+    try:
+        cache.set(key, token, timeout=5)
+        return cache.get(key) == token
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Sağlık denetimi: önbellek erişilemiyor (%s)", type(exc).__name__)
+        return False
+
+
 @never_cache
 @require_safe
 def live(request):
@@ -55,7 +71,7 @@ def live(request):
 @never_cache
 @require_safe
 def ready(request):
-    checks = {"database": _check_database(), "broker": _check_broker()}
+    checks = {"database": _check_database(), "broker": _check_broker(), "cache": _check_cache()}
     body = {"status": "ok", "checks": {name: "ok" if ok else "unavailable" for name, ok in checks.items()}}
     if all(checks.values()):
         return JsonResponse(body)

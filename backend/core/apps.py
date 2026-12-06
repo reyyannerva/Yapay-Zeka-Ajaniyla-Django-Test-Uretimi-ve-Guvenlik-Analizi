@@ -11,4 +11,4 @@ class CoreConfig(AppConfig):
         from .api import schema  # noqa: F401
         # PDQ-REPORT: rapor kaydı silinince dosyası da silinir.
         from .reporting import signals  # noqa: F401
-
+        from . import checks  # noqa: F401  (sistem kontrolleri kaydı)
