@@ -113,6 +113,32 @@ def test_actor_mismatch_is_explicit_contradiction(body, role, username, fragment
     assert any(fragment in d for d in a.details), a.details
 
 
+@pytest.mark.parametrize("assign", [
+    "user = User.objects.get(username='ayse')",
+    "user: User = User.objects.get(username='ayse')",
+    "user = User.objects.filter(username='ayse').first()",
+])
+def test_actor_resolves_user_assigned_to_local_variable(assign):
+    # Gerçek 1.5b çıktısı kalıbı (CI 47644562265, DST-02-USER): kullanıcı önce değişkene atanıyor.
+    body = f"{assign}\napi_client.force_authenticate(user=user)\n{URL}\n{GET}\nassert response.status_code == 200"
+    a = check_reference_alignment(_test(body), _ref("user", 200, "ayse"), focus_function="test_x")
+    assert a.status_consistency is AlignmentStatus.CERTAIN, a.details
+
+
+def test_actor_variable_bound_to_other_user_is_contradiction():
+    body = ("user = User.objects.get(username='mehmet')\napi_client.force_authenticate(user=user)\n"
+            f"{URL}\n{GET}\nassert response.status_code == 200")
+    a = check_reference_alignment(_test(body), _ref("user", 200, "ayse"), focus_function="test_x")
+    assert a.status_consistency is AlignmentStatus.MISMATCH
+    assert any("farklı kullanıcı" in d for d in a.details), a.details
+
+
+def test_actor_variable_from_unknown_source_stays_partial():
+    body = f"user = User.objects.first()\napi_client.force_authenticate(user=user)\n{URL}\n{GET}\nassert response.status_code == 200"
+    a = check_reference_alignment(_test(body), _ref("user", 200, "ayse"), focus_function="test_x")
+    assert a.status_consistency is AlignmentStatus.PARTIAL
+
+
 def test_actor_partial_when_username_not_statically_known():
     body = f"api_client.force_authenticate(user=User.objects.first())\n{URL}\n{GET}\nassert response.status_code == 200"
     a = check_reference_alignment(_test(body), _ref("user", 200, "ayse"), focus_function="test_x")

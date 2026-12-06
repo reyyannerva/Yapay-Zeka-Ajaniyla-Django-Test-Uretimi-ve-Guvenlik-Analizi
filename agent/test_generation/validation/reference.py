@@ -117,17 +117,36 @@ def _auth_calls(scope: ast.AST) -> list[tuple[str, ast.Call]]:
     return found
 
 
-def _usernames(call: ast.Call) -> set[str] | None:
-    """Çağrı içinde ``.get(username='x')`` / ``.get_by_natural_key('x')`` ile sabit kullanıcı adları; yoksa ``None``."""
+def _literal_usernames(node: ast.AST) -> set[str]:
+    """Düğüm içinde ``.get/.filter(username='x')`` / ``.get_by_natural_key('x')`` ile verilen sabit kullanıcı adları."""
     names: set[str] = set()
-    for n in ast.walk(call):
+    for n in ast.walk(node):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
-            if n.func.attr == "get":
+            if n.func.attr in ("get", "filter"):
                 for k in n.keywords:
                     if k.arg == "username" and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str):
                         names.add(k.value.value)
             elif n.func.attr == "get_by_natural_key" and n.args and isinstance(n.args[0], ast.Constant):
                 names.add(str(n.args[0].value))
+    return names
+
+
+def _usernames(call: ast.Call, scope: ast.AST | None = None) -> set[str] | None:
+    """Kimlik kuran çağrının kullandığı sabit kullanıcı adları; çözülemezse ``None``.
+
+    Doğrudan sabit (``force_authenticate(user=User.objects.get(username='x'))``) ve aynı kapsamda yerel değişkene
+    atanmış kullanıcı (``user = User.objects.get(username='x')`` → ``force_authenticate(user=user)``) çözülür.
+    Değişken birden fazla kez atanmışsa tüm atamaların adları birleştirilir (yanlış kullanıcı yine çelişki verir)."""
+    names = _literal_usernames(call)
+    if scope is not None:
+        args = list(call.args) + [k.value for k in call.keywords]
+        for var in {a.id for a in args if isinstance(a, ast.Name)}:
+            for n in ast.walk(scope):
+                if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == var for t in n.targets):
+                    names |= _literal_usernames(n.value)
+                elif (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == var
+                      and n.value is not None):
+                    names |= _literal_usernames(n.value)
     return names or None
 
 
@@ -152,7 +171,7 @@ def _actor_judgment(scope: ast.AST, actor: dict) -> tuple[AlignmentStatus, list[
             return AlignmentStatus.MISMATCH, [f"Aktör '{username}' ama test kimlik doğrulaması yapmıyor (istek anonim gider)."]
         if actor.get("session_login") and not any(kind in ("force_login", "login") for kind, _ in calls):
             return AlignmentStatus.MISMATCH, ["DRF dışı (oturumlu) görünüm: force_authenticate kimlik kurmaz; force_login gerekir."]
-        named = [_usernames(c) for _, c in calls]
+        named = [_usernames(c, scope) for _, c in calls]
         if any(n and username not in n for n in named):
             return AlignmentStatus.MISMATCH, [f"Test referans aktörü '{username}' yerine farklı kullanıcı ile kimlik doğruluyor."]
         if any(n and username in n for n in named):
