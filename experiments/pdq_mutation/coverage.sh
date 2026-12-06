@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# PDQ-COVERAGE: yöntem başına kod ve endpoint kapsamı (deney imajı testkalkan-sandbox:pdq-cov; ürün imajı değişmez).
+# Önkoşul: docker build -t testkalkan-sandbox:pdq-cov experiments/pdq_mutation/coverage
+# Kullanım: coverage.sh <çıktı_adı> [projeler]  → $PDQ_OUT/coverage/<çıktı_adı>/coverage_results.json
+set -euo pipefail
+name="$1"; projects="${2:-}"
+here="$(cd "$(dirname "$0")" && pwd)"
+envf="$(mktemp)"; trap 'rm -f "$envf"' EXIT
+{
+  echo "CELERY_TASK_ALWAYS_EAGER=true"; echo "SANDBOX_ENABLED=true"; echo "SANDBOX_AUTO_EXECUTE=true"
+} > "$envf"
+db="tk_cov_$(echo "$name" | tr -c 'a-zA-Z0-9_\n' '_' | tr 'A-Z' 'a-z' | cut -c1-40)"
+PDQ_ENV="$(cygpath -w "$envf" 2>/dev/null || echo "$envf")" "$here/../pdq_local_runner/run.sh" "$db" sh -c \
+  "python ../experiments/pdq_local_runner/fresh_db.py && python manage.py migrate -v0 && \
+   SANDBOX_IMAGE=testkalkan-sandbox:pdq-cov python ../experiments/pdq_mutation/coverage_run.py \
+     --tests ../experiments/pdq_mutation/frozen_tests.json --out /out/coverage/$name --projects '$projects'"
