@@ -126,7 +126,9 @@ def main() -> int:
             version = next((ln.split()[1] for ln in lines if ln.startswith("TKCOV_VERSION")), None)
             ran = {pk for pk, t in index.items() if t["method"] == meth
                    and baseline["tests"][pk]["status"] in ("PASS", "FAIL")}
-            calls = {k for pk in ran if (k := endpoint_key(refs.get(index[pk]["scenario"], {})))}
+            # Test senaryo kimliği <gereksinim>-<ROL> (ör. DST-02-USER); referans anahtarı gereksinim kodudur.
+            calls = {k for pk in ran
+                     if (k := endpoint_key(refs.get(index[pk]["scenario"].rsplit("-", 1)[0], {})))}
             covered = covered_operations(discovered, calls)
             per_method[meth] = {
                 "exit_code": code, "coverage_version": version, "files": files,
