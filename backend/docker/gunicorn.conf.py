@@ -33,3 +33,13 @@ forwarded_allow_ips = os.environ.get("GUNICORN_FORWARDED_ALLOW_IPS", "127.0.0.1"
 # İstek satırı/başlık sınırları (gunicorn varsayılanları; açıkça belgelenir).
 limit_request_line = 4094
 limit_request_fields = 100
+
+
+def on_starting(server):
+    """İşçiler açılmadan önce Django sistem kontrolleri (PDQ-AUTH): ör. üretimde paylaşılan önbellek yoksa
+    (core.E001) sunucu hiç başlamaz; sessiz ve tutarsız bir yapılandırmayla trafik kabul edilmez."""
+    import django
+    from django.core.management import call_command
+
+    django.setup()
+    call_command("check")

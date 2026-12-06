@@ -45,7 +45,7 @@ def test_health_endpoints_reject_unsafe_methods(client, path):
 def test_ready_checks_real_database_and_broker(client, broker_ok):
     r = client.get(READY)
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "checks": {"database": "ok", "broker": "ok"}}
+    assert r.json() == {"status": "ok", "checks": {"database": "ok", "broker": "ok", "cache": "ok"}}
 
 
 @pytest.mark.django_db
@@ -65,7 +65,7 @@ def test_ready_returns_503_without_leaking_broker_error(client, monkeypatch, cap
     assert r.status_code == 503
     body = r.json()
     assert body["status"] == "unavailable" and body["code"] == "service_unavailable"
-    assert body["checks"] == {"database": "ok", "broker": "unavailable"}
+    assert body["checks"] == {"database": "ok", "broker": "unavailable", "cache": "ok"}
     assert body.get("request_id")  # H6-02 standart biçimi: 5xx yanıtta istek kimliği
     raw = r.content.decode()
     assert "canary" not in raw and "redis://" not in raw and "ConnectionError" not in raw

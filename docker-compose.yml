@@ -48,6 +48,8 @@ x-app-env: &app-env
   POSTGRES_CONN_MAX_AGE: ${POSTGRES_CONN_MAX_AGE:-60}
   CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD .env dosyasında tanımlı olmalı}@redis:6379/0
   CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/1
+  # Paylaşılan önbellek (hız sınırları, JWT refresh grace + rotasyon kilidi); worker'lar arası tutarlılık (PDQ-AUTH).
+  CACHE_URL: redis://:${REDIS_PASSWORD}@redis:6379/2
   JWT_ACCESS_MINUTES: ${JWT_ACCESS_MINUTES:-15}
   JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
   AXES_FAILURE_LIMIT: ${AXES_FAILURE_LIMIT:-3}
