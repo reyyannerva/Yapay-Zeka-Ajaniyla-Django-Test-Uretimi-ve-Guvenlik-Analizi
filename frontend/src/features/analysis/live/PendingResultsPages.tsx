@@ -109,7 +109,7 @@ export function FindingsLivePage() {
     <section aria-label="Güvenlik bulguları" className="flex flex-col gap-4">
       {tools.length > 0 ? (
         <Card className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold">Araç durumları</h3>
+          <h2 className="text-sm font-semibold">Araç durumları</h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             {tools.map(([name, t]) => (
               <li key={name}>
@@ -132,6 +132,8 @@ export function FindingsLivePage() {
             : 'Statik tarama analiz aşamasında, davranışsal bulgular sandbox yürütmesinden sonra üretilir.'}
         />
       ) : (
+        <>
+        <h2 className="sr-only">Bulgu listesi</h2>
         <ul className="flex flex-col gap-3">
           {findings.data.map((f) => (
             <li key={f.id}>
@@ -147,12 +149,17 @@ export function FindingsLivePage() {
                 {f.file_path ? (
                   <code className="font-mono text-xs">{f.file_path}{f.line_number ? `:${f.line_number}` : ''}</code>
                 ) : null}
-                {f.evidence_excerpt ? <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs">{f.evidence_excerpt}</pre> : null}
+                {f.evidence_excerpt ? (
+                  <pre tabIndex={0} aria-label="Kanıt" className="overflow-x-auto whitespace-pre-wrap font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                    {f.evidence_excerpt}
+                  </pre>
+                ) : null}
                 {f.recommendation ? <p className="text-xs"><strong>Öneri:</strong> {f.recommendation}</p> : null}
               </Card>
             </li>
           ))}
         </ul>
+        </>
       )}
     </section>
   );

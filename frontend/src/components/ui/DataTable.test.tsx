@@ -30,3 +30,18 @@ test('DataTable başlıkları ve satırları çizer', () => {
   expect(screen.getByText('Beta')).toBeInTheDocument();
   expect(screen.queryByText('Boş')).not.toBeInTheDocument();
 });
+
+test('PDQ-G5: yatay kaydırma alanı adlandırılmış ve klavyeyle odaklanabilir bölgedir', () => {
+  render(
+    <DataTable<Row>
+      columns={[{ key: 'name', header: 'Ad', cell: (r) => r.name }]}
+      rows={[{ id: 1, name: 'Alfa' }]}
+      rowKey={(r) => r.id}
+      label="Proje listesi tablosu"
+      emptyState={<div>Boş</div>}
+    />,
+  );
+  const region = screen.getByRole('region', { name: 'Proje listesi tablosu' });
+  expect(region).toHaveAttribute('tabindex', '0');
+  expect(region).toContainElement(screen.getByRole('table'));
+});

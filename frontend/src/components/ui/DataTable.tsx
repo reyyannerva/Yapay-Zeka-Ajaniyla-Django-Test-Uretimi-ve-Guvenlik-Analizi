@@ -12,14 +12,21 @@ export interface DataTableProps<T> {
   rows: readonly T[];
   emptyState: ReactNode;
   rowKey?: (row: T, index: number) => string | number;
+  /** Yatay kaydırma bölgesinin erişilebilir adı (klavyeyle odaklanıp kaydırılabilir, WCAG 2.1.1). */
+  label?: string;
 }
 
-export function DataTable<T>({ columns, rows, emptyState, rowKey }: DataTableProps<T>) {
+export function DataTable<T>({ columns, rows, emptyState, rowKey, label = 'Tablo' }: DataTableProps<T>) {
   if (rows.length === 0) {
     return <>{emptyState}</>;
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto rounded-lg border border-border bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+    >
       <table className="w-full border-collapse text-left text-sm">
         <thead className="bg-surface-2 text-xs text-muted">
           <tr>

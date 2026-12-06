@@ -71,7 +71,7 @@ export function AnalysisList({ source = 'api' }: { source?: AnalysisSource }) {
         {source === 'api' ? (
           <p className="text-sm text-muted">
             {'Hesabınıza ait gerçek analiz kayıtları. Sonuç ekranlarının örnek görünümü için '}
-            <Link to="/demo/analyses" className="text-accent hover:underline">
+            <Link to="/demo/analyses" className="text-accent underline underline-offset-2">
               DEMO analiz örneklerine
             </Link>
             {' bakabilirsiniz.'}
@@ -99,6 +99,7 @@ export function AnalysisList({ source = 'api' }: { source?: AnalysisSource }) {
         <ErrorState title="Analizler alınamadı" description={errorMessage(runs.error)} />
       ) : (
         <DataTable
+          label="Analiz listesi"
           columns={columns}
           rows={filtered}
           rowKey={(run) => run.id}

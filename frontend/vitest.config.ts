@@ -7,6 +7,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // Yalnızca tema belirteçleri ham metin olarak okunur (PDQ-G2 kontrast testi); diğer CSS testlerde işlenmez.
+    css: { include: [/index\.css/] },
   },
 });
