@@ -43,6 +43,19 @@ PROJECTS = {
     "kurs_api": (ROOT / "experiments/phase2_dev_corpus/fixtures/kurs_api",
                  ROOT / "experiments/phase2_dev_corpus/references/kurs_api.json"),
 }
+# PDQ-4B: isteğe bağlı ek referans klasörü; ``<klasör>/<proje>.json`` varsa öğeleri temel referansın ARDINA eklenir.
+# Tanımsızsa davranış aynıdır (tarihsel referans dosyaları değiştirilmez).
+EXTRA_REFERENCES = Path(os.environ["DIAG_EXTRA_REFERENCES"]) if os.environ.get("DIAG_EXTRA_REFERENCES") else None
+
+
+def references(name: str) -> list[dict]:
+    items = json.loads(PROJECTS[name][1].read_text(encoding="utf-8"))
+    extra = EXTRA_REFERENCES / f"{name}.json" if EXTRA_REFERENCES else None
+    if extra and extra.exists():
+        items += json.loads(extra.read_text(encoding="utf-8"))
+    return items
+
+
 SELECTED = [p for p in os.environ.get("DIAG_PROJECTS", "destek_api,ekipman_api,rota_api").split(",") if p]
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
 MODEL = os.environ.get("DIAG_MODEL", "")
@@ -86,11 +99,11 @@ def execution_row(e: TestExecution) -> dict:
 
 
 def diagnose(name: str, method: str, client: APIClient) -> dict:
-    path, ref = PROJECTS[name]
+    path = PROJECTS[name][0]
     archive = SimpleUploadedFile(f"{name}.zip", zip_project(path, name), content_type="application/zip")
     project = ok(client.post("/api/projects/", {"name": f"diag-{name}-{method}", "archive": archive},
                              format="multipart"), 201)
-    for item in json.loads(ref.read_text(encoding="utf-8")):
+    for item in references(name):
         ok(client.post("/api/reference-requirements/", {**item, "project": project["id"], "source": "JSON_UPLOAD"},
                        format="json"), 201)
     captured.clear()
@@ -127,7 +140,7 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                 for f in SecurityFinding.objects.filter(analysis_run=run)]
     return {"project": name, "method": method, "run_status": run.status, "error_code": run.error_code,
             "protocol": gen.get("protocol"), "method_used": gen.get("method_used"), "findings": findings,
-            "reference": json.loads(ref.read_text(encoding="utf-8")),
+            "reference": references(name), "extra_references": str(EXTRA_REFERENCES or ""),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
             "llm_calls": LlmCall.objects.filter(analysis_run=run).count(), "captured_llm_calls": len(captured),
             # PDQ-AI (D-5): iskelet protokolünde model yanıtı yalnızca assert olup iskelete yerleştirilen çağrı sayısı.

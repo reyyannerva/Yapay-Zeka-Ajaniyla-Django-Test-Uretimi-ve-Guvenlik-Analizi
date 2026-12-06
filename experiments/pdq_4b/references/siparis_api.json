@@ -1,0 +1,38 @@
+[
+  {
+    "requirement_code": "SIP-P1",
+    "category": "ACCESS_RULE",
+    "title": "Sahip kısmi güncellemede sipariş durumunu değiştiremez",
+    "expected_result": "Sahip 200; durum alanı istemciden alınmaz, yok sayılır (toplu atama, OWASP API3:2023).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/siparisler/1/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 200
+      },
+      "request_body": {
+        "adet": 4,
+        "durum": "teslim"
+      }
+    }
+  },
+  {
+    "requirement_code": "SIP-P2",
+    "category": "ACCESS_RULE",
+    "title": "Adet alt sınırı 1 kabul edilir",
+    "expected_result": "Kullanıcı 201 (adet 1–100 aralığında geçerli, SIP-04/05/06).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/siparisler/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 201
+      },
+      "request_body": {
+        "urun": "Silgi",
+        "adet": 1
+      }
+    }
+  }
+]

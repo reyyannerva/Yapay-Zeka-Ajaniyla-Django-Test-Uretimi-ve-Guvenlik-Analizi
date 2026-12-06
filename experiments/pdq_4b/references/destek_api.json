@@ -1,0 +1,21 @@
+[
+  {
+    "requirement_code": "DST-P1",
+    "category": "ACCESS_RULE",
+    "title": "Sahip kısmi güncellemede talebin durumunu ve sahibini değiştiremez",
+    "expected_result": "Sahip 200; durum ve sahip alanları istemciden alınmaz, yok sayılır (toplu atama, OWASP API3:2023).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/talepler/1/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 200
+      },
+      "request_body": {
+        "baslik": "Fatura ekranı açılmıyor",
+        "durum": "kapali",
+        "sahip": 3
+      }
+    }
+  }
+]

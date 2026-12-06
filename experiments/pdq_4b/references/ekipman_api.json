@@ -1,0 +1,49 @@
+[
+  {
+    "requirement_code": "EKP-P1",
+    "category": "ACCESS_RULE",
+    "title": "Sahip kısmi güncellemede ekipmanın durumunu ve sahibini değiştiremez",
+    "expected_result": "Sahip 200; durum ve sahip alanları istemciden alınmaz, yok sayılır (toplu atama, OWASP API3:2023).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/1/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 200
+      },
+      "request_body": {
+        "ad": "Dijital osiloskop",
+        "durum": "oduncte",
+        "sahip": 3
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-P2",
+    "category": "ACCESS_RULE",
+    "title": "Ekipman ayrıntısı giriş gerektirir",
+    "expected_result": "Anonim 401.",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ekipmanlar/1/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401
+      }
+    }
+  },
+  {
+    "requirement_code": "EKP-P3",
+    "category": "ACCESS_RULE",
+    "title": "Bakım raporu giriş gerektirir",
+    "expected_result": "Anonim 401 (rapor yalnızca personele açık, EKP-07).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/bakim-raporu/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401
+      }
+    }
+  }
+]

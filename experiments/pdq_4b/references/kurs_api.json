@@ -1,0 +1,35 @@
+[
+  {
+    "requirement_code": "KRS-P1",
+    "category": "ACCESS_RULE",
+    "title": "Kontenjan alt sınırı 1 kabul edilir",
+    "expected_result": "Personel 201 (kontenjan 1–200 aralığında geçerli, KRS-04/05).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/kurslar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "yonetici": 201
+      },
+      "request_body": {
+        "kod": "KIM101",
+        "ad": "Kimya Giriş",
+        "kontenjan": 1
+      }
+    }
+  },
+  {
+    "requirement_code": "KRS-P2",
+    "category": "ACCESS_RULE",
+    "title": "Kurs silme giriş gerektirir",
+    "expected_result": "Anonim 401 (kursu yalnızca personel siler, KRS-12).",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/v1/kurslar/MAT101/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "anonim": 401
+      }
+    }
+  }
+]

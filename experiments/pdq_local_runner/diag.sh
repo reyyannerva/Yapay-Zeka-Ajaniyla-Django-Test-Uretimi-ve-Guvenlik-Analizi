@@ -17,6 +17,8 @@ envf="$(mktemp)"; trap 'rm -f "$envf"' EXIT
   echo "DIAG_PROJECTS=$projects"; echo "DIAG_METHODS=$method"; echo "DIAG_VARIANT=$variant"
   if [ "$prompt" != "-" ]; then echo "LLM_PROMPT_VERSION=$prompt"; fi
   echo "GENERATION_DIRECT_LLM_REFERENCE_FILTER=$filter"
+  # PDQ-4B: isteğe bağlı ek referans klasörü (konteyner yolu, ör. /repo/experiments/pdq_4b/references)
+  if [ -n "${DIAG_EXTRA_REFERENCES:-}" ]; then echo "DIAG_EXTRA_REFERENCES=$DIAG_EXTRA_REFERENCES"; fi
   echo "OLLAMA_MODEL=$model"; echo "OLLAMA_ALLOWED_MODELS=$model"
   echo "GROQ_MODEL=$model"; echo "GROQ_ALLOWED_MODELS=$model"
   if [ "$provider" = "GROQ" ] && [ -n "${PDQ_SECRETS:-}" ]; then grep -E '^GROQ_API_KEY=' "$PDQ_SECRETS"; fi
