@@ -149,6 +149,8 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
       - archives:/var/lib/testkalkan/archives
+      # PDQ-REPORT: raporlar API isteğinde üretilir (worker kullanmaz); URL ile sunulmaz.
+      - reports:/var/lib/testkalkan/reports
       - appcache:/var/lib/testkalkan/cache
     networks: [edge, data]
     depends_on:
@@ -336,5 +338,6 @@ volumes:
   pgdata: {}
   redisdata: {}
   archives: {}
+  reports: {}
   appcache: {}
   ollama_models: {}

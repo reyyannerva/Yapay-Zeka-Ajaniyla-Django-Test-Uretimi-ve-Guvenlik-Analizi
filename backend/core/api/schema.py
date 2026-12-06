@@ -808,6 +808,37 @@ def analysis_schemas():
                                                 ("source", "BANDIT | DJANGO_CHECKLIST | AST_ANALYSIS | CHECK_DEPLOY | AUTH_TEST"))],
             responses={200: SecurityFindingSerializer(many=True), 400: validation_error(), 401: UNAUTHORIZED,
                        404: not_found("AnalysisRun")}),
+        reports=[
+            extend_schema(
+                methods=["GET"], tags=["Raporlar"], operation_id="analysis_runs_reports_list",
+                summary="Analizin raporları (PDQ-REPORT)",
+                description="Analiz için oluşturulmuş raporlar, yeniden eskiye. Sunucu dosya yolu dönmez.",
+                parameters=[RUN_ID],
+                responses={200: _report_serializers()[0](many=True), 401: UNAUTHORIZED,
+                           404: not_found("AnalysisRun")}),
+            extend_schema(
+                methods=["POST"], tags=["Raporlar"], operation_id="analysis_runs_reports_create",
+                summary="Rapor oluştur (PDF veya JSON, seçilebilir bölümler)",
+                description=(
+                    "Seçilen bölümlerle PDF veya JSON rapor üretir (İST-09). Bölümler: `ANALYSIS_SUMMARY`, "
+                    "`GENERATED_TESTS`, `EXECUTION_RESULTS`, `SECURITY_FINDINGS`, `EVALUATION_METRICS`; kanonik "
+                    "sırayla saklanır. `EVALUATION_METRICS` (Precision/Recall/F1) yalnızca analize bağlı bağımsız "
+                    "altın etiketli değerlendirme verisi varsa seçilebilir; ürün analizlerinde bu veri yoktur ve istek "
+                    "400 ile reddedilir (metrik uydurulmaz). Tamamlanmış analizin raporu `FULL`, `GENERATED`/`FAILED`/"
+                    "`CANCELLED` analizinki `PARTIAL`'dır; aktif analiz için 409 `report_not_ready`. Analiz başına "
+                    "rapor sayısı ve dosya boyutu sınırlıdır."),
+                parameters=[RUN_ID], request=_report_serializers()[1],
+                responses={201: _report_serializers()[0], 400: validation_error(), 401: UNAUTHORIZED,
+                           404: not_found("AnalysisRun"),
+                           409: OpenApiResponse(DetailErrorSerializer, examples=[
+                               ex("Analiz sürüyor", {"detail": ERROR_CATALOG["report_not_ready"][1]}, status=409,
+                                  code="report_not_ready"),
+                               ex("Sınır", {"detail": ERROR_CATALOG["report_limit_reached"][1]}, status=409,
+                                  code="report_limit_reached")]),
+                           413: OpenApiResponse(DetailErrorSerializer, examples=[
+                               ex("Çok büyük", {"detail": ERROR_CATALOG["report_too_large"][1]}, status=413,
+                                  code="report_too_large")])}),
+        ],
         generation_options=extend_schema(
             tags=["Analiz İşlemleri"], operation_id="analysis_runs_generation_options",
             summary="Üretim yöntemi ve model seçenekleri",
@@ -817,6 +848,46 @@ def analysis_schemas():
                 "olduğunu garanti etmez."),
             responses={200: GenerationOptionsSerializer, 401: UNAUTHORIZED}),
     )
+
+
+def _report_serializers():
+    from .serializers import ReportCreateSerializer, ReportSerializer
+    return ReportSerializer, ReportCreateSerializer
+
+
+REPORT_ID = OpenApiParameter("id", OpenApiTypes.INT, OpenApiParameter.PATH, description="Rapor kimliği.")
+REPORT_RUN_FILTER = OpenApiParameter(
+    "analysis_run", OpenApiTypes.INT, OpenApiParameter.QUERY, required=False,
+    description="Belirli bir AnalysisRun'ın raporlarıyla sınırla (başkasının ya da var olmayan analiz 404).")
+
+
+@lru_cache(maxsize=None)
+def report_schemas():
+    common = dict(tags=["Raporlar"], parameters=[REPORT_ID])
+    return dict(
+        list=extend_schema(tags=["Raporlar"], operation_id="reports_list", summary="Raporlarımı listele",
+                           description="Kullanıcının tüm analizlerindeki raporlar, yeniden eskiye. Sunucu dosya yolu "
+                                       "dönmez; dosya `download_url` ile indirilir.",
+                           parameters=[REPORT_RUN_FILTER],
+                           responses={200: _report_serializers()[0](many=True), 401: UNAUTHORIZED,
+                                      404: not_found("AnalysisRun")}),
+        retrieve=extend_schema(**common, operation_id="reports_retrieve", summary="Rapor meta verisi",
+                               responses={200: _report_serializers()[0], 401: UNAUTHORIZED, 404: not_found("Report")}),
+        destroy=extend_schema(**common, operation_id="reports_destroy", summary="Raporu ve dosyasını sil",
+                              responses={204: None, 401: UNAUTHORIZED, 404: not_found("Report")}),
+        download=extend_schema(
+            **common, operation_id="reports_download", summary="Rapor dosyasını indir",
+            description="Ek olarak indirilir (`Content-Disposition: attachment`). Başkasının raporu 404.",
+            responses={(200, "application/pdf"): OpenApiTypes.BINARY, (200, "application/json"): OpenApiTypes.BINARY,
+                       401: UNAUTHORIZED, 404: not_found("Report")}),
+    )
+
+
+class ReportViewSetExtension(OpenApiViewExtension):
+    target_class = "core.api.views.ReportViewSet"
+
+    def view_replacement(self):
+        return extend_schema_view(**report_schemas())(_fake_view_guard(self.target))
 
 
 def _fake_view_guard(target):

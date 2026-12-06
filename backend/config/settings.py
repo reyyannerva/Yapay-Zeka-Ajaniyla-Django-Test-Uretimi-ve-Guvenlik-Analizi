@@ -146,6 +146,14 @@ PROJECT_UPLOAD_LIMITS = {
     # Oran denetimi bu boyutun altındaki küçük girdilere uygulanmaz (yanlış pozitifleri önler).
     "ratio_check_min_bytes": env_int("PROJECT_UPLOAD_RATIO_MIN_BYTES", 1024 * 1024, minimum=0),
 }
+# PDQ-REPORT (İST-09): dışa aktarılan raporlar arşivler gibi URL ile sunulmayan özel bir kökte saklanır; yalnızca
+# sahiplik denetimli indirme ucundan verilir. Sınırlar proje kararıdır (isterlerde sayısal değer yoktur).
+REPORT_STORAGE_ROOT = Path(env_str("REPORT_STORAGE_ROOT", str(BASE_DIR / "private_reports")))
+REPORT_LIMITS = {
+    "max_reports_per_run": env_int("REPORT_MAX_PER_RUN", 20, minimum=1),
+    "max_file_bytes": env_int("REPORT_MAX_FILE_BYTES", 25 * 1024 * 1024, minimum=1024),
+}
+
 # Desteklenen arşiv biçimleri (yalnızca ZIP); uzantı tek başına yeterli değildir, içerik de doğrulanır.
 PROJECT_UPLOAD_ALLOWED_EXTENSIONS = [".zip"]
 
@@ -204,6 +212,8 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     "project_upload": env_str("PROJECT_UPLOAD_THROTTLE_RATE", "30/hour"),
     # H6-02 / #46: kullanıcı başına analiz/test üretimi başlatma sınırı (LLM kotası ve kaynak koruması).
     "analysis_create": env_str("ANALYSIS_CREATE_THROTTLE_RATE", "60/hour"),
+    # PDQ-REPORT: kullanıcı başına rapor oluşturma (PDF üretimi CPU kullanır).
+    "report_create": env_str("REPORT_CREATE_THROTTLE_RATE", "30/hour"),
 }
 
 # =====================================================================
@@ -382,6 +392,8 @@ SPECTACULAR_SETTINGS = {
         {"name": "Analiz İşlemleri", "description": "Analiz çalıştırması oluşturma (QUEUED), listeleme ve detay."},
         {"name": "Referans Gereksinimler", "description": "Bağımsız referans gereksinim JSON'u (ROLE, ACCESS_RULE, "
                                                          "DEPLOY_EXPECTATION) CRUD."},
+        {"name": "Raporlar", "description": "Analiz raporu (PDF/JSON, seçilebilir bölümler) oluşturma, listeleme, "
+                                            "sahiplik denetimli indirme ve silme."},
     ],
     "ENUM_NAME_OVERRIDES": {
         "AnalysisRunStatusEnum": "core.models.analysis.AnalysisRunStatus",

@@ -9,4 +9,6 @@ class CoreConfig(AppConfig):
     def ready(self):
         # H4-05: drf-spectacular görünüm uzantılarını kaydet (yalnızca şema üretimini etkiler).
         from .api import schema  # noqa: F401
+        # PDQ-REPORT: rapor kaydı silinince dosyası da silinir.
+        from .reporting import signals  # noqa: F401
 
