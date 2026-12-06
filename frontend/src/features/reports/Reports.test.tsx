@@ -14,7 +14,10 @@ import { ReportsPage } from './ReportsPage';
 
 let saved: { blob: Blob; name: string }[] = [];
 
+// `fetch` Node'un Response'unu döndürür; `response.blob()` Node sürümüne göre Node Blob'u (CI: Node 22, `text()` var,
+// jsdom `FileReader` reddeder) ya da jsdom Blob'u (Node 24, `text()` yok) olabilir. İkisi de okunur.
 function readBlob(blob: Blob): Promise<string> {
+  if (typeof blob.text === 'function') return blob.text();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
