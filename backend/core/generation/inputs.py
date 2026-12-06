@@ -13,8 +13,10 @@ Kimlik doğrulama/izin bilgisi eksikse varsayılan değer **atanmaz** (güvenli 
 şema ihlali olarak reddedilir. Özetin kaynağı (``manual_fixture_metadata`` / ``ast_analysis``) sonuçta
 taşınır; elle hazırlanmış özet gerçek AST çıktısı gibi raporlanmaz.
 
-**Referans gereksinimleri.** ACCESS_RULE kayıtları için aynı uç nokta + HTTP metodu + rol üzerinde
-çelişkili beklenen durum kodları ve birebir tekrarlanan kurallar tespit edilir.
+**Referans gereksinimleri.** ACCESS_RULE kayıtları için aynı uç nokta + HTTP metodu + istek gövdesi + rol üzerinde
+çelişkili beklenen durum kodları ve birebir tekrarlanan kurallar tespit edilir. İstek gövdesi (``request_body``)
+farklı olan kurallar ayrı senaryodur (ör. geçerli gövde → 201, eksik zorunlu alan → 400); gövdesiz kural ile boş
+gövdeli (``{}``) kural da ayrıdır (deploy öncesi kalite çalışması, PDQ-AI).
 """
 from __future__ import annotations
 
@@ -125,21 +127,30 @@ def access_rule_key(spec: dict) -> tuple[str, str] | None:
     return _norm_endpoint(endpoint), method.upper()
 
 
+def _body_key(spec: dict) -> str | None:
+    """Gövdenin anahtar sırasından bağımsız kanonik biçimi; gövde yoksa ``None`` (boş ``{}`` ondan farklıdır)."""
+    import json
+    if "request_body" not in spec:
+        return None
+    return json.dumps(spec["request_body"], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
 def find_reference_conflict_details(rules: list[dict]) -> list[dict]:
     """ACCESS_RULE kuralları arasında çelişki/tekrar bulur: ``[{"message", "codes"}]``.
 
     ``rules``: ``{"requirement_code", "category", "specification", "is_active"}`` sözlükleri. Yalnızca
     aktif ACCESS_RULE kayıtları karşılaştırılır. ``codes`` çelişkiye karışan kayıt kodlarının kümesidir
     (alt dize eşleşmesi yapılmaz)."""
-    by_key: dict[tuple[str, str], list[dict]] = {}
+    by_key: dict[tuple[str, str, str], list[dict]] = {}
     for r in rules:
         if r.get("category") != "ACCESS_RULE" or not r.get("is_active", True):
             continue
-        key = access_rule_key(r.get("specification") or {})
+        spec = r.get("specification") or {}
+        key = access_rule_key(spec)
         if key:
-            by_key.setdefault(key, []).append(r)
+            by_key.setdefault((*key, _body_key(spec) or ""), []).append(r)
     problems: list[dict] = []
-    for (endpoint, method), group in sorted(by_key.items()):
+    for (endpoint, method, _body), group in sorted(by_key.items()):
         if len(group) < 2:
             continue
         roles: dict[str, tuple[int, str]] = {}
