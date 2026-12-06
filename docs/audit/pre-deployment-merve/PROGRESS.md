@@ -10,9 +10,9 @@ Son güncelleme: 2026-12-06 (akşam)
 | Dal | Taban | Durum | PR |
 |---|---|---|---|
 | `improvement/merve-pdq-auth-cache` | main `3455f67` | Tamam, Linux tam regresyon 1132 passed / 12 skipped / 0 failed | #120 (taslak) |
-| `improvement/merve-pdq-ai` | PR #118 başı `74ca437` | Sürüyor: 15 commit; 7b matrisi ve 1.5b CI tekrarları ölçüldü | — (#118 birleşince) |
+| `improvement/merve-pdq-ai` | PR #118 başı `74ca437` | Push edildi (`386539b`): politika v2, iskelet birleştirme, D2 doğrulaması; 7b/Groq matrisi ve 1.5b CI tekrarları ölçüldü | — (#118 birleşince) |
 | `improvement/merve-pdq-reporting` | main `3455f67` | Tamam: Linux 1135 passed / 12 skipped / 0 failed, tarayıcı E2E 12/12 | #121 (taslak) |
-| `improvement/merve-pdq-mutation` | `improvement/merve-pdq-ai` (beş projenin fixture'ları ve ölçülmüş test kaynakları bu dalda) | Altyapı yazılıyor: 12 işleç, 68 aday mutant | — |
+| `improvement/merve-pdq-mutation` | `improvement/merve-pdq-ai` (beş projenin fixture'ları ve ölçülmüş test kaynakları bu dalda) | Push edildi (`3b27d2e`): mutasyon `tam-3a6a732` (68 mutant, 10 varyant) ve kapsam `tam-18e5c55` | — (#118 → pdq-ai sonrası) |
 | `improvement/merve-pre-deployment-quality` | main | Bu belgeler | — |
 
 ## Aşamalar
@@ -22,9 +22,9 @@ Son güncelleme: 2026-12-06 (akşam)
 | A — temel ölçüm, #118 doğrulaması | Tamam | Temel çizgi: Windows'ta 29 FAIL'in tamamı ortamsal (POSIX sandbox yolu); CI main yeşil. Linux koşucu konteyneri eklendi. |
 | C1 — JWT refresh yarışı + paylaşılan önbellek | Tamam (PR #120) | Ek bulgu: giriş/şifre sıfırlama hız sınırı H4-02'den beri hiç uygulanmıyordu; düzeltildi. |
 | D — yapay zekâ | Sürüyor | Aşağıda; D-9 politika denetimi tamam |
-| D2 — senaryo envanteri | Bekliyor | |
+| D2 — senaryo envanteri | Doğrulama tamam; boşluk analizi ve yeni aile yok | 217 tekil / 12 aile (aşağıda) |
 | E — raporlama | Tamam (PR #121) | Aşağıda |
-| F — mutasyon + kapsam | Bekliyor | D'nin test kaynaklarına bağlı |
+| F — mutasyon + kapsam | Tamam (insan incelemesi bekleyen 19 + 6 mutant) | `mutasyon-ve-kapsam.md` |
 | B/G — denetim ve hedefli düzeltmeler | Sürüyor | Bulgular tek tabloda toplanacak |
 
 ## Aşama D — kök nedenler ve düzeltmeler (dal `improvement/merve-pdq-ai`)
@@ -113,6 +113,36 @@ Groq'ta geliştirme kümesi tavana ulaştı; bu sonuç modelin talimat izleme ve
 yeteneğini değil. Modelin gerçek katkısı saf doğrudan mod, zor korpus (kurs/siparis) ve hibritte LLM'e özgü senaryo
 sayısıyla ayrıca raporlanacak.
 
+## Aşama D2 — senaryo envanteri doğrulaması (`experiments/scenario_inventory/validate_pdq.py`)
+
+Reyyan'ın `inventory.py`'si değiştirilmeden yeniden kullanıldı (taban: 190 tekil / 13 aile). Farklar:
+
+| Fark | Etki |
+|---|---|
+| #118 geliştirme korpusu (`kurs_api`, `siparis_api`) envantere girmemişti | +42 tekil senaryo |
+| Erişim kuralı satırlarında gövde hep "yok" yazılıyordu (F-009 `request_body` okunmuyordu) | gövde sınıfı artık gerçek (dolu 52, boş 2) |
+| Ad içermeyen davranış imzasıyla aileler arası yeniden adlandırma: `bellek_api` ⊆ `randevu_api`, `gozcu_api` ⊆ `etkinlik_api`, `ekipman_varyant` ⊆ `ekipman_api` | bu 3 aile ve senaryoları ayrı sayılmaz |
+
+Sonuç: 247 satır → aile içi 232 tekil → **217 tekil senaryo, 12 aile** (hedef 200–250 / 8–12 karşılandı; yeni
+aile üretmeden). Tekilleştirme tutucu: aynı alanlara farklı değer gönderen gövde varyantları tek sayıldığı için 217
+alt sınırdır. Ölçülmüş 80 geliştirme senaryosunda kural tabanlı 77'sini, 7b v6 LLM 78'ini üretip yürüttü (kalanlar
+doğru atlama). Eksen × aile boşluk analizi ve gerekirse yeni aile henüz yapılmadı.
+
+## Aşama F — mutasyon (dal `improvement/merve-pdq-mutation`; ayrıntı `mutasyon-ve-kapsam.md`)
+
+68 mutant (12 işleç, 5 proje, koşudan önce donduruldu), 10 yöntem/model varyantının ürünün yürüttüğü 828 testi,
+ürünün sandbox yolu. Geçersiz mutant 0.
+
+- v6 istemli **tüm** LLM varyantları (saf, yapılandırılmış, iskelet, hibrit; 1.5b, 7b, Groq) kural tabanlıyla aynı
+  43 mutantı öldürüyor: alt sınır 0,632, eşdeğer adaylar hariç üst sınır 0,878. **RB'ye ek öldürülen: 0.**
+- 1.5b v2: 41 (kurs kontenjan sınırı ve kayıt durum kodu kaçıyor).
+- Ortak kör noktalar: toplu atama (`read_only_fields`), anonim isteğin gitmediği uçlar, sınır değerleri, durum kodunu
+  değiştirmeyen veri sızıntısı. 19 eşdeğer aday + 6 belirsiz (anonim istekte uygulama çökmesi) insan incelemesi
+  bekliyor.
+- Kapsam (`tam-18e5c55`): v6'lı tüm varyantlar ve RB aynı işlemleri kapsıyor (destek 7/9, ekipman 7/8, kurs 8/8,
+  rota 3/3, siparis 8/9). Tek LLM katkısı rota'da `ROT-01-USER` ile 1 ek satır (0,864 → 0,909); ek öldürülen mutant
+  yok. Hiçbir yöntemin gitmediği uçlar: API kökü, destek liste, ekipman detay.
+
 ## Aşama E — raporlama (dal `improvement/merve-pdq-reporting`)
 
 - Backend: `core/reporting/` (bölüm toplayıcı, JSON, reportlab PDF + DejaVu fontları), uçlar
@@ -133,7 +163,8 @@ sayısıyla ayrıca raporlanacak.
 - #118'deki şu dosyalara dokunuldu (entegrasyon sırası #118 → pdq-ai): `backend/core/generation/inputs.py`,
   `agent/evaluation/scenario_scoring.py`, `experiments/phase2_dev_corpus/score_corpus.py`,
   `experiments/audit_llm_diag/diagnose.py`, `agent/test_generation/llm/prompt.py` ve `__init__.py`,
-  `agent/test_generation/validation/reference.py`.
+  `agent/test_generation/validation/reference.py`, `agent/test_generation/validation/policy.py` (politika v2),
+  `backend/core/generation/engines.py` (iskelet birleştirme). Yığın sırası: #118 → pdq-ai → pdq-mutation.
 - H7-02 koduna (Reyyan) dokunan değişiklik: `backend/core/security_analysis.py` — LLM testlerinden davranışsal bulgu
   (kural tabanlı işaret yolu aynen korunur; mevcut H7-05 testleri değişmeden geçer).
 - PR #120 (auth/cache), #62 (H8-05 dağıtım güvenliği) ile komşu.
