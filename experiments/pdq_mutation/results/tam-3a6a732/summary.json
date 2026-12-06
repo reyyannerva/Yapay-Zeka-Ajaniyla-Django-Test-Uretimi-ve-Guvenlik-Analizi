@@ -1,0 +1,199 @@
+{
+ "envanter_sha256": "f2a3bfb1667aa7043d3bfc602380ca1bcb4eaacddf56471e113c66444831660c",
+ "test_manifest_sha256": "96b6468065ac131c64f848045f0c6eb0d2839371c069106ef78e310d6e1396ee",
+ "toplam_mutant": 68,
+ "gecersiz": 0,
+ "gecersiz_ayrinti": [],
+ "en_az_bir_yontemce_oldurulen": 43,
+ "esdeger_aday_inceleme_bekliyor": [
+  "destek_api:CMP_NEGATE:44ef9916ad",
+  "destek_api:DEFAULT_PERM:279f85bc73",
+  "destek_api:READ_ONLY_DROP:f5a5d0afce",
+  "destek_api:READ_ONLY_DROP:34b951c1b7",
+  "ekipman_api:READ_ONLY_DROP:109019576d",
+  "ekipman_api:READ_ONLY_DROP:3e2863b4b3",
+  "ekipman_api:PERM_DROP:8d9a26de8a",
+  "ekipman_api:PERM_DROP:19d7abc957",
+  "ekipman_api:PERM_WEAKEN:01b20585ec",
+  "ekipman_api:PERM_WEAKEN:dd3eae645e",
+  "ekipman_api:DEFAULT_PERM:b124e460b7",
+  "kurs_api:DEFAULT_PERM:b1366821a8",
+  "kurs_api:BOUNDARY:2a47a57b9e",
+  "kurs_api:PERM_WEAKEN:8b95e2593e",
+  "rota_api:QUERYSET_UNSCOPE:1baab6695b",
+  "rota_api:DEFAULT_PERM:2a8b06cfaf",
+  "siparis_api:DEFAULT_PERM:571997d1ad",
+  "siparis_api:READ_ONLY_DROP:c9d7b2e12d",
+  "siparis_api:BOUNDARY:050a97fd0b"
+ ],
+ "belirsiz_inceleme_bekliyor": [
+  "kurs_api:PERM_DROP:77f415c4fc",
+  "kurs_api:PERM_WEAKEN:7269fa20b8",
+  "rota_api:PERM_DROP:d80607cfda",
+  "rota_api:PERM_WEAKEN:d416e592dd",
+  "siparis_api:PERM_DROP:34de4fdc94",
+  "siparis_api:PERM_WEAKEN:2ce88b53f8"
+ ],
+ "yontemler": {
+  "hibrit_1_5b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "hibrit_7b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "iskelet_7b_v5": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "kural_tabanli": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "saf_dogrudan_1_5b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "saf_dogrudan_7b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "yapilandirilmis_1_5b_v2": {
+   "degerlendirilen": 68,
+   "olduruldu": 41,
+   "hayatta": 21,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.603,
+   "ust_sinir": 0.837
+  },
+  "yapilandirilmis_1_5b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "yapilandirilmis_7b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  },
+  "yapilandirilmis_groq120b_v6": {
+   "degerlendirilen": 68,
+   "olduruldu": 43,
+   "hayatta": 19,
+   "belirsiz": 6,
+   "zaman_asimi": 0,
+   "uygun_test_yok": 0,
+   "alt_sinir": 0.632,
+   "ust_sinir": 0.878
+  }
+ },
+ "isleclere_gore": {
+  "BOOLOP_SWAP": {
+   "KILLED_ANY": 3
+  },
+  "BOUNDARY": {
+   "EQUIVALENT_CANDIDATE": 2,
+   "KILLED_ANY": 3
+  },
+  "CMP_NEGATE": {
+   "EQUIVALENT_CANDIDATE": 1,
+   "KILLED_ANY": 8
+  },
+  "DEFAULT_PERM": {
+   "EQUIVALENT_CANDIDATE": 5
+  },
+  "OBJ_PERM_TRUE": {
+   "KILLED_ANY": 3
+  },
+  "PERM_DROP": {
+   "KILLED_ANY": 9,
+   "EQUIVALENT_CANDIDATE": 2,
+   "AMBIGUOUS": 3
+  },
+  "PERM_WEAKEN": {
+   "KILLED_ANY": 9,
+   "EQUIVALENT_CANDIDATE": 3,
+   "AMBIGUOUS": 3
+  },
+  "QUERYSET_UNSCOPE": {
+   "EQUIVALENT_CANDIDATE": 1,
+   "KILLED_ANY": 1
+  },
+  "READ_ONLY_DROP": {
+   "EQUIVALENT_CANDIDATE": 5
+  },
+  "STAFF_TRUE": {
+   "KILLED_ANY": 2
+  },
+  "STATUS_CHANGE": {
+   "KILLED_ANY": 2
+  },
+  "VALIDATION_DROP": {
+   "KILLED_ANY": 3
+  }
+ },
+ "rb_disi_ek_oldurulen": {
+  "hibrit_1_5b_v6": [],
+  "hibrit_7b_v6": [],
+  "iskelet_7b_v5": [],
+  "saf_dogrudan_1_5b_v6": [],
+  "saf_dogrudan_7b_v6": [],
+  "yapilandirilmis_1_5b_v2": [],
+  "yapilandirilmis_1_5b_v6": [],
+  "yapilandirilmis_7b_v6": [],
+  "yapilandirilmis_groq120b_v6": []
+ },
+ "hibritte_yalnizca_llm_testinin_ek_oldurdugu": {
+  "hibrit_1_5b_v6": [],
+  "hibrit_7b_v6": []
+ }
+}
