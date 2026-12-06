@@ -73,7 +73,12 @@ function ResultsPageDemo({ intervalMs }: { intervalMs?: number }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      <div
+        role="region"
+        aria-label="Test sonuçları tablosu"
+        tabIndex={0}
+        className="overflow-x-auto rounded-lg border border-border bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      >
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead className="bg-surface-2 text-xs text-muted">
             <tr>

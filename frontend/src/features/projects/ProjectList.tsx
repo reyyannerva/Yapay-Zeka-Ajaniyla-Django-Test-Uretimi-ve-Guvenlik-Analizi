@@ -62,6 +62,7 @@ export function ProjectList() {
       ) : (
         <>
           <DataTable
+            label="Proje listesi tablosu"
             columns={COLUMNS}
             rows={data.results}
             rowKey={(project) => project.id}
