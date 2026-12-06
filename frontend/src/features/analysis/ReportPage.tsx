@@ -18,7 +18,7 @@ import type { ReportFormat, ReportRecord, ReportSection, ReportStatus } from '..
 import { EvaluationPanel } from './EvaluationPanel';
 import { useAnalysisContext, useEndpoints, useEvaluation, useGeneratedTests, useSecurityFindings } from './useAnalysisData';
 import { bySource } from './demoOnly';
-import { ReportLivePage } from './live/PendingResultsPages';
+import { ReportLivePage } from './live/ReportLivePage';
 
 const DEFAULT_SECTIONS: ReportSection[] = ['ANALYSIS_SUMMARY', 'EXECUTION_RESULTS', 'SECURITY_FINDINGS'];
 

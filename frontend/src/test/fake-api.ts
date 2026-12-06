@@ -9,6 +9,7 @@ import type {
   AnalysisRunAst,
   AnalysisRunDetail,
   ApiGeneratedTestDetail,
+  ApiReport,
   ApiSecurityFinding,
   ApiTestExecutionRow,
   GenerationOptions,
@@ -43,6 +44,10 @@ interface FakeState {
   executions: Record<number, ApiTestExecutionRow[]>;
   findings: Record<number, ApiSecurityFinding[]>;
   runPatches: Record<number, Partial<AnalysisRunDetail>>;
+  /** PDQ-REPORT: oluşturulan raporlar (yeniden eskiye) ve tek seferlik hata enjeksiyonu. */
+  reports: ApiReport[];
+  nextReportId: number;
+  reportFailure: { status: number; body: unknown } | null;
   calls: { method: string; path: string; body: unknown; headers: Headers }[];
 }
 
@@ -57,6 +62,9 @@ const state: FakeState = {
   executions: {},
   findings: {},
   runPatches: {},
+  reports: [],
+  nextReportId: 1,
+  reportFailure: null,
   calls: [],
 };
 
@@ -110,8 +118,32 @@ export function resetFakeApi(): void {
   state.executions = {};
   state.findings = {};
   state.runPatches = {};
+  state.reports = [];
+  state.nextReportId = 1;
+  state.reportFailure = null;
   state.calls = [];
 }
+
+/** Rapor kaydı tohumlar (yeniden eskiye sıralı tutulur). */
+export function seedReport(partial: Partial<ApiReport> & { analysis_run: number }): ApiReport {
+  const run = allRuns().find((r) => r.id === partial.analysis_run);
+  const report: ApiReport = {
+    id: state.nextReportId++, format: 'PDF', scope: 'FULL', sections: ['ANALYSIS_SUMMARY'], file_size_bytes: 2048,
+    created_at: '2026-12-06T10:00:00Z', project: run?.project ?? 0, project_name: `Proje ${run?.project ?? 0}`,
+    download_url: '', ...partial,
+  };
+  report.download_url = `/api/reports/${report.id}/download/`;
+  state.reports.unshift(report);
+  return report;
+}
+
+/** Sonraki rapor oluşturma isteğini verilen hata yanıtıyla sonuçlandırır (ör. 409 sınır, 413 boyut). */
+export function failNextReportCreate(status: number, body: unknown): void {
+  state.reportFailure = { status, body };
+}
+
+export const FAKE_REPORT_BYTES = '%PDF-1.4 sahte rapor';
+const REPORTABLE = ['COMPLETED', 'GENERATED', 'FAILED', 'CANCELLED'];
 
 /** Testlerin isteği doğrulayabilmesi için alınan çağrılar. */
 export function fakeCalls() {
@@ -331,6 +363,41 @@ async function handle(method: string, path: string, init: RequestInit | undefine
   if ((m = path.match(/^\/api\/generated-tests\/(\d+)\/$/)) && method === 'GET') {
     const found = Object.values(state.tests).flat().find((t) => t.id === Number(m![1]));
     return found ? json(200, found) : notFound('GeneratedTest');
+  }
+  // --- raporlar (PDQ-REPORT) ---
+  if ((m = path.match(/^\/api\/analysis-runs\/(\d+)\/reports\/$/))) {
+    const run = allRuns().find((r) => r.id === Number(m![1]));
+    if (!run) return notFound('AnalysisRun');
+    if (method === 'GET') return json(200, state.reports.filter((r) => r.analysis_run === run.id));
+    if (method === 'POST') {
+      if (state.reportFailure) {
+        const failure = state.reportFailure;
+        state.reportFailure = null;
+        return json(failure.status, failure.body);
+      }
+      if (!REPORTABLE.includes(run.status)) {
+        return json(409, { detail: 'Rapor yalnızca üretimi tamamlanmış ya da sonuçlanmış analiz için hazırlanabilir.', code: 'report_not_ready' });
+      }
+      const sections = Array.isArray(data.sections) ? (data.sections as ApiReport['sections']) : [];
+      if (sections.length === 0) return json(400, { sections: ['Bu liste boş olmamalı.'] });
+      const report = seedReport({
+        analysis_run: run.id, format: data.format as ApiReport['format'], sections,
+        scope: run.status === 'COMPLETED' ? 'FULL' : 'PARTIAL', created_at: new Date().toISOString(),
+      });
+      return json(201, report);
+    }
+  }
+  if (path === '/api/reports/' && method === 'GET') return json(200, state.reports);
+  if ((m = path.match(/^\/api\/reports\/(\d+)\/download\/$/)) && method === 'GET') {
+    const report = state.reports.find((r) => r.id === Number(m![1]));
+    if (!report) return notFound('Report');
+    const type = report.format === 'PDF' ? 'application/pdf' : 'application/json';
+    return new Response(FAKE_REPORT_BYTES, { status: 200, headers: { 'content-type': type } });
+  }
+  if ((m = path.match(/^\/api\/reports\/(\d+)\/$/)) && method === 'DELETE') {
+    const before = state.reports.length;
+    state.reports = state.reports.filter((r) => r.id !== Number(m![1]));
+    return state.reports.length < before ? json(204) : notFound('Report');
   }
   if ((m = path.match(/^\/api\/analysis-runs\/(\d+)\/$/)) && method === 'GET') {
     const run = allRuns().find((r) => r.id === Number(m![1]));

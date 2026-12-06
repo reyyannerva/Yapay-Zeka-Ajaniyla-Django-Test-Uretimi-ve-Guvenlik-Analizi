@@ -27,6 +27,7 @@ const GeneratedTestsPage = lazy(() =>
 const ResultsPage = lazy(() => import('./features/analysis/ResultsPage').then((m) => ({ default: m.ResultsPage })));
 const FindingsPage = lazy(() => import('./features/analysis/FindingsPage').then((m) => ({ default: m.FindingsPage })));
 const ReportPage = lazy(() => import('./features/analysis/ReportPage').then((m) => ({ default: m.ReportPage })));
+const ReportsPage = lazy(() => import('./features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const RunSummaryPage = lazy(() =>
   import('./features/analysis/RunSummaryPage').then((m) => ({ default: m.RunSummaryPage })),
 );
@@ -73,6 +74,7 @@ export default function App() {
             <Route index element={<Navigate to="endpoints" replace />} />
             {analysisResultRoutes}
           </Route>
+          <Route path="/reports" element={<Lazy><ReportsPage /></Lazy>} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/forbidden" element={<Unauthorized />} />
           <Route path="*" element={<NotFound />} />

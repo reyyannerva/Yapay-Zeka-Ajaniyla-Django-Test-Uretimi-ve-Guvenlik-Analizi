@@ -24,6 +24,12 @@ export const queryKeys = {
   generatedTests: {
     detail: (id: number) => ['generated-tests', 'detail', id] as const,
   },
+  /** PDQ-REPORT: kullanıcının raporları (tümü / analiz başına). */
+  reports: {
+    all: () => ['reports'] as const,
+    list: () => ['reports', 'list'] as const,
+    run: (runId: number) => ['reports', 'run', runId] as const,
+  },
   /** Gerçek backend referans gereksinim kayıtları (H5-03 / #41). */
   referenceRequirements: {
     all: () => ['reference-requirements'] as const,
