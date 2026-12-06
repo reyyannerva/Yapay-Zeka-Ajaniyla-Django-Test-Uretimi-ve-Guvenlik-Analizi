@@ -8,6 +8,7 @@ invalid_output/other) sınıflandırılır ve mesajlardan olası gizli değerler
 """
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
 
@@ -26,6 +27,21 @@ _RATE_LIMIT_HINTS = ("rate limit", "rate_limit", "per minute", "tokens per", "re
                      "try again in")
 # Günlük/hesap kotası işaretleri hız sınırından önce değerlendirilir (ör. Groq "tokens per day (TPD)").
 _QUOTA_HINTS = ("quota", "per day", "daily", "tpd", "rpd", "insufficient", "billing", "exceeded your current")
+# Kesin günlük işaretler: varsa mesajda dakikalık ifade bulunsa da kota sayılır.
+_DAILY_HINTS = ("per day", "daily", "tpd", "rpd")
+# Sağlayıcının önerdiği bekleme ("Please try again in 870ms / 3.69s / 1m2.5s / 7m").
+_RETRY_HINT = re.compile(r"try again in\s+((?:\d+(?:\.\d+)?(?:ms|h|m|s))+)", re.IGNORECASE)
+_RETRY_PART = re.compile(r"(\d+(?:\.\d+)?)(ms|h|m|s)")
+_UNIT_SECONDS = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0}
+_sleep = time.sleep  # testlerde gerçek bekleme yapılmaması için değiştirilebilir
+
+
+def retry_after_seconds(message: str) -> float | None:
+    """Hata mesajındaki "try again in …" süresini saniyeye çevirir; yoksa None."""
+    m = _RETRY_HINT.search(message or "")
+    if not m:
+        return None
+    return sum(float(n) * _UNIT_SECONDS[u] for n, u in _RETRY_PART.findall(m.group(1)))
 
 
 def _sanitize(msg: str) -> str:
@@ -40,10 +56,11 @@ class LLMProviderError(Exception):
     bad_request | invalid_output | other. Mesaj maskelenmiştir; yine de kullanıcıya doğrudan gösterilmez
     (bkz. ``core.generation.failures``)."""
 
-    def __init__(self, kind: str, message: str):
+    def __init__(self, kind: str, message: str, retry_after: float | None = None):
         super().__init__(f"[{kind}] {message}")
         self.kind = kind
         self.message = message
+        self.retry_after = retry_after  # yalnızca rate_limit için: sağlayıcının önerdiği bekleme (sn)
 
     @property
     def transient(self) -> bool:
@@ -90,16 +107,25 @@ def classify_exception(exc: Exception) -> LLMProviderError:
         status = None
 
     def is_rate_limit() -> bool:
-        if any(h in low for h in _QUOTA_HINTS):
+        # Günlük/hesap kotası kesin işaretleri önce; dakikalık hız sınırı işareti varsa mesajdaki genel
+        # "billing"/"quota" sözcükleri (ör. Groq'un "Upgrade ... /settings/billing" bağlantısı) kotaya çevirmez.
+        if any(h in low for h in _DAILY_HINTS):
             return False
-        return any(h in low for h in _RATE_LIMIT_HINTS)
+        if any(h in low for h in _RATE_LIMIT_HINTS):
+            return True
+        return False
+
+    def limited() -> LLMProviderError:
+        if is_rate_limit():
+            return LLMProviderError("rate_limit", msg, retry_after_seconds(msg))
+        return LLMProviderError("quota", msg)
 
     if "authentication" in name or "permissiondenied" in name or status in (401, 403):
         return LLMProviderError("auth", msg)
     if "notfound" in name or status == 404:
         return LLMProviderError("model_not_found", msg)
     if "ratelimit" in name or "quota" in name or "budget" in name or status == 429:
-        return LLMProviderError("rate_limit" if is_rate_limit() else "quota", msg)
+        return limited()
     if "timeout" in name or status in (408, 504):
         return LLMProviderError("timeout", msg)
     if "connection" in name:
@@ -113,7 +139,7 @@ def classify_exception(exc: Exception) -> LLMProviderError:
     if "401" in msg or "403" in msg:
         return LLMProviderError("auth", msg)
     if "429" in msg:
-        return LLMProviderError("rate_limit" if is_rate_limit() else "quota", msg)
+        return limited()
     return LLMProviderError("other", f"{type(exc).__name__}: {msg}")
 
 
@@ -147,13 +173,28 @@ class LLMClient:
             kwargs["api_key"] = self.api_key
         if self.base_url:
             kwargs["api_base"] = self.base_url
-        start = time.perf_counter()
-        try:
-            resp = litellm.completion(**kwargs)
-        except SoftTimeLimitExceeded:
-            raise  # Celery görev zaman sınırı sağlayıcı hatası değildir (H6-02 / #46: TASK_TIMEOUT)
-        except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
-            raise classify_exception(exc) from None
+        retries = max(0, int(getattr(settings, "LLM_RATE_LIMIT_RETRIES", 3)))
+        budget = max(0.0, float(getattr(settings, "LLM_RATE_LIMIT_MAX_WAIT_SECONDS", 30)))
+        waited = 0.0
+        attempt = 0
+        while True:
+            start = time.perf_counter()
+            try:
+                resp = litellm.completion(**kwargs)
+                break
+            except SoftTimeLimitExceeded:
+                raise  # Celery görev zaman sınırı sağlayıcı hatası değildir (H6-02 / #46: TASK_TIMEOUT)
+            except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
+                err = classify_exception(exc)
+            # PDQ: dakikalık hız sınırında (ör. Groq ücretsiz katman TPM) sağlayıcının önerdiği süre kadar beklenip
+            # sınırlı sayıda yeniden denenir. Günlük kota, kimlik vb. hatalar ve bütçeyi aşan bekleme denenmez.
+            wait = err.retry_after if err.retry_after is not None else 2.0 ** attempt
+            wait += 0.25  # sınırın tam sıfırlanması için küçük pay
+            if err.kind != "rate_limit" or attempt >= retries or waited + wait > budget:
+                raise err from None
+            _sleep(wait)
+            waited += wait
+            attempt += 1
         latency_ms = int((time.perf_counter() - start) * 1000)
         text = _extract_text(resp)
         pt, ct = _extract_usage(resp)

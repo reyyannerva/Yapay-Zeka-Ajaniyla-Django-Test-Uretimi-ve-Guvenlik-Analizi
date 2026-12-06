@@ -270,6 +270,10 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 # (bkz. core.providers.require_llm_provider). Gizli anahtarlar hiçbir çıktıya yazılmaz.
 LLM_DEFAULT_PROVIDER = env_str("LLM_DEFAULT_PROVIDER", "groq")
 LLM_REQUEST_TIMEOUT = env_int("LLM_REQUEST_TIMEOUT", 60, minimum=1)
+# Dakikalık hız sınırında (HTTP 429, "try again in …") çağrı başına yeniden deneme sayısı ve toplam bekleme üst sınırı.
+# Günlük kota yeniden denenmez. Bekleme Celery görev süresine dahildir (CELERY_TASK_SOFT_TIME_LIMIT).
+LLM_RATE_LIMIT_RETRIES = env_int("LLM_RATE_LIMIT_RETRIES", 3, minimum=0)
+LLM_RATE_LIMIT_MAX_WAIT_SECONDS = env_int("LLM_RATE_LIMIT_MAX_WAIT_SECONDS", 30, minimum=0)
 # Hafta 1–7 denetimi: istem sürümü (boş: ürün varsayılanı) ve bilimsel doğrudan LLM protokolü (F-005).
 LLM_PROMPT_VERSION = env_str("LLM_PROMPT_VERSION", "")
 GENERATION_DIRECT_LLM_REFERENCE_FILTER = env_bool("GENERATION_DIRECT_LLM_REFERENCE_FILTER", True)
