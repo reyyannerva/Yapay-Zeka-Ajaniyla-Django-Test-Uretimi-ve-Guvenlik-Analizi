@@ -3666,7 +3666,8 @@
                             "maximum": 599,
                             "minimum": 100
                         }
-                    }
+                    },
+                    "request_body": {}
                 },
                 "required": [
                     "endpoint",
@@ -3698,7 +3699,8 @@
                             "maximum": 599,
                             "minimum": 100
                         }
-                    }
+                    },
+                    "request_body": {}
                 },
                 "required": [
                     "endpoint",
