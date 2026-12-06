@@ -23,11 +23,16 @@ Reyyan'ın `bulgu-kaydi` (F-001…F-023, PR #118) kopyalanmaz; burada yalnızca 
 | M-015 | Üretilen testler | — | Hiçbir yöntem toplu atama, sınır değeri ve durum kodunu değiştirmeyen veri sızıntısını test etmiyor | Senaryo envanterinde bu sınıflar yok; testler yalnızca durum kodu doğruluyor | P2 | Hayır | 19 hayatta kalan mutant | Senaryo boşluk analizi (D2) | Açık |
 | M-016 | Tanı aracı | #118 | Tanı çıktılarında `llm` kaydı boş, `project` alanı yanlış | `\b` deseni dosyaya 0x08 olarak yazılmıştı; döngü değişkeni eziliyordu | P3 | Hayır | 0/36 eşleşme | Desen ve döngü düzeltildi; 255/255 eşleşme | Düzeltildi |
 | M-017 | OpenAPI | #118 / F-009 | Commit'li OpenAPI dışa aktarımı güncel değil (`request_body`) | Şema yeniden üretilmemiş | P3 | Hayır | `test_committed_yaml_and_json_exports_are_current_and_equivalent` `74ca437`'de FAIL | AI dalında yeniden üretildi | Düzeltildi |
+| M-018 | Frontend | H5/H7 | Hata sınırı yok: tembel parça yüklenemeyince (çevrimdışı, yeni sürüm sonrası eski sekme) uygulama boş sayfa | Hiçbir `ErrorBoundary` tanımlı değildi | P2 | Hayır (deploy sonrası kullanıcıyı etkiler) | Tarayıcı turu `cevrimdisi`: boş sayfa, 3 sayfa hatası | Rota ve kök hata sınırı — PR #122 | Düzeltildi, birleşme onayı bekliyor |
+| M-019 | Erişilebilirlik | H5 | Açık temada durum rozetleri/metinleri WCAG AA altında (3,46–4,45:1) | Belirteç renkleri | P2 | Hayır | axe: 34 ölçümün 22'sinde, 172 düğüm | Belirteçler koyulaştırıldı + kontrast testi — PR #122 | Düzeltildi |
+| M-020 | Gizlilik / dağıtım | H5 | Yazı tipleri `fonts.googleapis.com`'dan yükleniyor | `index.css` harici `@import` | P3 | Hayır | Ağ kaydı | `@fontsource` yerel — PR #122 | Düzeltildi |
+| M-021 | Erişilebilirlik | H5 | 404/403'te h1 yok, bulgularda başlık sırası atlıyor, kaydırma alanları odaklanamıyor, metin içi bağlantı yalnızca renkle, atlama bağlantısı yok | — | P3 | Hayır | axe + klavye turu | PR #122 | Düzeltildi |
+| M-022 | Frontend | — | 500 durumunda "tekrar dene" düğmesi yok | — | P3 | Hayır | Simüle 500 | — | Açık |
 
 ## Açık bırakılanlar (bilinçli)
 
 - Politika v2 bilinçli olarak şunları engellemez: hedef projenin `settings` değerini okumak, test veritabanında ham SQL,
   `apps…module` zinciri ve `type().mro` gibi yansıtma yolları. Bunlar sandbox içinde kalır; güven sınırı sandbox'tır
   (#114, Reyyan).
-- Frontend paket boyutu (390–399 kB parçalar), erişilebilirlik ve boş/hata durumları için tarayıcı turu (Aşama B/G)
-  henüz yapılmadı; bulgu yazılmadı.
+- Paket boyutu ölçüldü, sorun değil: grafik kütüphanesi tembel parçada, giriş JS gzip 120 kB
+  (`urun-kalitesi-ve-erisilebilirlik.md`).

@@ -13,6 +13,7 @@ Son güncelleme: 2026-12-06 (akşam)
 | `improvement/merve-pdq-ai` | PR #118 başı `74ca437` | Push edildi (`386539b`): politika v2, iskelet birleştirme, D2 doğrulaması; 7b/Groq matrisi ve 1.5b CI tekrarları ölçüldü | — (#118 birleşince) |
 | `improvement/merve-pdq-reporting` | main `3455f67` | Tamam: Linux 1135 passed / 12 skipped / 0 failed, tarayıcı E2E 12/12 | #121 (taslak) |
 | `improvement/merve-pdq-mutation` | `improvement/merve-pdq-ai` (beş projenin fixture'ları ve ölçülmüş test kaynakları bu dalda) | Push edildi (`3b27d2e`): mutasyon `tam-3a6a732` (68 mutant, 10 varyant) ve kapsam `tam-18e5c55` | — (#118 → pdq-ai sonrası) |
+| `improvement/merve-pdq-product-quality` | main `3455f67` | Tamam: vitest 382/382 (+#121 ile birleşik 393/393), axe ihlali 22 → 0 | #122 (taslak) |
 | `improvement/merve-pre-deployment-quality` | main | Bu belgeler | — |
 
 ## Aşamalar
@@ -25,7 +26,7 @@ Son güncelleme: 2026-12-06 (akşam)
 | D2 — senaryo envanteri | Doğrulama tamam; boşluk analizi ve yeni aile yok | 217 tekil / 12 aile (aşağıda) |
 | E — raporlama | Tamam (PR #121) | Aşağıda |
 | F — mutasyon + kapsam | Tamam (insan incelemesi bekleyen 19 + 6 mutant) | `mutasyon-ve-kapsam.md` |
-| B/G — denetim ve hedefli düzeltmeler | Sürüyor | Bulgular tek tabloda toplanacak |
+| B/G — tarayıcı turu ve hedefli düzeltmeler | Tamam (PR #122) | `urun-kalitesi-ve-erisilebilirlik.md`; İST/öneri formu delta denetimi yapılmadı |
 
 ## Aşama D — kök nedenler ve düzeltmeler (dal `improvement/merve-pdq-ai`)
 

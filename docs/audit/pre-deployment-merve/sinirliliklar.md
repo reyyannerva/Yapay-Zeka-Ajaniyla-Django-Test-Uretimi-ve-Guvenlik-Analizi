@@ -41,7 +41,9 @@ Bu çalışmanın sonuçları aşağıdaki sınırlar içinde okunmalıdır. Öl
 ## Süreç
 
 - AI ve mutasyon dalları PR #118'in üstündedir; #118 birleşmeden main'e gidemez.
-- PR #118'e yazılan inceleme notu henüz gönderilmedi (kullanıcı onayı bekliyor).
-- Aşama B'nin tarayıcı turu (erişilebilirlik, boş/hata durumları, paket boyutu) ve Aşama G düzeltmeleri bu teslimde yok.
+- PR #118 inceleme notu kullanıcı onayıyla yorum olarak gönderildi (2026-12-06); onay ya da değişiklik talebi değildir.
+- Tarayıcı turu yapıldı (PR #122), ama öneri formu İST-01…16 için madde madde delta denetimi yapılmadı; Reyyan'ın
+  uyum matrisi (#118) bu konuda esas kaynaktır. Tur yükleme sürelerini geliştirme sunucusunda ölçtüğü için süreler
+  karşılaştırılmadı.
 - Windows geliştirme makinesindeki 29 backend FAIL ortamsaldır (POSIX sandbox yolu); bütün regresyonlar Linux
   konteynerinde koşuldu.

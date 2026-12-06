@@ -5,8 +5,10 @@ gerektirdiğini gösterir. "Doğrulandı" yalnızca gerçekten koşulmuş bir ko
 
 ## Birleştirme sırası (her merge için ayrıca onay)
 
-1. PR #120 (auth/cache) ve PR #121 (raporlama) — ikisi de main tabanlı, birbirinden bağımsız. Ortak dosya yalnızca
-   `backend/config/settings.py`; ikinci birleşen dal main'i alıp tam regresyonu yeniden koşmalı.
+1. PR #120 (auth/cache), PR #121 (raporlama) ve PR #122 (ürün kalitesi) — üçü de main tabanlı. #120/#121 ortak
+   dosyası `backend/config/settings.py`; #121/#122 ortak dosyaları `App.tsx`, `PendingResultsPages.tsx`,
+   `AppLayout.test.tsx` (yerel birleştirmede çakışma yok, vitest 393/393). Sonra birleşen dal main'i alıp
+   regresyonu yeniden koşmalı.
 2. PR #118 (Reyyan) → `improvement/merve-pdq-ai` → `improvement/merve-pdq-mutation`. AI dalı #118 birleşmeden main'e
    gidemez. H8-01 sonrası #118'de yalnızca `.gitignore` çakışması var.
 
@@ -34,6 +36,8 @@ gerektirdiğini gösterir. "Doğrulandı" yalnızca gerçekten koşulmuş bir ko
 - İskelet destekli istemde (`pytest_v5_scaffold`) modelin tek assert satırı iskelete yerleştirilir; kayıtta
   `scaffold_assembled` alanı.
 - Ürün varsayılan istemi/modeli değişmedi; Groq birincil sağlayıcı.
+- Arayüz: sayfa parçası yüklenemezse (yeni sürüm sonrası eski sekme) beyaz ekran yerine "Sayfayı yenile" iletisi;
+  yazı tipleri artık uygulamayla sunulur (Google Fonts isteği yok); açık tema durum renkleri biraz koyulaştı.
 
 ## Regresyon kanıtı (son ölçümler)
 
@@ -41,6 +45,7 @@ gerektirdiğini gösterir. "Doğrulandı" yalnızca gerçekten koşulmuş bir ko
 |---|---|---|
 | PR #120 | 1132 passed / 12 skipped / 0 failed (gerçek Redis 7) | Compose duman testi 5/5 |
 | PR #121 | 1135 passed / 12 skipped / 0 failed | agent 279; vitest 320 + 23; tarayıcı E2E 12/12 |
+| PR #122 | uygulama kodu değişmedi; yeni N+1 ölçüm testi 10/10 | vitest 382/382, +#121 birleşik 393/393; `tsc`, `vite build` temiz; tarayıcı turu axe 0 |
 | `improvement/merve-pdq-ai` | hedefli: generation + h6_02 43 passed / 2 skipped | agent 410 passed; tam regresyon PR öncesi koşulacak |
 
 Atlananlar: isteğe bağlı gerçek Docker sandbox testleri (`TK_REAL_DOCKER`) ve Groq anahtarı gerektiren canlı LLM

@@ -1,0 +1,1693 @@
+{
+ "tour": "PDQ-TOUR gerçek tarayıcı turu",
+ "utc": "2026-12-06T19:46:50+00:00",
+ "setup": {
+  "project": 5,
+  "run": 6,
+  "run_status": "COMPLETED",
+  "counts": {
+   "generated_tests": 17,
+   "executions": 17,
+   "findings": 7,
+   "reference_requirements": 13
+  }
+ },
+ "pages": [
+  {
+   "name": "giris",
+   "url": "/login",
+   "viewport": "masaustu",
+   "loadMs": 9477,
+   "apiRequestsOnLoad": 0,
+   "apiOnLoad": [],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Giriş yapın"
+   ],
+   "overflowX": 0,
+   "textSample": "TestKalkan DJANGO · DRF · GÜVENLİK Django projenizin testlerini yazar, yetki açıklarını çalışan sistemde doğrular. Projenizi yükleyin ve uygulamanın nasıl davranması gerektiğini tanımlayın. Gerisini TestKalkan yapar. 1 Kaynak kod analizi URL, view ve izinler kod çalıştırılmadan çıkarılır. 2 Test üre",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "parola-unuttum",
+   "url": "/forgot-password",
+   "viewport": "masaustu",
+   "loadMs": 935,
+   "apiRequestsOnLoad": 0,
+   "apiOnLoad": [],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Şifremi unuttum"
+   ],
+   "overflowX": 0,
+   "textSample": "TestKalkan DJANGO · DRF · GÜVENLİK Django projenizin testlerini yazar, yetki açıklarını çalışan sistemde doğrular. Projenizi yükleyin ve uygulamanın nasıl davranması gerektiğini tanımlayın. Gerisini TestKalkan yapar. 1 Kaynak kod analizi URL, view ve izinler kod çalıştırılmadan çıkarılır. 2 Test üre",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "dashboard",
+   "url": "/dashboard",
+   "viewport": "masaustu",
+   "loadMs": 1389,
+   "apiRequestsOnLoad": 4,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/ 200",
+    "GET /api/projects/?page=1&page_size=100 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Genel bakış"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c PANEL Genel bakış Hesabınıza ait proje ve analiz kayıtlarının özeti. Toplam proje 1 Toplam analiz 1 Devam eden analiz 0 Testleri üretilen 0 Henüz çalıştırılmadı Tamamlanan analiz 1 Gerçek yürütmesi biten Son ",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "projeler",
+   "url": "/projects",
+   "viewport": "masaustu",
+   "loadMs": 1050,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/?page=1&page_size=20 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Projeler"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Projeler Yeni proje Proje Doğrulama Analiz sayısı Oluşturulma Tur destek_api 563c2c Doğrulandı 1 6 Ara 2026",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=20",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "proje-yeni",
+   "url": "/projects/new",
+   "viewport": "masaustu",
+   "loadMs": 733,
+   "apiRequestsOnLoad": 2,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Yeni proje"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Yeni proje Proje adı Açıklama (isteğe bağlı) Proje arşivi Tek bir ZIP arşivi seçin (üst sınır 50 MiB). Vazgeç Projeyi yükle",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "proje-detay",
+   "url": "/projects/5",
+   "viewport": "masaustu",
+   "loadMs": 1479,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/generation-options/ 200",
+    "GET /api/reference-requirements/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Tur destek_api 563c2c"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c ← Projeler Tur destek_api 563c2c Doğrulandı PDQ-TOUR Düzenle Projeyi sil Arşiv Dosya adı destek_api.zip Boyut 3,9 KiB Yüklenme 6 Ara 2026 SHA-256 8ec65786b84dba18f52eca1109e6c405a4da9e15fad176842792552bcc085c",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/5/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/generation-options/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/reference-requirements/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "proje-duzenle",
+   "url": "/projects/5/edit",
+   "viewport": "masaustu",
+   "loadMs": 1287,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/5/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Projeyi düzenle"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Projeyi düzenle Proje adı Açıklama (isteğe bağlı) Yüklenen arşiv değiştirilemez; farklı bir arşiv için yeni proje oluşturun. Vazgeç Kaydet",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/5/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analizler",
+   "url": "/analyses",
+   "viewport": "masaustu",
+   "loadMs": 1316,
+   "apiRequestsOnLoad": 4,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/?page=1&page_size=100 200",
+    "GET /api/analysis-runs/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analizler"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler Hesabınıza ait gerçek analiz kayıtları. Sonuç ekranlarının örnek görünümü için DEMO analiz örneklerine bakabilirsiniz. Analiz Proje Yöntem Durum LLM sağlayıcı Oluşturulma #6 Tur destek_api 563c2c Ku",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-ozet",
+   "url": "/analyses/6/summary",
+   "viewport": "masaustu",
+   "loadMs": 1744,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/generated-tests/?analysis_run=6 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/?analysis_run=6",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-endpointler",
+   "url": "/analyses/6/endpoints",
+   "viewport": "masaustu",
+   "loadMs": 1870,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/ast/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/ast/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-testler",
+   "url": "/analyses/6/tests",
+   "viewport": "masaustu",
+   "loadMs": 1876,
+   "apiRequestsOnLoad": 6,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/generated-tests/?analysis_run=6 200",
+    "GET /api/generated-tests/94/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/?analysis_run=6",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/94/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-sonuclar",
+   "url": "/analyses/6/results",
+   "viewport": "masaustu",
+   "loadMs": 2793,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/executions/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/executions/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-bulgular",
+   "url": "/analyses/6/findings",
+   "viewport": "masaustu",
+   "loadMs": 2172,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/findings/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/findings/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-rapor",
+   "url": "/analyses/6/report",
+   "viewport": "masaustu",
+   "loadMs": 1105,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/reports/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/reports/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "raporlar",
+   "url": "/reports",
+   "viewport": "masaustu",
+   "loadMs": 697,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/reports/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Raporlar"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Raporlar Analizlerinizden oluşturduğunuz PDF ve JSON raporları. Yeni rapor, analizin “Rapor” sekmesinden oluşturulur. Henüz rapor oluşturmadınız Tamamlanmış bir analizin “Rapor” sekmesinden bölümleri seçerek ",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/reports/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "profil",
+   "url": "/profile",
+   "viewport": "masaustu",
+   "loadMs": 639,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Profil"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Profil Hesap bilgisi Kullanıcı adı E-posta Ad ve e-posta bilgilerinizi yönetici günceller; bu ekrandan değiştirilemez. Şifre değiştir Parolanızı e-posta adresinize gönderilen sıfırlama bağlantısıyla değiştire",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/auth/me/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "bilinmeyen-rota",
+   "url": "/olmayan-sayfa",
+   "viewport": "masaustu",
+   "loadMs": 735,
+   "apiRequestsOnLoad": 2,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Sayfa bulunamadı"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç TestKalkan Genel bakış Projeler Analizler Raporlar Koyu tema P pdqtour_a_563c2c Sayfa bulunamadı Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir. Panele dön",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "giris",
+   "url": "/login",
+   "viewport": "mobil",
+   "loadMs": 1226,
+   "apiRequestsOnLoad": 0,
+   "apiOnLoad": [],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Giriş yapın"
+   ],
+   "overflowX": 0,
+   "textSample": "Koyu tema TestKalkan OTURUM Giriş yapın Analizlerinize devam etmek için hesabınızla giriş yapın. Kullanıcı adı Parola Şifremi unuttum Giriş yap Hesabınız yoksa ekip yöneticinizden davet isteyin. Oturum bu tarayıcı sekmesine özeldir; sekme kapatıldığında sona erer.",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "parola-unuttum",
+   "url": "/forgot-password",
+   "viewport": "mobil",
+   "loadMs": 733,
+   "apiRequestsOnLoad": 0,
+   "apiOnLoad": [],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Şifremi unuttum"
+   ],
+   "overflowX": 0,
+   "textSample": "Koyu tema TestKalkan Şifremi unuttum E-posta adresinizi girin; sıfırlama bağlantısı gönderelim. E-posta Bağlantı gönder Girişe dön",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "dashboard",
+   "url": "/dashboard",
+   "viewport": "mobil",
+   "loadMs": 1070,
+   "apiRequestsOnLoad": 4,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/?page=1&page_size=100 200",
+    "GET /api/analysis-runs/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Genel bakış"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c PANEL Genel bakış Hesabınıza ait proje ve analiz kayıtlarının özeti. Toplam proje 1 Toplam analiz 2 Devam eden analiz 0 Testleri üretilen 0 Henüz çalıştırılmadı Tamamlanan analiz 2 Gerçek yürütmesi biten Son analizler Analiz Proje Durum LLM sağlayıcı Tarih #7",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "projeler",
+   "url": "/projects",
+   "viewport": "mobil",
+   "loadMs": 1088,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/?page=1&page_size=20 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Projeler"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Projeler Yeni proje Proje Doğrulama Analiz sayısı Oluşturulma Tur destek_api 563c2c Doğrulandı 2 6 Ara 2026",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=20",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "proje-yeni",
+   "url": "/projects/new",
+   "viewport": "mobil",
+   "loadMs": 1073,
+   "apiRequestsOnLoad": 2,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Yeni proje"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Yeni proje Proje adı Açıklama (isteğe bağlı) Proje arşivi Tek bir ZIP arşivi seçin (üst sınır 50 MiB). Vazgeç Projeyi yükle",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  },
+  {
+   "name": "proje-detay",
+   "url": "/projects/5",
+   "viewport": "mobil",
+   "loadMs": 990,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/generation-options/ 200",
+    "GET /api/reference-requirements/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Tur destek_api 563c2c"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c ← Projeler Tur destek_api 563c2c Doğrulandı PDQ-TOUR Düzenle Projeyi sil Arşiv Dosya adı destek_api.zip Boyut 3,9 KiB Yüklenme 6 Ara 2026 SHA-256 8ec65786b84dba18f52eca1109e6c405a4da9e15fad176842792552bcc085cc2 Doğrulama raporu manage.py Bulundu Django REST f",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/5/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/generation-options/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/reference-requirements/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "proje-duzenle",
+   "url": "/projects/5/edit",
+   "viewport": "mobil",
+   "loadMs": 979,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/projects/5/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Projeyi düzenle"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Projeyi düzenle Proje adı Açıklama (isteğe bağlı) Yüklenen arşiv değiştirilemez; farklı bir arşiv için yeni proje oluşturun. Vazgeç Kaydet",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/5/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analizler",
+   "url": "/analyses",
+   "viewport": "mobil",
+   "loadMs": 1271,
+   "apiRequestsOnLoad": 4,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/ 200",
+    "GET /api/projects/?page=1&page_size=100 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analizler"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler Hesabınıza ait gerçek analiz kayıtları. Sonuç ekranlarının örnek görünümü için DEMO analiz örneklerine bakabilirsiniz. Analiz Proje Yöntem Durum LLM sağlayıcı Oluşturulma #7 Tur destek_api 563c2c Kural tabanlı Tamamlandı — 6 Ara 2026 #6 Tur destek_a",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-ozet",
+   "url": "/analyses/6/summary",
+   "viewport": "mobil",
+   "loadMs": 1357,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/generated-tests/?analysis_run=6 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/?analysis_run=6",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-endpointler",
+   "url": "/analyses/6/endpoints",
+   "viewport": "mobil",
+   "loadMs": 956,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/ast/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/ast/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-testler",
+   "url": "/analyses/6/tests",
+   "viewport": "mobil",
+   "loadMs": 1841,
+   "apiRequestsOnLoad": 6,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/generated-tests/?analysis_run=6 200",
+    "GET /api/generated-tests/94/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/?analysis_run=6",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/generated-tests/94/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-sonuclar",
+   "url": "/analyses/6/results",
+   "viewport": "mobil",
+   "loadMs": 1298,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/executions/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/executions/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-bulgular",
+   "url": "/analyses/6/findings",
+   "viewport": "mobil",
+   "loadMs": 1571,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/findings/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/findings/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "analiz-rapor",
+   "url": "/analyses/6/report",
+   "viewport": "mobil",
+   "loadMs": 1759,
+   "apiRequestsOnLoad": 5,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/analysis-runs/6/ 200",
+    "GET /api/projects/5/ 200",
+    "GET /api/analysis-runs/6/reports/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Analiz #6"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Analizler / Tur destek_api 563c2c / #6 Analiz #6 Tamamlandı Proje Tur destek_api 563c2c Yöntem Kural tabanlı İstenen LLM sağlayıcı Gerekmez Fallback Açık Başlangıç 6 Ara 2026 Analiz aşaması ve test ilerlemesi (backend özeti) Kuyruk Analiz Üretim Çalıştırma Ta",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/6/reports/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "raporlar",
+   "url": "/reports",
+   "viewport": "mobil",
+   "loadMs": 1760,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/reports/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Raporlar"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Raporlar Analizlerinizden oluşturduğunuz PDF ve JSON raporları. Yeni rapor, analizin “Rapor” sekmesinden oluşturulur. Henüz rapor oluşturmadınız Tamamlanmış bir analizin “Rapor” sekmesinden bölümleri seçerek PDF veya JSON rapor oluşturabilirsiniz. Analizlere ",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/reports/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "profil",
+   "url": "/profile",
+   "viewport": "mobil",
+   "loadMs": 1418,
+   "apiRequestsOnLoad": 3,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Profil"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Profil Hesap bilgisi Kullanıcı adı E-posta Ad ve e-posta bilgilerinizi yönetici günceller; bu ekrandan değiştirilemez. Şifre değiştir Parolanızı e-posta adresinize gönderilen sıfırlama bağlantısıyla değiştirebilirsiniz. Bağlantı sınırlı süre geçerlidir ve yal",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/auth/me/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "name": "bilinmeyen-rota",
+   "url": "/olmayan-sayfa",
+   "viewport": "mobil",
+   "loadMs": 960,
+   "apiRequestsOnLoad": 2,
+   "apiOnLoad": [
+    "POST /api/auth/refresh/ 200",
+    "GET /api/auth/me/ 200"
+   ],
+   "apiRequestsIdle8s": 0,
+   "idleApi": [],
+   "title": "Django Test Üretimi ve Güvenlik Analizi",
+   "lang": "tr",
+   "h1": [
+    "Sayfa bulunamadı"
+   ],
+   "overflowX": 0,
+   "textSample": "İçeriğe geç Koyu tema P pdqtour_a_563c2c Sayfa bulunamadı Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir. Panele dön",
+   "axe": [],
+   "console": [],
+   "pageErrors": [],
+   "failed": []
+  }
+ ],
+ "keyboard": [
+  {
+   "name": "giris",
+   "url": "/login",
+   "sequence": [
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Koyu tema",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "username",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "password",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Şifremi unuttum",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Giriş yap",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BODY"
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Koyu tema",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "username",
+     "focusIndicator": true
+    }
+   ],
+   "withoutIndicator": 0
+  },
+  {
+   "name": "dashboard",
+   "url": "/dashboard",
+   "sequence": [
+    {
+     "tag": "A",
+     "role": null,
+     "name": "İçeriğe geç",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Genel bakış",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Projeler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Analizler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Raporlar",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Koyu tema",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Kullanıcı menüsü: pdqtour_a_563c2c",
+     "focusIndicator": true
+    },
+    {
+     "tag": "DIV",
+     "role": "region",
+     "name": "Son analizler tablosu",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "#6",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BODY"
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "İçeriğe geç",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Genel bakış",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Projeler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Analizler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Raporlar",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Koyu tema",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Kullanıcı menüsü: pdqtour_a_563c2c",
+     "focusIndicator": true
+    },
+    {
+     "tag": "DIV",
+     "role": "region",
+     "name": "Son analizler tablosu",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "#6",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BODY"
+    }
+   ],
+   "withoutIndicator": 0
+  },
+  {
+   "name": "analiz-rapor",
+   "url": "/analyses/6/report",
+   "sequence": [
+    {
+     "tag": "A",
+     "role": null,
+     "name": "İçeriğe geç",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Genel bakış",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Projeler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Analizler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Raporlar",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Koyu tema",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Kullanıcı menüsü: pdqtour_a_563c2c",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Analizler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Tur destek_api 563c2c",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Özet",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Kaynak kod analizi",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Üretilen testler",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Test sonuçları",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Güvenlik bulguları",
+     "focusIndicator": true
+    },
+    {
+     "tag": "A",
+     "role": null,
+     "name": "Rapor",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "",
+     "focusIndicator": true
+    },
+    {
+     "tag": "INPUT",
+     "role": null,
+     "name": "",
+     "focusIndicator": true
+    },
+    {
+     "tag": "BUTTON",
+     "role": null,
+     "name": "Tümünü seç",
+     "focusIndicator": true
+    }
+   ],
+   "withoutIndicator": 0
+  }
+ ],
+ "states": [
+  {
+   "id": "olmayan-analiz",
+   "title": "Var olmayan analiz kimliği",
+   "observed": {
+    "text": "Analiz bulunamadı Analiz silinmiş olabilir, adres hatalı olabilir ya da size ait olmayabilir. Analizlere dön",
+    "url": "http://localhost:5174/analyses/999999/summary"
+   },
+   "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/999999/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": 404,
+     "url": "/api/analysis-runs/999999/"
+    }
+   ]
+  },
+  {
+   "id": "olmayan-proje",
+   "title": "Var olmayan proje kimliği",
+   "observed": {
+    "text": "Proje bulunamadı Proje silinmiş olabilir ya da size ait değildir. Projelere dön",
+    "url": "http://localhost:5174/projects/999999"
+   },
+   "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/999999/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": 404,
+     "url": "/api/projects/999999/"
+    }
+   ]
+  },
+  {
+   "id": "sunucu-500-simule",
+   "title": "Proje listesi 500 döndürürse (simüle; page.route)",
+   "observed": {
+    "text": "Projeler Yeni proje Projeler alınamadı Lütfen daha sonra tekrar deneyin.",
+    "retryButton": 0
+   },
+   "console": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+   ],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=20",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": 500,
+     "url": "/api/projects/?page=1&page_size=20"
+    }
+   ]
+  },
+  {
+   "id": "cevrimdisi",
+   "title": "Ağ kesikken analiz listesine geçiş",
+   "observed": {
+    "text": "Sayfa yüklenemedi Uygulamanın yeni bir sürümü yayınlanmış ya da bağlantı kesilmiş olabilir. Bağlantınızı kontrol edip sayfayı yenileyin. Sayfayı yenile"
+   },
+   "console": [
+    "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "The above error occurred in one of your React components:\n\n    at Lazy\n    at Suspense\n    at ErrorBoundary (http://localhost:5174/src/components/ui/ErrorBoundary.tsx:11:8)\n    at Lazy (http://localhost:5174/src/App.tsx:58:17)\n    at Render",
+    "Arayüz hatası yakalandı TypeError: Failed to fetch dynamically imported module: http://localhost:5174/src/features/analysis/AnalysisList.tsx \n    at Lazy\n    at Suspense\n    at ErrorBoundary (http://localhost:5174/src/components/ui/ErrorBou"
+   ],
+   "pageErrors": [
+    "TypeError: Failed to fetch dynamically imported module: http://localhost:5174/src/features/analysis/AnalysisList.tsx",
+    "TypeError: Failed to fetch dynamically imported module: http://localhost:5174/src/features/analysis/AnalysisList.tsx"
+   ],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/src/features/analysis/AnalysisList.tsx",
+     "error": "net::ERR_INTERNET_DISCONNECTED"
+    }
+   ]
+  },
+  {
+   "id": "bos-dashboard",
+   "title": "Boş durum: dashboard",
+   "observed": {
+    "text": "PANEL Genel bakış Hesabınıza ait proje ve analiz kayıtlarının özeti. Toplam proje 0 Toplam analiz 0 Devam eden analiz 0 Testleri üretilen 0 Henüz çalıştırılmadı Tamamlanan analiz 0 Gerçek yürütmesi biten Son analizler Henüz analiz yok Bir proje seçip analiz başlattığınızda burada listelenir."
+   },
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "id": "bos-projeler",
+   "title": "Boş durum: projeler",
+   "observed": {
+    "text": "Projeler Yeni proje Henüz proje yok Bir Django arşivi yükleyerek başlayın. Yeni proje"
+   },
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=20",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "id": "bos-analizler",
+   "title": "Boş durum: analizler",
+   "observed": {
+    "text": "Analizler Hesabınıza ait gerçek analiz kayıtları. Sonuç ekranlarının örnek görünümü için DEMO analiz örneklerine bakabilirsiniz. Analiz bulunamadı Bir proje detayından analiz başlattığınızda kayıt burada listelenir."
+   },
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/analysis-runs/",
+     "error": "net::ERR_ABORTED"
+    },
+    {
+     "status": "NETWORK",
+     "url": "/api/projects/?page=1&page_size=100",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  },
+  {
+   "id": "bos-raporlar",
+   "title": "Boş durum: raporlar",
+   "observed": {
+    "text": "Raporlar Analizlerinizden oluşturduğunuz PDF ve JSON raporları. Yeni rapor, analizin “Rapor” sekmesinden oluşturulur. Henüz rapor oluşturmadınız Tamamlanmış bir analizin “Rapor” sekmesinden bölümleri seçerek PDF veya JSON rapor oluşturabilirsiniz. Analizlere git"
+   },
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "status": "NETWORK",
+     "url": "/api/reports/",
+     "error": "net::ERR_ABORTED"
+    }
+   ]
+  }
+ ],
+ "polling": {
+  "run": 7,
+  "statusSequence": [
+   "ANALYZING",
+   "EXECUTING",
+   "SCANNING",
+   "COMPLETED"
+  ],
+  "terminalAtMs": 16104,
+  "totalApiCalls": 13,
+  "byRequest": {
+   "POST /api/auth/refresh/": 1,
+   "GET /api/auth/me/": 1,
+   "GET /api/analysis-runs/7/": 6,
+   "GET /api/projects/5/": 1,
+   "GET /api/generated-tests/": 4
+  },
+  "runDetailCalls": 6,
+  "gapMs": {
+   "min": 3031,
+   "max": 3164,
+   "median": 3078
+  },
+  "callsAfterTerminalPlus5s": []
+ },
+ "errors": []
+}
