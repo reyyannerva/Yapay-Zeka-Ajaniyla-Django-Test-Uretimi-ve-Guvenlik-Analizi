@@ -1,0 +1,139 @@
+{
+ "definition": "anlamsal senaryo = (aile, metot, normalize uç nokta, rol, beklenen durum, gövde sınıfı); aile, imza kümesi başka bir ailenin alt kümesi değilse ayrı sayılır",
+ "base_inventory": {
+  "unique": 190,
+  "families": 13,
+  "note": "inventory.json (Reyyan, #118)"
+ },
+ "total_rows": 247,
+ "unique_within_family": 232,
+ "within_family_duplicates": 15,
+ "renamed_or_variant_families": {
+  "h703:bellek_api": "h703:randevu_api",
+  "h703:gozcu_api": "h703:etkinlik_api",
+  "h703:ekipman_varyant": "h703:ekipman_api"
+ },
+ "unique_after_family_check": 217,
+ "families": 12,
+ "by_family": {
+  "audit:rota_api": 4,
+  "demo:magaza": 20,
+  "dev:kurs_api": 21,
+  "dev:siparis_api": 21,
+  "h3:sample_app_layer_c": 40,
+  "h505:layer_b": 17,
+  "h606:kutuphane_api": 15,
+  "h606:sample_app": 15,
+  "h703:destek_api": 18,
+  "h703:ekipman_api": 16,
+  "h703:etkinlik_api": 15,
+  "h703:randevu_api": 15
+ },
+ "by_method": {
+  "POST": 47,
+  "GET": 65,
+  "PUT": 32,
+  "PATCH": 39,
+  "DELETE": 34
+ },
+ "by_role": {
+  "anonymous": 58,
+  "user": 82,
+  "owner": 44,
+  "admin": 33
+ },
+ "by_body": {
+  "yok": 163,
+  "dolu": 52,
+  "bos": 2
+ },
+ "positive_2xx": 95,
+ "behaviour_signatures": 115,
+ "measured_dev_scenarios": {
+  "count": 80,
+  "rb_uretilen": 77,
+  "rb_yurutulen": 77,
+  "llm_uretilen": 78,
+  "llm_dogrulanan": 78,
+  "llm_yurutulen": 78,
+  "olculmedi": 0
+ },
+ "errors": [],
+ "duplicate_rows": [
+  {
+   "id": "SC-IDV-002",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-001"
+  },
+  {
+   "id": "SC-IDV-003",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-001"
+  },
+  {
+   "id": "SC-IDV-006",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-005"
+  },
+  {
+   "id": "SC-IDV-009",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-008"
+  },
+  {
+   "id": "SC-MAS-004",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-MAS-003"
+  },
+  {
+   "id": "SC-MAS-006",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-010"
+  },
+  {
+   "id": "SC-STA-004",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-IDV-010"
+  },
+  {
+   "id": "SC-HTB-002",
+   "family": "h3:sample_app_layer_c",
+   "duplicate_of": "SC-OBJ-002"
+  },
+  {
+   "id": "KRS-04-admin",
+   "family": "dev:kurs_api",
+   "duplicate_of": "KRS-03-admin"
+  },
+  {
+   "id": "KRS-05-admin",
+   "family": "dev:kurs_api",
+   "duplicate_of": "KRS-02-admin"
+  },
+  {
+   "id": "KRS-07-admin",
+   "family": "dev:kurs_api",
+   "duplicate_of": "KRS-03-admin"
+  },
+  {
+   "id": "SIP-04-user",
+   "family": "dev:siparis_api",
+   "duplicate_of": "SIP-03-user"
+  },
+  {
+   "id": "SIP-05-user",
+   "family": "dev:siparis_api",
+   "duplicate_of": "SIP-01-user"
+  },
+  {
+   "id": "SIP-06-user",
+   "family": "dev:siparis_api",
+   "duplicate_of": "SIP-03-user"
+  },
+  {
+   "id": "SIP-08-user",
+   "family": "dev:siparis_api",
+   "duplicate_of": "SIP-03-user"
+  }
+ ]
+}
