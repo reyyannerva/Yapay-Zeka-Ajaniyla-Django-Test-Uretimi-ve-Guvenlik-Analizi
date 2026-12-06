@@ -9,6 +9,13 @@ Sürümler (her biri ayrı ölçülür; ``render(case, version=...)``):
   (referans metnindeki diğer rollerin beklentileri verilmez); aktörün kaynakla ilişkisi açıkça yazılır.
 * ``pytest_v5_scaffold`` — v4 + tam kod iskeleti; model yalnızca durum kodu doğrulamasını tamamlar.
   **İskelet destekli LLM**: test mantığının büyük kısmı deterministiktir; doğrudan LLM olarak raporlanmaz.
+* ``pytest_v6`` — PDQ-AI (Merve). v3/v4'ün ölçülmüş iki kök nedenine yönelik: (1) v3'te model "Gereksinimler"
+  talimat cümlesini (``# Kimlik doğrulama satırı (varsa) … aynen yaz``) YORUM olarak kopyalayıp kimlik satırını
+  atlıyordu (22 FAIL'in 21'i 401); (2) v4'te import başlığı yalnızca kural cümlesinde verildiği için atlanıyordu
+  (35 ERROR, ``NameError: User/reverse``). v6'da ortam başlığı ve zorunlu satırlar talimat metni içermeyen iki kod
+  bloğu olarak verilir; fonksiyon tanımını, satırların birleştirilmesini ve durum doğrulamasını model yazar. Bilgi
+  içeriği v4 ile aynıdır (yapılandırılmış bağlam); iskelet (v5) değildir. Anonim aktörde kimlik satırı verilmez ve
+  açıkça yasaklanır.
 
 pytest_v2 ayrıntısı:
 
@@ -121,6 +128,35 @@ def {test_name}(seeded_db, api_client):
 SADECE tamamlanmış Python kodunu TEK bir ```python kod bloğu içinde döndür.
 """
 
+_TEMPLATE_V6 = """\
+Kontrollü bir Django REST Framework uç noktası için TEK bir Pytest test modülü yaz.
+
+Senaryo {scenario_id}: {http_method} {endpoint_path}
+Aktör: {actor}
+İstek gövdesi (JSON): {request_input}
+Bu aktör için beklenen HTTP durum kodu: {expected_status}
+
+Ortam: `seeded_db` fixture'ı projenin verisini yükler; `api_client` bir DRF APIClient'tır. Başka fixture veya yardımcı
+yoktur; nesne ya da kullanıcı oluşturma.{anonymous_note}
+
+Modül bu başlıkla başlar:
+```python
+import pytest
+from django.contrib.auth.models import User
+from django.urls import reverse
+
+pytestmark = pytest.mark.django_db
+```
+
+`{test_name}(seeded_db, api_client)` fonksiyonunun gövdesi şu satırları bu sırayla içerir:
+```python
+{code_lines}
+```
+Son satır, yanıtın durum kodunun {expected_status} olduğunu doğrulayan tek bir assert'tir.
+
+Yalnızca tam modülü tek bir ```python kod bloğunda döndür. Yorum satırı veya açıklama yazma.
+"""
+
 
 def request_line(method: str, request_input) -> str:
     m = method.lower()
@@ -180,10 +216,14 @@ def render(case: Case, version: str | None = None) -> str:
         raise ValueError(f"Bilinmeyen prompt sürümü: {version}")
     f = case.prompt_fields()
     body = json.dumps(f["request_input"], ensure_ascii=False) if f["request_input"] else "(gövde yok)"
-    if version in ("pytest_v4", "pytest_v5_scaffold"):
+    if version in ("pytest_v4", "pytest_v5_scaffold", "pytest_v6"):
         lines = _code_lines(case)
         common = dict(scenario_id=f["scenario_id"], http_method=f["http_method"], endpoint_path=f["endpoint_path"],
                       actor=_actor(case), expected_status=f["expected_status"], test_name=test_name(f["scenario_id"]))
+        if version == "pytest_v6":
+            note = ("" if case.user_username else
+                    "\nBu istek ANONİMDİR: force_authenticate veya force_login satırı YAZMA.")
+            return _TEMPLATE_V6.format(request_input=body, code_lines="\n".join(lines), anonymous_note=note, **common)
         if version == "pytest_v4":
             return _TEMPLATE_V4.format(request_input=body, code_lines="\n".join(f"- `{x}`" for x in lines), **common)
         return _TEMPLATE_V5.format(body="".join(f"    {x}\n" for x in lines), **common)

@@ -83,3 +83,28 @@ def test_original_v1_prompt_is_preserved_for_historical_reproduction():
     text = prompt_v1.render(case())
     assert prompt_v1.version() == "pytest_v1"
     assert 'reverse("talep-ozet", kwargs={"pk": None})' in text and "makale" in text
+
+
+# ---------------------------------------------------------------- pytest_v6 (PDQ-AI)
+
+def test_v6_gives_header_and_required_lines_as_code_without_instruction_comments():
+    text = prompt.render(case(url_kwargs={"pk": 1}, endpoint_path="/api/talepler/1/", url_name="talep-detail"),
+                         "pytest_v6")
+    assert ("```python\nimport pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\n"
+            "pytestmark = pytest.mark.django_db\n```") in text
+    assert ("```python\napi_client.force_authenticate(user=User.objects.get(username='u1'))\n"
+            "url = reverse('talep-detail', kwargs={'pk': 1})\nresponse = api_client.get(url, format='json')\n```") in text
+    code_blocks = text.split("```python")[1:]
+    assert not any("#" in block.split("```")[0] for block in code_blocks)   # kopyalanabilecek talimat yorumu yok
+    assert "(varsa)" not in text and "aynen yaz" not in text.lower()
+
+
+def test_v6_anonymous_actor_has_no_auth_line_and_explicit_prohibition():
+    text = prompt.render(case(user_username=None, user_role="anonymous"), "pytest_v6")
+    assert "User.objects.get" not in text and "ANONİMDİR" in text
+
+
+def test_v6_keeps_answer_key_out_of_prompt():
+    text = prompt.render(case(is_known_flaw=True, observed_flawed_status=200, expected_behavior="GİZLİ-DAVRANIŞ"),
+                         "pytest_v6")
+    assert "GİZLİ-DAVRANIŞ" not in text and "is_known_flaw" not in text and "200" not in text
