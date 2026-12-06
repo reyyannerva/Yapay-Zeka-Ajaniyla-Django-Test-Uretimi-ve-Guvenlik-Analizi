@@ -1,0 +1,1540 @@
+{
+ "manifest_sha256": "96b6468065ac131c64f848045f0c6eb0d2839371c069106ef78e310d6e1396ee",
+ "image": "testkalkan-sandbox:pdq-cov",
+ "projects": {
+  "destek_api": {
+   "discovered_operations": [
+    "DELETE /api/talepler/{pk}/",
+    "GET /api/",
+    "GET /api/talepler/",
+    "GET /api/talepler/ozet/",
+    "GET /api/talepler/{pk}/",
+    "PATCH /api/talepler/{pk}/",
+    "POST /api/talepler/",
+    "POST /api/talepler/{pk}/kapat/",
+    "PUT /api/talepler/{pk}/"
+   ],
+   "methods": {
+    "hibrit_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "hibrit_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "iskelet_7b_v5": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "kural_tabanli": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "saf_dogrudan_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "saf_dogrudan_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "yapilandirilmis_1_5b_v2": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.667
+    },
+    "yapilandirilmis_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "yapilandirilmis_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "yapilandirilmis_groq120b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "talepler/models.py": {
+       "statements": 8,
+       "missing": 0
+      },
+      "talepler/permissions.py": {
+       "statements": 9,
+       "missing": 0
+      },
+      "talepler/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "talepler/views.py": {
+       "statements": 22,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.978,
+     "operations_covered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/ozet/",
+      "GET /api/talepler/{pk}/",
+      "PATCH /api/talepler/{pk}/",
+      "POST /api/talepler/",
+      "POST /api/talepler/{pk}/kapat/",
+      "PUT /api/talepler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    }
+   }
+  },
+  "ekipman_api": {
+   "discovered_operations": [
+    "DELETE /api/ekipmanlar/{pk}/",
+    "GET /api/bakim-raporu/",
+    "GET /api/ekipmanlar/",
+    "GET /api/ekipmanlar/{pk}/",
+    "PATCH /api/ekipmanlar/{pk}/",
+    "POST /api/ekipmanlar/",
+    "POST /api/ekipmanlar/{pk}/odunc/",
+    "PUT /api/ekipmanlar/{pk}/"
+   ],
+   "methods": {
+    "hibrit_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "hibrit_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "iskelet_7b_v5": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "kural_tabanli": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "saf_dogrudan_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "saf_dogrudan_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "yapilandirilmis_1_5b_v2": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 5
+      }
+     },
+     "line_coverage": 0.878,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "yapilandirilmis_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "yapilandirilmis_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "yapilandirilmis_groq120b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "ekipman/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/permissions.py": {
+       "statements": 6,
+       "missing": 1
+      },
+      "ekipman/serializers.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "ekipman/views.py": {
+       "statements": 29,
+       "missing": 1
+      }
+     },
+     "line_coverage": 0.959,
+     "operations_covered": [
+      "DELETE /api/ekipmanlar/{pk}/",
+      "GET /api/bakim-raporu/",
+      "GET /api/ekipmanlar/",
+      "PATCH /api/ekipmanlar/{pk}/",
+      "POST /api/ekipmanlar/",
+      "POST /api/ekipmanlar/{pk}/odunc/",
+      "PUT /api/ekipmanlar/{pk}/"
+     ],
+     "operation_coverage": 0.875
+    }
+   }
+  },
+  "kurs_api": {
+   "discovered_operations": [
+    "DELETE /api/v1/kurslar/{kod}/",
+    "GET /api/v1/kurslar/",
+    "GET /api/v1/kurslar/{kod}/",
+    "GET /api/v1/saglik/",
+    "PATCH /api/v1/kurslar/{kod}/",
+    "POST /api/v1/kurslar/",
+    "POST /api/v1/kurslar/{kod}/kayit/",
+    "PUT /api/v1/kurslar/{kod}/"
+   ],
+   "methods": {
+    "hibrit_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "hibrit_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "iskelet_7b_v5": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "kural_tabanli": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "saf_dogrudan_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "saf_dogrudan_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_1_5b_v2": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.97,
+     "operations_covered": [
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 0.875
+    },
+    "yapilandirilmis_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_groq120b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "kurslar/models.py": {
+       "statements": 10,
+       "missing": 0
+      },
+      "kurslar/serializers.py": {
+       "statements": 19,
+       "missing": 0
+      },
+      "kurslar/views.py": {
+       "statements": 37,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/v1/kurslar/{kod}/",
+      "GET /api/v1/kurslar/",
+      "GET /api/v1/kurslar/{kod}/",
+      "GET /api/v1/saglik/",
+      "PATCH /api/v1/kurslar/{kod}/",
+      "POST /api/v1/kurslar/",
+      "POST /api/v1/kurslar/{kod}/kayit/",
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "operation_coverage": 1.0
+    }
+   }
+  },
+  "rota_api": {
+   "discovered_operations": [
+    "GET /api/notlar/",
+    "GET /api/notlar/{slug}/",
+    "GET /api/notlar/{yil}/{slug}/ozet/"
+   ],
+   "methods": {
+    "hibrit_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "hibrit_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "iskelet_7b_v5": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "kural_tabanli": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 3
+      }
+     },
+     "line_coverage": 0.864,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "saf_dogrudan_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "saf_dogrudan_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_1_5b_v2": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 3
+      }
+     },
+     "line_coverage": 0.864,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    },
+    "yapilandirilmis_groq120b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "notlar/models.py": {
+       "statements": 6,
+       "missing": 0
+      },
+      "notlar/views.py": {
+       "statements": 16,
+       "missing": 2
+      }
+     },
+     "line_coverage": 0.909,
+     "operations_covered": [
+      "GET /api/notlar/",
+      "GET /api/notlar/{slug}/",
+      "GET /api/notlar/{yil}/{slug}/ozet/"
+     ],
+     "operation_coverage": 1.0
+    }
+   }
+  },
+  "siparis_api": {
+   "discovered_operations": [
+    "DELETE /api/siparisler/{pk}/",
+    "GET /api/",
+    "GET /api/siparisler/",
+    "GET /api/siparisler/rapor/",
+    "GET /api/siparisler/{pk}/",
+    "PATCH /api/siparisler/{pk}/",
+    "POST /api/siparisler/",
+    "POST /api/siparisler/{pk}/iptal/",
+    "PUT /api/siparisler/{pk}/"
+   ],
+   "methods": {
+    "hibrit_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "hibrit_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "iskelet_7b_v5": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "kural_tabanli": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "saf_dogrudan_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "saf_dogrudan_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "yapilandirilmis_1_5b_v2": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.778
+    },
+    "yapilandirilmis_1_5b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "yapilandirilmis_7b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    },
+    "yapilandirilmis_groq120b_v6": {
+     "exit_code": 0,
+     "coverage_version": "7.6.1",
+     "files": {
+      "siparisler/models.py": {
+       "statements": 7,
+       "missing": 0
+      },
+      "siparisler/serializers.py": {
+       "statements": 11,
+       "missing": 0
+      },
+      "siparisler/views.py": {
+       "statements": 22,
+       "missing": 0
+      }
+     },
+     "line_coverage": 1.0,
+     "operations_covered": [
+      "DELETE /api/siparisler/{pk}/",
+      "GET /api/siparisler/",
+      "GET /api/siparisler/rapor/",
+      "GET /api/siparisler/{pk}/",
+      "PATCH /api/siparisler/{pk}/",
+      "POST /api/siparisler/",
+      "POST /api/siparisler/{pk}/iptal/",
+      "PUT /api/siparisler/{pk}/"
+     ],
+     "operation_coverage": 0.889
+    }
+   }
+  }
+ }
+}
