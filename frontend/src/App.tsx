@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
@@ -15,6 +15,7 @@ import { ProjectNew } from './features/projects/ProjectNew';
 import { Profile } from './features/profile/Profile';
 import { NotFound } from './features/status/NotFound';
 import { Unauthorized } from './features/status/Unauthorized';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Spinner } from './components/ui/Spinner';
 
 // Analiz ekranları (#40) grafik kütüphanesi içerdiği için ayrı bir parçada yüklenir.
@@ -31,8 +32,15 @@ const RunSummaryPage = lazy(() =>
   import('./features/analysis/RunSummaryPage').then((m) => ({ default: m.RunSummaryPage })),
 );
 
+// Parça alınamazsa (ağ kesik ya da yeni sürüm sonrası eski parça adı) yalnızca içerik alanı hata gösterir; başka
+// sayfaya geçişte (yol değişince) yeniden denenir.
 function Lazy({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<Spinner label="Sayfa yükleniyor" />}>{children}</Suspense>;
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<Spinner label="Sayfa yükleniyor" />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
 }
 
 // Sonuç sekmeleri: DEMO kaynağında H5-02 prototip ekranları, gerçek analizde gerçek API ekranları (bySource, H7-01).
