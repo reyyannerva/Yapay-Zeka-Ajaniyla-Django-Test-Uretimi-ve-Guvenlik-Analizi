@@ -91,14 +91,10 @@ def execute_on_mutant(orig: AnalysisRun, mdir: Path, name: str, client: APIClien
         llm_provider=orig.llm_provider, llm_model=orig.llm_model, fallback_enabled=orig.fallback_enabled,
         requirements_snapshot=orig.requirements_snapshot, ast_results=orig.ast_results,
         processing_metadata={"generation": gen, "mutation": {"source_run": orig.pk, "harness": HARNESS_VERSION}})
+    skip = {"id", "analysis_run", "endpoint", "created_at", "updated_at"}
+    fields = [f.attname for f in GeneratedTest._meta.concrete_fields if f.name not in skip]
     for t in eligible_tests(orig):
-        GeneratedTest.objects.create(
-            analysis_run=run, endpoint=None, test_module=t.test_module, test_name=t.test_name,
-            generation_method=t.generation_method, requirement_code=t.requirement_code, role=t.role,
-            expected_status=t.expected_status, is_security_test=t.is_security_test, source_code=t.source_code,
-            original_source_code=t.original_source_code, validation_status=t.validation_status,
-            validation_errors=t.validation_errors, repair_count=t.repair_count,
-            generation_metadata=t.generation_metadata)
+        GeneratedTest.objects.create(analysis_run=run, endpoint=None, **{a: getattr(t, a) for a in fields})
     _, attempt = prepare_execution(run.pk, sandbox_enabled=True)
     execute_run(run.pk, attempt)
     run.refresh_from_db()
