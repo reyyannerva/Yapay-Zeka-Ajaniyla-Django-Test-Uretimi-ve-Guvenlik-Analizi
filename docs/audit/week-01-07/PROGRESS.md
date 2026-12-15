@@ -77,12 +77,13 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 |---|---|---|---|---|
 | rule-based | 54 | 49 | **0,907** | 2 HARNESS_ERROR (aynı ad çakışması, `15c7f78` ile giderildi; paydada değil) |
 | scaffold-v5 (iskelet işleme öncesi) | 54 | 42 | 0,778 | kurs 7/16: 13 test assert-yalnız çıktı nedeniyle yürütülmedi (`125433c` ile ele alındı) |
-| direct-v2, hybrid-v2 | — | — | — | koşu sürüyor |
+| direct-v2 | 54 | 47 | 0,870 | özgün projede 10 ERROR/NOT_EXECUTED test öldüremez |
+| hybrid-v2 | 54 | 47 | 0,870 | 4 yedek kural testi (LLM sayılmadı) |
 
 - Rule-based'de hayatta kalan 5 mutantın tamamı anonim erişimi açan mutantlar; ilgili uç noktalarda anonim senaryo
   yoktu (senaryo kapsamı boşluğu, test kalitesi değil). `a3a6163`: SIP-17..20, KRS-18..21, ROT-04/05 eklendi —
   gereksinim metni ve kimlik doğrulama yapılandırmasından türetildi, özgün uygulamada bağımsız yoklamayla doğrulandı
-  (10/10 beklenen = gözlenen). Mutasyon bu referanslarla yeniden koşulacak.
+  (10/10 beklenen = gözlenen). Yeniden koşu (yeni senaryolar + ad düzeltmesi + iskelet işleme + F-024, `541acd8`, 5 yöntem): 49667201836.
 - Nihai küme protokolü: [nihai-kume-protokolu.md](nihai-kume-protokolu.md).
 
 ## F-024 — tanımsız ad denetimi (`d2c1b1a`)
