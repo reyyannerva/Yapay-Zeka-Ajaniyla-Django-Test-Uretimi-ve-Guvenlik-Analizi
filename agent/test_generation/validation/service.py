@@ -18,6 +18,7 @@ from .contracts import (
     ValidationResult,
 )
 from .reference import check_reference_alignment
+from .names import check_names
 from .repair import repair
 from .structure import check_module_name, check_structure, collect_structure_info
 from .syntax import check_syntax
@@ -35,6 +36,7 @@ def _evaluate(
     issues += check_structure(code)
     issues += check_module_name(module_name)
     issues += check_policy(code)
+    issues += check_names(code)
     structure_info = collect_structure_info(code)
     alignment = check_reference_alignment(code, reference, focus_function=test_name)
     if reference_filtering and alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:

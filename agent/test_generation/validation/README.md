@@ -13,7 +13,10 @@ deterministik düzeltme uygular.
   karşılaştırılır. Yalnızca **açık çelişkide** uyumsuz; kesinleşmeyen durum `PARTIAL` (otomatik başarılı
   sayılmaz).
 - ✅ İzin verilen teknik biçim hataları için **≤1** deterministik düzeltme (Markdown çitleri, kod öncesi
-  düz metin). İkinci düzeltme yapılmaz.
+  düz metin; F-024: sabit eşlemedeki eksik importlar — `pytest`, `json`, `User`, `get_user_model`, `reverse`,
+  `APIClient`, `status`, `HTTPStatus`). İkinci düzeltme yapılmaz.
+- ✅ F-024 tanımsız ad denetimi (`UNDEFINED_NAME`, engelleyici): modülün hiçbir yerinde bağlanmayan, yerleşik
+  olmayan okunan ad. Akışa duyarsız ve tutucudur; eşlemede olmayan ad düzeltilmez. DB'de `INVALID_SYNTAX`'a eşlenir.
 - ❌ Pytest **çalıştırmaz / import etmez / `--collect-only` yapmaz** (o Docker aşamasının işi).
 - ❌ **LLM çağırmaz.** ❌ **Veritabanına yazmaz** (sonuç bellek içi nesnedir).
 - ❌ Düzeltme; iş mantığını, assert'leri, durum kodunu, rol/güvenlik beklentisini, referans JSON'u veya

@@ -1,12 +1,15 @@
 """Sınırlı, deterministik teknik düzeltme — H6-04 / Issue #48.
 
-Yalnızca güvenli BİÇİM düzeltmeleri: Markdown kod çitlerini ve kod öncesi düz metin satırlarını ayıklar.
+Yalnızca güvenli BİÇİM düzeltmeleri: Markdown kod çitlerini ve kod öncesi düz metin satırlarını ayıklar; sabit
+eşlemedeki eksik importları ekler (F-024).
 İş mantığını, assert'leri, durum kodlarını, rol/güvenlik beklentisini DEĞİŞTİRMEZ. Düzeltme yalnızca
 üretilen test koduna uygulanır; referans JSON / hedef proje / ground truth değişmez. En fazla bir kez
 çağrılır (ikinci deneme ``service`` tarafından engellenir). Değişiklik yoksa ``None`` döner."""
 from __future__ import annotations
 
 import re
+
+from .names import add_known_imports
 
 _FENCE_RE = re.compile(r"^\s*```[A-Za-z0-9_+-]*\s*$")
 # Kod başı sayılan satırlar: import/from/def/class/dekoratör/async veya yorum.
@@ -60,6 +63,12 @@ def repair(code: str) -> tuple[str, str] | None:
     if stripped != new_code:
         reasons.append("Kod öncesi açıklama metni ayıklandı.")
         new_code = stripped
+
+    # F-024: tanımsız adlar için yalnızca sabit eşlemedeki import satırları eklenir.
+    added = add_known_imports(new_code)
+    if added is not None:
+        new_code, names = added
+        reasons.append("Eksik içe aktarım eklendi: " + ", ".join(names) + ".")
 
     if new_code == code:
         return None

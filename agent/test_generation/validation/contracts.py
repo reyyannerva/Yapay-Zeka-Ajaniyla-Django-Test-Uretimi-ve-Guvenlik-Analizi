@@ -29,6 +29,7 @@ class IssueType(str, Enum):
     STRUCTURAL_ERROR = "STRUCTURAL_ERROR"
     REFERENCE_MISMATCH = "REFERENCE_MISMATCH"
     SECURITY_POLICY = "SECURITY_POLICY"   # F-004: üretilen kod güvenlik politikası ihlali (düzeltilmez)
+    UNDEFINED_NAME = "UNDEFINED_NAME"     # F-024: hiçbir yerde bağlanmayan ad (yürütmede NameError)
 
 
 class AlignmentStatus(str, Enum):
@@ -49,12 +50,14 @@ BLOCKING_ISSUE_TYPES = frozenset({
     IssueType.STRUCTURAL_ERROR,
     IssueType.REFERENCE_MISMATCH,
     IssueType.SECURITY_POLICY,
+    IssueType.UNDEFINED_NAME,
 })
 
 # Yalnızca bu teknik hatalar için otomatik düzeltme denenir.
 REPAIRABLE_ISSUE_TYPES = frozenset({
     IssueType.BROKEN_OUTPUT_FORMAT,
     IssueType.SYNTAX_ERROR,
+    IssueType.UNDEFINED_NAME,  # yalnızca sabit eşlemedeki importlar eklenir (names.KNOWN_IMPORTS)
 })
 
 
