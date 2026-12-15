@@ -14,6 +14,7 @@ Tümü **geliştirme** verisinde; mühürlü H3-03 kümesi ve nihai küme kullan
 | Güvenlik F1 ≥ 0,80 | Doğrulanmadı | `scenario_score_v1` (eksik kanıt TN sayılmaz) siparis+kurs: tüm yöntemlerde FP=0; pozitif örnek sayısı 2 → F1 istatistiksel olarak anlamlı değil | Ölçüm aracı var; yeterli pozitif yok |
 | Mutasyon ≥ %50 | Yok | `mutation_ops_v1`, 54 eşdeğer olmayan mutant: kural 0,907; direct-v2 0,870; hibrit 0,870; scaffold-v5 0,778 | Geliştirmede karşılanıyor |
 | Endpoint keşfi | — | AST ↔ çalışma zamanı URL çözümleyicisi, 15 uygulama: yol F1 0,984, işlem F1 1,000, izin kümesi 99/100 (0 yanlış) | Ölçüldü (iyimser üst sınır; PyGoat'ta kanıt zayıf) |
+| Endpoint kapsamı | Yok | `endpoint_coverage_v1`: kural tabanlı 16/16; LLM varyantları 0,842–0,938 (geliştirme) | Ölçüldü |
 | Kod güvenlik politikası (F-004) | Yok | `generated_code_policy_v1`; kayıtlı koşularda meşru test reddi yok | Uygun |
 | "Referans doğrulaması olmadan" doğrudan LLM | Sapma | `GENERATION_DIRECT_LLM_REFERENCE_FILTER=false` (F-005); bilimsel direct-v2 28/34 | Uygun (deney yolu) |
 | Senaryo sayısı / çeşitlilik | Kısmi | 258 tekil rol düzeyi senaryo, 13 uygulama ailesi, 5 metot, 4 rol | Geliştirmede karşılanıyor |
