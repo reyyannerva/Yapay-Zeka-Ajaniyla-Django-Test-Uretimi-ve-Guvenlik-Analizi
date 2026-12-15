@@ -36,6 +36,7 @@ import diagnose as D  # noqa: E402  (django.setup + LLM istemci kaydı)
 import operators as O  # noqa: E402
 
 from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
+from django.utils import timezone  # noqa: E402
 from rest_framework.test import APIClient  # noqa: E402
 
 from core.models import AnalysisRun, GeneratedTest, TestExecution  # noqa: E402
@@ -83,8 +84,10 @@ def execute_on_mutant(orig: AnalysisRun, mdir: Path, name: str, client: APIClien
     archive = SimpleUploadedFile(f"{name}.zip", D.zip_project(mdir, name), content_type="application/zip")
     project = D.ok(client.post("/api/projects/", {"name": label[:100], "archive": archive}, format="multipart"), 201)
     gen = (orig.processing_metadata or {}).get("generation")
+    now = timezone.now()  # GENERATED: başlamış ve üretimi bitmiş kayıt (veritabanı kısıtları)
     run = AnalysisRun.objects.create(
         project_id=project["id"], status=AnalysisRun.Status.GENERATED, method=orig.method,
+        started_at=now, finished_at=now,
         llm_provider=orig.llm_provider, llm_model=orig.llm_model, fallback_enabled=orig.fallback_enabled,
         requirements_snapshot=orig.requirements_snapshot, ast_results=orig.ast_results,
         processing_metadata={"generation": gen, "mutation": {"source_run": orig.pk, "harness": HARNESS_VERSION}})
