@@ -20,6 +20,7 @@ Ortam: DIAG_PROJECTS, DIAG_METHODS (tek yöntem), DIAG_MODEL, LLM_PROMPT_VERSION
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -144,7 +145,7 @@ def evaluate_project(name: str, method: str, client: APIClient, work: Path) -> d
             rows.append(row)
             continue
         try:
-            res = execute_on_mutant(orig_run, mdir, name, client, f"mut-{name}-{m.operator}-{m.site}")
+            res = execute_on_mutant(orig_run, mdir, name, client, f"mut-{hashlib.sha256(m.mutant_id.encode()).hexdigest()[:10]}-{name}-{m.operator}-{m.site}")
         except Exception as exc:  # noqa: BLE001 — altyapı hatası: mutant puana girmez, ayrı raporlanır
             row.update(classification="HARNESS_ERROR", reason=f"{type(exc).__name__}: {str(exc)[:300]}")
             rows.append(row)
