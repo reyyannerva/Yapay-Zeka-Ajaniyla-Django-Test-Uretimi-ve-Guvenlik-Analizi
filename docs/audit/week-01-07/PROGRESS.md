@@ -81,8 +81,8 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 | hybrid-v2 | 54 | 47 | 0,870 | 4 yedek kural testi (LLM sayılmadı) |
 
 - **Yeniden koşu 49667201836 (`541acd8`; yeni senaryolar, ad düzeltmesi, iskelet işleme, F-024):** 64 mutant, 56 eşdeğer
-  değil, 0 HARNESS_ERROR. rule-based **54/56 = 0,964**; scaffold-v5 (iskelet işlemeli) **54/56 = 0,964**; direct-v2,
-  bilimsel direct-v2, hybrid-v2 sürüyor. Hayatta kalan 2 mutant:
+  değil, 0 HARNESS_ERROR. rule-based, scaffold-v5 (iskelet işlemeli), bilimsel direct-v2 ve hybrid-v2 **54/56 = 0,964**; direct-v2
+  **52/56 = 0,929**. Hayatta kalan 2 mutant:
   `ekipman views PERM_ALLOWANY:3` (GET /api/bakim-raporu/ anonim 401→200; H7-03 referans kümesi dondurulmuş olduğu için
   senaryo eklenmedi — belgelenmiş kapsam boşluğu) ve `rota views PERM_ALLOWANY:0` (anonim 403→500; ROT-01-ANONYMOUS
   testi ERROR verdi, tutucu öldürme kuralı ERROR'ı saymaz).
@@ -105,6 +105,16 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 - 3B ve 7B v5 taraması (49664567027, 49664560350) iskelet işleme ÖNCESİ commit'te (`15c7f78`) koştu: 3B 11/85
   yürütüldü, 7B 0/85 (tüm çıktılar assert-yalnız → MISSING_TEST_FUNCTION). Yöntem farkı değil, sürüm farkı;
   `2720065` üzerinde yeniden koşu: 49672837362, 49672842937.
+
+| model / varyant | commit | yürütülen | PASS / FAIL | token (istem / tamamlama) | toplam LLM süresi |
+|---|---|---|---|---|---|
+| 1.5B scaffold-v5 | `125433c` | 85/85 | 81 / 4 | 30280 / 6934 | 880 s |
+| 3B direct-v2 | `15c7f78` | 85/85 | 81 / 4 | 60428 / 11280 | 3278 s |
+| 3B scaffold-v5 | `2720065` | 95/95 (yeni 10 senaryo dahil) | 91 / 4 | 33794 / 2468 | 1162 s |
+| 7B scaffold-v5 | `2720065` | sürüyor | | | |
+
+  4 FAIL her koşuda aynı bilinen yetkilendirme kusurlarıdır (DST-04, EKP-07, SIP-16, KRS-12 → VERIFIED bulgu). Tüm
+  sayılar geliştirme verisidir; GitHub barındırılan CPU çalıştırıcısında süreler gürültülüdür (tek koşu).
 
 ## Ölçümler (geliştirme)
 - AST keşif doğruluğu: [experiments/ast_accuracy](../../../experiments/ast_accuracy/README.md) — yol F1 0,984, işlem F1
