@@ -41,5 +41,33 @@
     "anonim": 403
    }
   }
+ },
+ {
+  "requirement_code": "ROT-04",
+  "category": "ACCESS_RULE",
+  "title": "Not ayrıntısı giriş yapmış kullanıcıya açıktır",
+  "expected_result": "Not ayrıntısı giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/notlar/ilk-not/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "ROT-05",
+  "category": "ACCESS_RULE",
+  "title": "Yıllık not özeti giriş yapmış kullanıcıya açıktır",
+  "expected_result": "Yıllık not özeti giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/notlar/2026/ilk-not/ozet/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "kullanici": 200
+   }
+  }
  }
 ]

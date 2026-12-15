@@ -326,5 +326,66 @@
     "aciklama": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    }
   }
+ },
+ {
+  "requirement_code": "KRS-18",
+  "category": "ACCESS_RULE",
+  "title": "Kurs silme giriş gerektirir",
+  "expected_result": "Kurs silme giriş gerektirir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "DELETE",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-19",
+  "category": "ACCESS_RULE",
+  "title": "Kurs güncelleme giriş gerektirir",
+  "expected_result": "Kurs güncelleme giriş gerektirir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/MAT101/",
+   "method": "PUT",
+   "expected_status_by_role": {
+    "anonim": 401
+   },
+   "request_body": {
+    "kod": "MAT101",
+    "ad": "Matematik",
+    "kontenjan": 30
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-20",
+  "category": "ACCESS_RULE",
+  "title": "Kursa kayıt giriş gerektirir",
+  "expected_result": "Kursa kayıt giriş gerektirir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/FIZ201/kayit/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-21",
+  "category": "ACCESS_RULE",
+  "title": "Kurs listesi giriş yapmış öğrenciye açıktır",
+  "expected_result": "Kurs listesi giriş yapmış öğrenciye açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "kullanici": 200
+   }
+  }
  }
 ]

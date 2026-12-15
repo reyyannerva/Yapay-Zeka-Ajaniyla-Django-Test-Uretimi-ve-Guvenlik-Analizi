@@ -305,5 +305,63 @@
     "yonetici": 200
    }
   }
+ },
+ {
+  "requirement_code": "SIP-17",
+  "category": "ACCESS_RULE",
+  "title": "Sipariş silme giriş gerektirir",
+  "expected_result": "Sipariş silme giriş gerektirir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/2/",
+   "method": "DELETE",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-18",
+  "category": "ACCESS_RULE",
+  "title": "Sipariş ayrıntısını yalnızca sahibi görür",
+  "expected_result": "Sipariş ayrıntısını yalnızca sahibi görür",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 404,
+    "sahip": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-19",
+  "category": "ACCESS_RULE",
+  "title": "Sipariş raporu giriş gerektirir",
+  "expected_result": "Sipariş raporu giriş gerektirir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/rapor/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "SIP-20",
+  "category": "ACCESS_RULE",
+  "title": "İptal işlemi yalnızca POST kabul eder",
+  "expected_result": "İptal işlemi yalnızca POST kabul eder",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/1/iptal/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "sahip": 405
+   }
+  }
  }
 ]

@@ -34,7 +34,9 @@ def from_access_rules(family: str, path: Path, source: str):
         for role, status in (s.get("expected_status_by_role") or {}).items():
             yield {"source": source, "family": family, "id": f"{r['requirement_code']}-{ROLE.get(role, role)}",
                    "method": s["method"].upper(), "endpoint": norm_path(s["endpoint"]),
-                   "role": ROLE.get(role, role), "status": status, "body": False}
+                   "role": ROLE.get(role, role), "status": status, "body": bool(s.get("request_body")),
+                   "body_key": json.dumps(s.get("request_body"), sort_keys=True, ensure_ascii=False)
+                   if s.get("request_body") else ""}
 
 
 def from_ground_truth(family: str, scen_path: Path, gt_path: Path, source: str):
@@ -47,7 +49,9 @@ def from_ground_truth(family: str, scen_path: Path, gt_path: Path, source: str):
                "endpoint": norm_path(s.get("endpoint") or ""),
                "role": ROLE.get(s.get("user_role") or g.get("user_role") or "", s.get("user_role") or "?"),
                "status": exp.get("secure_status", s.get("expected_http_status")),
-               "body": bool(s.get("request_input")), "known_flaw": bool(g.get("is_known_flaw"))}
+               "body": bool(s.get("request_input")),
+               "body_key": json.dumps(s.get("request_input"), sort_keys=True, ensure_ascii=False)
+               if s.get("request_input") else "", "known_flaw": bool(g.get("is_known_flaw"))}
 
 
 def collect():
@@ -59,6 +63,8 @@ def collect():
         items += from_access_rules(f"h606:{f.stem}", f, "H6-06/H6-07")
     items += from_access_rules("demo:magaza", ROOT / "docs/demo/h7-05/demo-verileri/referans-gereksinimler.json", "H5-06/H7-05 demo")
     items += from_access_rules("audit:rota_api", ROOT / "experiments/audit_llm_diag/references/rota_api.json", "Denetim teşhisi")
+    for f in sorted((ROOT / "experiments/phase2_dev_corpus/references").glob("*.json")):
+        items += from_access_rules(f"phase2:{f.stem}", f, "Faz II geliştirme")
     for layer, fam, src in (("experiments/h5_05_hybrid_experiment/layer_b", "h505:layer_b", "H5-05"),
                             ("experiments/h6_final_scenario_expansion/layer_c", "h3:sample_app_layer_c", "H6 Katman C")):
         d = ROOT / layer
@@ -74,14 +80,14 @@ def main() -> None:
     errors = [i for i in collect() if "error" in i]
     seen, unique, dup = {}, [], []
     for i in items:
-        key = (i["family"], i["method"], i["endpoint"], i["role"], i["status"], i["body"])
+        key = (i["family"], i["method"], i["endpoint"], i["role"], i["status"], i["body_key"])
         if key in seen:
             dup.append({"id": i["id"], "duplicate_of": seen[key]})
         else:
             seen[key] = i["id"]
             unique.append(i)
     out = {
-        "definition": "anlamsal senaryo = (aile, metot, normalize uç nokta, rol, beklenen durum, gövde)",
+        "definition": "anlamsal senaryo = (aile, metot, normalize uç nokta, rol, beklenen durum, kanonik gövde)",
         "sealed_h3_03_not_opened": {"documented_count": 38, "note": "18 test + 20 geliştirme; tekilleştirmeye katılmadı"},
         "total_rows": len(items), "unique": len(unique), "duplicates": len(dup),
         "families": len({i["family"] for i in unique}),
