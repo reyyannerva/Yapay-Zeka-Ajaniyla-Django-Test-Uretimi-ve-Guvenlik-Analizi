@@ -64,6 +64,9 @@ jobs:
       LLM_PROMPT_VERSION: ${{ matrix.prompt }}
       GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter || 'true' }}
       MUT_LIMIT: ${{ inputs.limit }}
+      # Yalnızca bu deney ortamı: mutasyon her mutant için proje yükler (ürün varsayılanı değişmez).
+      PROJECT_UPLOAD_THROTTLE_RATE: 5000/hour
+      ANALYSIS_CREATE_THROTTLE_RATE: 5000/hour
       LLM_REQUEST_TIMEOUT: "600"
       CELERY_TASK_ALWAYS_EAGER: "true"
       SANDBOX_ENABLED: "true"

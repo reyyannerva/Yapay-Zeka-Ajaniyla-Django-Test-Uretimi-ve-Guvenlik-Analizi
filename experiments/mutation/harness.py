@@ -143,7 +143,13 @@ def evaluate_project(name: str, method: str, client: APIClient, work: Path) -> d
             row.update(outcome="SURVIVED", reason="özgün projede PASS olan test yok", killed_by=[], errored=[])
             rows.append(row)
             continue
-        res = execute_on_mutant(orig_run, mdir, name, client, f"mut-{name}-{m.operator}-{m.site}")
+        try:
+            res = execute_on_mutant(orig_run, mdir, name, client, f"mut-{name}-{m.operator}-{m.site}")
+        except Exception as exc:  # noqa: BLE001 — altyapı hatası: mutant puana girmez, ayrı raporlanır
+            row.update(classification="HARNESS_ERROR", reason=f"{type(exc).__name__}: {str(exc)[:300]}")
+            rows.append(row)
+            print(name, m.mutant_id, "HARNESS_ERROR", type(exc).__name__, flush=True)
+            continue
         killed_by = sorted(s for s in passing if res["statuses"].get(s) == "FAIL")
         errored = sorted(s for s in passing if res["statuses"].get(s) in ("ERROR", "TIMEOUT"))
         row.update(outcome="KILLED" if killed_by else "SURVIVED", killed_by=killed_by, errored=errored,
