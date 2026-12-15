@@ -106,10 +106,11 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                      "validation": (t.generation_metadata or {}).get("validation"),
                      "source_code": t.source_code, "original_source_code": t.original_source_code,
                      "execution": execution_row(ex) if ex else None})
-    # Üretim sırası, planlanan LLM vakalarının sırasıdır: istem içindeki senaryo kimliğiyle eşlenir.
+    # Üretim sırası, planlanan LLM vakalarının sırasıdır: istem içindeki senaryo kimliğiyle eşlenir
+    # (v1–v4 "Senaryo kimliği: X", v5_scaffold "Senaryo: X — ...").
     by_scenario = {}
     for c in captured:
-        m = re.search(r"Senaryo kimliği: (\S+)", c["prompt"])
+        m = re.search(r"Senaryo(?: kimliği)?: ([A-Z0-9][\w-]*)", c["prompt"])
         by_scenario[m.group(1) if m else str(len(by_scenario))] = c
     for r in rows:
         r["llm"] = by_scenario.get(r["scenario"])

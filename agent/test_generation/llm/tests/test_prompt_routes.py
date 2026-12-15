@@ -45,7 +45,7 @@ def test_prompt_has_no_example_project_wording(version):
 
 
 def test_default_version_is_registered():
-    assert PROMPT_VERSION == prompt.version() == "pytest_v3" and PROMPT_VERSION in PROMPT_VERSIONS
+    assert PROMPT_VERSION == prompt.version() == "pytest_v2" and PROMPT_VERSION in PROMPT_VERSIONS
     with pytest.raises(ValueError):
         prompt.render(case(), "pytest_v99")
 
