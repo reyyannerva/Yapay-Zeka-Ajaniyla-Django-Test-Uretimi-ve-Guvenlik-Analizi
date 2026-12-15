@@ -145,6 +145,11 @@ def main(out: Path) -> int:
                 total[key] += 1
                 if ex and "NoReverseMatch" in (ex["error_summary"] + ex["output_excerpt"]):
                     total["NoReverseMatch"] += 1
+                if not ex:  # F-026: REJECTED_POLICY referans uyuşmazlığı ile güvenlik politikasını birlikte kapsar
+                    for issue_type in sorted({i.get("type") for i in (t.get("validation") or {}).get("issues") or []}):
+                        total[f"ISSUE_{issue_type}"] += 1
+                if t.get("engine") == "RULE_BASED" and method != "RULE_BASED":
+                    total["FALLBACK_RULE_BASED"] += 1
             print(name, method, result["run_status"], result["error_code"], len(result["tests"]), flush=True)
         summary[method] = dict(total)
     data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"OLLAMA/{MODEL}", "variant": os.environ.get("DIAG_VARIANT"),
