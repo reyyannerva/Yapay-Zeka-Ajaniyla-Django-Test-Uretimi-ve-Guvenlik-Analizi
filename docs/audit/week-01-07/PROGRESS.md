@@ -80,6 +80,12 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 | direct-v2 | 54 | 47 | 0,870 | özgün projede 10 ERROR/NOT_EXECUTED test öldüremez |
 | hybrid-v2 | 54 | 47 | 0,870 | 4 yedek kural testi (LLM sayılmadı) |
 
+- **Yeniden koşu 49667201836 (`541acd8`; yeni senaryolar, ad düzeltmesi, iskelet işleme, F-024):** 64 mutant, 56 eşdeğer
+  değil, 0 HARNESS_ERROR. rule-based **54/56 = 0,964**; scaffold-v5 (iskelet işlemeli) **54/56 = 0,964**; direct-v2,
+  bilimsel direct-v2, hybrid-v2 sürüyor. Hayatta kalan 2 mutant:
+  `ekipman views PERM_ALLOWANY:3` (GET /api/bakim-raporu/ anonim 401→200; H7-03 referans kümesi dondurulmuş olduğu için
+  senaryo eklenmedi — belgelenmiş kapsam boşluğu) ve `rota views PERM_ALLOWANY:0` (anonim 403→500; ROT-01-ANONYMOUS
+  testi ERROR verdi, tutucu öldürme kuralı ERROR'ı saymaz).
 - Rule-based'de hayatta kalan 5 mutantın tamamı anonim erişimi açan mutantlar; ilgili uç noktalarda anonim senaryo
   yoktu (senaryo kapsamı boşluğu, test kalitesi değil). `a3a6163`: SIP-17..20, KRS-18..21, ROT-04/05 eklendi —
   gereksinim metni ve kimlik doğrulama yapılandırmasından türetildi, özgün uygulamada bağımsız yoklamayla doğrulandı
@@ -92,6 +98,13 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
   işaretlendi; 86 kural tabanlı testin hiçbiri işaretlenmedi; diğer 21 işaret toplanamayan (assert-yalnız v5) ya da
   yürütülmemiş testler. **Düzeltme:** `d2c1b1a` commit mesajındaki "1,031" sayısı hatalıdır; doğru sayı 640'tır
   (geçmiş yeniden yazılmadı).
+
+## İskelet işlemeli v5 (`125433c`) ve model taraması
+- 49664901700, qwen2.5-coder:1.5b, 5 proje, 85 test: **85/85 yürütüldü** (81 PASS, 4 FAIL — bilinen kusurlar), 0
+  reddedilen; token 30280 / 6934. Önceki assert-yalnız redleri (kurs 13, siparis 5) giderildi.
+- 3B ve 7B v5 taraması (49664567027, 49664560350) iskelet işleme ÖNCESİ commit'te (`15c7f78`) koştu: 3B 11/85
+  yürütüldü, 7B 0/85 (tüm çıktılar assert-yalnız → MISSING_TEST_FUNCTION). Yöntem farkı değil, sürüm farkı;
+  `2720065` üzerinde yeniden koşu: 49672837362, 49672842937.
 
 ## Ölçümler (geliştirme)
 - AST keşif doğruluğu: [experiments/ast_accuracy](../../../experiments/ast_accuracy/README.md) — yol F1 0,984, işlem F1
