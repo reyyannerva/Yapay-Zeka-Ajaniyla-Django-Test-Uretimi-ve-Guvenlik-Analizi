@@ -69,13 +69,34 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 - Tüm koşularda `generated_code_policy_v1` meşru bir testi reddetmedi.
 
 ## Faz D — mutasyon
-- Harness uçtan uca doğrulandı (duman 49653840400: destek_api, 3 mutant, 3 öldürüldü; öldüren testler yoklamanın
-  öngördüğü değişikliklerle örtüşüyor). Yerel yoklama: 64 mutant (7 kopya ayıklandı), 56 eşdeğer değil, 8 yoklama
-  altında eşdeğer, 0 ölü doğan. Tam koşu: 49657877642 (4 yöntem × 5 proje).
+- Harness uçtan uca doğrulandı (duman 49653840400: destek_api, 3 mutant, 3 öldürüldü). `mutation_ops_v1`: 64 mutant
+  (7 kopya ayıklandı); yoklama altında 8 eşdeğer.
+- 49661062771 (`5c920f0`; 5 proje; öldürme = özgün PASS → mutant FAIL; ERROR/TIMEOUT öldürme değil):
+
+| yöntem | eşdeğer değil | öldürülen | skor | not |
+|---|---|---|---|---|
+| rule-based | 54 | 49 | **0,907** | 2 HARNESS_ERROR (aynı ad çakışması, `15c7f78` ile giderildi; paydada değil) |
+| scaffold-v5 (iskelet işleme öncesi) | 54 | 42 | 0,778 | kurs 7/16: 13 test assert-yalnız çıktı nedeniyle yürütülmedi (`125433c` ile ele alındı) |
+| direct-v2, hybrid-v2 | — | — | — | koşu sürüyor |
+
+- Rule-based'de hayatta kalan 5 mutantın tamamı anonim erişimi açan mutantlar; ilgili uç noktalarda anonim senaryo
+  yoktu (senaryo kapsamı boşluğu, test kalitesi değil). `a3a6163`: SIP-17..20, KRS-18..21, ROT-04/05 eklendi —
+  gereksinim metni ve kimlik doğrulama yapılandırmasından türetildi, özgün uygulamada bağımsız yoklamayla doğrulandı
+  (10/10 beklenen = gözlenen). Mutasyon bu referanslarla yeniden koşulacak.
 - Nihai küme protokolü: [nihai-kume-protokolu.md](nihai-kume-protokolu.md).
 
+## F-024 — tanımsız ad denetimi (`d2c1b1a`)
+- Doğrulayıcıya `UNDEFINED_NAME` (engelleyici) eklendi; tek düzeltme yalnızca sabit eşlemedeki importları ekler.
+- Kayıtlı 640 üretilen test üzerinde (47406266425, 49648818575, 49653848406): NameError ile biten 70 testin 70'i
+  işaretlendi; 86 kural tabanlı testin hiçbiri işaretlenmedi; diğer 21 işaret toplanamayan (assert-yalnız v5) ya da
+  yürütülmemiş testler. **Düzeltme:** `d2c1b1a` commit mesajındaki "1,031" sayısı hatalıdır; doğru sayı 640'tır
+  (geçmiş yeniden yazılmadı).
+
 ## Faz C — sürüyor
-- Envanter: `experiments/scenario_inventory/` — 198 satır, 190 tekil rol düzeyi senaryo (aile etiketleri birleştirilmeden; sample_app iki etikette, ekipman_varyant varyant).
+- Envanter: `experiments/scenario_inventory/` — 259 satır, **258 tekil** rol düzeyi senaryo, 15 etiket / 13 ayrı uygulama
+  ailesi (sample_app iki etikette, ekipman_varyant varyant). Tekilleştirme anahtarı kanonik gövdeyi içerir. Rol:
+  anonim 73, kullanıcı 97, sahip 50, yönetici 38; metot: GET 85, POST 57, PUT 35, PATCH 45, DELETE 36; gövdeli 67; 2xx 114.
+  Mühürlü H3-03 kümesi açılmadı ve sayılmadı.
 - İstek gövdesi desteği (`request_body`, isteğe bağlı, ≤4096 karakter, ≤4 düzey; yalnızca veri): serializer, frontend doğrulayıcı, proje referansı vakaları.
 - F-009 slug kaynak eşleme: proje referansı + planlayıcı (snapshot kayıt pk'sıyla).
 - Yeni aileler `siparis_api`, `kurs_api` (`5d53211`). İlk korpus koşusu 47407590563 dört varyantta da referans
