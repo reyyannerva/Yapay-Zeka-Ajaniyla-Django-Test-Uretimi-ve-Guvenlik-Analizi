@@ -1,6 +1,7 @@
 name: audit-llm-diagnostic
 
 # Hafta 1–7 geriye dönük denetimi: sınırlı LLM teşhis koşusu (geliştirme fixture'ları, gerçek Ollama + Docker).
+# mode=mutation: aynı ortamda mutasyon harness'ı (experiments/mutation/harness.py).
 on:
   workflow_dispatch:
     inputs:
@@ -20,6 +21,12 @@ on:
       model:
         description: "Ollama modeli"
         default: "qwen2.5-coder:1.5b"
+      mode:
+        description: "diagnostic veya mutation"
+        default: "diagnostic"
+      limit:
+        description: "mutation: proje başına en fazla mutant (0 = tümü)"
+        default: "0"
 
 permissions:
   contents: read
@@ -32,7 +39,7 @@ jobs:
   diagnose:
     name: ${{ matrix.variant }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +62,8 @@ jobs:
       DIAG_METHODS: ${{ matrix.method }}
       DIAG_VARIANT: ${{ matrix.variant }}
       LLM_PROMPT_VERSION: ${{ matrix.prompt }}
-      GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter }}
+      GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter || 'true' }}
+      MUT_LIMIT: ${{ inputs.limit }}
       LLM_REQUEST_TIMEOUT: "600"
       CELERY_TASK_ALWAYS_EAGER: "true"
       SANDBOX_ENABLED: "true"
@@ -89,19 +97,29 @@ jobs:
           mkdir -p "$RUNNER_TEMP/diag" "$RUNNER_TEMP/sandbox"
           echo "SANDBOX_WORK_ROOT=$RUNNER_TEMP/sandbox" >> "$GITHUB_ENV"
           python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$RUNNER_TEMP/diag/sealed_integrity.json"
-          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0
-          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
-          docker exec ollama ollama pull "$DIAG_MODEL"
-          curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
+          if [ "$DIAG_METHODS" != "RULE_BASED" ]; then
+            docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0
+            for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+            docker exec ollama ollama pull "$DIAG_MODEL"
+            curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
+          fi
           python -m pip install -q -r backend/requirements.txt
           docker build -q -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
           (cd backend && python manage.py migrate --noinput > /dev/null)
       - name: Teşhis koşusu
+        if: inputs.mode != 'mutation'
         working-directory: backend
         run: python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+      - name: Mutasyon işleç testleri
+        if: inputs.mode == 'mutation'
+        run: python -m pytest experiments/mutation/tests -q -p no:cacheprovider
+      - name: Mutasyon koşusu
+        if: inputs.mode == 'mutation'
+        working-directory: backend
+        run: python ../experiments/mutation/harness.py "$RUNNER_TEMP/diag"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: llm-diagnostic-${{ matrix.variant }}-${{ github.run_id }}
+          name: ${{ inputs.mode == 'mutation' && 'mutation' || 'llm-diagnostic' }}-${{ matrix.variant }}-${{ github.run_id }}
           path: ${{ runner.temp }}/diag
           retention-days: 30

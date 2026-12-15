@@ -15,6 +15,7 @@ Akış (proje başına, tek üretim yöntemi):
    sayılmaz (ayrı raporlanır).
 
 Kullanım (backend/ içinden): python ../experiments/mutation/harness.py <çıktı-dizini>
+CI: audit-llm-diagnostic.yml, girdi mode=mutation (ayrı iş akışı varsayılan dalda olmadığı için tetiklenemez).
 Ortam: DIAG_PROJECTS, DIAG_METHODS (tek yöntem), DIAG_MODEL, LLM_PROMPT_VERSION, MUT_LIMIT (isteğe bağlı).
 """
 from __future__ import annotations
