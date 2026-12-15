@@ -46,6 +46,35 @@ BANDIT_TIMEOUT_S = 120
 BANDIT_MAX_FILES = 4000
 BANDIT_MAX_BYTES = 40 * 1024 * 1024
 _OBSERVED_RX = re.compile(r"check=status expected=(\d{3}) observed=(\d{3})")
+# pytest assert yeniden yazımı (LLM testleri): "assert 204 == 403\n +  where 204 = <Response status_code=204, ...>"
+_PYTEST_ASSERT_RX = re.compile(r"assert (\d{3}) == (\d{3})\b")
+_PYTEST_RESPONSE_RX = re.compile(r"where (\d{3}) = <\w*Response status_code=(\d{3})\b")
+
+
+def observed_from_failure(summary: str, expected_status: int | None) -> tuple[int, int] | None:
+    """FAIL mesajından ``(beklenen, gözlenen)`` durum kodu; kanıt yoksa ``None``.
+
+    1. H3-04 kural tabanlı mesajı: ``check=status expected=X observed=Y``.
+    2. pytest assert yeniden yazımı (LLM testleri): iki durum kodunun karşılaştırıldığı ``assert A == B`` ve gözlenen
+       değerin gerçek yanıt nesnesinden geldiğini gösteren ``where A = <Response status_code=A ...>``. Diğer taraf
+       testin referanstaki beklenen durumuna birebir eşit olmalıdır; aksi halde (ör. model yanlış beklenti yazdıysa)
+       bulgu üretilmez."""
+    summary = summary or ""
+    m = _OBSERVED_RX.search(summary)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    if expected_status is None:
+        return None
+    a = _PYTEST_ASSERT_RX.search(summary)
+    if not a:
+        return None
+    left, right = int(a.group(1)), int(a.group(2))
+    from_response = {int(w.group(1)) for w in _PYTEST_RESPONSE_RX.finditer(summary) if w.group(1) == w.group(2)}
+    if left in from_response and right == expected_status:
+        return right, left
+    if right in from_response and left == expected_status:
+        return left, right
+    return None
 
 # ------------------------------------------------------------------------------------------- katalog
 
@@ -533,17 +562,18 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     """Güvenlik testi 401/403/404 beklerken gerçek yürütmede 2xx gözlendiyse **VERIFIED** bulgu.
 
     Yalnızca bu denemede FAIL olan, doğrulanmış (VALID) ve ``is_security_test`` testleri kullanılır. Gözlenen
-    durum H3-04 test mesajından (``check=status expected=X observed=Y``) okunur; biçim yoksa bulgu üretilmez."""
+    durum H3-04 test mesajından veya pytest assert yeniden yazımından okunur (``observed_from_failure``); kanıt
+    yoksa bulgu üretilmez."""
     out = []
     rows = (TestExecution.objects.select_related("generated_test")
             .filter(generated_test__analysis_run=run, attempt_number=attempt, status=TestExecution.Status.FAIL,
                     generated_test__is_security_test=True))
     for ex in rows:
         gt = ex.generated_test
-        m = _OBSERVED_RX.search(ex.error_summary or "")
-        if not m:
+        parsed = observed_from_failure(ex.error_summary or "", gt.expected_status)
+        if parsed is None:
             continue
-        expected, observed = int(m.group(1)), int(m.group(2))
+        expected, observed = parsed
         if expected not in (401, 403, 404) or not (200 <= observed < 300):
             continue
         if ex.observed_status != observed:

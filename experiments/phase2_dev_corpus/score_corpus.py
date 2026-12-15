@@ -7,6 +7,7 @@ Kullanım: python experiments/phase2_dev_corpus/score_corpus.py diagnostic.json
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,28 @@ def labeled(reference: list[dict], vulnerable: dict) -> list[LabeledScenario]:
     return out
 
 
+_STATUS_IN_SUMMARY = re.compile(r"observed=(\d{3})|status_code=(\d{3})")
+
+
+def conclusive(test: dict, scenario: LabeledScenario | None) -> bool:
+    """Senaryo yalnızca test, güvenli davranış hakkında kanıt ürettiyse denenmiş sayılır (TN/FN için şart).
+
+    PASS: beklenen durum gözlendi. FAIL: yalnızca gözlenen durum, beklenen dışında bir **erişim** sonucunu
+    gösteriyorsa kanıttır; ör. kimlik satırını atlayan testin 401'i, kullanıcı senaryosu için kanıt değildir
+    (istek yanlış aktörle gönderildi). ERROR, yürütülmeyen ve kanıtsız FAIL ``not_attempted`` olur."""
+    ex = test.get("execution") or {}
+    if ex.get("status") == "PASS":
+        return True
+    if ex.get("status") != "FAIL" or scenario is None:
+        return False
+    m = _STATUS_IN_SUMMARY.search(ex.get("error_summary") or "")
+    observed = ex.get("observed_status") or (int(m.group(1) or m.group(2)) if m else None)
+    if observed is None:
+        return False
+    # Anonim olmayan senaryoda 401: istek kimliksiz gitti; davranış hakkında kanıt değil.
+    return not (observed == 401 and not scenario.scenario_id.endswith("-ANONYMOUS"))
+
+
 def main(path: str) -> None:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     vulnerable = json.loads((ROOT / "experiments/phase2_dev_corpus/security_labels.json").read_text(encoding="utf-8"))["vulnerable"]
@@ -41,18 +64,21 @@ def main(path: str) -> None:
             continue
         scen = labeled(run["reference"], vulnerable)
         spec = {s.scenario_id: s for s in scen}
-        attempted = {t["scenario"] for t in run["tests"] if t["execution"]}
+        attempted = {t["scenario"] for t in run["tests"] if conclusive(t, spec.get(t["scenario"]))}
         dets = []
         for f in run["findings"]:
             if f["source"] != "AUTH_TEST":
                 continue
-            req = (f.get("details") or {}).get("requirement_code")
-            s = spec.get(req)
-            if s is None:
-                continue
-            d = f.get("details") or {}
-            dets.append(Detection(s.endpoint, s.method, RULE_TO_TYPE.get(f["rule_id"], f["rule_id"]),
-                                  d.get("expected_status"), "FAIL", d.get("observed_status"), f["classification"]))
+            # Senaryo kimliği ve durum kodları bulgunun kanıt kayıtlarındadır (bir bulgu birden çok testi taşıyabilir).
+            for ev in (f.get("details") or {}).get("evidence") or []:
+                if ev.get("source") != "AUTH_TEST":
+                    continue
+                s = spec.get(ev.get("requirement_code"))
+                if s is None:
+                    continue
+                dets.append(Detection(s.endpoint, s.method, RULE_TO_TYPE.get(f["rule_id"], f["rule_id"]),
+                                      ev.get("expected_status"), "FAIL", ev.get("observed_status"),
+                                      ev.get("classification") or f["classification"]))
         report[f"{run['project']}:{run['method']}"] = score(scen, dets, attempted).as_dict()
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
