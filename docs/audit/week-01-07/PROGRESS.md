@@ -39,6 +39,41 @@ Gözlemler:
   sıcaklık/tohum gerekir (yapılmadı).
 - Mühürlü küme bütünlüğü her varyantta kayıtlı hash'le eşleşti (`sealed_integrity.json`).
 
+### Geliştirme yeniden koşusu 49648818575 (`6c1b0db`, varsayılan v2)
+
+| Varyant | Sonuçlar | İlk geçiş | Doğru (34) | Token | Not |
+|---|---|---|---|---|---|
+| direct-v2 | 25 PASS / 4 FAIL / 5 ERROR / 2 UNVERIFIABLE | 29/36 | 26/34 | 25657 / 4783 | Üçüncü koşuda da 26/34 (belirlenimci) |
+| direct-v2 bilimsel (filtresiz) | 27 PASS / 4 FAIL / 5 ERROR | 31/36 | 28/34 | 25657 / 4783 | Filtre 2 doğru testi UNVERIFIABLE diye ayıklıyordu |
+| hybrid-v2 | 27 PASS / 4 FAIL / 5 ERROR (34 LLM + 2 kural) | 31/36 | 28/34 | 25657 / 4783 | 2 fallback kural testi LLM'e **sayılmaz**: LLM payı 26/34 |
+| scaffold-v5 | 33 PASS / 2 FAIL / 1 ret | 35/36 | 33/34 | 12595 / 3482 | Ayrı yöntem (iskelet destekli) |
+
+LLM süresi aynı yapılandırmada 410–711 s arasında değişti (CI gürültüsü); token sayıları birebir aynı.
+
+### Korpus (siparis_api + kurs_api) — 49653848406 (`f57adcc`, F-025 sonrası)
+
+Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8); kasıtlı kusur: SIP-16-USER, KRS-12-USER
+(BFLA). "NA" = test kanıt üretmedi (ERROR, yürütülmedi veya yanlış aktör); TN sayılmaz (F-027).
+
+| Varyant | siparis TP/FP/FN/TN/NA | kurs TP/FP/FN/TN/NA | İlk geçiş (49 test) | Token |
+|---|---|---|---|---|
+| rule-based | 1/0/0/9/0 | 1/0/0/7/0 | 49/49 | — |
+| direct-v2 | 1/0/0/7/2 | 0/0/0/7/1 | 42/49 | 34771 / 6878 |
+| direct-v2 bilimsel | 1/0/0/7/2 | 0/0/0/7/1 | 44/49 | 34771 / 6878 |
+| hybrid-v2 | 1/0/0/7/2 | 0/0/0/7/1 | 44/49 | 34771 / 7008 |
+| scaffold-v5 | 1/0/0/8/1 | 1/0/0/4/3 | 31/49 | 17685 / 3452 |
+
+- F-025 doğrulandı: doğrudan LLM ilk kez davranışsal bulgu üretti (SIP-16-USER, VERIFIED).
+- v5 redleri (siparis 5, kurs 13) güvenlik politikası değil: model iskelet yerine yalnızca assert satırını döndürdü
+  (`MISSING_TEST_FUNCTION` + `REFERENCE_MISMATCH`). v5 istem tasarımı sınırı; ekip kararı.
+- Tüm koşularda `generated_code_policy_v1` meşru bir testi reddetmedi.
+
+## Faz D — mutasyon
+- Harness uçtan uca doğrulandı (duman 49653840400: destek_api, 3 mutant, 3 öldürüldü; öldüren testler yoklamanın
+  öngördüğü değişikliklerle örtüşüyor). Yerel yoklama: 64 mutant (7 kopya ayıklandı), 56 eşdeğer değil, 8 yoklama
+  altında eşdeğer, 0 ölü doğan. Tam koşu: 49657877642 (4 yöntem × 5 proje).
+- Nihai küme protokolü: [nihai-kume-protokolu.md](nihai-kume-protokolu.md).
+
 ## Faz C — sürüyor
 - Envanter: `experiments/scenario_inventory/` — 198 satır, 190 tekil rol düzeyi senaryo (aile etiketleri birleştirilmeden; sample_app iki etikette, ekipman_varyant varyant).
 - İstek gövdesi desteği (`request_body`, isteğe bağlı, ≤4096 karakter, ≤4 düzey; yalnızca veri): serializer, frontend doğrulayıcı, proje referansı vakaları.
