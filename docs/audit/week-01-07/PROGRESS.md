@@ -93,6 +93,21 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
   yürütülmemiş testler. **Düzeltme:** `d2c1b1a` commit mesajındaki "1,031" sayısı hatalıdır; doğru sayı 640'tır
   (geçmiş yeniden yazılmadı).
 
+## Ölçümler (geliştirme)
+- AST keşif doğruluğu: [experiments/ast_accuracy](../../../experiments/ast_accuracy/README.md) — yol F1 0,984, işlem F1
+  1,000, izin kümesi 99/100 (0 yanlış, 1 çekimser), kimlik doğrulama 106/106 (15 uygulama; iyimser üst sınır).
+- Endpoint kapsamı: [experiments/endpoint_coverage](../../../experiments/endpoint_coverage/README.md) — kural tabanlı
+  16/16; LLM varyantları 0,842–0,938.
+
+## Onay bekleyen kararlar (uygulanmadı)
+- **Hibrit yeniden tasarımı** (LLM'in planlayıcının atladığı senaryoları da üstlenmesi): yöntem tanımını ve tarihsel
+  paydaları değiştirir. Ölçülen tavan: geliştirmede 38 senaryonun 2'si (DST-03-OWNER, EKP-03-OWNER;
+  MISSING_SCENARIO_DATA), korpusta 0/49. Kazanç sınırlı; ekip kararı.
+- **#114 süreç dışı gözlemci**: mimari değişiklik, Hafta 9 H9-05 (#68) kapsamında; dokunulmadı.
+- **F-026 durum ayrımı**: raporlama tarafı (#121 ile çakışmamak için) — rapor betiğinde `validation_errors` türüne
+  göre sayım önerildi; migrasyon gerektiren ayrı durum ekip kararı.
+- **Gerçek PyGoat koşusu**: türetilmiş çevrimdışı sandbox imajı + dış kullanıcı fixture'ı gerekir (≈3 gün).
+
 ## Faz C — sürüyor
 - Envanter: `experiments/scenario_inventory/` — 259 satır, **258 tekil** rol düzeyi senaryo, 15 etiket / 13 ayrı uygulama
   ailesi (sample_app iki etikette, ekipman_varyant varyant). Tekilleştirme anahtarı kanonik gövdeyi içerir. Rol:
