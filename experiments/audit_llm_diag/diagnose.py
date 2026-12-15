@@ -120,7 +120,7 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                  "owasp": f.owasp_category, "severity": f.severity, "details": f.details,
                  "recommendation_key": f.recommendation_key}
                 for f in SecurityFinding.objects.filter(analysis_run=run)]
-    return {"project": name, "method": method, "run_status": run.status, "error_code": run.error_code,
+    return {"project": name, "method": method, "run_id": run.pk, "run_status": run.status, "error_code": run.error_code,
             "protocol": gen.get("protocol"), "method_used": gen.get("method_used"), "findings": findings,
             "reference": json.loads(ref.read_text(encoding="utf-8")),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),

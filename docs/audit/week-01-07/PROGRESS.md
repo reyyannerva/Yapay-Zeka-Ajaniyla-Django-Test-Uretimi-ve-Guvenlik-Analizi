@@ -1,21 +1,52 @@
 # Hafta 1–7 Denetimi ve Faz II — İlerleme (devam noktası)
 
-Dal: `docs/week-01-07-retrospective-audit` (taslak PR #118; birleştirilmedi). Taban `main` @ `aef5f1c`.
+Dal: `docs/week-01-07-retrospective-audit` (taslak PR #118; birleştirilmedi). Taban `main` @ `aef5f1c`;
+`6c1b0db`'de `main` @ `39d5ae5` (PR #120, #122) dala birleştirildi (tek çakışma `.gitignore`, `main` sürümü alındı;
+geçmiş yeniden yazılmadı).
 
-## Faz A — tamam (commit'ler `0801bc4`…`cf7748a`)
+## Faz A — tamam (commit'ler `0801bc4`…`cf7748a`, düzeltmeler `0708dce`, `e7bfee9`)
 - Bytecode: `.gitignore`; izlenen 4 `.pyc` kaldırıldı (H7-03 bütünlük manifesti `__pycache__` hariç tutuyor). `1cf51aa` boş commit (yanlışlıkla; içerik `d1f2c46`'da kaldırılmıştı).
-- DST-09-USER gerilemesi: kök neden — v2 istemindeki istek satırı atamasız (`api_client.put(...)`). `pytest_v3` istek satırını `response = ...` ile verir. Varsayılan istem: `pytest_v3`.
+- DST-09-USER gerilemesi: kök neden — v2 istemindeki istek satırı atamasız (`api_client.put(...)`). `pytest_v3` istek satırını `response = ...` ile verir.
+- **Varsayılan istem `pytest_v2`'ye geri alındı (`e7bfee9`).** Matris 47406266425'te v3 eşleştirilmiş 34 vakada 15/34'e geriledi (v2: 26/34, iki koşuda aynı): 1.5B model kimlik doğrulama satırını yoruma çevirip atladı → anonim istek 401 → "FAIL (401≠400)". v3 seçilebilir kalır.
 - Sürümlü istemler: v1 (dondurulmuş, `prompt_v1.py`), v2, v3, v4 (tek role özgü), v5_scaffold (iskelet destekli; doğrudan LLM sayılmaz). Atıf: v1 `unstructured_llm`, v2–v4 `structured_context_llm`, v5 `scaffold_assisted_llm`.
 - F-004 güvenlik politikası: `agent/test_generation/validation/policy.py` (`generated_code_policy_v1`), engelleyici, düzeltilmez, DB `REJECTED_POLICY`.
 - F-005: `GENERATION_DIRECT_LLM_REFERENCE_FILTER=false` ile önerideki doğrudan LLM (referans filtresiz; politika/sözdizimi/izole yürütme korunur). Protokol çalışma meta verisinde `generation.protocol`.
 - Senaryo düzeyi puanlayıcı: `agent/evaluation/scenario_scoring.py` (`scenario_score_v1`) + 12 test.
-- Teşhis matrisi (7 varyant): `.github/workflows/audit-llm-diagnostic.yml`; çalıştırma 47406266425 (`cf7748a`).
+
+## Faz B — matris 47406266425 (`cf7748a`; destek+ekipman+rota, qwen2.5-coder:1.5b, Ollama 0.9.0)
+
+Payda: üretilen test sayısı (36; DST-03-OWNER planlayıcıda MISSING_SCENARIO_DATA ile atlandı). "Doğru" = H7-05
+eşleştirilmiş 34 vaka (32 yürütülen + 2 beklenen atlama), dondurulmuş beklentiyle. İlk geçiş = düzeltmesiz PASS/FAIL.
+
+| Varyant | Atıf | Sonuçlar | İlk geçiş | Doğru (34) | Token (istem/yanıt) | LLM süresi |
+|---|---|---|---|---|---|---|
+| rule-based | kural | 33 PASS / 2 FAIL (35 test) | 35/35 | 34/34 | — | — |
+| direct-v2 | structured_context | 25 PASS / 4 FAIL / 5 ERROR / 2 UNVERIFIABLE | 29/36 | 26/34 | 25657 / 4783 | 410 s |
+| direct-v3 | structured_context | 14 PASS / 22 FAIL | 36/36 | 15/34 | 25441 / 4428 | 695 s |
+| direct-v3 bilimsel (filtresiz) | structured_context | 13 PASS / 23 FAIL | 36/36 | 14/34 | 25441 / 4403 | 630 s |
+| direct-v4 | structured_context | 35 ERROR / 1 UNVERIFIABLE | 0/36 | 2/34 | 21289 / 5546 | 565 s |
+| scaffold-v5 | scaffold_assisted | 33 PASS / 2 FAIL / 1 REJECTED_POLICY | 35/36 | 33/34 | (kayıp, aşağı bkz.) | (kayıp) |
+| hybrid-v3 | structured_context | 14 PASS / 22 FAIL (fallback yok) | 36/36 | 15/34 | 25441 / 4428 | 679 s |
+
+Gözlemler:
+- **İlk geçiş çalıştırılabilirlik tek başına yanıltıcıdır:** v3 36/36 "çalıştırılabilir" ama yalnızca 15/34 doğru;
+  yanlış kimlikle çalışan test geçerli bir FAIL üretir. Raporlarda doğruluk her zaman yanında verilmelidir.
+- v4: model import satırlarını tamamen attı → `NameError: User` (35/36). Statik doğrulayıcı tanımsız adı yakalamıyor
+  (yürütmede ERROR olur) — bulgu F-024 adayı.
+- v5: `llm_calls=17` (çalıştırma başına) LLM'in çağrıldığını gösterir; teşhis betiğinin eşleme ifadesi v5 başlığını
+  ("Senaryo: X") tanımadığı için token/gecikme senaryolara bağlanamadı. `e7bfee9`'da düzeltildi; yeniden ölçüm 49648818575.
+- Sıcaklık sabit: v3 ve hybrid-v3 aynı token sayıları → çıktı belirlenimci; değişkenlik için tekrar yerine farklı
+  sıcaklık/tohum gerekir (yapılmadı).
+- Mühürlü küme bütünlüğü her varyantta kayıtlı hash'le eşleşti (`sealed_integrity.json`).
 
 ## Faz C — sürüyor
 - Envanter: `experiments/scenario_inventory/` — 198 satır, 190 tekil rol düzeyi senaryo (aile etiketleri birleştirilmeden; sample_app iki etikette, ekipman_varyant varyant).
 - İstek gövdesi desteği (`request_body`, isteğe bağlı, ≤4096 karakter, ≤4 düzey; yalnızca veri): serializer, frontend doğrulayıcı, proje referansı vakaları.
 - F-009 slug kaynak eşleme: proje referansı + planlayıcı (snapshot kayıt pk'sıyla).
-- Sıradaki: yeni aileler `siparis_api`, `kurs_api` (gövde/girdi doğrulama, slug, namespace, generic view, FBV) + geliştirme etiketleri; teşhis koşusu.
+- Yeni aileler `siparis_api`, `kurs_api` (`5d53211`). İlk korpus koşusu 47407590563 dört varyantta da referans
+  yüklemesinde düştü: çakışma denetimi aynı uç nokta+metot+rol için farklı gövdeli kuralları (SIP-01 201 / SIP-02 400)
+  çelişkili sayıyordu. `0708dce`: gövde, çakışma anahtarına eklendi (aynı gövdeli kurallar hâlâ denetlenir; birim testi).
+  Yeniden koşu: 49647767784.
 
 ## Bekleyen
-Faz B sonuçları (matris), Faz D (mutasyon, PyGoat, kapsam), Faz E (madde düzeyi denetim), nihai küme protokolü belgesi.
+Korpus koşusu sonuçları, Faz D (mutasyon, PyGoat, kapsam), Faz E (madde düzeyi denetim), nihai küme protokolü belgesi.
