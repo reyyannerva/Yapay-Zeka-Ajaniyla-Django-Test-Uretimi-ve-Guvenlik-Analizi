@@ -64,6 +64,10 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
     from agent.test_generation.llm.extract import extract_code
     from agent.test_generation.llm.prompt import SYSTEM, render, test_name
 
+    from agent.test_generation.llm import SCAFFOLD_ASSISTED
+    from agent.test_generation.llm import scaffold as scaffold_mod
+    from agent.test_generation.llm.prompt import scaffold_code
+
     version = prompt_version or PROMPT_VERSION
     cases = bundle.llm_cases if limit is None else bundle.llm_cases[:limit]
     artifacts: list[GeneratedArtifact] = []
@@ -71,6 +75,9 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
     for case in cases:
         comp = client.complete(SYSTEM, render(case, version))  # LLMProviderError -> servis yakalar
         code = extract_code(comp.text)
+        rendered = False
+        if version in SCAFFOLD_ASSISTED:  # yalnızca tek assert döndüyse iskelete yerleştirilir (scaffold.py)
+            code, rendered = scaffold_mod.complete(code, scaffold_code(case))
         tname = test_name(case.scenario_id)
         artifacts.append(GeneratedArtifact(
             test_module=f"{tname}.py",
@@ -85,12 +92,14 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
                 case.expected_secure_status, case.user_role, has_lookup=case.pk is not None),
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
+            scaffold_rendered=rendered,
         ))
         llm_calls.append({
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
             "prompt_tokens": comp.prompt_tokens, "completion_tokens": comp.completion_tokens,
             "latency_ms": comp.latency_ms,
             "settings": {"prompt_version": version, "temperature": getattr(client, "temperature", None),
-                         "max_tokens": getattr(client, "max_tokens", None)},
+                         "max_tokens": getattr(client, "max_tokens", None),
+                         "scaffold_rendered": rendered},
         })
     return artifacts, llm_calls

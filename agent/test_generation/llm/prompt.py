@@ -208,5 +208,13 @@ def render(case: Case, version: str | None = None) -> str:
     )
 
 
+def scaffold_code(case: Case) -> str:
+    """``pytest_v5_scaffold`` isteminde modele verilen iskeletin birebir aynısı (``<DOĞRULAMA>`` dahil)."""
+    body = "".join(f"    {x}\n" for x in _code_lines(case))
+    return ("import pytest\nfrom django.contrib.auth.models import User\nfrom django.urls import reverse\n\n"
+            "pytestmark = pytest.mark.django_db\n\n\n"
+            f"def {test_name(case.scenario_id)}(seeded_db, api_client):\n{body}    <DOĞRULAMA>\n")
+
+
 def version() -> str:
     return PROMPT_VERSION

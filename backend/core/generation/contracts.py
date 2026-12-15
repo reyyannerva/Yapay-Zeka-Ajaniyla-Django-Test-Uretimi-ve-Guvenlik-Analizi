@@ -44,6 +44,8 @@ class GeneratedArtifact:
     validation: object | None = None
     # H7-05 (H703-D08): hibrit politikada yerine kural tabanlı test konan LLM adayının özeti (geçmiş korunur).
     hybrid_replaced: dict | None = None
+    # Faz II: pytest_v5_scaffold'da model yalnızca assert satırı döndürdü ve satır iskelete yerleştirildi.
+    scaffold_rendered: bool = False
 
 
 @dataclass
