@@ -1,0 +1,78 @@
+{
+  "report": "H8-01 Docker Compose doğrulaması (health-outage)",
+  "issue": "#58",
+  "phase": "health-outage",
+  "started_utc": "2026-12-04T18:19:54+00:00",
+  "steps": [
+    {
+      "id": "HO-01",
+      "title": "Redis durunca ready 503 (broker: unavailable), live 200 (süreç ayakta)",
+      "result": "PASS",
+      "observed": {
+        "before": [
+          200,
+          {
+            "status": "ok",
+            "checks": {
+              "database": "ok",
+              "broker": "ok"
+            }
+          }
+        ],
+        "during": [
+          503,
+          {
+            "status": "unavailable",
+            "checks": {
+              "database": "ok",
+              "broker": "unavailable"
+            },
+            "code": "service_unavailable",
+            "detail": "Servis bağımlılıkları hazır değil.",
+            "request_id": "eaf7f7a838a34d5fb4ab95c6477767de"
+          }
+        ],
+        "live": [
+          200,
+          {
+            "status": "ok"
+          }
+        ]
+      },
+      "utc": "2026-12-04T18:20:02+00:00"
+    },
+    {
+      "id": "HO-02",
+      "title": "Docker healthcheck backend'i 'unhealthy' olarak işaretledi",
+      "result": "PASS",
+      "observed": {
+        "docker_health": "unhealthy"
+      },
+      "utc": "2026-12-04T18:21:26+00:00"
+    },
+    {
+      "id": "HO-03",
+      "title": "Redis geri gelince backend kendiliğinden yeniden 'healthy' (container yeniden başlatılmadan)",
+      "result": "PASS",
+      "observed": {
+        "docker_health": "healthy",
+        "ready": [
+          200,
+          {
+            "status": "ok",
+            "checks": {
+              "database": "ok",
+              "broker": "ok"
+            }
+          }
+        ]
+      },
+      "utc": "2026-12-04T18:21:42+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-04T18:21:42+00:00",
+  "summary": {
+    "total": 3,
+    "passed": 3
+  }
+}

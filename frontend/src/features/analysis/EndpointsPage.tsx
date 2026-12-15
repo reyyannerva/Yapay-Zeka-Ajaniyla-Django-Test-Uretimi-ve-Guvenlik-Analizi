@@ -195,6 +195,8 @@ function EndpointsPageDemo() {
       </fieldset>
 
       <DataTable
+
+        label="Uç nokta tablosu"
         columns={COLUMNS}
         rows={visible}
         rowKey={(e) => e.id}

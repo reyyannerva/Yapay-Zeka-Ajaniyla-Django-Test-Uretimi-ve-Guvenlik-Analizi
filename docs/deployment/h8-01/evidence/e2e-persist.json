@@ -1,0 +1,81 @@
+{
+  "report": "H8-01 Docker Compose doğrulaması (persist)",
+  "issue": "#58",
+  "phase": "persist",
+  "started_utc": "2026-12-04T18:19:19+00:00",
+  "steps": [
+    {
+      "id": "H8-P-01",
+      "title": "Yeniden başlatma sonrası backend hazır",
+      "result": "PASS",
+      "observed": {
+        "ready": [
+          200,
+          {
+            "status": "ok",
+            "checks": {
+              "database": "ok",
+              "broker": "ok"
+            }
+          }
+        ]
+      },
+      "utc": "2026-12-04T18:19:19+00:00"
+    },
+    {
+      "id": "H8-P-02",
+      "title": "Aynı kullanıcı yeniden giriş yaptı (kullanıcı kaydı korundu)",
+      "result": "PASS",
+      "observed": {
+        "user": "h801_a_3ff78c"
+      },
+      "utc": "2026-12-04T18:19:19+00:00"
+    },
+    {
+      "id": "H8-P-03",
+      "title": "Analiz kaydı ve durumu korundu",
+      "result": "PASS",
+      "observed": {
+        "http": 200,
+        "status": "COMPLETED",
+        "expected": "COMPLETED"
+      },
+      "utc": "2026-12-04T18:19:19+00:00"
+    },
+    {
+      "id": "H8-P-04",
+      "title": "Test, yürütme, bulgu ve referans sayıları aynı",
+      "result": "PASS",
+      "observed": {
+        "before": {
+          "generated_tests": 17,
+          "executions": 17,
+          "findings": 7,
+          "reference_requirements": 13
+        },
+        "after": {
+          "generated_tests": 17,
+          "executions": 17,
+          "findings": 7,
+          "reference_requirements": 13
+        }
+      },
+      "utc": "2026-12-04T18:19:19+00:00"
+    },
+    {
+      "id": "H8-P-05",
+      "title": "Arşiv dosyası volume'da korunmuş (aynı SHA-256)",
+      "result": "PASS",
+      "observed": {
+        "before": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b",
+        "after": "0ecc17be95a6554f0b4697a998a27fb5a77079ac6c58a3453390821f5ea5fc4b"
+      },
+      "utc": "2026-12-04T18:19:21+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-04T18:19:21+00:00",
+  "summary": {
+    "total": 5,
+    "passed": 5
+  }
+}

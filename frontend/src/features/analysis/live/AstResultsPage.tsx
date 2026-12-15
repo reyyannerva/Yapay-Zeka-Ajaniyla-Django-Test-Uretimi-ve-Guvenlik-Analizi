@@ -185,6 +185,8 @@ export function AstResultsPage() {
       </fieldset>
 
       <DataTable
+
+        label="Keşfedilen işlemler tablosu"
         columns={COLUMNS}
         rows={visible}
         rowKey={(op) => `${op.http_method} ${op.path}`}

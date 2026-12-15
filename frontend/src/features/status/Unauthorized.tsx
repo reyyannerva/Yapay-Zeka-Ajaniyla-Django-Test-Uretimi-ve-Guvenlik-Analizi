@@ -7,6 +7,7 @@ import { NEW_PROJECT_LINK_CLASSES } from '../projects/ProjectList';
 export function Unauthorized() {
   return (
     <EmptyState
+      headingLevel={1}
       title="Bu sayfaya erişim yetkiniz yok"
       description="Bu kaynağı görüntüleme izniniz bulunmuyor. Kendi projelerinize panelden ulaşabilirsiniz."
       action={

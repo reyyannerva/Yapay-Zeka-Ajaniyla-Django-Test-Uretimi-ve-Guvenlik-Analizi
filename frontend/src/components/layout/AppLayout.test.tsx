@@ -94,3 +94,14 @@ test('mobil: hamburger menüyü açar; Escape, örtü ve link seçimi kapatır',
   expect(screen.getByTestId('dashboard-route')).toBeInTheDocument();
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('PDQ-G7: ilk sekme durağı "İçeriğe geç" bağlantısıdır ve ana içeriğe odak taşır', async () => {
+  renderLayout();
+  await userEvent.tab();
+  const skip = screen.getByRole('link', { name: 'İçeriğe geç' });
+  expect(skip).toHaveFocus();
+  expect(skip).toHaveAttribute('href', '#ana-icerik');
+  const main = screen.getByRole('main');
+  expect(main).toHaveAttribute('id', 'ana-icerik');
+  expect(main).toHaveAttribute('tabindex', '-1');
+});

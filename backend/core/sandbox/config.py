@@ -27,6 +27,9 @@ CONTAINER_PREFIX = "testkalkan-run-"
 
 _IMAGE_RX = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,127}(:[A-Za-z0-9._-]{1,64})?(@sha256:[a-f0-9]{64})?$")
 _NAME_RX = re.compile(r"^testkalkan-run-\d{1,18}-[a-f0-9]{8,32}$")
+#: H8-01 / #58: Docker CLI'nin bağlanacağı daemon adresi. Yalnızca TCP (ör. Compose içindeki erişimi kısıtlı socket
+#: proxy'si) veya yerel unix socket kabul edilir; kimlik bilgisi, sorgu dizesi veya ssh:// gibi şemalar reddedilir.
+_DOCKER_HOST_RX = re.compile(r"^(tcp://[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?:\d{1,5}|unix:///[A-Za-z0-9._/-]{1,200})$")
 
 
 @dataclass(frozen=True)
@@ -81,6 +84,9 @@ class SandboxSettings:
     image: str
     docker_binary: str
     limits: SandboxLimits
+    #: Boşsa Docker CLI varsayılan daemon'u kullanır (geliştirme makinesi). Compose dağıtımında worker'ın daemon'a
+    #: tek erişim yolu socket proxy'sidir (tcp://socket-proxy:2375); container'a socket bağlanmaz (H8-01 / #58).
+    docker_host: str = ""
 
     @classmethod
     def from_settings(cls) -> "SandboxSettings":
@@ -91,7 +97,16 @@ class SandboxSettings:
             raise ValueError("SANDBOX.IMAGE geçersiz biçimde.")
         return cls(enabled=bool(conf.get("ENABLED", False)), image=image,
                    docker_binary=str(conf.get("DOCKER_BINARY") or "docker"),
-                   limits=clamp_limits(conf.get("LIMITS")))
+                   limits=clamp_limits(conf.get("LIMITS")),
+                   docker_host=validate_docker_host(str(conf.get("DOCKER_HOST") or "")))
+
+
+def validate_docker_host(value: str) -> str:
+    """Boş değer veya güvenli biçimdeki daemon adresi; aksi hâlde ``ValueError`` (değer mesaja yazılmaz)."""
+    if value and (not _DOCKER_HOST_RX.fullmatch(value) or ".." in value.split("/")
+                  or (value.startswith("tcp://") and not 1 <= int(value.rsplit(":", 1)[1]) <= 65535)):
+        raise ValueError("SANDBOX.DOCKER_HOST geçersiz biçimde (tcp://<ad>:<port> veya unix:///<yol> olmalı).")
+    return value
 
 
 def container_name(run_id: int, token: str) -> str:

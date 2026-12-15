@@ -118,6 +118,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# H8-01 / #58: Docker imajında gunicorn statik dosya sunmaz; admin ve Swagger UI/ReDoc dosyaları (imaj
+# oluşturulurken collectstatic ile toplanır) WhiteNoise ile sunulur. Geliştirmede kapalıdır (runserver sunar).
+SERVE_STATIC = env_bool("DJANGO_SERVE_STATIC", False)
+if SERVE_STATIC:
+    MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1,
+                      "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "media/"
 
@@ -175,6 +185,10 @@ SIMPLE_JWT = {
 }
 # Döndürülmüş refresh token'ın aynı çifti yeniden alabileceği süre (sn). 0 = SimpleJWT varsayılanı (tolerans yok).
 JWT_REFRESH_REUSE_GRACE_SECONDS = env_int("JWT_REFRESH_REUSE_GRACE_SECONDS", 10, minimum=0)
+# Rotasyonu jti başına tekilleştiren kilit (core/auth/locks.py): kilidin kendiliğinden düşme süresi ve kilidi alamayan
+# isteğin önbellekteki çifti bekleme üst sınırı (sn). Bekleme dolarsa 503 (ikinci rotasyon yapılmaz).
+JWT_REFRESH_LOCK_TTL_SECONDS = env_int("JWT_REFRESH_LOCK_TTL_SECONDS", 10, minimum=1, maximum=60)
+JWT_REFRESH_LOCK_WAIT_SECONDS = env_int("JWT_REFRESH_LOCK_WAIT_SECONDS", 3, minimum=0, maximum=30)
 
 # E-posta (şifre sıfırlama). Testte ve varsayılan geliştirmede konsol/locmem; üretimde SMTP (#38).
 EMAIL_BACKEND = env_str("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
@@ -216,6 +230,28 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
 EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 10, minimum=1)
 
+# --- Paylaşılan önbellek (deploy öncesi kalite çalışması, PDQ-AUTH) ---
+# İstek sınırları (throttle), JWT refresh grace önbelleği ve rotasyon kilidi önbellek üzerinden çalışır. Çok süreçli
+# dağıtımda (gunicorn worker'ları + Celery) bu durumun PAYLAŞILMASI gerekir; aksi halde hız sınırları worker sayısıyla
+# çarpılır ve refresh yarışı süreçler arasında korunamaz. CACHE_URL verilirse Django'nun yerleşik Redis arka ucu
+# kullanılır; verilmezse süreç içi önbellek yalnızca DEBUG/test içindir — üretimde sistem kontrolü (core/checks.py)
+# başlatmayı durdurur (ALLOW_PROCESS_LOCAL_CACHE=true ile yalnızca tek süreçli kurulumda bilerek açılabilir).
+CACHE_URL = env_str("CACHE_URL", "")
+if CACHE_URL:
+    if not CACHE_URL.startswith(("redis://", "rediss://")):
+        raise ImproperlyConfigured("CACHE_URL redis:// veya rediss:// ile başlamalıdır")
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+            "KEY_PREFIX": "tk",
+            "OPTIONS": {"socket_connect_timeout": 2, "socket_timeout": 2},
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "testkalkan-local"}}
+ALLOW_PROCESS_LOCAL_CACHE = env_bool("ALLOW_PROCESS_LOCAL_CACHE", False)
+
 # --- Redis / Celery (asenkron analiz/test üretimi — H6-01 / #45) ---
 CELERY_BROKER_URL = env_str("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_RESULT_BACKEND = env_str("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
@@ -249,6 +285,9 @@ SANDBOX = {
     "AUTO_EXECUTE": env_bool("SANDBOX_AUTO_EXECUTE", True),
     "IMAGE": env_str("SANDBOX_IMAGE", "testkalkan-sandbox:h7-02"),
     "DOCKER_BINARY": env_str("SANDBOX_DOCKER_BINARY", "docker"),
+    # H8-01 / #58: Compose dağıtımında worker daemon'a yalnızca erişimi kısıtlı socket proxy üzerinden ulaşır
+    # (ör. tcp://socket-proxy:2375). Boşsa Docker CLI varsayılanı kullanılır (geliştirme makinesi).
+    "DOCKER_HOST": env_str("SANDBOX_DOCKER_HOST", ""),
     "WORK_ROOT": env_str("SANDBOX_WORK_ROOT", ""),
     "LIMITS": {
         "total_timeout_s": env_int("SANDBOX_TOTAL_TIMEOUT_S", 300, minimum=10),
@@ -322,6 +361,9 @@ os.makedirs(LITELLM_TIKTOKEN_CACHE_DIR, exist_ok=True)
 
 # --- Üretim güvenlik sertleştirmesi (DEBUG kapalıyken; check --deploy uyarıları) ---
 SECURE_CONTENT_TYPE_NOSNIFF = True
+# H8-01 / #58: container healthcheck'leri servis içinden düz HTTP ile yapılır; sağlık uçları HTTPS
+# yönlendirmesinden muaftır (yanıtlarında gizli veya kullanıcıya ait bilgi yoktur).
+SECURE_REDIRECT_EXEMPT = [r"^api/health/"]
 if not DEBUG:
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", True)
     CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", True)

@@ -1,0 +1,13 @@
+# Aynı anda başlatılan iki 'migrate' servisi (veritabanı: testkalkan_migration_race)
+
+## süreç 1
+  Applying contenttypes.0001_initial...
+  Applying core.0001_initial...
+exit=0
+
+## süreç 2
+Başka bir migration sürüyor; kilit bekleniyor...
+  No migrations to apply.
+exit=0
+
+# uygulanmamış migration sayısı (showmigrations --plan '[ ]'): 0

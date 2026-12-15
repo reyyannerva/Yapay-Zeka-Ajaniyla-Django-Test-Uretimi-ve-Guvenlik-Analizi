@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap');
+/* Yazı tipleri main.tsx'te @fontsource paketlerinden yerel olarak yüklenir (PDQ-G3: harici Google Fonts isteği yok). */
 
 @tailwind base;
 @tailwind components;
@@ -16,11 +16,11 @@
   --accent: #0f6b7a;
   --accent-fg: #ffffff;
   --accent-soft: #dceff1;
-  --pass: #17935a;
+  --pass: #137b4b; /* PDQ-G2: AA kontrast (eski #17935a, 3.46:1) */
   --pass-bg: #e4f5ec;
-  --fail: #a86a00;
+  --fail: #965f00; /* PDQ-G2: eski #a86a00 */
   --fail-bg: #f8eecd;
-  --error: #c0392b;
+  --error: #ba372a; /* PDQ-G2: eski #c0392b */
   --error-bg: #f8e4e0;
   --error-fg: #ffffff;
   --timeout: #6b4fb8;

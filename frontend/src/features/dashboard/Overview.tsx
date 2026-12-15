@@ -91,6 +91,7 @@ export function Overview() {
           <section aria-label="Son analizler" className="flex flex-col gap-3">
             <h2 className="font-display text-lg font-semibold text-fg">Son analizler</h2>
             <DataTable
+              label="Son analizler tablosu"
               columns={columns(projectNames)}
               rows={recentRuns}
               rowKey={(run) => run.id}
