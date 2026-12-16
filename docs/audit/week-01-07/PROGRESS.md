@@ -168,17 +168,20 @@ karşılaştırması ve ister matrisi.
 - Yaşam döngüsü (99 planlı, 5 uygulama, 49752394942): ilk geçiş kural 0,949 · v5 0,960 · hibrit 0,960 · direct-v2
   0,838; senaryo doğruluğu kural 0,949 · v5 0,960 · hibrit 0,879 · direct-v2 0,768.
 - Güvenlik senaryo F1 (64 mutant, 69 varyant): kural 0,962; v5 0,604 → **0,962** (F-033 sonrası, mut5 49760319601);
-  direct-v2 0,692 / bilimsel 0,707 / hibrit 0,778 (F-033 öncesi; mut6 49766345575 sürüyor).
+  direct-v2 0,692 → 0,923 / bilimsel 0,707 → 0,950 / hibrit 0,778 → 0,944 (mut6 49766345575, `1549f4c`).
+- 3B güncel referans (49761211780, 102 planlı): direct-v2, bilimsel, hibrit 0,961 doğruluk, 0 yanlış, 0 yedek.
+- deepseek-coder:6.7b direct-v2 (2 uygulama): 0,776, 10 yanlış.
+- PyGoat güncel HEAD (49767461227): sonuçlar önceki koşuyla aynı; F-029 kural tabanlıda 14 üretilmeyen vakayı yazıyor;
+  direct-v2 8 FAIL'in tamamı `actor_match=False`.
 - Mutasyon: 64 mutantın tamamı genişletilmiş yoklamada eşdeğer DEĞİL; 59/64 = 0,922 (kural, v5, bilimsel, hibrit),
   direct-v2 57/64. Önceki 54/56 ölçümü eski yoklama ve 8 "eşdeğer" dışlamasıyla yapılmıştı; geçmiş kayıt korunur.
 - Kapsam: uç nokta 33/35 (direct-v2 32/35); satır %89–100, dal %50–100; kurulum tabanı %13–22.
 - Dağıtım öncesi (49761065833, 49766258801): H8-01 51/52 ve 52/52 (E2E-06 zamanlamaya bağlı, F-032); refresh duman
   testi 5/5 tur; yük L1 320 okuma 0 hata p95 10,5–20,8 ms; L2 tek 201 + yedi 409; L3 3 paralel analiz ≤ 8,3 s; L4
-  20 MB kabul / 52 MB 413; L5 Redis kesintisi 500 → F-034 ile 503 (doğrulama 49767392164).
+  20 MB kabul / 52 MB 413; L5 Redis kesintisi 500 → F-034 ile 503 (49767392164'te doğrulandı). H8-E2E-06 4 koşunun 3'ünde SCANNING'i kaçırdı (F-032).
 - Mühürlü küme ve H7-03 dondurulmuş girdiler: `freeze.py sealed` ok, `freeze.py verify` 74 dosya değişmedi.
 
-Sürüyor: 49761211780 (3B güncel referans), 49766345575 (mut6), 49767461227 (PyGoat güncel HEAD), 49767392164
-(predeploy), 49753886173 (deepseek direct-v2).
+CI: `4ff1f22` üç iş akışında başarılı. Tüm doğrulama koşuları tamamlandı.
 
 ## Bekleyen
 Ekip kararları (model/istem/sağlayıcı, F-031 engellemesi, #114 mimarisi, #121 ve #118 birleştirme, nihai değerlendirme
