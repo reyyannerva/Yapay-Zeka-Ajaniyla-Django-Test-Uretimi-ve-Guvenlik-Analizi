@@ -1,4 +1,4 @@
-"""F-028: Django oturum görünümlerinde giriş yönlendirmesi (302) anonim GET için erişim reddidir.
+"""F-030: Django oturum görünümlerinde giriş yönlendirmesi (302) anonim GET için erişim reddidir.
 
 before: yalnızca 401/403/404 red sayılıyordu; ``login_required`` görünümünde anonim GET 302 yerine 200 dönse de
 (kimliksiz erişim) davranışsal bulgu üretilmiyordu ve test ``is_security_test=False`` işaretleniyordu.
@@ -36,7 +36,7 @@ def test_existing_denial_semantics_unchanged():
 @pytest.mark.parametrize("method, expected_rule", [("GET", "AUTHN_MISSING"), ("POST", None)])
 def test_anonymous_get_served_instead_of_login_redirect_is_verified_authn_finding(method, expected_rule):
     from core.security_analysis import behavioural_candidates
-    _o, api, project = _dir_project(f"f028_{method}", "destek_api")
+    _o, api, project = _dir_project(f"f030_{method}", "destek_api")
     _out, run = _execute(_start(api, project.pk))
     gt = GeneratedTest.objects.filter(analysis_run=run).order_by("id").first()
     gt.role, gt.expected_status, gt.is_security_test = "anonymous", 302, True

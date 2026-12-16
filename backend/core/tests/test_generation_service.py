@@ -49,7 +49,7 @@ def test_rule_based_covers_all_five_http_methods(bundle):
 
 
 def test_rule_based_records_planned_cases_it_cannot_generate(bundle):
-    """F-027: üretilemeyen planlı vaka (ör. kural tabanlı sözleşmede desteklenmeyen 302) tanıya yazılır."""
+    """F-029: üretilemeyen planlı vaka (ör. kural tabanlı sözleşmede desteklenmeyen 302) tanıya yazılır."""
     import dataclasses
     first = bundle.rb_cases[0]
     changed = dataclasses.replace(bundle, rb_cases=[dataclasses.replace(first, expected_status=302),

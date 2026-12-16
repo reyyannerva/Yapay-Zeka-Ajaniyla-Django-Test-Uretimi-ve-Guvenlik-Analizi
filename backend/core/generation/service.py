@@ -170,7 +170,7 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message) -> Genera
 
 
 def _rule_based_traced(bundle, result) -> list[GeneratedArtifact]:
-    """Kural tabanlı üretim + üretilmeyen planlı vakaların tanısı (F-027: planlanan vaka sessizce düşmesin)."""
+    """Kural tabanlı üretim + üretilmeyen planlı vakaların tanısı (F-029: planlanan vaka sessizce düşmesin)."""
     missing: list[dict] = []
     artifacts = run_rule_based(bundle, missing)
     for m in missing:

@@ -577,7 +577,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
         expected, observed = parsed
         role = (gt.role or "").lower()
         method = (gt.generation_metadata or {}).get("http_method") or ""
-        # F-028: Django oturum görünümünde anonim GET/HEAD için giriş yönlendirmesi de bir erişim reddidir.
+        # F-030: Django oturum görünümünde anonim GET/HEAD için giriş yönlendirmesi de bir erişim reddidir.
         redirect_denial = login_redirect_denial(expected, role, method)
         if (expected not in (401, 403, 404) and not redirect_denial) or not (200 <= observed < 300):
             continue

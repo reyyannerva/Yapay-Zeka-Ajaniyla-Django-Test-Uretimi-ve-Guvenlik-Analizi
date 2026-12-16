@@ -7,7 +7,7 @@ SAFE_METHODS = frozenset({"GET", "HEAD"})
 
 
 def login_redirect_denial(status, role: str, method: str | None) -> bool:
-    """F-028: anonim + güvenli metot + yönlendirme beklentisi = kimlik doğrulama reddi (giriş sayfasına).
+    """F-030: anonim + güvenli metot + yönlendirme beklentisi = kimlik doğrulama reddi (giriş sayfasına).
 
     Yalnızca GET/HEAD: anonim POST'un 302'si başarılı form işlemini de gösterebilir (ör. kayıt), bu yüzden red
     sayılmaz."""
