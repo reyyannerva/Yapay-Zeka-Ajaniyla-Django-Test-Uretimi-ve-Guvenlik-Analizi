@@ -160,11 +160,27 @@ def _exception_code(exc) -> str | None:
     return None
 
 
+def _is_backing_service_outage(exc) -> bool:
+    """Redis (önbellek/aracı) bağlantı veya zaman aşımı hatası mı? redis kurulu değilse her zaman False."""
+    try:
+        from redis.exceptions import ConnectionError as RedisConnectionError
+        from redis.exceptions import TimeoutError as RedisTimeoutError
+    except ImportError:  # pragma: no cover
+        return False
+    return isinstance(exc, (RedisConnectionError, RedisTimeoutError))
+
+
 def api_exception_handler(exc, context):
     """DRF ``EXCEPTION_HANDLER``: DRF hatalarını standartlaştırır, beklenmeyen hataları 500 JSON'a çevirir."""
     request = context.get("request")
     if isinstance(exc, RequestDataTooBig):
         exc = ApiError("payload_too_large")
+    elif _is_backing_service_outage(exc):
+        # Paylaşılan önbellek/aracı (Redis) erişilemiyor: ör. hız sınırı geçmişi okunamadı. İstek reddedilir
+        # (hız sınırı atlanmaz); istemci 500 yerine geçici kullanılamazlık (503) alır. Ayrıntı yalnızca logda.
+        logger.warning("Arka servis kullanılamıyor (%s %s): %s", getattr(request, "method", "?"),
+                       getattr(request, "path", "?"), type(exc).__name__)
+        exc = ApiError("service_unavailable")
     response = drf_exception_handler(exc, context)
     request_id = current_request_id()
 
