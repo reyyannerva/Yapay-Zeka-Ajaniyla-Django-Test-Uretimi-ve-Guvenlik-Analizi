@@ -116,13 +116,15 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 | 7B direct-v3 | `15c7f78` | 85/85 | 81 / 4 | 60460 / 8781 | 5949 s |
 | 7B direct-v4 | `15c7f78` | 85/85 | 81 / 4 | 51135 / 7976 | 5239 s |
 | 7B hybrid-v2 | `15c7f78` | 85/85 (0 yedek kural testi) | 81 / 4 | 60428 / 8809 | 6348 s |
-| 7B direct-v2 | `15c7f78` | sürüyor | | | |
+| 7B direct-v2 | `15c7f78` | 85/85 | 81 / 4 | 60428 / 8809 | 6403 s |
 
   **Yorum:** 1.5B'de v3 (15/34 doğru) ve v4 (0/36 yürütülebilir, NameError) başarısızdı; 7B'de dört istem de
   85/85 yürütüldü ve aynı sonuçları verdi. İstem duyarlılığı büyük ölçüde küçük model sınırıdır. İskelet destekli v5,
   her boyutta en düşük token ve süreyle aynı sonucu verir (7B'de tamamlama tokenı 8809 → 1425). Öneri (ekip kararı):
-  varsayılan model/istem seçimi için 3B + v5 veya 1.5B + v5; 7B CPU'da 2–3 kat yavaş. Tekrarlanabilirlik için her
-  yapılandırmanın en az 3 koşusu gerekir (yapılmadı).
+  varsayılan model/istem seçimi için 3B + v5 veya 1.5B + v5; 7B CPU'da 2–3 kat yavaş. Tekrarlanabilirlik (sıcaklık 0, `780b0a9`,
+  49682942267 / 49682947802): 1.5B + v5 iki koşu, 3B + v5 iki koşu (+ `2720065`'teki üçüncü) — 95 testin sonucu
+  her koşuda aynı (91 PASS / 4 FAIL). 3B tamamlama tokenı koşular arasında 2468–2780 arasında değişti (sıcaklık 0'da
+  bile tam deterministik değil); süre 711–1211 s (çalıştırıcı gürültüsü). 7B ve diğer istemler tek koşu.
   4 FAIL her koşuda aynı bilinen yetkilendirme kusurlarıdır (DST-04, EKP-07, SIP-16, KRS-12 → VERIFIED bulgu). Tüm
   sayılar geliştirme verisidir; GitHub barındırılan CPU çalıştırıcısında süreler gürültülüdür (tek koşu).
 
