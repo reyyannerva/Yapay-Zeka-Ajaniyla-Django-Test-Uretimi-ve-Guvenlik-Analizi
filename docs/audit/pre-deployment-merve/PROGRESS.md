@@ -5,6 +5,15 @@ Bu dosya oturum kesintilerine karşı tek doğruluk kaynağıdır; her aşama so
 
 Son güncelleme: 2026-12-06 (akşam)
 
+## Durum güncellemesi — 2026-12-16 (senkronizasyon; aşağıdaki kayıtlar 2026-12-06 tarihlidir)
+
+- **Birleşti:** #120 ve #122 (`origin/main` `39d5ae5`). **Açık:** #121 (taslak, CI yeşil, main ile temiz).
+- **PR #118** (`f6e8249`, taslak) bu belgelerdeki AI işlerinin bir bölümünü bağımsız olarak yeniden uyguladı;
+  `improvement/merve-pdq-ai` ve `-pdq-mutation` dalları artık #118 ile 12 dosyada çakışıyor. Entegrasyon **beklemede**;
+  #118 birleşince yalnızca eksik kalanlar (ör. politika atlatma düzeltmesi `9cf17a7`, hız sınırı yeniden denemesi
+  `4901cb2`) ayrı, küçük PR olarak değerlendirilecek.
+- 4b ek senaryo koşusu tamamlandı; 4b mutasyon koşusu **başlatılmadı** (manifest `8f27da6`, mutasyon dalında).
+
 ## Dallar ve PR'lar
 
 | Dal | Taban | Durum | PR |
