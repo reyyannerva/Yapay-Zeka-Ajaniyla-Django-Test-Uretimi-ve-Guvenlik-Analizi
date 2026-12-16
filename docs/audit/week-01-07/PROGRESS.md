@@ -111,8 +111,18 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
 | 1.5B scaffold-v5 | `125433c` | 85/85 | 81 / 4 | 30280 / 6934 | 880 s |
 | 3B direct-v2 | `15c7f78` | 85/85 | 81 / 4 | 60428 / 11280 | 3278 s |
 | 3B scaffold-v5 | `2720065` | 95/95 (yeni 10 senaryo dahil) | 91 / 4 | 33794 / 2468 | 1162 s |
-| 7B scaffold-v5 | `2720065` | sürüyor | | | |
+| 7B scaffold-v5 | `2720065` | 95/95 | 91 / 4 | 33794 / 1425 | 2177 s |
+| 7B direct-v2 bilimsel | `15c7f78` | 85/85 | 81 / 4 | 60428 / 8809 | 4868 s |
+| 7B direct-v3 | `15c7f78` | 85/85 | 81 / 4 | 60460 / 8781 | 5949 s |
+| 7B direct-v4 | `15c7f78` | 85/85 | 81 / 4 | 51135 / 7976 | 5239 s |
+| 7B hybrid-v2 | `15c7f78` | 85/85 (0 yedek kural testi) | 81 / 4 | 60428 / 8809 | 6348 s |
+| 7B direct-v2 | `15c7f78` | sürüyor | | | |
 
+  **Yorum:** 1.5B'de v3 (15/34 doğru) ve v4 (0/36 yürütülebilir, NameError) başarısızdı; 7B'de dört istem de
+  85/85 yürütüldü ve aynı sonuçları verdi. İstem duyarlılığı büyük ölçüde küçük model sınırıdır. İskelet destekli v5,
+  her boyutta en düşük token ve süreyle aynı sonucu verir (7B'de tamamlama tokenı 8809 → 1425). Öneri (ekip kararı):
+  varsayılan model/istem seçimi için 3B + v5 veya 1.5B + v5; 7B CPU'da 2–3 kat yavaş. Tekrarlanabilirlik için her
+  yapılandırmanın en az 3 koşusu gerekir (yapılmadı).
   4 FAIL her koşuda aynı bilinen yetkilendirme kusurlarıdır (DST-04, EKP-07, SIP-16, KRS-12 → VERIFIED bulgu). Tüm
   sayılar geliştirme verisidir; GitHub barındırılan CPU çalıştırıcısında süreler gürültülüdür (tek koşu).
 
