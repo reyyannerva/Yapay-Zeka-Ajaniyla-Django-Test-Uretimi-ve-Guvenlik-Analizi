@@ -36,8 +36,11 @@ def _reference_for(a: GeneratedArtifact) -> dict | None:
 
 def _validate(a: GeneratedArtifact, reference_filtering: bool = True) -> GeneratedArtifact:
     from agent.test_generation.validation.service import validate_generated_test
+    # Aktör kontrolü varsayılan kapalı (yalnızca kaydedilir); engelleyici olması ekip onayına bağlıdır.
+    actor_blocking = bool(getattr(settings, "GENERATION_ACTOR_CHECK_BLOCKING", False))
     a.validation = validate_generated_test(a.source_code, _reference_for(a), module_name=a.test_module,
-                                           test_name=a.test_name, reference_filtering=reference_filtering)
+                                           test_name=a.test_name, reference_filtering=reference_filtering,
+                                           actor_check_blocking=actor_blocking)
     return a
 
 

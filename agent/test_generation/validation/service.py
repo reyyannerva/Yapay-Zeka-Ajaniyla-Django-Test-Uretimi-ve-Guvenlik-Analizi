@@ -26,7 +26,7 @@ from .syntax import check_syntax
 
 def _evaluate(
     code: str, reference: dict | None, module_name: str | None, test_name: str | None = None,
-    reference_filtering: bool = True,
+    reference_filtering: bool = True, actor_check_blocking: bool = False,
 ) -> tuple[list[ValidationIssue], ReferenceAlignment | None, dict | None]:
     """Tek bir kod metnini statik olarak değerlendirir (düzeltme yapmaz)."""
     issues = check_syntax(code)
@@ -38,7 +38,8 @@ def _evaluate(
     issues += check_policy(code)
     issues += check_names(code)
     structure_info = collect_structure_info(code)
-    alignment = check_reference_alignment(code, reference, focus_function=test_name)
+    alignment = check_reference_alignment(code, reference, focus_function=test_name,
+                                          actor_check_blocking=actor_check_blocking)
     if reference_filtering and alignment and alignment.status_consistency == AlignmentStatus.MISMATCH:
         issues.append(ValidationIssue(
             IssueType.REFERENCE_MISMATCH,
@@ -73,7 +74,7 @@ def _classify(
 
 def validate_generated_test(
     code: str, reference: dict | None = None, module_name: str | None = None,
-    test_name: str | None = None, reference_filtering: bool = True,
+    test_name: str | None = None, reference_filtering: bool = True, actor_check_blocking: bool = False,
 ) -> ValidationResult:
     """Üretilen Pytest kodunu doğrular ve gerekirse en fazla bir kez düzeltir.
 
@@ -83,7 +84,8 @@ def validate_generated_test(
     ``reference_filtering=False`` (F-005, bilimsel doğrudan LLM karşılaştırması): referans uyumu hesaplanıp KAYDEDİLİR
     ama adayı elemek veya "doğrulanamadı" yapmak için KULLANILMAZ. Sözdizimi, yapı ve güvenlik politikası her zaman
     uygulanır."""
-    issues, alignment, structure_info = _evaluate(code, reference, module_name, test_name, reference_filtering)
+    issues, alignment, structure_info = _evaluate(code, reference, module_name, test_name, reference_filtering,
+                                                   actor_check_blocking)
     first_outcome, _ready, _unv, _reason = _classify(issues, alignment, repair_applied=False,
                                                      reference_filtering=reference_filtering)
 
@@ -101,7 +103,7 @@ def validate_generated_test(
             repair_count = 1
             # Düzeltilmiş kodu yeniden değerlendir — ikinci düzeltme YOK.
             issues, alignment, structure_info = _evaluate(repaired_code, reference, module_name, test_name,
-                                                         reference_filtering)
+                                                         reference_filtering, actor_check_blocking)
 
     outcome, execution_ready, unverifiable, reason = _classify(issues, alignment, repair_applied, reference_filtering)
 

@@ -79,6 +79,9 @@ class ReferenceAlignment:
     method_match: bool | None = None
     status_consistency: AlignmentStatus = AlignmentStatus.NOT_APPLICABLE
     details: list[str] = field(default_factory=list)
+    # Kimliği doğrulanmış tek rollü referansta testin o aktörü kurup kurmadığı (True/False); anonim rol, çok
+    # rollü referans veya modül dışı (bilinmeyen) fixture yüzünden karar verilemiyorsa None.
+    actor_match: bool | None = None
 
     def as_dict(self) -> dict:
         return {
@@ -88,6 +91,7 @@ class ReferenceAlignment:
             "method_match": self.method_match,
             "status_consistency": self.status_consistency.value,
             "details": list(self.details),
+            "actor_match": self.actor_match,
         }
 
 
