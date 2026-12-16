@@ -249,8 +249,8 @@ def main() -> int:
     s_up, run_up = api.call("POST", "/api/analysis-runs/", tok,
                             body={"project": pid5, "method": "RULE_BASED", "fallback_enabled": True})
     final = wait_run(api, tok, run_up["id"]).get("status") if s_up == 201 else None
-    rep.step("L5", "Redis kesintisi: yanıltıcı başarı yok; Redis dönünce yeni analiz tamamlanır",
-             s_down >= 500 and s_down != 201 and "QUEUED" not in left and s_up == 201 and final == "COMPLETED",
+    rep.step("L5", "Redis kesintisi: 503 (yanıltıcı başarı ve 500 yok); Redis dönünce yeni analiz tamamlanır",
+             s_down == 503 and "QUEUED" not in left and s_up == 201 and final == "COMPLETED",
              {"during_outage_http": s_down, "error_code": (b_down or {}).get("code") if isinstance(b_down, dict) else None,
               "runs_left_after_outage": left, "after_recovery_http": s_up, "after_recovery_final": final})
     return rep.finish(args.out)
