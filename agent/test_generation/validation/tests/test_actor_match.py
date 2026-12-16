@@ -91,10 +91,20 @@ def test_unknown_external_fixture_is_undecided_not_rejected():
     assert al.status_consistency == AlignmentStatus.CERTAIN
 
 
-def test_anonymous_role_not_judged():
+def test_anonymous_role_must_not_authenticate():
     al = check_reference_alignment(NO_AUTH, _ref("anonymous", 401), focus_function="test_user_lists",
                                    actor_check_blocking=True)
-    assert al.actor_match is None
+    assert al.actor_match is True
+    # Anonim senaryoda kimlik doğrulayan test (mut4 KRS-09-ANONYMOUS: özgünde 401 yerine 403 gördü).
+    al = check_reference_alignment(WITH_AUTH, _ref("anonymous", 401), focus_function="test_user_lists",
+                                   actor_check_blocking=True)
+    assert al.actor_match is False and al.status_consistency == AlignmentStatus.MISMATCH
+    # force_authenticate(None) anonim kalmaktır.
+    code = NO_AUTH.replace('    response =', '    api_client.force_authenticate(user=None)\n    response =', 1)
+    assert check_reference_alignment(code, _ref("anonymous", 401), focus_function="test_user_lists").actor_match
+    # Bilinmeyen dış fixture: karar yok.
+    assert check_reference_alignment(UNKNOWN_FIXTURE, _ref("anonymous", 401),
+                                     focus_function="test_user_lists").actor_match is None
 
 
 def test_focus_scope_only_counts_the_focused_function():
@@ -108,3 +118,26 @@ def test_force_authenticate_none_is_not_auth_evidence():
     code = NO_AUTH.replace('    response =', '    api_client.force_authenticate(user=None)\n    response =', 1)
     al = check_reference_alignment(code, _ref("user"), focus_function="test_user_lists")
     assert al.actor_match is False
+
+
+ANON_THEN_OTHERS = '''
+def test_dst_05_anonymous(api_client, seeded_db, django_user_model):
+    response = api_client.delete("/api/kayitlar/")
+    assert response.status_code == 401
+    api_client.force_authenticate(user=django_user_model.objects.get(username="ayse"))
+    assert api_client.delete("/api/kayitlar/").status_code == 403
+'''
+
+AUTH_THEN_ANON = '''
+def test_dst_05_anonymous(api_client, seeded_db, django_user_model):
+    api_client.force_authenticate(user=django_user_model.objects.get(username="ayse"))
+    response = api_client.delete("/api/kayitlar/")
+    assert response.status_code == 401
+'''
+
+
+def test_anonymous_request_before_other_actors_is_not_an_actor_violation():
+    ref = _ref("anonymous", 401, method="DELETE")
+    assert check_reference_alignment(ANON_THEN_OTHERS, ref, focus_function="test_dst_05_anonymous").actor_match
+    assert check_reference_alignment(AUTH_THEN_ANON, ref,
+                                     focus_function="test_dst_05_anonymous").actor_match is False
