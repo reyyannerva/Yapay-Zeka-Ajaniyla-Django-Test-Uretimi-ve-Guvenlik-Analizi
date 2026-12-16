@@ -9,10 +9,11 @@ from . import _agentpath  # noqa: F401
 from .contracts import GeneratedArtifact, GenerationEngine
 from .fixtures import ControlledBundle
 from .providers import LLMClient, native_model_name
+from ..access_semantics import login_redirect_denial
 
 
 def access_denial_expected(status, role: str, *, resource_exists: bool | None = None,
-                           has_lookup: bool = False) -> bool:
+                           has_lookup: bool = False, method: str | None = None) -> bool:
     """H7-05 (H703-D02): referans bir erişim REDDİ bekliyorsa test bir güvenlik gereksinimini sınar.
 
     * 401 → kimlik doğrulama; 403 → yetkilendirme (rol/işlev veya nesne).
@@ -20,15 +21,18 @@ def access_denial_expected(status, role: str, *, resource_exists: bool | None = 
       Olmayan kaynak için 404, 400 girdi doğrulaması ve 405 işlevsel beklentilerdir.
     Bu işaret tek başına bulgu üretmez: davranışsal bulgu yalnızca reddin beklendiği testte gerçek yürütmede
     2xx GÖZLENDİĞİNDE (ve sonuç olay akışı güvenilir olduğunda) oluşur (core.security_analysis)."""
-    if status in (401, 403):
+    if status in (401, 403) or login_redirect_denial(status, role, method):
         return True
     if status == 404 and role == "user":
         return bool(resource_exists) if resource_exists is not None else has_lookup
     return False
 
 
-def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
-    """Kural tabanlı generatörü (H3-04) çağırır; üretilen her senaryoyu bir artefakta eşler."""
+def run_rule_based(bundle: ControlledBundle, not_generated: list | None = None) -> list[GeneratedArtifact]:
+    """Kural tabanlı generatörü (H3-04) çağırır; üretilen her senaryoyu bir artefakta eşler.
+
+    ``not_generated`` verilirse, planlanıp ÜRETİLMEYEN her senaryo (ör. desteklenmeyen beklenen durum kodu)
+    ``{"scenario_id", "status", "codes", "detail"}`` olarak eklenir; böylece planlanan vaka sessizce kaybolmaz."""
     from agent.test_generation.rule_based.contracts import Status
     from agent.test_generation.rule_based.generator import generate
 
@@ -36,6 +40,12 @@ def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
                        bundle.digests, bundle.join_diagnostics, ".")
     artifacts: list[GeneratedArtifact] = []
     for oc in result.outcomes:
+        if not (oc.status is Status.GENERATED and oc.plan is not None):
+            if not_generated is not None:
+                not_generated.append({"scenario_id": oc.scenario_id, "status": oc.status.value,
+                                      "codes": sorted({d.code.value for d in oc.diagnostics}),
+                                      "detail": "; ".join(d.detail for d in oc.diagnostics if d.detail)[:300]})
+            continue
         if oc.status is Status.GENERATED and oc.plan is not None:
             p = oc.plan
             artifacts.append(GeneratedArtifact(
@@ -48,7 +58,7 @@ def run_rule_based(bundle: ControlledBundle) -> list[GeneratedArtifact]:
                 role=p.user_role,
                 expected_status=p.expected_status,
                 is_security_test=bool(p.security_finding) or access_denial_expected(
-                    p.expected_status, p.user_role, resource_exists=p.resource_exists),
+                    p.expected_status, p.user_role, resource_exists=p.resource_exists, method=p.http_method),
                 endpoint_id=p.endpoint_id,
                 endpoint_path=p.path,
             ))
@@ -89,7 +99,8 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             role=case.user_role,
             expected_status=case.expected_secure_status,
             is_security_test=bool(case.is_known_flaw) or access_denial_expected(
-                case.expected_secure_status, case.user_role, has_lookup=case.pk is not None),
+                case.expected_secure_status, case.user_role, has_lookup=case.pk is not None,
+                method=case.http_method),
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
             scaffold_rendered=rendered,

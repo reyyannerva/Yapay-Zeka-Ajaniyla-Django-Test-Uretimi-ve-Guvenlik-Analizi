@@ -85,7 +85,7 @@ def generate_tests(
         result.inputs = inputs
 
     if method is GenerationMethod.RULE_BASED:
-        result.artifacts = [_validate(a) for a in run_rule_based(bundle)]
+        result.artifacts = [_validate(a) for a in _rule_based_traced(bundle, result)]
         result.method_used = GenerationMethod.RULE_BASED
         return result
 
@@ -162,8 +162,18 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message) -> Genera
     result.fallback_applied = True
     result.fallback_reason = f"{kind}: {message}"
     result.method_used = GenerationMethod.RULE_BASED
-    result.artifacts = [_validate(a) for a in run_rule_based(bundle)]
+    result.artifacts = [_validate(a) for a in _rule_based_traced(bundle, result)]
     return result
+
+
+def _rule_based_traced(bundle, result) -> list[GeneratedArtifact]:
+    """Kural tabanlı üretim + üretilmeyen planlı vakaların tanısı (F-027: planlanan vaka sessizce düşmesin)."""
+    missing: list[dict] = []
+    artifacts = run_rule_based(bundle, missing)
+    for m in missing:
+        result.diagnostics.append(f"Kural tabanlı: {m['scenario_id']} üretilmedi ({', '.join(m['codes']) or m['status']})"
+                                  + (f": {m['detail']}" if m["detail"] else ""))
+    return artifacts
 
 
 #: Yürütmeye alınan doğrulama sonuçları (DB'de VALID; ``core.test_execution.eligible_tests`` ile aynı küme).

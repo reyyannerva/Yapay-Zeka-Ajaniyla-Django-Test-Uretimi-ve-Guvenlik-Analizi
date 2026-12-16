@@ -48,6 +48,20 @@ def test_rule_based_covers_all_five_http_methods(bundle):
     assert {"GET", "POST", "PUT", "PATCH", "DELETE"} <= methods
 
 
+def test_rule_based_records_planned_cases_it_cannot_generate(bundle):
+    """F-027: üretilemeyen planlı vaka (ör. kural tabanlı sözleşmede desteklenmeyen 302) tanıya yazılır."""
+    import dataclasses
+    first = bundle.rb_cases[0]
+    changed = dataclasses.replace(bundle, rb_cases=[dataclasses.replace(first, expected_status=302),
+                                                    *bundle.rb_cases[1:]])
+    base = generate_tests(method=GenerationMethod.RULE_BASED, bundle=bundle)
+    result = generate_tests(method=GenerationMethod.RULE_BASED, bundle=changed)
+    assert len(result.artifacts) == len(base.artifacts) - 1
+    assert not any(d.startswith("Kural tabanlı:") for d in base.diagnostics)
+    notes = [d for d in result.diagnostics if first.scenario_id in d]
+    assert notes and "INVALID_STATUS" in notes[0]
+
+
 # --- Fallback (LLM erişilemez -> kural tabanlı) ---
 
 def test_llm_falls_back_to_rule_based_when_provider_unconfigured(bundle, monkeypatch):

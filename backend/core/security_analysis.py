@@ -37,6 +37,7 @@ from pathlib import Path
 from django.db import transaction
 from django.utils import timezone
 
+from .access_semantics import login_redirect_denial
 from .models import AnalysisRun, Endpoint, SecurityFinding, TestExecution
 from .security.redaction import redact, redact_data
 
@@ -574,14 +575,17 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
         if parsed is None:
             continue
         expected, observed = parsed
-        if expected not in (401, 403, 404) or not (200 <= observed < 300):
+        role = (gt.role or "").lower()
+        method = (gt.generation_metadata or {}).get("http_method") or ""
+        # F-028: Django oturum görünümünde anonim GET/HEAD için giriş yönlendirmesi de bir erişim reddidir.
+        redirect_denial = login_redirect_denial(expected, role, method)
+        if (expected not in (401, 403, 404) and not redirect_denial) or not (200 <= observed < 300):
             continue
         if ex.observed_status != observed:
             ex.observed_status = observed
             ex.save(update_fields=["observed_status"])
-        role = (gt.role or "").lower()
         relation = actor_relation(gt)
-        if expected == 401 or role in ("anonymous", "anon", "unauthenticated"):
+        if expected == 401 or redirect_denial or role in ("anonymous", "anon", "unauthenticated"):
             rule = "AUTHN_MISSING"
         elif expected == 404 or "owner" in role or "other" in role or relation == "sahip_olmayan":
             # Sahip olmayan kullanıcının başkasının nesnesinde işlem yapabilmesi BOLA'dır (bağımsız referans
@@ -589,7 +593,6 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             rule = "AUTHZ_OBJECT_ACCESS"
         else:
             rule = "AUTHZ_FUNCTION_ACCESS"
-        method = (gt.generation_metadata or {}).get("http_method") or ""
         out.append(Candidate(
             source="AUTH_TEST", rule_id=rule, severity="HIGH", classification="VERIFIED",
             title=f"{_TITLES[rule]} ({method} {gt.requirement_code or gt.test_name})",
