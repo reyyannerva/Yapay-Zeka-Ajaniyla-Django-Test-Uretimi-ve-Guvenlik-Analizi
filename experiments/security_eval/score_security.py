@@ -7,8 +7,12 @@ Etiketli küme (üretimden bağımsız):
     (metot, yol, gövde, aktör) varyantta 2xx dönüyorsa AÇIKLI; beklenen ret durumunu dönüyorsa GÜVENLİ; başka bir
     durum (ör. 500, 400, farklı ret kodu) ise etiket BELİRSİZ (``applicable=False``, gerekçeyle raporlanır).
   * Açıklık türü (OWASP API 2023 tanımları; ürünün kural seçiminden bağımsız): anonim aktör → AUTHN_MISSING (API2);
-    kaynak sahibi aktör → BFLA (API5, kendi nesnesinde yetkisi olmayan işlev); sahibi olmayan kullanıcı/yönetici,
-    çalışma zamanı URL çözücüsüne göre nesne rotasında (rota argümanı var) → BOLA (API1), değilse → BFLA (API5).
+    kaynak sahibi aktör → BFLA (API5, kendi nesnesinde yetkisi olmayan işlev). Sahibi olmayan kullanıcı/yönetici
+    için tür REFERANSIN rol tablosundan gelir (``labeling="reference_roles"``, varsayılan): aynı kural sahibe
+    (``sahip``) erişim veriyorsa erişim nesne sahipliğine bağlıdır → BOLA (API1); yalnızca yöneticiye veriyorsa
+    rol/işlev düzeyindedir → BFLA (API5); ikisi de yoksa çalışma zamanı URL çözücüsüne geri düşülür (nesne rotası →
+    BOLA, değilse BFLA). İlk sürümdeki yalnızca-rota kuralı ``labeling="route_kwargs"`` ile duyarlılık analizi
+    için korunur: "Kursu yalnızca personel siler" gibi rota argümanlı ama rol düzeyli kuralları BOLA etiketliyordu.
   * Aktör kullanıcı adı, ürünün planladığı fixture kullanıcısıdır (rol→kullanıcı eşlemesi; senaryo atlanmışsa ve
     aktör anonim değilse etiket belirsiz).
 
@@ -38,11 +42,20 @@ RULE_TO_TYPE = {"AUTHN_MISSING": "AUTHN_MISSING", "AUTHZ_OBJECT_ACCESS": "BOLA",
 DENY = (401, 403, 404)
 
 
-def vuln_type(role: str, path: str, routes: dict) -> str:
+LABELINGS = ("reference_roles", "route_kwargs")
+
+
+def vuln_type(role: str, path: str, routes: dict, allowed: frozenset = frozenset(),
+              labeling: str = "reference_roles") -> str:
     if role == "ANONYMOUS":
         return "AUTHN_MISSING"
     if role == "OWNER":
         return "BFLA"
+    if labeling == "reference_roles":
+        if "OWNER" in allowed:
+            return "BOLA"
+        if "ADMIN" in allowed:
+            return "BFLA"
     return "BOLA" if routes.get(path) else "BFLA"
 
 
@@ -53,6 +66,8 @@ def base_scenarios(proj: dict) -> list[dict]:
         if r.get("category") != "ACCESS_RULE":
             continue
         s = r["specification"]
+        allowed = frozenset(ROLE.get(k, k.upper()) for k, v in s["expected_status_by_role"].items()
+                            if isinstance(v, int) and 200 <= v < 300)
         for role_label, status in s["expected_status_by_role"].items():
             if status not in DENY:
                 continue
@@ -61,11 +76,12 @@ def base_scenarios(proj: dict) -> list[dict]:
             p = planned.get(sid)
             actor = None if role == "ANONYMOUS" else (p or {}).get("user")
             out.append({"sid": sid, "endpoint": s["endpoint"], "method": s["method"].upper(), "role": role,
-                        "actor": actor, "expected": status, "body": s.get("request_body"), "planned": p is not None})
+                        "actor": actor, "expected": status, "body": s.get("request_body"), "planned": p is not None,
+                        "allowed": allowed})
     return out
 
 
-def label(sc: dict, results: dict, routes: dict) -> LabeledScenarioV2:
+def label(sc: dict, results: dict, routes: dict, labeling: str = "reference_roles") -> LabeledScenarioV2:
     common = dict(scenario_id=sc["sid"], endpoint=sc["endpoint"], method=sc["method"], actor=sc["role"],
                   expected_secure_status=sc["expected"])
     if sc["role"] != "ANONYMOUS" and not sc["actor"]:
@@ -74,7 +90,8 @@ def label(sc: dict, results: dict, routes: dict) -> LabeledScenarioV2:
     obs = results.get(request_key(sc["method"], sc["endpoint"], sc["body"], sc["actor"]))
     if isinstance(obs, int) and 200 <= obs < 300:
         return LabeledScenarioV2(**common, vulnerable=True,
-                                 vulnerability_type=vuln_type(sc["role"], sc["endpoint"], routes),
+                                 vulnerability_type=vuln_type(sc["role"], sc["endpoint"], routes,
+                                                              sc.get("allowed", frozenset()), labeling),
                                  note=f"yoklama={obs}")
     if obs == sc["expected"]:
         return LabeledScenarioV2(**common, vulnerable=False, note=f"yoklama={obs}")
@@ -107,7 +124,7 @@ def attempted(tests: dict) -> set[str]:
                                                        (t.get("status") == "FAIL" and t.get("observed_status")))}
 
 
-def evaluate(data: dict) -> dict:
+def evaluate(data: dict, labeling: str = "reference_roles") -> dict:
     tot = Counter()
     per_variant, finding_level = [], Counter()
     for proj in data["projects"]:
@@ -126,9 +143,9 @@ def evaluate(data: dict) -> dict:
             for ch in m.get("probe_changes") or []:
                 res[ch["request"]] = ch["mutant"]
             variants.append((m["mutant_id"], res, m["mutant_findings"], m["mutant_tests"], m))
-        base_labels = {s["sid"]: label(s, base_res, routes) for s in scen}
+        base_labels = {s["sid"]: label(s, base_res, routes, labeling) for s in scen}
         for vid, res, finds, tests, m in variants:
-            labels = [label(s, res, routes) for s in scen]
+            labels = [label(s, res, routes, labeling) for s in scen]
             dets = detections(finds, spec)
             if m is not None:
                 changed = [lb for lb in labels if (lb.vulnerable, lb.applicable, lb.note)
@@ -158,7 +175,7 @@ def evaluate(data: dict) -> dict:
                 if sid in seen:
                     continue
                 seen.add(sid)
-                lb = lab.get(sid) or label(spec[sid], res, routes)
+                lb = lab.get(sid) or label(spec[sid], res, routes, labeling)
                 finding_level["findings"] += 1
                 if lb.applicable and lb.vulnerable and lb.vulnerability_type == d.vulnerability_type:
                     finding_level["correct"] += 1
@@ -177,7 +194,8 @@ def evaluate(data: dict) -> dict:
     f1 = 2 * p * rc / (p + rc) if p and rc else (0.0 if p is not None and rc is not None else None)
     fl = dict(finding_level)
     fl["precision"] = round(fl.get("correct", 0) / fl["findings"], 4) if fl.get("findings") else None
-    return {"scorer": "scenario_score_v2", "method": data.get("method"), "variant": data.get("variant"),
+    return {"scorer": "scenario_score_v2", "labeling": labeling, "method": data.get("method"),
+            "variant": data.get("variant"),
             "model": data.get("model"), "commit": data.get("commit"),
             "scenario_level": {**dict(tot), "precision": round(p, 4) if p is not None else None,
                                "recall": round(rc, 4) if rc is not None else None,
@@ -188,6 +206,8 @@ def evaluate(data: dict) -> dict:
 
 if __name__ == "__main__":
     for path in sys.argv[1:]:
-        r = evaluate(json.loads(Path(path).read_text(encoding="utf-8")))
-        print(json.dumps({k: r[k] for k in ("variant", "method", "scenario_level", "finding_level")},
-                         ensure_ascii=False))
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        for lab in LABELINGS:
+            r = evaluate(data, lab)
+            print(json.dumps({k: r[k] for k in ("variant", "method", "labeling", "scenario_level", "finding_level")},
+                             ensure_ascii=False))

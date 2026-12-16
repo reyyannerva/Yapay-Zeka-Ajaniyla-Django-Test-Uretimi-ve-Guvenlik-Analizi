@@ -81,3 +81,16 @@ def test_equivalent_and_unexecuted_mutants_are_not_variants():
     eq = {"mutant_id": "e", "classification": "EQUIVALENT_UNDER_PROBE"}
     r = evaluate({"projects": [project([eq])]})
     assert r["scenario_level"]["variants"] == 1
+
+
+def test_vuln_type_follows_reference_roles_not_route_shape():
+    from score_security import vuln_type
+    routes = {"/api/kurslar/MAT101/": ["kod"]}
+    # "Kursu yalnızca personel siler": rota argümanlı ama rol düzeyli kural → BFLA.
+    assert vuln_type("USER", "/api/kurslar/MAT101/", routes, frozenset({"ADMIN"})) == "BFLA"
+    # Sahibe açık kural: sahibi olmayan kullanıcının erişimi nesne düzeyli → BOLA.
+    assert vuln_type("USER", "/api/kurslar/MAT101/", routes, frozenset({"OWNER", "ADMIN"})) == "BOLA"
+    # Referans rol bilgisi yoksa rota şekline geri düşülür; eski kural duyarlılık için korunur.
+    assert vuln_type("USER", "/api/kurslar/MAT101/", routes) == "BOLA"
+    assert vuln_type("USER", "/api/kurslar/MAT101/", routes, frozenset({"ADMIN"}), "route_kwargs") == "BOLA"
+    assert vuln_type("ANONYMOUS", "/x/", {}) == "AUTHN_MISSING"
