@@ -5,3 +5,4 @@ media/
 staticfiles/
 .pytest_cache/
 private_storage/
+private_reports/

@@ -156,6 +156,13 @@ export interface ReportRecord {
   created_at: string;
 }
 
+/** PDQ-REPORT: backend rapor kaydı (`/api/reports/`). Sunucu dosya yolu dönmez; dosya `download_url` ile indirilir. */
+export interface ApiReport extends ReportRecord {
+  project: number;
+  project_name: string;
+  download_url: string;
+}
+
 /** Canlı yürütme akışının bir anlık görüntüsü (sıra test kimliğine göredir). */
 export interface ExecutionSnapshot {
   results: TestExecutionResult[];

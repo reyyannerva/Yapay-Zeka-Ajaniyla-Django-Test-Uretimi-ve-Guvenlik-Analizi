@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { apiFetch, isApiError, onSessionExpired, refreshAccessToken } from './client';
+import { apiFetch, apiFetchBlob, isApiError, onSessionExpired, refreshAccessToken } from './client';
 import { normalizeBaseUrl } from './config';
 import { tokenStore } from './token-store';
 
@@ -134,6 +134,30 @@ describe('istek ve yanıt', () => {
     const pending = apiFetch('/api/x/', { signal: controller.signal });
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('ikili dosya indirme (apiFetchBlob, PDQ-REPORT)', () => {
+  test('başarılı yanıt Blob döner; 401 sonrası tek yenilemeyle yinelenir ve token URL\'ye yazılmaz', async () => {
+    signedIn();
+    const mock = route((url, init) => {
+      if (url.endsWith('/api/auth/refresh/')) return json(200, { access: 'yeni-access', refresh: 'yeni-refresh' });
+      const auth = new Headers(init.headers).get('Authorization');
+      return auth === 'Bearer yeni-access'
+        ? new Response('%PDF-1.4', { status: 200, headers: { 'content-type': 'application/pdf' } })
+        : json(401, { detail: 'süresi doldu', code: 'token_not_valid' });
+    });
+    const blob = await apiFetchBlob('/api/reports/7/download/');
+    expect(blob.size).toBe(8);
+    expect(callsTo(mock, '/api/reports/7/download/')).toHaveLength(2);
+    expect(mock.mock.calls.every(([u]) => !String(u).includes('access'))).toBe(true);
+  });
+
+  test('hata yanıtının JSON gövdesi ApiError olarak iletilir (dosya sanılmaz)', async () => {
+    signedIn();
+    route(() => json(404, { detail: 'Bulunamadı.', code: 'not_found' }));
+    const err = await apiFetchBlob('/api/reports/8/download/').catch((e: unknown) => e);
+    expect(isApiError(err) && err.status === 404 && err.body).toEqual({ detail: 'Bulunamadı.', code: 'not_found' });
   });
 });
 

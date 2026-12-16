@@ -2,6 +2,8 @@
 // - Taban adres VITE_API_BASE_URL'den okunur; ekranlarda adres yazılmaz.
 // - JSON ve multipart/form-data (FormData: Content-Type ve boundary tarayıcıya bırakılır) desteklenir.
 // - 204/205 gövdesiz yanıtlar `undefined` döner.
+// - İkili dosya (rapor indirme) `apiFetchBlob` ile aynı kimlik doğrulama/yenileme akışından alınır; hata gövdesi
+//   yine JSON olarak ayrıştırılır.
 // - Hatalar `ApiError { status, body }` biçimine normalize edilir; bağlantı hatası ve zaman aşımı status 0.
 // - 401'de tek seferlik (single-flight) refresh yapılır ve istek EN FAZLA bir kez yinelenir. DRF kimlik
 //   doğrulaması görünüm mantığından önce çalıştığından 401 alan bir istek sunucuda yan etki üretmemiştir;
@@ -63,8 +65,9 @@ function buildUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
 }
 
-async function parseBody(response: Response): Promise<unknown> {
+async function parseBody(response: Response, binary = false): Promise<unknown> {
   if (response.status === 204 || response.status === 205) return undefined;
+  if (binary && response.ok) return response.blob();
   const text = await response.text();
   if (!text) return undefined;
   const type = response.headers.get('content-type') ?? '';
@@ -92,10 +95,16 @@ interface RawResult {
   body: unknown;
 }
 
-async function rawRequest(path: string, init: ApiFetchInit, accessToken: string | null): Promise<RawResult> {
+async function rawRequest(
+  path: string,
+  init: ApiFetchInit,
+  accessToken: string | null,
+  binary = false,
+): Promise<RawResult> {
   const { body, auth: _auth, timeoutMs = API_TIMEOUT_MS, headers, signal, ...rest } = init;
   const finalHeaders = new Headers(headers);
-  finalHeaders.set('Accept', 'application/json');
+  // İkili yanıtta da hata gövdesi JSON gelir; dosya türü sunucunun Content-Type'ıdır.
+  finalHeaders.set('Accept', binary ? 'application/json, */*;q=0.8' : 'application/json');
   let payload: BodyInit | undefined;
   if (body instanceof FormData) {
     payload = body; // Content-Type (boundary dahil) tarayıcı tarafından üretilir
@@ -124,7 +133,7 @@ async function rawRequest(path: string, init: ApiFetchInit, accessToken: string 
       signal: controller.signal,
       credentials: 'omit', // kimlik doğrulama yalnızca Authorization başlığıyla; çerez gönderilmez
     });
-    return { response, body: await parseBody(response) };
+    return { response, body: await parseBody(response, binary) };
   } catch (error) {
     if (timedOut) throw timeoutError();
     if (signal?.aborted) throw error; // çağıran iptal etti (ör. sorgu iptali): olduğu gibi iletilir
@@ -169,7 +178,16 @@ export function refreshAccessToken(): Promise<RefreshOutcome> {
 }
 
 /** Ortak istek. Başarılı yanıt gövdesini döndürür; hata durumunda ApiError fırlatır. */
-export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promise<T> {
+export function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promise<T> {
+  return request(path, init, false) as Promise<T>;
+}
+
+/** Kimlik doğrulamalı dosya indirme (ör. rapor). Başarılı yanıt Blob döner; hata durumunda ApiError fırlatır. */
+export function apiFetchBlob(path: string, init: ApiFetchInit = {}): Promise<Blob> {
+  return request(path, init, true) as Promise<Blob>;
+}
+
+async function request(path: string, init: ApiFetchInit, binary: boolean): Promise<unknown> {
   const useAuth = init.auth !== false;
   let access = useAuth ? tokenStore.getAccess() : null;
 
@@ -189,12 +207,12 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
     throw { status: 401, body: { detail: 'Oturum açık değil.', code: 'not_authenticated' } } satisfies ApiError;
   }
 
-  let result = await rawRequest(path, init, access);
+  let result = await rawRequest(path, init, access, binary);
 
   if (useAuth && result.response.status === 401 && tokenStore.getRefresh()) {
     const outcome = await refreshAccessToken();
     if (outcome === 'refreshed') {
-      result = await rawRequest(path, init, tokenStore.getAccess()); // en fazla bir yineleme
+      result = await rawRequest(path, init, tokenStore.getAccess(), binary); // en fazla bir yineleme
     } else if (outcome === 'network') {
       throw networkError();
     }
@@ -210,7 +228,7 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promis
     }
     throw toApiError(result.response.status, result.body);
   }
-  return result.body as T;
+  return result.body;
 }
 
 /** Testler için: devam eden yenileme durumunu sıfırlar. */
