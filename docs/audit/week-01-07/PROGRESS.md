@@ -155,5 +155,31 @@ Güvenlik senaryosu = erişim reddi bekleyen rol senaryosu (siparis 10, kurs 8);
   çelişkili sayıyordu. `0708dce`: gövde, çakışma anahtarına eklendi (aynı gövdeli kurallar hâlâ denetlenir; birim testi).
   Yeniden koşu: 49647767784.
 
+## Faz III — nihai mühendislik tamamlama (2026-12-16)
+
+Commit'ler (hepsi bu dalda, birleştirilmedi): `d8c9f83` PyGoat/kapsam altyapısı · `64346dd` F-029/F-030 ·
+`3be7983` senaryo puanlayıcı v2 + mutasyon tohumlu güvenlik kümesi · `8970836` sınır senaryoları, genişletilmiş yoklama,
+yaşam döngüsü denetimi · `68b07dc`/`897ae39` dağıtım öncesi Compose doğrulaması · `007df4e`/`d25c033` F-031 aktör
+denetimi (kayıt; engelleme bayrağı kapalı) · `dbe5b7e` BOLA/BFLA etiketi referans rol tablosundan · `1c5be13` bulgu
+kimlikleri · `b3d484c` F-033 · `a69f417`/`1549f4c` yük ölçümü düzeltmeleri · `c77fbd5` F-034 · `c319476` model
+karşılaştırması ve ister matrisi.
+
+Ölçümler (geliştirme verisi; ayrıntı [MODEL_SELECTION_DECISION.md](MODEL_SELECTION_DECISION.md)):
+- Yaşam döngüsü (99 planlı, 5 uygulama, 49752394942): ilk geçiş kural 0,949 · v5 0,960 · hibrit 0,960 · direct-v2
+  0,838; senaryo doğruluğu kural 0,949 · v5 0,960 · hibrit 0,879 · direct-v2 0,768.
+- Güvenlik senaryo F1 (64 mutant, 69 varyant): kural 0,962; v5 0,604 → **0,962** (F-033 sonrası, mut5 49760319601);
+  direct-v2 0,692 / bilimsel 0,707 / hibrit 0,778 (F-033 öncesi; mut6 49766345575 sürüyor).
+- Mutasyon: 64 mutantın tamamı genişletilmiş yoklamada eşdeğer DEĞİL; 59/64 = 0,922 (kural, v5, bilimsel, hibrit),
+  direct-v2 57/64. Önceki 54/56 ölçümü eski yoklama ve 8 "eşdeğer" dışlamasıyla yapılmıştı; geçmiş kayıt korunur.
+- Kapsam: uç nokta 33/35 (direct-v2 32/35); satır %89–100, dal %50–100; kurulum tabanı %13–22.
+- Dağıtım öncesi (49761065833, 49766258801): H8-01 51/52 ve 52/52 (E2E-06 zamanlamaya bağlı, F-032); refresh duman
+  testi 5/5 tur; yük L1 320 okuma 0 hata p95 10,5–20,8 ms; L2 tek 201 + yedi 409; L3 3 paralel analiz ≤ 8,3 s; L4
+  20 MB kabul / 52 MB 413; L5 Redis kesintisi 500 → F-034 ile 503 (doğrulama 49767392164).
+- Mühürlü küme ve H7-03 dondurulmuş girdiler: `freeze.py sealed` ok, `freeze.py verify` 74 dosya değişmedi.
+
+Sürüyor: 49761211780 (3B güncel referans), 49766345575 (mut6), 49767461227 (PyGoat güncel HEAD), 49767392164
+(predeploy), 49753886173 (deepseek direct-v2).
+
 ## Bekleyen
-Korpus koşusu sonuçları, Faz D (mutasyon, PyGoat, kapsam), Faz E (madde düzeyi denetim), nihai küme protokolü belgesi.
+Ekip kararları (model/istem/sağlayıcı, F-031 engellemesi, #114 mimarisi, #121 ve #118 birleştirme, nihai değerlendirme
+yetkisi) — ayrıntı [final-rapor.md](final-rapor.md) §N–O.
