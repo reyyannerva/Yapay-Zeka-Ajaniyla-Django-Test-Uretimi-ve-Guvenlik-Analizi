@@ -27,6 +27,9 @@ on:
       limit:
         description: "mutation: proje başına en fazla mutant (0 = tümü)"
         default: "0"
+      extras:
+        description: "Virgülle: pygoat (sabit commit, türetilmiş sandbox), coverage (hedef kod kapsamı), resources (kaynak örnekleme)"
+        default: ""
 
 permissions:
   contents: read
@@ -71,7 +74,11 @@ jobs:
       CELERY_TASK_ALWAYS_EAGER: "true"
       SANDBOX_ENABLED: "true"
       SANDBOX_AUTO_EXECUTE: "true"
-      SANDBOX_IMAGE: testkalkan-sandbox:h7-02
+      SANDBOX_IMAGE: ${{ contains(inputs.extras, 'pygoat') && 'testkalkan-sandbox-pygoat:2aa4cc1' || 'testkalkan-sandbox:h7-02' }}
+      # Yalnızca deney: PyGoat sabit commit'i (experiments/pygoat_eval/split.json) ve kapsam image'ı.
+      PYGOAT_COMMIT: 2aa4cc14f251e4a780e94e200aed6b36a5b15c21
+      PYGOAT_DIR: ${{ contains(inputs.extras, 'pygoat') && format('{0}/pygoat_src', github.workspace) || '' }}
+      DIAG_COVERAGE_IMAGE: ${{ contains(inputs.extras, 'coverage') && 'testkalkan-sandbox-cov:diag' || '' }}
     services:
       postgres:
         image: postgres:16
@@ -85,6 +92,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          persist-credentials: false
+      - name: PyGoat kaynağı (sabit commit, salt okunur kullanım)
+        if: contains(inputs.extras, 'pygoat')
+        uses: actions/checkout@v5
+        with:
+          repository: adeyosemanputra/pygoat
+          ref: 2aa4cc14f251e4a780e94e200aed6b36a5b15c21
+          path: pygoat_src
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -107,12 +122,32 @@ jobs:
             curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
           fi
           python -m pip install -q -r backend/requirements.txt
-          docker build -q -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
+          docker build -q -t testkalkan-sandbox:h7-02 -f sandbox/Dockerfile sandbox
+          if [ -n "$PYGOAT_DIR" ]; then
+            test "$(git -C "$PYGOAT_DIR" rev-parse HEAD)" = "$PYGOAT_COMMIT"
+            bash experiments/pygoat_eval/make_requirements.sh "$PYGOAT_DIR" experiments/pygoat_eval/pygoat-runtime-requirements.txt
+            cp experiments/pygoat_eval/pygoat-runtime-requirements.txt "$RUNNER_TEMP/diag/"
+            docker build -q -t "$SANDBOX_IMAGE" -f experiments/pygoat_eval/Dockerfile experiments/pygoat_eval
+            docker run --rm --network none --entrypoint cat "$SANDBOX_IMAGE" /opt/pip-freeze.txt > "$RUNNER_TEMP/diag/pygoat-image-freeze.txt"
+            git -C "$PYGOAT_DIR" rev-parse HEAD > "$RUNNER_TEMP/diag/pygoat-commit.txt"
+          fi
+          if [ -n "$DIAG_COVERAGE_IMAGE" ]; then
+            docker build -q --build-arg BASE="$SANDBOX_IMAGE" -t "$DIAG_COVERAGE_IMAGE" experiments/code_coverage
+          fi
+          docker image inspect --format '{{.Id}} {{index .RepoTags 0}}' "$SANDBOX_IMAGE" > "$RUNNER_TEMP/diag/sandbox-image.txt"
           (cd backend && python manage.py migrate --noinput > /dev/null)
+      - name: Kaynak örnekleyici (CPU-only GitHub koşucusu)
+        if: contains(inputs.extras, 'resources')
+        run: nohup bash experiments/audit_llm_diag/sample_resources.sh "$RUNNER_TEMP/diag" > /dev/null 2>&1 &
       - name: Teşhis koşusu
         if: inputs.mode != 'mutation'
         working-directory: backend
-        run: python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+        run: |
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -v -o "$RUNNER_TEMP/diag/harness-time.txt" python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+          else
+            python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+          fi
       - name: Mutasyon işleç testleri
         if: inputs.mode == 'mutation'
         run: python -m pytest experiments/mutation/tests -q -p no:cacheprovider

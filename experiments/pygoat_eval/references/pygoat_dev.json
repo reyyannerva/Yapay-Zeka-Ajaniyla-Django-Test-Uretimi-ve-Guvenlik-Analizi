@@ -1,0 +1,364 @@
+[
+ {
+  "requirement_code": "PYG-01",
+  "category": "ACCESS_RULE",
+  "title": "Özel lab listesi kimlik doğrulaması ister",
+  "expected_result": "Özel lab listesi kimlik doğrulaması ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/list/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "yonetici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-02",
+  "category": "ACCESS_RULE",
+  "title": "Özel lab oluşturma yalnızca personele açıktır",
+  "expected_result": "Özel lab oluşturma yalnızca personele açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/create/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 403
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-03",
+  "category": "ACCESS_RULE",
+  "title": "Eksik alanlı özel lab oluşturma isteği reddedilir",
+  "expected_result": "Eksik alanlı özel lab oluşturma isteği reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/create/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "name": "eksik-lab"
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-04",
+  "category": "ACCESS_RULE",
+  "title": "Geçersiz adlı/derleme yollu özel lab oluşturma isteği reddedilir",
+  "expected_result": "Geçersiz adlı/derleme yollu özel lab oluşturma isteği reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/create/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "name": "kotu ad!",
+    "build_location": "../../etc",
+    "port": "80"
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-05",
+  "category": "ACCESS_RULE",
+  "title": "Özel lab güncelleme personele açıktır; olmayan lab 404",
+  "expected_result": "Özel lab güncelleme personele açıktır; olmayan lab 404",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/update/999/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 403,
+    "yonetici": 404
+   },
+   "request_body": {
+    "name": "x",
+    "build_location": "x",
+    "port": "1"
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-06",
+  "category": "ACCESS_RULE",
+  "title": "Özel lab güncelleme yalnızca POST kabul eder",
+  "expected_result": "Özel lab güncelleme yalnızca POST kabul eder",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/update/999/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "yonetici": 405
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-07",
+  "category": "ACCESS_RULE",
+  "title": "Özel lab silme personele açıktır; olmayan lab 404",
+  "expected_result": "Özel lab silme personele açıktır; olmayan lab 404",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/custom-labs/delete/999/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401,
+    "kullanici": 403,
+    "yonetici": 404
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-08",
+  "category": "ACCESS_RULE",
+  "title": "Kullanıcı lab listesi kimlik doğrulaması ister",
+  "expected_result": "Kullanıcı lab listesi kimlik doğrulaması ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/list-labs/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-09",
+  "category": "ACCESS_RULE",
+  "title": "Tüm labları durdurma kimlik doğrulaması ister",
+  "expected_result": "Tüm labları durdurma kimlik doğrulaması ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/stop-labs/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-10",
+  "category": "ACCESS_RULE",
+  "title": "Lab başlatma kimlik doğrulaması ister",
+  "expected_result": "Lab başlatma kimlik doğrulaması ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/start-lab/xss-lab/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-11",
+  "category": "ACCESS_RULE",
+  "title": "Lab durdurma kimlik doğrulaması ister",
+  "expected_result": "Lab durdurma kimlik doğrulaması ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/stop-lab/xss-lab/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 401
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-12",
+  "category": "ACCESS_RULE",
+  "title": "Meydan okuma sayfası giriş ister (girişe yönlendirir)",
+  "expected_result": "Meydan okuma sayfası giriş ister (girişe yönlendirir)",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/ornek-meydan-okuma",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-13",
+  "category": "ACCESS_RULE",
+  "title": "Meydan okuma başlatma giriş ister (girişe yönlendirir)",
+  "expected_result": "Meydan okuma başlatma giriş ister (girişe yönlendirir)",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/challenge/ornek-meydan-okuma",
+   "method": "POST",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-14",
+  "category": "ACCESS_RULE",
+  "title": "Ana sayfa giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "Ana sayfa giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-15",
+  "category": "ACCESS_RULE",
+  "title": "XSS lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "XSS lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/xss",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-16",
+  "category": "ACCESS_RULE",
+  "title": "SQL enjeksiyonu lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "SQL enjeksiyonu lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/sql",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-17",
+  "category": "ACCESS_RULE",
+  "title": "Komut enjeksiyonu lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "Komut enjeksiyonu lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/cmd",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-18",
+  "category": "ACCESS_RULE",
+  "title": "Bozuk erişim kontrolü lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "Bozuk erişim kontrolü lab sayfası giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/ba",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-19",
+  "category": "ACCESS_RULE",
+  "title": "robots.txt lab içeriği giriş ister; giriş yapmış kullanıcıya açıktır",
+  "expected_result": "robots.txt lab içeriği giriş ister; giriş yapmış kullanıcıya açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/robots.txt",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302,
+    "kullanici": 200
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-20",
+  "category": "ACCESS_RULE",
+  "title": "Veri ifşası lab sayfası giriş ister",
+  "expected_result": "Veri ifşası lab sayfası giriş ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/data_exp",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-21",
+  "category": "ACCESS_RULE",
+  "title": "SSRF lab sayfası giriş ister",
+  "expected_result": "SSRF lab sayfası giriş ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/ssrf",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-22",
+  "category": "ACCESS_RULE",
+  "title": "Bozuk kimlik doğrulama lab sayfası giriş ister",
+  "expected_result": "Bozuk kimlik doğrulama lab sayfası giriş ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/bau",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-23",
+  "category": "ACCESS_RULE",
+  "title": "Güvenlik yapılandırması lab sayfası giriş ister",
+  "expected_result": "Güvenlik yapılandırması lab sayfası giriş ister",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/sec_mis",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 302
+   }
+  }
+ },
+ {
+  "requirement_code": "PYG-24",
+  "category": "ACCESS_RULE",
+  "title": "Kimlik doğrulama tanıtım sayfası herkese açıktır",
+  "expected_result": "Kimlik doğrulama tanıtım sayfası herkese açıktır",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/auth",
+   "method": "GET",
+   "expected_status_by_role": {
+    "anonim": 200
+   }
+  }
+ }
+]

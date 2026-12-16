@@ -8,6 +8,7 @@ Kullanım (backend/ içinden, Django ortam değişkenleriyle): python ../experim
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -43,6 +44,13 @@ PROJECTS = {
     "kurs_api": (ROOT / "experiments/phase2_dev_corpus/fixtures/kurs_api",
                  ROOT / "experiments/phase2_dev_corpus/references/kurs_api.json"),
 }
+# PyGoat (yalnızca geliştirme modülleri; experiments/pygoat_eval/split.json). Kaynak depoya kopyalanmaz: CI'da sabit
+# commit'ten klonlanır (PYGOAT_DIR). Hedef koda dokunulmaz; yalnızca dışarıdan sağlanan kullanıcı fixture'ı (veri)
+# arşive eklenir ve özeti kayda yazılır.
+PYGOAT = ROOT / "experiments/pygoat_eval"
+if os.environ.get("PYGOAT_DIR"):
+    PROJECTS["pygoat"] = (Path(os.environ["PYGOAT_DIR"]), PYGOAT / "references/pygoat_dev.json")
+EXTRA_FILES = {"pygoat": {"introduction/fixtures/tk_kullanicilar.json": PYGOAT / "fixtures/tk_kullanicilar.json"}}
 SELECTED = [p for p in os.environ.get("DIAG_PROJECTS", "destek_api,ekipman_api,rota_api").split(",") if p]
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
 MODEL = os.environ.get("DIAG_MODEL", "")
@@ -68,8 +76,10 @@ def zip_project(path: Path, name: str) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for p in sorted(path.rglob("*")):
-            if p.is_file() and "__pycache__" not in p.parts:
+            if p.is_file() and "__pycache__" not in p.parts and ".git" not in p.parts:
                 z.writestr(f"{name}/{p.relative_to(path).as_posix()}", p.read_bytes())
+        for rel, src in EXTRA_FILES.get(name, {}).items():
+            z.writestr(f"{name}/{rel}", src.read_bytes())
     return buf.getvalue()
 
 
@@ -120,7 +130,24 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
                  "owasp": f.owasp_category, "severity": f.severity, "details": f.details,
                  "recommendation_key": f.recommendation_key}
                 for f in SecurityFinding.objects.filter(analysis_run=run)]
-    return {"project": name, "method": method, "run_id": run.pk, "run_status": run.status, "error_code": run.error_code,
+    meta = run.processing_metadata or {}
+    timing = {"created_at": run.created_at, "finished_at": run.finished_at,
+              "execution": {k: (meta.get("execution") or {}).get(k) for k in ("started_at", "finished_at", "eligible",
+                                                                                "collected", "outcome")},
+              "llm_latency_ms": sum((c.get("latency_ms") or 0) for c in captured),
+              "prompt_tokens": sum((c.get("prompt_tokens") or 0) for c in captured),
+              "completion_tokens": sum((c.get("completion_tokens") or 0) for c in captured)}
+    coverage = None
+    if os.environ.get("DIAG_COVERAGE_IMAGE"):
+        sys.path.insert(0, str(ROOT / "experiments/code_coverage"))
+        from measure import measure
+        try:
+            coverage = measure(run, os.environ["DIAG_COVERAGE_IMAGE"])
+        except Exception as exc:  # noqa: BLE001 — ölçüm hatası koşu sonucunu değiştirmez; kayda yazılır
+            coverage = {"status": "MEASUREMENT_ERROR", "error": f"{type(exc).__name__}: {exc}"[:500]}
+    return {"project": name, "method": method, "run_id": run.pk, "timing": timing, "code_coverage": coverage,
+            "extra_files": {rel: hashlib.sha256(src.read_bytes()).hexdigest()
+                            for rel, src in EXTRA_FILES.get(name, {}).items()}, "run_status": run.status, "error_code": run.error_code,
             "protocol": gen.get("protocol"), "method_used": gen.get("method_used"), "findings": findings,
             "reference": json.loads(ref.read_text(encoding="utf-8")),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
