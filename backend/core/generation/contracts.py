@@ -46,6 +46,8 @@ class GeneratedArtifact:
     hybrid_replaced: dict | None = None
     # Faz II: pytest_v5_scaffold'da model yalnızca assert satırı döndürdü ve satır iskelete yerleştirildi.
     scaffold_rendered: bool = False
+    # F-033: planlayıcının aktör–kaynak ilişkisi (kaynak_sahibi, sahip_olmayan, yonetici, ...); bilinmiyorsa None.
+    actor_relation: str | None = None
 
 
 @dataclass

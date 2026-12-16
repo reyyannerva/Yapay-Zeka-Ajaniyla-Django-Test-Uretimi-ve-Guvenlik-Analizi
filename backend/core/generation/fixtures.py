@@ -32,6 +32,8 @@ class ControlledBundle:
     digests: dict[str, str]
     join_diagnostics: list = field(default_factory=list)
     llm_cases: list = field(default_factory=list)   # llm Case listesi
+    # Senaryo → planlayıcının aktör–kaynak ilişkisi (ör. sahip_olmayan); üretim motorundan bağımsız (F-033).
+    actor_relations: dict = field(default_factory=dict)
 
 
 def load_controlled_bundle() -> ControlledBundle:

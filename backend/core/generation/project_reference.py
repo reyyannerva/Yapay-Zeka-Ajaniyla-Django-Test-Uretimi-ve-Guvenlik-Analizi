@@ -123,6 +123,7 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
 
     Dönüş: (rb_cases, llm_cases, rb_diagnostics, rapor). Rapor, her referans girdisinin akıbetini taşır."""
     from agent.test_generation.llm.contracts import Case
+    from agent.test_generation.rule_based.planner import actor_relation as _planner_relation
     from agent.test_generation.rule_based.contracts import DJANGO_VIEW_TYPES
     from agent.test_generation.rule_based.contracts import Code, Diagnostic, ReferenceCase, Severity
     from agent.test_generation.rule_based.planner import resolve_endpoint
@@ -193,6 +194,12 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                          f"rol={role}; kaynak={lookup!r}", ep.endpoint_id)
                     continue
             behavior = str(rule.get("expected_result") or rule.get("title") or "")
+            # F-033: aktör–kaynak ilişkisi kural tabanlı planlayıcıyla aynı tanımdan hesaplanır ve iki motor için
+            # de kaydedilir (bulgu türü BOLA/BFLA testi hangi motorun yazdığına bağlı olmamalı).
+            relation = _planner_relation(
+                username, lookup,
+                {u["fields"]["username"]: u for u in users if "username" in (u.get("fields") or {})},
+                {lookup: resource} if resource is not None else {}, ep.owner_field)
             rb_cases.append(ReferenceCase(
                 scenario_id=sid, http_method=method, user_role=role, expected_status=status,
                 expected_behavior=behavior, label="positive" if isinstance(status, int) and status < 300
@@ -208,7 +215,7 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 url_kwargs=dict(kwargs), session_login=ep.view_type in DJANGO_VIEW_TYPES))
             entries.append({"scenario_id": sid, "status": "PLANNED", "requirement_code": code,
                             "endpoint_id": ep.endpoint_id, "role": role, "user": username,
-                            "expected_status": status})
+                            "expected_status": status, "actor_relation": relation})
     report: dict[str, Any] = {
         "source": "project_reference", "access_rules": len(rules), "cases": len(rb_cases),
         "skipped": sum(1 for e in entries if e["status"] == "SKIPPED"), "entries": entries,

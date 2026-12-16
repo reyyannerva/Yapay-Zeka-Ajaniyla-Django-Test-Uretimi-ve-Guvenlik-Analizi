@@ -546,10 +546,17 @@ _RELATION_RX = re.compile(r"fixture ilişkisi: ([a-z_]+)")
 
 
 def actor_relation(gt) -> str | None:
-    """Kural tabanlı üreticinin (H3-04 codegen) test docstring'ine yazdığı fixture ilişkisi (ör. ``sahip_olmayan``).
+    """Senaryonun aktör–kaynak ilişkisi (ör. ``sahip_olmayan``).
+
+    Öncelik üretim üst verisidir (F-033: planlayıcı ilişkisi her iki motor için kaydedilir; aksi hâlde LLM testlerinde
+    ilişki bulunmadığından aynı senaryo BOLA yerine BFLA sınıflanıyordu). Üst veri yoksa (eski kayıtlar) kural
+    tabanlı üreticinin (H3-04 codegen) test docstring'ine yazdığı fixture ilişkisi okunur.
 
     Yalnızca ilgili test fonksiyonunun docstring'i okunur (sunucunun ürettiği, saklanan kod; çalıştırılmaz). Bilgi
     yoksa ``None``: LLM üretimi testlerde bulunmayabilir; bu durumda rol tabanlı kural kullanılır."""
+    meta = (getattr(gt, "generation_metadata", None) or {}).get("actor_relation")
+    if meta:
+        return meta
     code = gt.source_code or ""
     start = code.find(f"def {gt.test_name}(")
     if start < 0:

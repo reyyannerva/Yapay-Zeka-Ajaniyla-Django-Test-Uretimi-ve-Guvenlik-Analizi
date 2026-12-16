@@ -88,6 +88,7 @@ def _persist_artifacts(run: AnalysisRun, result, endpoint_ids: dict | None = Non
                     "validation": a.validation.to_metadata() if a.validation is not None else None,
                     **({"hybrid_replaced": a.hybrid_replaced} if getattr(a, "hybrid_replaced", None) else {}),
                     **({"scaffold_rendered": True} if getattr(a, "scaffold_rendered", False) else {}),
+                    **({"actor_relation": a.actor_relation} if getattr(a, "actor_relation", None) else {}),
                 },
             ),
         )

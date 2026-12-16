@@ -61,6 +61,7 @@ def run_rule_based(bundle: ControlledBundle, not_generated: list | None = None) 
                     p.expected_status, p.user_role, resource_exists=p.resource_exists, method=p.http_method),
                 endpoint_id=p.endpoint_id,
                 endpoint_path=p.path,
+                actor_relation=p.actor_relation,
             ))
     return artifacts
 
@@ -104,6 +105,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
             scaffold_rendered=rendered,
+            actor_relation=(getattr(bundle, "actor_relations", None) or {}).get(case.scenario_id),
         ))
         llm_calls.append({
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
