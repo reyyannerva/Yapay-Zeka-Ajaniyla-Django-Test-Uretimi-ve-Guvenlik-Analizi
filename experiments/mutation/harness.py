@@ -40,10 +40,10 @@ from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
 from django.utils import timezone  # noqa: E402
 from rest_framework.test import APIClient  # noqa: E402
 
-from core.models import AnalysisRun, GeneratedTest, TestExecution  # noqa: E402
+from core.models import AnalysisRun, GeneratedTest, SecurityFinding, TestExecution  # noqa: E402
 from core.test_execution import eligible_tests, execute_run, prepare_execution  # noqa: E402
 
-HARNESS_VERSION = "mutation_harness_v1"
+HARNESS_VERSION = "mutation_harness_v2"  # v2: v1 + gözlenen durum, güvenlik bulguları, tam yoklama
 PROBE = HERE / "probe.py"
 LIMIT = int(os.environ.get("MUT_LIMIT") or 0)
 
@@ -99,11 +99,19 @@ def execute_on_mutant(orig: AnalysisRun, mdir: Path, name: str, client: APIClien
     _, attempt = prepare_execution(run.pk, sandbox_enabled=True)
     execute_run(run.pk, attempt)
     run.refresh_from_db()
-    statuses = {}
+    statuses, details = {}, {}
     for ex in TestExecution.objects.filter(generated_test__analysis_run=run, attempt_number=attempt) \
             .select_related("generated_test"):
-        statuses[ex.generated_test.requirement_code] = ex.status
-    return {"run_status": run.status, "error_code": run.error_code, "statuses": statuses}
+        code = ex.generated_test.requirement_code
+        statuses[code] = ex.status
+        details[code] = {"status": ex.status, "observed_status": ex.observed_status,
+                         "expected_status": ex.generated_test.expected_status,
+                         "error_type": ex.error_type, "error_summary": (ex.error_summary or "")[:300]}
+    findings = [{"source": f.source, "rule_id": f.rule_id, "classification": f.classification,
+                 "evidence": [e for e in ((f.details or {}).get("evidence") or []) if e.get("source") == "AUTH_TEST"]}
+                for f in SecurityFinding.objects.filter(analysis_run=run, source="AUTH_TEST")]
+    return {"run_status": run.status, "error_code": run.error_code, "statuses": statuses, "details": details,
+            "findings": findings}
 
 
 def evaluate_project(name: str, method: str, client: APIClient, work: Path) -> dict:
@@ -155,7 +163,7 @@ def evaluate_project(name: str, method: str, client: APIClient, work: Path) -> d
         errored = sorted(s for s in passing if res["statuses"].get(s) in ("ERROR", "TIMEOUT"))
         row.update(outcome="KILLED" if killed_by else "SURVIVED", killed_by=killed_by, errored=errored,
                    mutant_run_status=res["run_status"], mutant_run_error=res["error_code"],
-                   mutant_statuses=res["statuses"])
+                   mutant_statuses=res["statuses"], mutant_tests=res["details"], mutant_findings=res["findings"])
         rows.append(row)
         print(name, m.mutant_id, row["outcome"], len(killed_by), flush=True)
 
@@ -166,6 +174,13 @@ def evaluate_project(name: str, method: str, client: APIClient, work: Path) -> d
             "original_outcomes": dict(Counter(v or "NOT_EXECUTED" for v in orig_status.values())),
             "original_passing_tests": len(passing), "probe_requests": len(requests),
             "probe_actors": base.get("users"), "duplicates": duplicates,
+            "original_probe": {"results": base.get("results"), "routes": base.get("routes")},
+            "original_tests": [{"scenario": t["scenario"], "engine": t["engine"],
+                                "execution": {k: (t["execution"] or {}).get(k) for k in
+                                              ("status", "observed_status", "error_type", "error_summary")}
+                                if t["execution"] else None} for t in original["tests"]],
+            "original_findings": [f for f in original["findings"] if f["source"] == "AUTH_TEST"],
+            "planned": original.get("planned"), "reference": original.get("reference"),
             "classification": dict(cls), "killed": killed, "non_equivalent": len(non_eq),
             "mutation_score": round(killed / len(non_eq), 4) if non_eq else None,
             "engines": dict(Counter(t["engine"] for t in original["tests"])), "mutants": rows}

@@ -144,3 +144,133 @@ def score(scenarios: list[LabeledScenario], detections: list[Detection],
             result.tn += 1
         result.per_scenario[s.scenario_id] = outcome
     return result
+
+
+# --------------------------------------------------------------------------------------------- scenario_score_v2
+#
+# v1 tespitleri yalnızca (endpoint, metot) ile eşler. Aynı uçta birden çok aktör senaryosu varsa (ör. ANONYMOUS
+# güvenli, USER açıklı), USER için doğru tespit ANONYMOUS senaryosunda da FP sayılır: aktör, "beklenen davranış"ın
+# parçasıdır. v2 (v1 değişmeden korunur; geçmiş sonuçlar v1 ile kalır):
+#
+# * Anahtar (endpoint, metot, aktör). Aktörü olmayan senaryo/tespit v1 gibi (endpoint, metot) ile eşlenir.
+# * Eşleşme dört koşulun hepsini ister: (1) uç nokta+metot(+aktör), (2) açıklık türü, (3) davranış yorumu —
+#   tespitin beklenen durumu senaryonun beklenen güvenli durumuyla aynı VE gözlenen durum erişim verildiğini (2xx)
+#   gösteriyor, (4) yeterli kanıt (yürütme kanıtlı FAIL veya VERIFIED bulgu).
+# * Kanıtsız iddialar (POSSIBLE/UNCERTAIN, gözlenen durumu olmayan FAIL, ERROR) karışıklık matrisine girmez;
+#   ``uncertain_detections`` olarak ayrıca sayılır. Teknik hata açıklık sayılmaz.
+# * Etiketi belirsiz senaryolar (``applicable=False``, ör. gözlenen 500) ``unsupported`` olarak gerekçesiyle raporlanır.
+# * Aynı senaryoya birden çok tespit tek kayıttır; tekrar sayısı ``duplicate_detections`` ile raporlanır.
+
+SCORER_VERSION_V2 = "scenario_score_v2"
+
+
+@dataclass(frozen=True)
+class LabeledScenarioV2:
+    scenario_id: str
+    endpoint: str
+    method: str
+    actor: str | None
+    vulnerable: bool
+    expected_secure_status: int
+    vulnerability_type: str | None = None
+    applicable: bool = True
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class DetectionV2:
+    endpoint: str
+    method: str
+    actor: str | None
+    vulnerability_type: str
+    expected_status: int | None
+    observed_status: int | None
+    test_status: str | None = None
+    finding_classification: str | None = None
+
+
+def has_evidence_v2(d: DetectionV2) -> bool:
+    """Kanıt: VERIFIED bulgu ya da gözlenen durumu kayıtlı, beklenenden farklı FAIL. ERROR/TIMEOUT kanıt değildir."""
+    if d.test_status in ("ERROR", "TIMEOUT", "SKIPPED", "NOT_RUN"):
+        return False
+    if d.observed_status is None or d.expected_status is None or d.observed_status == d.expected_status:
+        return False
+    return d.finding_classification == "VERIFIED" or d.test_status == "FAIL"
+
+
+def _key2(endpoint: str, method: str, actor: str | None) -> tuple:
+    return (endpoint.rstrip("/") + "/", method.upper(), (actor or "").upper() or None)
+
+
+@dataclass
+class ScenarioScoreV2(ScenarioScore):
+    uncertain_detections: list = field(default_factory=list)
+    duplicate_detections: int = 0
+    unsupported_reasons: dict = field(default_factory=dict)
+
+    def as_dict(self) -> dict:
+        d = super().as_dict()
+        evaluated = self.tp + self.fn + self.tn + sum(1 for v in self.per_scenario.values() if v == "FP")
+        d.update(scorer_version=SCORER_VERSION_V2, uncertain_detections=self.uncertain_detections,
+                 duplicate_detections=self.duplicate_detections, unsupported_reasons=self.unsupported_reasons,
+                 evaluated=evaluated,
+                 labeled=evaluated + len(self.unsupported) + len(self.not_attempted),
+                 evaluation_coverage=None if not (evaluated + len(self.not_attempted)) else
+                 round(evaluated / (evaluated + len(self.not_attempted)), 4),
+                 positives=sum(1 for v in self.per_scenario.values() if v in ("TP", "FN", "MISMATCH")),
+                 negatives=sum(1 for v in self.per_scenario.values() if v in ("TN", "FP")))
+        return d
+
+
+def score_v2(scenarios: list[LabeledScenarioV2], detections: list[DetectionV2],
+             attempted: set[str] | None = None) -> ScenarioScoreV2:
+    result = ScenarioScoreV2()
+    known = {_key2(s.endpoint, s.method, s.actor) for s in scenarios}
+    by_key: dict[tuple, list[DetectionV2]] = {}
+    for d in detections:
+        k = _key2(d.endpoint, d.method, d.actor)
+        # Açıklık iddiası yalnızca kanıtlı ve erişimin verildiğini (2xx) gösteren tespittir. Beklenen ret yerine
+        # 500/400/404 gibi bir sonuç, güvenlik açığı değil davranış sapmasıdır (ör. teknik hata) → belirsiz.
+        if not has_evidence_v2(d) or not (200 <= d.observed_status < 300):
+            result.uncertain_detections.append({"endpoint": d.endpoint, "method": d.method, "actor": d.actor,
+                                                "type": d.vulnerability_type, "test_status": d.test_status,
+                                                "observed_status": d.observed_status,
+                                                "classification": d.finding_classification})
+            continue
+        if k not in known:
+            result.unmatched_detections.append({"endpoint": d.endpoint, "method": d.method, "actor": d.actor,
+                                                "type": d.vulnerability_type})
+            continue
+        by_key.setdefault(k, []).append(d)
+    for s in scenarios:
+        if not s.applicable:
+            result.unsupported.append(s.scenario_id)
+            result.unsupported_reasons[s.scenario_id] = s.note
+            continue
+        if attempted is not None and s.scenario_id not in attempted:
+            result.not_attempted.append(s.scenario_id)
+            continue
+        claims = by_key.get(_key2(s.endpoint, s.method, s.actor), [])
+        if len(claims) > 1:
+            result.duplicate_detections += len(claims) - 1
+        matching = [d for d in claims if s.vulnerable and d.vulnerability_type == s.vulnerability_type
+                    and d.expected_status == s.expected_secure_status
+                    and d.observed_status is not None and 200 <= d.observed_status < 300]
+        if s.vulnerable and matching:
+            outcome = "TP"
+            result.tp += 1
+        elif s.vulnerable and claims:
+            outcome = "MISMATCH"
+            result.fp += 1
+            result.fn += 1
+        elif s.vulnerable:
+            outcome = "FN"
+            result.fn += 1
+        elif claims:
+            outcome = "FP"
+            result.fp += 1
+        else:
+            outcome = "TN"
+            result.tn += 1
+        result.per_scenario[s.scenario_id] = outcome
+    return result

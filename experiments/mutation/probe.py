@@ -87,7 +87,16 @@ def run(spec: dict) -> dict:
             except Exception as exc:  # noqa: BLE001
                 code = f"EXC:{type(exc).__name__}"
             results[request_key(method, path, body, actor)] = code
-    return {"status": "OK", "users": users, "results": results}
+    # Çalışma zamanı URL çözücüsü (ürün AST'sinden bağımsız): yol hangi rota argümanlarını taşıyor? Nesne rotası
+    # (ör. <pk>/<slug>) ile koleksiyon/işlev rotasını ayırmak için güvenlik etiketlemesinde kullanılır.
+    from django.urls import Resolver404, resolve
+    routes: dict[str, list[str] | None] = {}
+    for req in spec["requests"]:
+        try:
+            routes[req["path"]] = sorted(resolve(req["path"]).kwargs)
+        except Resolver404:
+            routes[req["path"]] = None
+    return {"status": "OK", "users": users, "results": results, "routes": routes}
 
 
 def main(argv: list[str]) -> int:

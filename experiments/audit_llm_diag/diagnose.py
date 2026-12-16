@@ -151,6 +151,8 @@ def diagnose(name: str, method: str, client: APIClient) -> dict:
             "protocol": gen.get("protocol"), "method_used": gen.get("method_used"), "findings": findings,
             "reference": json.loads(ref.read_text(encoding="utf-8")),
             "fallback_applied": gen.get("fallback_applied"), "diagnostics": gen.get("diagnostics"),
+            "planned": [{k: e.get(k) for k in ("scenario_id", "role", "user", "expected_status", "endpoint_id")}
+                        for e in entries.get("entries", []) if e.get("status") == "PLANNED"],
             "llm_calls": LlmCall.objects.filter(analysis_run=run).count(), "skipped":
             [e for e in entries.get("entries", []) if e.get("status") == "SKIPPED"], "tests": rows}
 
