@@ -3,7 +3,8 @@ from rest_framework import serializers
 
 from ..generation import policy
 from ..generation.inputs import find_reference_conflict_details, find_reference_conflicts
-from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, SecurityFinding, TestExecution
+from ..models import (AnalysisRun, GeneratedTest, Project, ReferenceRequirement, Report, SecurityFinding,
+                      TestExecution)
 from ..progress import execution_progress
 from ..serializers import ReferenceRequirementSerializer
 
@@ -263,6 +264,30 @@ class GeneratedTestDetailSerializer(GeneratedTestSerializer):
             "generation_metadata", "executions",
         ]
         read_only_fields = fields
+
+
+# --- Report (PDQ-REPORT, İST-09) ---
+
+class ReportSerializer(serializers.ModelSerializer):
+    """Rapor meta verisi. Sunucu dosya yolu dönmez; dosya yalnızca indirme ucundan verilir."""
+
+    project = serializers.IntegerField(source="analysis_run.project_id", read_only=True)
+    project_name = serializers.CharField(source="analysis_run.project.name", read_only=True)
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Report
+        fields = ["id", "analysis_run", "project", "project_name", "format", "scope", "sections", "file_size_bytes",
+                  "created_at", "download_url"]
+        read_only_fields = fields
+
+    def get_download_url(self, obj) -> str:
+        return f"/api/reports/{obj.pk}/download/"
+
+
+class ReportCreateSerializer(serializers.Serializer):
+    format = serializers.ChoiceField(choices=["PDF", "JSON"])
+    sections = serializers.ListField(child=serializers.CharField(max_length=40), min_length=1, max_length=10)
 
 
 # --- ReferenceRequirement ---

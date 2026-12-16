@@ -38,13 +38,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_SETTINGS_MODULE=config.settings \
     DJANGO_SERVE_STATIC=true \
     PROJECT_ARCHIVE_ROOT=/var/lib/testkalkan/archives \
+    REPORT_STORAGE_ROOT=/var/lib/testkalkan/reports \
     CUSTOM_TIKTOKEN_CACHE_DIR=/var/lib/testkalkan/cache/tiktoken \
     HOME=/home/app
 
 RUN groupadd --gid 10002 app \
     && useradd --uid 10002 --gid 10002 --home-dir /home/app --create-home --shell /usr/sbin/nologin app \
     # Kalıcı veri kökleri: named volume ilk bağlandığında bu sahiplik ve izinleri devralır.
-    && install -d -o app -g app -m 0700 /var/lib/testkalkan/archives /var/lib/testkalkan/cache \
+    && install -d -o app -g app -m 0700 /var/lib/testkalkan/archives /var/lib/testkalkan/reports \
+       /var/lib/testkalkan/cache \
     && install -d -o app -g app -m 0700 /var/lib/testkalkan/cache/tiktoken
 # setuid/setgid bitlerini kaldır (no-new-privileges ile birlikte ek savunma). Ayrı adımdır: önceki komutların
 # hatası "|| true" ile maskelenmez; sonunda hiçbir setuid/setgid dosyası kalmadığı doğrulanır.

@@ -15,7 +15,7 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from ..auth.permissions import OwnedQuerysetMixin
 from ..generation import policy
-from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement
+from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, Report
 from .errors import ERROR_CATALOG, ApiError
 from .serializers import (
     AnalysisRunCreateSerializer,
@@ -91,6 +91,9 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
     def get_throttles(self):
         if self.action in ("create", "execute"):
             self.throttle_scope = "analysis_create"
+            return [ScopedRateThrottle()]
+        if self.action == "reports" and self.request.method == "POST":
+            self.throttle_scope = "report_create"
             return [ScopedRateThrottle()]
         return super().get_throttles()
 
@@ -192,6 +195,28 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         if page is not None:
             return self.get_paginated_response(SecurityFindingSerializer(page, many=True).data)
         return Response(SecurityFindingSerializer(qs, many=True).data)
+
+    @action(detail=True, methods=["get", "post"], url_path="reports")
+    def reports(self, request, pk=None):
+        """PDQ-REPORT (İST-09): analizin raporları. GET: liste (yeniden eskiye). POST: ``{format, sections}`` ile
+        rapor oluşturur (201). Bölüm anahtarları arayüzle aynıdır; değerlendirme metrikleri yalnızca bağımsız
+        etiketli değerlendirme verisi varsa seçilebilir. Tamamlanmamış analizin raporu PARTIAL'dır."""
+        from ..models import Report
+        from ..reporting.sections import ReportRequestError
+        from ..reporting.service import create_report
+        from .serializers import ReportCreateSerializer, ReportSerializer
+        run = self.get_object()
+        if request.method == "GET":
+            qs = (Report.objects.filter(analysis_run=run).select_related("analysis_run__project")
+                  .order_by("-created_at", "-id"))
+            return Response(ReportSerializer(qs, many=True).data)
+        body = ReportCreateSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            report = create_report(run, body.validated_data["format"], body.validated_data["sections"])
+        except ReportRequestError as exc:
+            raise ApiError(exc.code, exc.message) from None
+        return Response(ReportSerializer(report).data, status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=["get"], url_path="generation-options")
     def generation_options(self, request):
@@ -318,3 +343,44 @@ class ReferenceRequirementViewSet(OwnedQuerysetMixin, viewsets.ModelViewSet):
     def perform_update(self, serializer):
         # Beklenen davranış değiştiğinde revizyon artırılır (model sözleşmesi).
         serializer.save(revision=serializer.instance.revision + 1)
+
+
+class ReportViewSet(OwnedQuerysetMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin,
+                    viewsets.GenericViewSet):
+    """PDQ-REPORT: kullanıcının raporları (liste, meta veri, indirme, silme). Başkasının raporu 404
+    (``OwnedQuerysetMixin``). Liste yeniden eskiye sıralıdır ve ``?analysis_run=<id>`` ile süzülebilir.
+
+    Silme kaydı ve dosyayı kaldırır (dosya işlem commit edildikten sonra silinir). Oluşturma analiz altındadır:
+    ``POST /api/analysis-runs/{id}/reports/``."""
+
+    queryset = Report.objects.select_related("analysis_run__project").order_by("-created_at", "-id")
+
+    def get_queryset(self):
+        qs = super().get_queryset()  # OwnedQuerysetMixin: yalnızca sahibin kayıtları
+        if self.action == "list":
+            run_id = int_query_param(self.request, "analysis_run")
+            require_owned_filter(self.request, AnalysisRun, run_id, "project__owner")
+            if run_id is not None:
+                qs = qs.filter(analysis_run_id=run_id)
+        return qs
+
+    def get_serializer_class(self):
+        from .serializers import ReportSerializer
+        return ReportSerializer
+
+    @action(detail=True, methods=["get"], url_path="download")
+    def download(self, request, pk=None):
+        from django.http import FileResponse
+
+        from ..reporting.service import CONTENT_TYPES, download_name, storage
+        report = self.get_object()
+        try:
+            handle = storage().open(report.file_path, "rb")
+        except FileNotFoundError:
+            logger.error("Rapor dosyası bulunamadı: rapor %s", report.pk)
+            raise ApiError("not_found", "Rapor dosyası bulunamadı.") from None
+        response = FileResponse(handle, as_attachment=True, filename=download_name(report),
+                                content_type=CONTENT_TYPES[report.format])
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+        return response

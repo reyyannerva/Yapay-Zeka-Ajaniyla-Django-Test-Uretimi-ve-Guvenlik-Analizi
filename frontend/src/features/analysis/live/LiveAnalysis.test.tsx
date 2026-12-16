@@ -328,9 +328,11 @@ describe('H7-02 yürütme ve bulgu ekranları gerçek API verisi gösterir', () 
     expect(screen.queryByText(/OWASP A0/)).not.toBeInTheDocument();
   });
 
-  test('rapor sekmesi gerçek analizde örnek rapor üretmez', async () => {
+  test("rapor sekmesi gerçek analizde gerçek rapor API'sini kullanır; örnek (DEMO) rapor üretmez", async () => {
     renderAt('/analyses/4/report');
-    expect(await screen.findByText('Rapor henüz oluşturulamıyor')).toBeInTheDocument();
+    expect(await screen.findByText('Bu analiz için henüz rapor oluşturulmadı')).toBeInTheDocument();
+    expect(calls('/api/analysis-runs/4/reports/')).toHaveLength(1);
+    expect(screen.queryByText(/DEMO/)).not.toBeInTheDocument();
   });
 });
 

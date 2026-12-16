@@ -47,11 +47,11 @@ test('geçerli sayfanın linki aktif (aria-current) işaretlenir', () => {
   expect(screen.getByRole('link', { name: /Genel bakış/ })).not.toHaveAttribute('aria-current');
 });
 
-test('Analizler /analyses bağlantısıdır (#40); Raporlar pasif yer tutucudur (link değil)', () => {
+test('Analizler /analyses, Raporlar /reports bağlantısıdır (PDQ-REPORT: pasif yer tutucu kalmadı)', () => {
   renderLayout();
   expect(screen.getByRole('link', { name: /Analizler/ })).toHaveAttribute('href', '/analyses');
-  expect(screen.queryByRole('link', { name: /Raporlar/ })).not.toBeInTheDocument();
-  expect(screen.getByText('Raporlar').closest('[aria-disabled="true"]')).not.toBeNull();
+  expect(screen.getByRole('link', { name: /Raporlar/ })).toHaveAttribute('href', '/reports');
+  expect(document.querySelector('[aria-disabled="true"]')).toBeNull();
 });
 
 test('kullanıcı menüsünden çıkış yapınca /login açılır', async () => {

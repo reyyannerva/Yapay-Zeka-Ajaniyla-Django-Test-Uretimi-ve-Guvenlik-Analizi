@@ -1,0 +1,493 @@
+{
+ "schema_version": "testkalkan_report_v1",
+ "generated_at": "2026-12-06T12:27:39.012979+00:00",
+ "scope": "FULL",
+ "sections": [
+  "ANALYSIS_SUMMARY",
+  "SECURITY_FINDINGS"
+ ],
+ "project": {
+  "id": 2,
+  "name": "Rapor E2E destek_api Şçğıİöü 096fe0"
+ },
+ "analysis": {
+  "id": 2,
+  "status": "COMPLETED",
+  "method": "RULE_BASED",
+  "created_at": "2026-12-06T12:27:26.799297+00:00",
+  "finished_at": "2026-12-06T12:27:30.458243+00:00"
+ },
+ "limitations": [
+  "Sonuçlar yalnızca yüklenen projenin statik olarak çözümlenebilen uç noktalarını ve bağımsız referans gereksinimlerini kapsar; dinamik olarak oluşturulan rotalar kapsam dışında kalabilir.",
+  "Güvenlik bulgularının sınıfı (Doğrulanmış / Olası / Belirsiz) kanıt düzeyini gösterir; Olası ve Belirsiz bulgular elle doğrulanmalıdır.",
+  "Testler yalıtılmış Docker sandbox'ında, ağ erişimi olmadan yürütülür; üretim ortamı davranışı farklı olabilir.",
+  "Bu raporda altın etiketli değerlendirme metrikleri (Precision, Recall, F1) yer almaz: ürün analizlerinde bağımsız etiket verisi bulunmaz."
+ ],
+ "summary": {
+  "analysis": {
+   "id": 2,
+   "project": 2,
+   "status": "COMPLETED",
+   "method": "RULE_BASED",
+   "llm_provider": null,
+   "llm_model": null,
+   "fallback_enabled": true,
+   "coverage_percent": null,
+   "error_code": "",
+   "error_message": "",
+   "created_at": "2026-12-06T15:27:26.799297+03:00",
+   "started_at": "2026-12-06T15:27:26.866939+03:00",
+   "finished_at": "2026-12-06T15:27:30.458243+03:00",
+   "updated_at": "2026-12-06T15:27:30.458456+03:00",
+   "generated_test_count": 17,
+   "progress": {
+    "total": 17,
+    "completed": 17,
+    "running": 0,
+    "pending": 0,
+    "by_status": {
+     "FAIL": 1,
+     "PASS": 16
+    },
+    "completed_duration_ms_total": 172,
+    "completed_with_duration": 17,
+    "run_started_at": "2026-12-06 12:27:26.866939+00:00",
+    "percent": 100.0
+   },
+   "generation": {
+    "method_requested": "RULE_BASED",
+    "method_used": "RULE_BASED",
+    "provider_requested": null,
+    "model_requested": null,
+    "provider_used": null,
+    "model_used": null,
+    "fallback_applied": false,
+    "llm_error_code": "",
+    "llm_error_message": "",
+    "generated_count": 17,
+    "scenario_count": 17,
+    "input_source": "ast_analysis",
+    "skipped_scenarios": [
+     {
+      "scenario_id": "DST-03-OWNER",
+      "code": "MISSING_SCENARIO_DATA"
+     }
+    ],
+    "ast": {
+     "status": "complete",
+     "endpoints": 5,
+     "operations": 9,
+     "unresolved": 0,
+     "excluded": 0
+    }
+   },
+   "execution": {
+    "attempt": 1,
+    "state": "COMPLETED",
+    "phase": "DONE",
+    "eligible": 17,
+    "collected": 17,
+    "outcome": "COMPLETED",
+    "queued_at": "2026-12-06T12:27:27.590053+00:00",
+    "started_at": "2026-12-06T12:27:27.606757+00:00",
+    "finished_at": "2026-12-06T12:27:30.458243+00:00",
+    "reason": null,
+    "timed_out": false,
+    "oom_killed": false,
+    "output_truncated": false,
+    "wall_ms": 1619,
+    "results": 17,
+    "integrity": {
+     "conflicted_tests": 0,
+     "tamper_suspected": false,
+     "authenticated_violations": 0
+    },
+    "counts": {
+     "FAIL": 1,
+     "PASS": 16
+    },
+    "eta_seconds": null,
+    "percent": 100.0,
+    "isolation": {
+     "executor": "docker",
+     "user": "10001:10001",
+     "network_mode": "none",
+     "privileged": false,
+     "readonly_rootfs": true,
+     "cap_drop": [
+      "ALL"
+     ],
+     "cap_add": null,
+     "security_opt": [
+      "no-new-privileges"
+     ],
+     "pid_mode": "private",
+     "ipc_mode": "private",
+     "pids_limit": 256,
+     "memory_bytes": 805306368,
+     "memory_swap_bytes": 805306368,
+     "nano_cpus": 1000000000,
+     "tmpfs": [
+      "/sandbox/home",
+      "/tmp"
+     ],
+     "mounts": [
+      {
+       "rw": false,
+       "type": "bind",
+       "destination": "/sandbox/work"
+      }
+     ],
+     "docker_socket_mounted": false,
+     "container_removed": true,
+     "available": true
+    }
+   },
+   "security": {
+    "tools": {
+     "bandit": {
+      "status": "OK",
+      "findings": 0,
+      "files_scanned": 9,
+      "version": "1.8.6",
+      "parse_errors": 0
+     },
+     "ast_access": {
+      "status": "OK",
+      "findings": 0
+     },
+     "behavioural": {
+      "status": "OK",
+      "findings": 1
+     },
+     "check_deploy": {
+      "status": "OK",
+      "findings": 5,
+      "exit_code": 0
+     },
+     "django_checklist": {
+      "status": "OK",
+      "findings": 4
+     }
+    },
+    "total": 7,
+    "by_classification": {
+     "UNCERTAIN": 1,
+     "VERIFIED": 6
+    },
+    "by_severity": {
+     "HIGH": 2,
+     "LOW": 1,
+     "MEDIUM": 4
+    },
+    "by_source": {
+     "AUTH_TEST": 1,
+     "CHECK_DEPLOY": 5,
+     "DJANGO_CHECKLIST": 1
+    }
+   },
+   "reference_requirement_count": 13
+  },
+  "metrics": {
+   "generated_tests": 17,
+   "executed_tests": 17,
+   "first_pass_executable": {
+    "count": 17,
+    "of": 17,
+    "ratio": 1.0,
+    "definition": "Düzeltmesiz ve yürütmede PASS ya da FAIL (anlamlı sonuç) veren test / üretilen test"
+   },
+   "endpoint_coverage": {
+    "covered": 7,
+    "of": 9,
+    "ratio": 0.7778,
+    "definition": "En az bir testi PASS/FAIL ile yürütülen keşfedilmiş uç nokta / keşfedilen uç nokta (testi uç noktaya bağlı olanlar)"
+   },
+   "llm_calls": 0,
+   "llm_calls_by_status": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "mean_llm_latency_ms": null
+  }
+ },
+ "findings": [
+  {
+   "id": 14,
+   "analysis_run": 2,
+   "source": "AUTH_TEST",
+   "sources": [
+    "AUTH_TEST"
+   ],
+   "rule_id": "AUTHZ_OBJECT_ACCESS",
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API1:2023",
+   "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PATCH DST-04-USER)",
+   "description": "Gereksinim DST-04-USER (user) için 403 beklendi; izole yürütmede 200 gözlendi.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "expected=403 observed=200 test=test_patch_generated.py::test_dst_04_user_patch_user_403",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "AUTH_TEST",
+     "excerpt": "expected=403 observed=200 test=test_patch_generated.py::test_dst_04_user_patch_user_403",
+     "rule_id": "AUTHZ_OBJECT_ACCESS",
+     "actor_relation": "sahip_olmayan",
+     "classification": "VERIFIED",
+     "expected_status": 403,
+     "observed_status": 200,
+     "requirement_code": "DST-04-USER"
+    }
+   ],
+   "recommendation_key": "AUTHZ_OBJECT_ACCESS",
+   "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol edin.",
+   "endpoint": 16,
+   "test_execution": 28,
+   "created_at": "2026-12-06T15:27:30.449452+03:00"
+  },
+  {
+   "id": 13,
+   "analysis_run": 2,
+   "source": "CHECK_DEPLOY",
+   "sources": [
+    "CHECK_DEPLOY"
+   ],
+   "rule_id": "security.W009",
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API8:2023",
+   "title": "check --deploy security.W009",
+   "description": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "CHECK_DEPLOY",
+     "excerpt": "Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.",
+     "rule_id": "security.W009",
+     "check_id": "security.W009",
+     "classification": "VERIFIED"
+    }
+   ],
+   "recommendation_key": "SECRET_KEY_WEAK",
+   "recommendation": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve ortam değişkeninden okuyun.",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:30.441429+03:00"
+  },
+  {
+   "id": 8,
+   "analysis_run": 2,
+   "source": "CHECK_DEPLOY",
+   "sources": [
+    "CHECK_DEPLOY",
+    "DJANGO_CHECKLIST"
+   ],
+   "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API8:2023",
+   "title": "check --deploy security.W016",
+   "description": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "DJANGO_CHECKLIST",
+     "excerpt": "CSRF_COOKIE_SECURE = not_set (Django varsayılanı False)",
+     "rule_id": "CSRF_COOKIE_SECURE_DISABLED",
+     "classification": "POSSIBLE"
+    },
+    {
+     "file": null,
+     "line": null,
+     "source": "CHECK_DEPLOY",
+     "excerpt": "You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.",
+     "rule_id": "security.W016",
+     "check_id": "security.W016",
+     "classification": "VERIFIED"
+    }
+   ],
+   "recommendation_key": "CSRF_COOKIE_SECURE_DISABLED",
+   "recommendation": "CSRF_COOKIE_SECURE = True ayarlayın.",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:27.492781+03:00"
+  },
+  {
+   "id": 10,
+   "analysis_run": 2,
+   "source": "CHECK_DEPLOY",
+   "sources": [
+    "CHECK_DEPLOY",
+    "DJANGO_CHECKLIST"
+   ],
+   "rule_id": "SECURE_SSL_REDIRECT_DISABLED",
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API8:2023",
+   "title": "check --deploy security.W008",
+   "description": "Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all connections to HTTPS.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all connections to HTTPS.",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "DJANGO_CHECKLIST",
+     "excerpt": "SECURE_SSL_REDIRECT = not_set (Django varsayılanı False)",
+     "rule_id": "SECURE_SSL_REDIRECT_DISABLED",
+     "classification": "POSSIBLE"
+    },
+    {
+     "file": null,
+     "line": null,
+     "source": "CHECK_DEPLOY",
+     "excerpt": "Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all connections to HTTPS.",
+     "rule_id": "security.W008",
+     "check_id": "security.W008",
+     "classification": "VERIFIED"
+    }
+   ],
+   "recommendation_key": "SECURE_SSL_REDIRECT_DISABLED",
+   "recommendation": "SECURE_SSL_REDIRECT = True ayarlayın (veya yönlendirmeyi ters vekilde yapın).",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:27.496192+03:00"
+  },
+  {
+   "id": 11,
+   "analysis_run": 2,
+   "source": "CHECK_DEPLOY",
+   "sources": [
+    "CHECK_DEPLOY",
+    "DJANGO_CHECKLIST"
+   ],
+   "rule_id": "SESSION_COOKIE_SECURE_DISABLED",
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API8:2023",
+   "title": "check --deploy security.W012",
+   "description": "SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network traffic sniffers to hijack user sessions.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network traffic sniffers to hijack user sessions.",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "DJANGO_CHECKLIST",
+     "excerpt": "SESSION_COOKIE_SECURE = not_set (Django varsayılanı False)",
+     "rule_id": "SESSION_COOKIE_SECURE_DISABLED",
+     "classification": "POSSIBLE"
+    },
+    {
+     "file": null,
+     "line": null,
+     "source": "CHECK_DEPLOY",
+     "excerpt": "SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network traffic sniffers to hijack user sessions.",
+     "rule_id": "security.W012",
+     "check_id": "security.W012",
+     "classification": "VERIFIED"
+    }
+   ],
+   "recommendation_key": "SESSION_COOKIE_SECURE_DISABLED",
+   "recommendation": "SESSION_COOKIE_SECURE = True ayarlayın (yalnızca HTTPS üzerinden çerez).",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:27.497748+03:00"
+  },
+  {
+   "id": 12,
+   "analysis_run": 2,
+   "source": "CHECK_DEPLOY",
+   "sources": [
+    "CHECK_DEPLOY"
+   ],
+   "rule_id": "security.W004",
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "classification": "VERIFIED",
+   "owasp_category": "API8:2023",
+   "title": "check --deploy security.W004",
+   "description": "You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS carelessly can cause serious, irreversible problems.",
+   "file_path": "",
+   "line_number": null,
+   "evidence_excerpt": "You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS carelessly can cause serious, irreversible problems.",
+   "evidence": [
+    {
+     "file": null,
+     "line": null,
+     "source": "CHECK_DEPLOY",
+     "excerpt": "You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS carelessly can cause serious, irreversible problems.",
+     "rule_id": "security.W004",
+     "check_id": "security.W004",
+     "classification": "VERIFIED"
+    }
+   ],
+   "recommendation_key": "CHECK_DEPLOY",
+   "recommendation": "Django dağıtım denetimi uyarısını giderin (bkz. bulgu açıklamasındaki ayar).",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:30.435600+03:00"
+  },
+  {
+   "id": 9,
+   "analysis_run": 2,
+   "source": "DJANGO_CHECKLIST",
+   "sources": [
+    "DJANGO_CHECKLIST"
+   ],
+   "rule_id": "DEBUG_RUNTIME_DEPENDENT",
+   "severity": "LOW",
+   "confidence": "MEDIUM",
+   "classification": "UNCERTAIN",
+   "owasp_category": "API8:2023",
+   "title": "DEBUG çalışma ortamına bağlı",
+   "description": "DEBUG gözlemi: environment. Çalışma ortamı statik olarak bilinmiyor; bu bir yapılandırma gözlemidir, doğrulanmış açık değildir.",
+   "file_path": "destek_api/destek_projesi/settings.py",
+   "line_number": 7,
+   "evidence_excerpt": "DEBUG = environment",
+   "evidence": [
+    {
+     "file": "destek_api/destek_projesi/settings.py",
+     "line": 7,
+     "source": "DJANGO_CHECKLIST",
+     "excerpt": "DEBUG = environment",
+     "rule_id": "DEBUG_RUNTIME_DEPENDENT",
+     "classification": "UNCERTAIN"
+    }
+   ],
+   "recommendation_key": "DEBUG_RUNTIME_DEPENDENT",
+   "recommendation": "DEBUG ortam değişkenine bağlı: üretim dağıtımında False olduğunu ve varsayılanın False olduğunu doğrulayın.",
+   "endpoint": null,
+   "test_execution": null,
+   "created_at": "2026-12-06T15:27:27.494576+03:00"
+  }
+ ],
+ "finding_counts": {
+  "by_classification": {
+   "VERIFIED": 6,
+   "UNCERTAIN": 1
+  },
+  "by_severity": {
+   "HIGH": 2,
+   "MEDIUM": 4,
+   "LOW": 1
+  }
+ }
+}

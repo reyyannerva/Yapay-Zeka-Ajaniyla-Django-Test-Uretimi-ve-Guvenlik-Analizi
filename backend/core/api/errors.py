@@ -62,6 +62,9 @@ ERROR_CATALOG: dict[str, tuple[int, str]] = {
     # H7-02 / #53: test yürütme başlatma.
     "execution_not_allowed": (409, "Yalnızca üretimi tamamlanmış (GENERATED) analiz yürütülebilir."),
     "no_executable_tests": (409, "Yürütmeye uygun (doğrulanmış) üretilmiş test yok."),
+    "report_not_ready": (409, "Rapor yalnızca üretimi tamamlanmış ya da sonuçlanmış analiz için hazırlanabilir."),
+    "report_limit_reached": (409, "Bu analiz için saklanabilecek rapor sayısına ulaşıldı."),
+    "report_too_large": (413, "Rapor izin verilen dosya boyutunu aşıyor."),
     "sandbox_unavailable": (503, "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor."),
     "payload_too_large": (413, "İstek gövdesi izin verilen boyutu aşıyor."),
     "unsupported_media_type": (415, "İstek içerik türü desteklenmiyor."),
