@@ -58,6 +58,48 @@ def timed(api, *args, **kw):
     return status, body, (time.perf_counter() - t) * 1000
 
 
+def oversize_upload(base: str, token: str, data: bytes, name: str) -> tuple[int, dict, float, str]:
+    """Sınırı aşan yükleme: sunucu Content-Length'e bakıp gövdeyi okumadan 413 döndürüp bağlantıyı kapatabilir.
+
+    İstemci gövdeyi parça parça yollar; yazma bağlantı kapanmasıyla kesilirse sunucunun erken yanıtı yine okunur.
+    Dönüş: (durum, gövde, ms, gönderim notu). Yanıt okunamazsa durum 0 (TN/başarı sayılmaz)."""
+    import http.client
+    from urllib.parse import urlsplit
+    body, ctype = vc.multipart({"name": name}, "archive", "proje.zip", data)
+    u = urlsplit(base)
+    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=120)
+    t = time.perf_counter()
+    note = "gövde tamamen gönderildi"
+    try:
+        conn.putrequest("POST", "/api/projects/")
+        conn.putheader("Authorization", f"Bearer {token}")
+        conn.putheader("Content-Type", ctype)
+        conn.putheader("Content-Length", str(len(body)))
+        conn.endheaders()
+        import select
+        try:
+            for i in range(0, len(body), 64 * 1024):
+                # Sunucu erken yanıt verdiyse gönderimi bırak ve yanıtı bağlantı sıfırlanmadan oku.
+                if select.select([conn.sock], [], [], 0)[0]:
+                    note = f"sunucu {i} bayt sonra erken yanıt verdi; gönderim durduruldu"
+                    break
+                conn.send(body[i:i + 64 * 1024])
+        except (BrokenPipeError, ConnectionResetError) as exc:
+            note = f"sunucu gövdeyi okumadan kapattı ({type(exc).__name__}); erken yanıt okunuyor"
+        try:
+            resp = conn.getresponse()
+            raw = resp.read()
+            try:
+                parsed = json.loads(raw or b"{}")
+            except ValueError:
+                parsed = {}
+            return resp.status, parsed, (time.perf_counter() - t) * 1000, note
+        except (http.client.HTTPException, OSError) as exc:
+            return 0, {"connection_error": type(exc).__name__}, (time.perf_counter() - t) * 1000, note
+    finally:
+        conn.close()
+
+
 def new_user(api, tag: str) -> tuple[str, str]:
     name, pw = f"load_{tag}_{secrets.token_hex(3)}", secrets.token_urlsafe(18)
     vc.create_user(name, pw)
@@ -185,12 +227,12 @@ def main() -> int:
     big = padded(20)
     s, proj, ms = upload(api, tok, big, "buyuk arsiv")
     over = padded(52)
-    s2, body2, ms2 = upload(api, tok, over, "sinir asimi")
+    s2, body2, ms2, note2 = oversize_upload(args.base, tok, over, "sinir asimi")
     rep.step("L4", "~20 MB arşiv kabul edilir; 52 MB arşiv reddedilir (sunucu hatası yok)",
              s == 201 and s2 in (400, 413) and s2 < 500,
              {"accepted": {"bytes": len(big), "http": s, "ms": round(ms, 1),
                            "validation_status": (proj or {}).get("validation_status")},
-              "oversize": {"bytes": len(over), "http": s2, "ms": round(ms2, 1),
+              "oversize": {"bytes": len(over), "http": s2, "ms": round(ms2, 1), "transfer": note2,
                            "code": (body2 or {}).get("code") if isinstance(body2, dict) else None}})
 
     # L5 ----------------------------------------------------------------------------------------------------
