@@ -65,6 +65,9 @@ def collect():
     items += from_access_rules("audit:rota_api", ROOT / "experiments/audit_llm_diag/references/rota_api.json", "Denetim teşhisi")
     for f in sorted((ROOT / "experiments/phase2_dev_corpus/references").glob("*.json")):
         items += from_access_rules(f"phase2:{f.stem}", f, "Faz II geliştirme")
+    # PyGoat geliştirme modülleri (experiments/pygoat_eval/split.json); nihai kümeye ayrılan modüller burada YOK.
+    items += from_access_rules("pygoat:dev", ROOT / "experiments/pygoat_eval/references/pygoat_dev.json",
+                               "PyGoat geliştirme")
     for layer, fam, src in (("experiments/h5_05_hybrid_experiment/layer_b", "h505:layer_b", "H5-05"),
                             ("experiments/h6_final_scenario_expansion/layer_c", "h3:sample_app_layer_c", "H6 Katman C")):
         d = ROOT / layer

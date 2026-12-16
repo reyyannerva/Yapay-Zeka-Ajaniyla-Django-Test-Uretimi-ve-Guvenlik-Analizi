@@ -363,5 +363,23 @@
     "sahip": 405
    }
   }
+ },
+ {
+  "requirement_code": "SIP-21",
+  "category": "ACCESS_RULE",
+  "title": "Adet alt sınırı (1) geçerlidir; sipariş oluşturulur",
+  "expected_result": "Adet alt sınırı (1) geçerlidir; sipariş oluşturulur",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/siparisler/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "kullanici": 201
+   },
+   "request_body": {
+    "urun": "Kalem",
+    "adet": 1
+   }
+  }
  }
 ]

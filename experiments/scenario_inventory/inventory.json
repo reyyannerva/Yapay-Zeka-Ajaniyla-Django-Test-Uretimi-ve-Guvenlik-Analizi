@@ -4,16 +4,17 @@
   "documented_count": 38,
   "note": "18 test + 20 geliştirme; tekilleştirmeye katılmadı"
  },
- "total_rows": 259,
- "unique": 258,
+ "total_rows": 299,
+ "unique": 298,
  "duplicates": 1,
- "families": 15,
+ "families": 16,
  "by_source": {
   "H7-03": 79,
   "H6-06/H6-07": 30,
   "H5-06/H7-05 demo": 20,
   "Denetim teşhisi": 6,
-  "Faz II geliştirme": 59,
+  "Faz II geliştirme": 62,
+  "PyGoat geliştirme": 37,
   "H5-05": 17,
   "H6 Katman C": 47
  },
@@ -29,26 +30,27 @@
   "h606:sample_app": 15,
   "demo:magaza": 20,
   "audit:rota_api": 6,
-  "phase2:kurs_api": 28,
-  "phase2:siparis_api": 31,
+  "phase2:kurs_api": 30,
+  "phase2:siparis_api": 32,
+  "pygoat:dev": 37,
   "h505:layer_b": 17,
   "h3:sample_app_layer_c": 47
  },
  "by_method": {
-  "GET": 85,
-  "POST": 57,
+  "GET": 110,
+  "POST": 72,
   "PUT": 35,
   "PATCH": 45,
   "DELETE": 36
  },
  "by_role": {
-  "anonymous": 73,
-  "user": 97,
+  "anonymous": 95,
+  "user": 107,
   "owner": 50,
-  "admin": 38
+  "admin": 46
  },
- "with_request_body": 67,
- "positive_2xx": 114,
+ "with_request_body": 75,
+ "positive_2xx": 124,
  "errors": [],
  "duplicate_rows": [
   {

@@ -48,8 +48,15 @@ PROBE = HERE / "probe.py"
 LIMIT = int(os.environ.get("MUT_LIMIT") or 0)
 
 
+#: v2 yoklama kuralı: referans istekleri + referansta geçen HER yol için gövdesiz GET (okuma) isteği.
+#: Gerekçe (mut2 incelemesi): yalnızca referans istekleriyle yapılan yoklama, ayrıntı rotasında okuma davranışını
+#: değiştiren mutantları (ör. güvenli metotlar için nesne izni) "eşdeğer" sanıyordu. GET yan etkisizdir; yoklama
+#: yalnızca eşdeğerlik kahinidir (test referansı değildir, üretim yöntemlerine verilmez).
+PROBE_RULE = "reference_requests+get_every_referenced_path"
+
+
 def probe_requests(ref: Path) -> list[dict]:
-    seen, out = set(), []
+    seen, out, paths = set(), [], []
     for r in json.loads(ref.read_text(encoding="utf-8")):
         if r.get("category") != "ACCESS_RULE":
             continue
@@ -58,6 +65,13 @@ def probe_requests(ref: Path) -> list[dict]:
         if key not in seen:
             seen.add(key)
             out.append({"method": s["method"].upper(), "path": s["endpoint"], "body": s.get("request_body")})
+        if s["endpoint"] not in paths:
+            paths.append(s["endpoint"])
+    for path in paths:
+        key = ("GET", path, json.dumps(None))
+        if key not in seen:
+            seen.add(key)
+            out.append({"method": "GET", "path": path, "body": None})
     return out
 
 
@@ -202,8 +216,10 @@ def main(out: Path) -> int:
             "prompt_version": os.environ.get("LLM_PROMPT_VERSION") or None,
             "variant": os.environ.get("DIAG_VARIANT"),
             "kill_rule": "özgün projede PASS olan en az bir test mutantta FAIL; ERROR/TIMEOUT öldürme sayılmaz",
-            "equivalence_rule": "referans isteklerinin her fixture kullanıcısı ve anonimle yoklamasında hiçbir "
-                                "durum kodu değişmiyorsa EQUIVALENT_UNDER_PROBE (paydadan çıkar)",
+            "equivalence_rule": "yoklama isteklerinin (referans istekleri + referanstaki her yol için GET) her "
+                                "fixture kullanıcısı ve anonimle gönderiminde hiçbir durum kodu değişmiyorsa "
+                                "EQUIVALENT_UNDER_PROBE (paydadan çıkar; biçimsel eşdeğerlik iddiası DEĞİLDİR)",
+            "probe_rule": PROBE_RULE,
             "totals": {"mutants": sum(len(p["mutants"]) for p in projects), "non_equivalent": non_eq,
                        "killed": killed, "mutation_score": round(killed / non_eq, 4) if non_eq else None,
                        "classification": dict(sum((Counter(p["classification"]) for p in projects), Counter()))},

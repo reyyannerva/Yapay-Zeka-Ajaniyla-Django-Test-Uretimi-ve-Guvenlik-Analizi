@@ -387,5 +387,43 @@
     "kullanici": 200
    }
   }
+ },
+ {
+  "requirement_code": "KRS-22",
+  "category": "ACCESS_RULE",
+  "title": "Kontenjan alt sınırı (1) geçerlidir; kurs oluşturulur",
+  "expected_result": "Kontenjan alt sınırı (1) geçerlidir; kurs oluşturulur",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 201
+   },
+   "request_body": {
+    "kod": "FIZ301",
+    "ad": "Fizik",
+    "kontenjan": 1
+   }
+  }
+ },
+ {
+  "requirement_code": "KRS-23",
+  "category": "ACCESS_RULE",
+  "title": "Kontenjan üst sınırının bir fazlası (201) reddedilir",
+  "expected_result": "Kontenjan üst sınırının bir fazlası (201) reddedilir",
+  "specification": {
+   "schema_version": 1,
+   "endpoint": "/api/v1/kurslar/",
+   "method": "POST",
+   "expected_status_by_role": {
+    "yonetici": 400
+   },
+   "request_body": {
+    "kod": "FIZ302",
+    "ad": "Fizik",
+    "kontenjan": 201
+   }
+  }
  }
 ]
