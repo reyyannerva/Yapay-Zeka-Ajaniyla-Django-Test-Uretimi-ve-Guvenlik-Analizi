@@ -319,6 +319,12 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 # (bkz. core.providers.require_llm_provider). Gizli anahtarlar hiçbir çıktıya yazılmaz.
 LLM_DEFAULT_PROVIDER = env_str("LLM_DEFAULT_PROVIDER", "groq")
 LLM_REQUEST_TIMEOUT = env_int("LLM_REQUEST_TIMEOUT", 60, minimum=1)
+# Hafta 1–7 denetimi: istem sürümü (boş: ürün varsayılanı) ve bilimsel doğrudan LLM protokolü (F-005).
+LLM_PROMPT_VERSION = env_str("LLM_PROMPT_VERSION", "")
+GENERATION_DIRECT_LLM_REFERENCE_FILTER = env_bool("GENERATION_DIRECT_LLM_REFERENCE_FILTER", True)
+# Kimliği doğrulanmış rol senaryosunda aktör kurmayan LLM testini reddet (varsayılan kapalı: yalnızca
+# reference_alignment.actor_match kaydedilir). Açılması yöntem davranışını değiştirir; ekip onayı gerekir.
+GENERATION_ACTOR_CHECK_BLOCKING = env_bool("GENERATION_ACTOR_CHECK_BLOCKING", False)
 LLM_PROVIDERS = {
     "groq": {
         "requires": "api_key",

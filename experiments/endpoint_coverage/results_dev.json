@@ -1,0 +1,309 @@
+{
+ "method": "endpoint_coverage_v1",
+ "results": [
+  {
+   "variant": "direct-v2",
+   "commit": "6c1b0db14b4560e66d55eb916a6ccc5dab520b40",
+   "projects": {
+    "destek_api": {
+     "ast_operations": 8,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/talepler/{pk}/",
+      "GET /api/talepler/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "ekipman_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/ekipmanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "rota_api": {
+     "ast_operations": 3,
+     "covered": 3,
+     "covered_by_llm_tests": 3,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 19,
+    "covered": 16,
+    "covered_llm": 16,
+    "endpoint_coverage": 0.8421052631578947,
+    "endpoint_coverage_llm_only": 0.8421052631578947
+   }
+  },
+  {
+   "variant": "direct-v2-scientific",
+   "commit": "6c1b0db14b4560e66d55eb916a6ccc5dab520b40",
+   "projects": {
+    "destek_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/talepler/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "ekipman_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/ekipmanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "rota_api": {
+     "ast_operations": 3,
+     "covered": 3,
+     "covered_by_llm_tests": 3,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 19,
+    "covered": 17,
+    "covered_llm": 17,
+    "endpoint_coverage": 0.8947368421052632,
+    "endpoint_coverage_llm_only": 0.8947368421052632
+   }
+  },
+  {
+   "variant": "hybrid-v2",
+   "commit": "6c1b0db14b4560e66d55eb916a6ccc5dab520b40",
+   "projects": {
+    "destek_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "GET /api/talepler/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "ekipman_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/ekipmanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "rota_api": {
+     "ast_operations": 3,
+     "covered": 3,
+     "covered_by_llm_tests": 3,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 19,
+    "covered": 17,
+    "covered_llm": 16,
+    "endpoint_coverage": 0.8947368421052632,
+    "endpoint_coverage_llm_only": 0.8421052631578947
+   }
+  },
+  {
+   "variant": "scaffold-v5",
+   "commit": "6c1b0db14b4560e66d55eb916a6ccc5dab520b40",
+   "projects": {
+    "destek_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/talepler/"
+     ],
+     "tests_outside_discovered_ops": [
+      "DST-09-USER"
+     ]
+    },
+    "ekipman_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "GET /api/ekipmanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "rota_api": {
+     "ast_operations": 3,
+     "covered": 3,
+     "covered_by_llm_tests": 3,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 19,
+    "covered": 17,
+    "covered_llm": 17,
+    "endpoint_coverage": 0.8947368421052632,
+    "endpoint_coverage_llm_only": 0.8947368421052632
+   }
+  },
+  {
+   "variant": "corpus2-direct-v2",
+   "commit": "f57adccddf10807332802fdcee02b8288995355c",
+   "projects": {
+    "siparis_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/siparisler/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "kurs_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/v1/kurslar/{kod}/"
+     ],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 16,
+    "covered": 14,
+    "covered_llm": 14,
+    "endpoint_coverage": 0.875,
+    "endpoint_coverage_llm_only": 0.875
+   }
+  },
+  {
+   "variant": "corpus2-direct-v2-scientific",
+   "commit": "f57adccddf10807332802fdcee02b8288995355c",
+   "projects": {
+    "siparis_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/siparisler/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "kurs_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/v1/kurslar/{kod}/"
+     ],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 16,
+    "covered": 14,
+    "covered_llm": 14,
+    "endpoint_coverage": 0.875,
+    "endpoint_coverage_llm_only": 0.875
+   }
+  },
+  {
+   "variant": "corpus2-hybrid-v2",
+   "commit": "f57adccddf10807332802fdcee02b8288995355c",
+   "projects": {
+    "siparis_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/siparisler/{pk}/"
+     ],
+     "tests_outside_discovered_ops": []
+    },
+    "kurs_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/v1/kurslar/{kod}/"
+     ],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 16,
+    "covered": 14,
+    "covered_llm": 14,
+    "endpoint_coverage": 0.875,
+    "endpoint_coverage_llm_only": 0.875
+   }
+  },
+  {
+   "variant": "corpus2-rule-based",
+   "commit": "f57adccddf10807332802fdcee02b8288995355c",
+   "projects": {
+    "siparis_api": {
+     "ast_operations": 8,
+     "covered": 8,
+     "covered_by_llm_tests": 0,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    },
+    "kurs_api": {
+     "ast_operations": 8,
+     "covered": 8,
+     "covered_by_llm_tests": 0,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 16,
+    "covered": 16,
+    "covered_llm": 0,
+    "endpoint_coverage": 1.0,
+    "endpoint_coverage_llm_only": 0.0
+   }
+  },
+  {
+   "variant": "corpus2-scaffold-v5",
+   "commit": "f57adccddf10807332802fdcee02b8288995355c",
+   "projects": {
+    "siparis_api": {
+     "ast_operations": 8,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [],
+     "tests_outside_discovered_ops": []
+    },
+    "kurs_api": {
+     "ast_operations": 8,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "PUT /api/v1/kurslar/{kod}/"
+     ],
+     "tests_outside_discovered_ops": []
+    }
+   },
+   "totals": {
+    "ops": 16,
+    "covered": 15,
+    "covered_llm": 15,
+    "endpoint_coverage": 0.9375,
+    "endpoint_coverage_llm_only": 0.9375
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "yonetici_nur",
+      "is_staff": true,
+      "is_superuser": false
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "username": "yazar_can",
+      "is_staff": false,
+      "is_superuser": false
+    }
+  }
+]

@@ -191,7 +191,12 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
     # 5) Kullanıcı ve sahiplik (fixture verisinden)
     model_label = (ep.model or "").lower()  # H7-05 (D01/D04): modeli çözümlenemeyen uç
     users_by_name = {u["fields"]["username"]: u for u in users}
-    res_by_pk = {r["pk"]: r for r in resources if str(r.get("model", "")).lower() == model_label}
+    # F-009: kaynak rotanın arama alanıyla eşlenir (pk/id değilse ilgili alan, ör. slug).
+    def _key(r):
+        if not ep.lookup_field or ep.lookup_field in ("pk", "id"):
+            return r["pk"]
+        return (r.get("fields") or {}).get(ep.lookup_field, r["pk"])
+    res_by_pk = {_key(r): r for r in resources if str(r.get("model", "")).lower() == model_label}
     username = case.fixture_user
     if username is not None and username not in users_by_name:
         return _fail(case, [_err(Code.MISSING_FIXTURE_USER, "Fixture kullanıcısı bulunamadı", case, ep.endpoint_id,
@@ -251,7 +256,7 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         path=case.endpoint, action=action, method_allowed=method_allowed, user_role=role, username=username,
         actor_relation=relation, payload=payload, expected_status=status, expected_behavior=case.expected_behavior,
         reference_source=case.reference_source, validation_status=case.validation_status, category=case.category,
-        model=ep.model, lookup_value=lookup, resource_exists=exists, writable_fields=ep.writable_fields,
+        model=ep.model, lookup_value=res_by_pk[lookup]["pk"] if exists else lookup, resource_exists=exists, writable_fields=ep.writable_fields,
         is_known_flaw=case.is_known_flaw, security_finding=case.security_finding,
         intentionally_insecure_endpoint=ep.intentionally_insecure,
         # Model bilinmiyorsa kayıt sayımı/anlık görüntü yapılamaz: yan etki kontrolü uydurulmaz.

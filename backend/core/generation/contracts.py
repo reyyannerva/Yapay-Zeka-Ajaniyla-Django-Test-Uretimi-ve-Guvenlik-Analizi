@@ -44,6 +44,10 @@ class GeneratedArtifact:
     validation: object | None = None
     # H7-05 (H703-D08): hibrit politikada yerine kural tabanlı test konan LLM adayının özeti (geçmiş korunur).
     hybrid_replaced: dict | None = None
+    # Faz II: pytest_v5_scaffold'da model yalnızca assert satırı döndürdü ve satır iskelete yerleştirildi.
+    scaffold_rendered: bool = False
+    # F-033: planlayıcının aktör–kaynak ilişkisi (kaynak_sahibi, sahip_olmayan, yonetici, ...); bilinmiyorsa None.
+    actor_relation: str | None = None
 
 
 @dataclass
@@ -65,6 +69,8 @@ class GenerationServiceResult:
     error_kind: str = ""
     # H6-02 / #46: üretim girdisi doğrulama özeti (endpoint özeti kaynağı/metot sayıları; sır içermez).
     inputs: dict = field(default_factory=dict)
+    # F-005: yöntemin bilimsel tanımı (istem sürümü, LLM atfı, referans filtresi, güvenlik politikası).
+    protocol: dict = field(default_factory=dict)
 
     @property
     def failed(self) -> bool:
@@ -85,4 +91,5 @@ class GenerationServiceResult:
             "generated_count": len(self.artifacts),
             "diagnostics": list(self.diagnostics),
             "llm_calls": list(self.llm_calls),
+            "protocol": dict(self.protocol),
         }

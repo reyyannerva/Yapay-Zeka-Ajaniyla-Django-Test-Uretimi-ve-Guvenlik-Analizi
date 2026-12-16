@@ -1,0 +1,22 @@
+[
+  {
+    "model": "siparisler.siparis",
+    "pk": 1,
+    "fields": {
+      "urun": "Kalem",
+      "adet": 3,
+      "durum": "acik",
+      "sahip": 2
+    }
+  },
+  {
+    "model": "siparisler.siparis",
+    "pk": 2,
+    "fields": {
+      "urun": "Defter",
+      "adet": 1,
+      "durum": "acik",
+      "sahip": 3
+    }
+  }
+]

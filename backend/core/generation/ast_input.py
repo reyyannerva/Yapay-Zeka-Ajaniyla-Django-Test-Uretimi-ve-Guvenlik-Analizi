@@ -181,7 +181,9 @@ def _build_project_reference_bundle(summary: dict, fixtures: dict[str, bytes], r
                **{p: hashlib.sha256(fixtures[p]).hexdigest() for p in (parsed.users_fixture, parsed.resources_fixture)
                   if p}}
     bundle = ControlledBundle(summary=parsed, rb_cases=rb_cases, users=users, resources=resources, digests=digests,
-                              join_diagnostics=diags, llm_cases=llm_cases)
+                              join_diagnostics=diags, llm_cases=llm_cases,
+                              actor_relations={e["scenario_id"]: e.get("actor_relation")
+                                               for e in ref_report["entries"] if e.get("status") == "PLANNED"})
     return bundle, {"endpoint_summary": report.as_metadata(), "scenario_count": len(rb_cases),
                     "input_source": "ast_analysis", "reference": ref_report}
 
