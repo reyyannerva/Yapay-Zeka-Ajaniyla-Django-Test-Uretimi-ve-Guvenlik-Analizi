@@ -34,6 +34,13 @@ vc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(vc)
 
 
+
+def _items(body) -> list:
+    """Liste ucu sayfalanmamışsa düz liste, sayfalanmışsa ``results`` döner; ikisini de kabul et."""
+    if isinstance(body, list):
+        return body
+    return (body or {}).get("results", []) if isinstance(body, dict) else []
+
 def pct(values: list[float], p: float) -> float | None:
     if not values:
         return None
@@ -136,7 +143,7 @@ def main() -> int:
     rep.step("L2", "Aynı projeye 8 eşzamanlı analiz isteği: tek 201, kalanı 409",
              statuses.count(201) == 1 and statuses.count(409) == 7, {"statuses": sorted(statuses)})
     _, runs = api.call("GET", f"/api/analysis-runs/?project={pid2}", tok)
-    first = next(iter((runs or {}).get("results", [])), None)
+    first = next(iter(_items(runs)), None)
     if first:
         wait_run(api, tok, first["id"])
 
@@ -196,7 +203,7 @@ def main() -> int:
         vc.compose("start", "redis")
     time.sleep(8)
     _, listing = api.call("GET", f"/api/analysis-runs/?project={pid5}", tok)
-    left = [r.get("status") for r in (listing or {}).get("results", [])]
+    left = [r.get("status") for r in _items(listing)]
     s_up, run_up = api.call("POST", "/api/analysis-runs/", tok,
                             body={"project": pid5, "method": "RULE_BASED", "fallback_enabled": True})
     final = wait_run(api, tok, run_up["id"]).get("status") if s_up == 201 else None
