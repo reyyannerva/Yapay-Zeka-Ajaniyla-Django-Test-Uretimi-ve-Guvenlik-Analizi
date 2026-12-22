@@ -11,6 +11,7 @@ Backend ve Celery worker güvenilmeyen kodu **asla** import etmez veya çalışt
 from __future__ import annotations
 
 import json
+import logging
 import secrets
 import shutil
 import subprocess
@@ -21,6 +22,8 @@ from typing import Callable, Protocol
 
 from . import config
 from .protocol import ProtocolState, TestEvent, parse_line
+
+logger = logging.getLogger(__name__)
 
 MAX_SUMMARY_LINES = 40
 
@@ -112,11 +115,12 @@ class DockerExecutor:
             return None
         return data[0] if data else None
 
-    def remove(self, name: str) -> None:
+    def remove(self, name: str) -> bool:
+        """Container'ı kaldırır; başarıyı döndürür (H8-04 / #61: temizlik başarısızlığı izlenebilir)."""
         try:
-            self._run(["rm", "-f", "--volumes", name], timeout=30)
+            return self._run(["rm", "-f", "--volumes", name], timeout=30).returncode == 0
         except (OSError, subprocess.TimeoutExpired):
-            pass
+            return False
 
     def list_names(self) -> list[str]:
         """Yalnızca TestKalkan sandbox etiketli container adları (yetim temizliği için)."""
@@ -173,6 +177,35 @@ def _resource_kill(evidence: dict, exit_code: int | None, host_killed: bool) -> 
     evidence["oom_inferred_from_exit_137"] = inferred and not evidence["oom_reported_by_docker"]
 
 
+def _log(level: int, event: str, message: str, run_id: int, **fields) -> None:
+    from ..observability import log_event
+    log_event(logger, level, event, message, analysis_run_id=run_id, **fields)
+
+
+def _log_finished(run_id: int, name: str, *, exit_code, wall_ms, timed_out: bool, truncated: bool, evidence: dict,
+                  **extra) -> None:
+    """Container bitişi, zaman aşımı/kaynak sınırı ve temizlik olayları (çıktı satırları loga yazılmaz)."""
+    oom = bool(evidence.get("oom_killed"))
+    if timed_out:
+        _log(logging.WARNING, "sandbox.timeout", "Sandbox süre sınırına ulaştı; container durduruldu.", run_id,
+             container=name, wall_ms=wall_ms, **{k: v for k, v in extra.items() if k == "total_timeout_s"})
+    if oom:
+        _log(logging.WARNING, "sandbox.resource_limit", "Sandbox bellek sınırı aşıldı (OOM).", run_id,
+             container=name, oom_reported_by_docker=evidence.get("oom_reported_by_docker"),
+             oom_inferred_from_exit_137=evidence.get("oom_inferred_from_exit_137"))
+    if truncated:
+        _log(logging.WARNING, "sandbox.resource_limit", "Sandbox çıktı boyutu sınırı aşıldı; container durduruldu.",
+             run_id, container=name, limit="output_bytes", **{k: v for k, v in extra.items() if k == "output_bytes"})
+    _log(logging.INFO, "sandbox.container.finished", "Sandbox container'ı sonlandı.", run_id, container=name,
+         exit_code=exit_code, wall_ms=wall_ms, timed_out=timed_out, oom_killed=oom, output_truncated=truncated,
+         **{k: v for k, v in extra.items() if k == "command"})
+    if evidence.get("container_removed"):
+        _log(logging.INFO, "sandbox.container.removed", "Sandbox container'ı kaldırıldı.", run_id, container=name)
+    else:
+        _log(logging.ERROR, "sandbox.cleanup_failed",
+             "Sandbox container'ı kaldırılamadı; sandbox_cleanup komutuyla temizleyin.", run_id, container=name)
+
+
 class SandboxRunner:
     def __init__(self, sandbox: config.SandboxSettings, executor: Executor | None = None):
         self.sandbox = sandbox
@@ -214,6 +247,8 @@ class SandboxRunner:
         truncated = timed_out = False
         started = time.monotonic()
         proc = self.executor.start(argv)
+        _log(logging.INFO, "sandbox.container.started", "Sandbox container'ı başlatıldı.", run_id, container=name,
+             image=self.sandbox.image, expected_tests=len(expected), limits=limits.as_dict())
         timer = threading.Timer(limits.total_timeout_s, lambda: self._kill(name))
         timer.daemon = True
         timer.start()
@@ -255,11 +290,14 @@ class SandboxRunner:
             wall_ms = int((time.monotonic() - started) * 1000)
             timed_out = wall_ms >= limits.total_timeout_s * 1000
             info = self.executor.inspect(name)
-            self.executor.remove(name)
+            removed = self.executor.remove(name)
         evidence = isolation_evidence(info)
         evidence["executor"] = self.executor.name
-        evidence["container_removed"] = True
+        evidence["container_removed"] = removed is not False
         _resource_kill(evidence, exit_code, name in self._host_killed or timed_out)
+        _log_finished(run_id, name, exit_code=exit_code, wall_ms=wall_ms, timed_out=timed_out,
+                      truncated=truncated, evidence=evidence, total_timeout_s=limits.total_timeout_s,
+                      output_bytes=limits.output_bytes)
         return SandboxResult(exit_code=exit_code, timed_out=timed_out, oom_killed=bool(evidence.get("oom_killed")),
                              output_truncated=truncated, wall_ms=wall_ms, protocol=state, output_tail=tail,
                              evidence=evidence)
@@ -300,8 +338,12 @@ class SandboxRunner:
         finally:
             timer.cancel()
             info = self.executor.inspect(name)
-            self.executor.remove(name)
+            removed = self.executor.remove(name)
         evidence = isolation_evidence(info)
         evidence["executor"] = self.executor.name
+        evidence["container_removed"] = removed is not False
         _resource_kill(evidence, code, name in self._host_killed)
+        truncated = read_bytes > 256 * 1024
+        _log_finished(run_id, name, exit_code=code, wall_ms=None, timed_out=name in self._host_killed and not truncated,
+                      truncated=truncated, evidence=evidence, command=command[:3])
         return code, lines, evidence

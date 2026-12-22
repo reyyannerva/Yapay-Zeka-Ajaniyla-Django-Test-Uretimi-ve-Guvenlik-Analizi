@@ -16,6 +16,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from ..auth.permissions import OwnedQuerysetMixin
 from ..generation import policy
 from ..models import AnalysisRun, GeneratedTest, Project, ReferenceRequirement, Report
+from ..observability import log_event
 from .errors import ERROR_CATALOG, ApiError
 from .serializers import (
     AnalysisRunCreateSerializer,
@@ -134,7 +135,8 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
             run.refresh_from_db()
             if run.status in AnalysisRun.TERMINAL_STATUSES and run.status != AnalysisRun.Status.GENERATED:
                 return self._accepted(run)  # eager modda görev kendi sonucunu kaydetti
-            logger.error("AnalysisRun %s yürütme görevi kuyruğa alınamadı (%s)", run.pk, type(exc).__name__)
+            log_event(logger, logging.ERROR, "execution.enqueue_failed", "Yürütme görevi kuyruğa alınamadı.",
+                      analysis_run_id=run.pk, attempt=attempt, exception_type=type(exc).__name__)
             revert_unqueued(run.pk, attempt)
             raise ApiError("queue_unavailable", "Test yürütme görevi kuyruğa alınamadı; lütfen daha sonra tekrar deneyin.") \
                 from None
@@ -265,7 +267,9 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         from ..tasks import mark_run_failed
         limit = timezone.now() - timezone.timedelta(seconds=settings.ANALYSIS_STALE_AFTER_SECONDS)
         for run_id in active_qs.filter(updated_at__lt=limit).values_list("id", flat=True):
-            logger.warning("AnalysisRun %s bayat (güncellenmiyor); TASK_LOST ile sonlandırılıyor.", run_id)
+            log_event(logger, logging.WARNING, "analysis.stale_expired",
+                      "Bayat aktif analiz TASK_LOST ile sonlandırılıyor.", analysis_run_id=run_id,
+                      stale_after_s=settings.ANALYSIS_STALE_AFTER_SECONDS)
             mark_run_failed(run_id, "TASK_LOST")
 
     def _enqueue(self, run):
@@ -278,8 +282,8 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
                 # Eager modda görev çalıştı ve kendi hatasını kaydetti: bu bir arka plan görev hatasıdır,
                 # kuyruk hatası değildir. Kayıt izlenebilir durumdadır; istek başarıyla kabul edilmiştir.
                 return self._created(run)
-            logger.error("AnalysisRun %s için görev kuyruğa alınamadı (%s)", run.id, type(exc).__name__,
-                         exc_info=exc)
+            log_event(logger, logging.ERROR, "analysis.enqueue_failed", "Üretim görevi kuyruğa alınamadı.",
+                      analysis_run_id=run.id, exception_type=type(exc).__name__, exc_info=exc)
             mark_run_failed(run.id, "QUEUE_ERROR", ERROR_CATALOG["queue_unavailable"][1])
             run.refresh_from_db()
             detail = AnalysisRunDetailSerializer(run, context=self.get_serializer_context())
@@ -288,6 +292,10 @@ class AnalysisRunViewSet(OwnedQuerysetMixin, mixins.CreateModelMixin, mixins.Lis
         task_id = getattr(result, "id", None)
         if task_id:
             AnalysisRun.objects.filter(pk=run.pk, celery_task_id__isnull=True).update(celery_task_id=task_id)
+        log_event(logger, logging.INFO, "analysis.started", "Analiz başlatıldı; üretim görevi kuyruğa alındı.",
+                  analysis_run_id=run.pk, celery_task_id=task_id, project_id=run.project_id,
+                  user_id=self.request.user.pk, method=run.method, llm_provider=run.llm_provider or None,
+                  llm_model=run.llm_model or None, fallback_enabled=run.fallback_enabled)
         run.refresh_from_db()
         return self._created(run)
 

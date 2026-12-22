@@ -211,8 +211,10 @@ class LLMClient:
                 raise err from None
             retries += 1
             # Mesaj maskelenmiş olsa da loga yazılmaz; tür ve bekleme yeterli.
-            logger.warning("LLM %s geçici hata (%s); %.2f sn sonra yeniden deneniyor (%d/%d).",
-                           self.provider, err.kind, wait, retries, self.max_retries)
+            from ..observability import log_event
+            log_event(logger, logging.WARNING, "llm.retry", "Geçici LLM hatası; yeniden deneniyor.",
+                      provider=self.provider, model=self.model, error_kind=err.kind,
+                      wait_s=round(wait, 2), retry=retries, max_retries=self.max_retries)
             _sleep(wait)
         latency_ms = int((time.perf_counter() - start) * 1000)
         text = _extract_text(resp)

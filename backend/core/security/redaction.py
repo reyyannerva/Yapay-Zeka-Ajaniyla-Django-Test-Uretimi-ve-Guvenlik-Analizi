@@ -27,6 +27,10 @@ _PATTERNS: tuple[re.Pattern, ...] = (
     re.compile(r"eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}"),
     re.compile(r"(?i)\b(authorization\s*[:=]\s*)(bearer|basic|token)?\s*[A-Za-z0-9._~+/\-=]{8,}"),
     re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/\-=]{8,}"),
+    # H8-04 / #61: sağlayıcı hata mesajlarındaki hesap kimlikleri (Groq kuruluş kimliği ``org_…``, Google Cloud
+    # proje numarası ``projects/123…``). Gizli anahtar değildir ama hesabı tanımlar; log ve kayıtlara yazılmaz.
+    re.compile(r"\borg_[A-Za-z0-9]{10,}"),
+    re.compile(r"\bprojects/[0-9]{6,}"),
 )
 # anahtar=değer / "anahtar": "değer" biçimli atamalar (değer kısmı maskelenir)
 # Anahtar adı ortam değişkeni biçiminde de olabilir (GROQ_API_KEY=…, EMAIL_HOST_PASSWORD: …); değer satır

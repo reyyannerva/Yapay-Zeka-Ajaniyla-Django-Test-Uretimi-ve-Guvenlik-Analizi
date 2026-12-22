@@ -26,6 +26,7 @@ import contextvars
 import json
 import logging
 import re
+import time
 import uuid
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
@@ -39,6 +40,7 @@ from rest_framework.views import set_rollback
 from ..security.redaction import redact, redact_data
 
 logger = logging.getLogger("core.api.errors")
+access_logger = logging.getLogger("core.api.access")
 
 REQUEST_ID_HEADER = "X-Request-ID"
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9\-]{8,64}$")
@@ -213,6 +215,24 @@ def api_exception_handler(exc, context):
 
 # ---------------------------------------------------------------------------- middleware
 
+def _log_request(request, status_code: int, started: float) -> None:
+    """H8-04 / #61: API isteği erişim olayı (``http.request``). Sorgu dizesi, başlıklar ve gövde yazılmaz; sağlık
+    denetimleri (her 10 sn) yalnızca DEBUG seviyesinde yazılır. 5xx ERROR, 4xx WARNING, diğerleri INFO."""
+    from ..observability import log_event
+    path = request.path
+    if status_code >= 500:
+        level = logging.ERROR
+    elif status_code >= 400:
+        level = logging.WARNING
+    else:
+        level = logging.DEBUG if path.startswith("/api/health/") else logging.INFO
+    user = getattr(request, "user", None)
+    log_event(access_logger, level, "http.request", f"{request.method} {path} {status_code}",
+              method=request.method, path=path, status=status_code,
+              duration_ms=int((time.monotonic() - started) * 1000),
+              user_id=getattr(user, "pk", None) if getattr(user, "is_authenticated", False) else None)
+
+
 class StandardErrorMiddleware:
     """``/api/`` istekleri için istek kimliği atar ve view'ların doğrudan döndürdüğü hata yanıtlarını da
     (exception handler'dan geçmeyenler) standart biçime getirir."""
@@ -226,13 +246,15 @@ class StandardErrorMiddleware:
         rid = _new_request_id(request)
         request.request_id = rid
         token = _request_id.set(rid)
+        started = time.monotonic()
         try:
             response = self.get_response(request)
+            response[REQUEST_ID_HEADER] = rid
+            if response.status_code >= 400 and "json" in response.get("Content-Type", ""):
+                self._standardize(response, rid)
+            _log_request(request, response.status_code, started)
         finally:
             _request_id.reset(token)
-        response[REQUEST_ID_HEADER] = rid
-        if response.status_code >= 400 and "json" in response.get("Content-Type", ""):
-            self._standardize(response, rid)
         return response
 
     @staticmethod

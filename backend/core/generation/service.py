@@ -7,6 +7,8 @@ veya — H6-07 / #76 sonrası varsayılan görev yolunda — gerçek AST analizi
 """
 from __future__ import annotations
 
+import logging
+
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
@@ -16,7 +18,21 @@ from .engines import run_llm, run_rule_based
 from .fixtures import PATHS, ControlledBundle, load_controlled_bundle
 from .inputs import GenerationInputError, validate_endpoint_summary
 from .providers import LLMProviderError, build_client, native_model_name
+from ..observability import log_event
 from ..security.redaction import redact
+
+logger = logging.getLogger(__name__)
+
+#: H8-04 / #61: sağlayıcı hata türü → log kategorisi (kota, hız sınırı, zaman aşımı, bağlantı, geçersiz çıktı…).
+LLM_ERROR_CATEGORIES = {
+    "quota": "quota", "rate_limit": "rate_limit", "timeout": "timeout", "connection": "connection",
+    "service_unavailable": "provider_unavailable", "invalid_output": "invalid_output", "auth": "auth",
+    "model_not_found": "model_not_found", "bad_request": "bad_request", "other": "other",
+}
+
+
+def llm_error_category(kind: str | None) -> str:
+    return LLM_ERROR_CATEGORIES.get(kind or "", "unknown")
 
 
 def _reference_for(a: GeneratedArtifact) -> dict | None:
@@ -161,6 +177,11 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message, *, attemp
     message = redact(message)
     result.error_kind = kind
     result.llm_error_attempts = attempts
+    # Ham sağlayıcı mesajı loga yazılmaz (maskelenmiş hâli yalnızca kayıtta, API'de değil); kategori ve karar yeterli.
+    log_event(logger, logging.WARNING, "llm.error", "LLM yolu kullanılamadı.",
+              provider=result.provider_used or None, model=result.model_used or None,
+              category=llm_error_category(kind), error_kind=kind, attempts=attempts,
+              decision="fallback_rule_based" if fallback_enabled else "fail")
     if attempts > 1:
         result.diagnostics.append(f"LLM çağrısı {attempts} denemeden sonra başarısız oldu ({kind}).")
     if not fallback_enabled:
@@ -173,6 +194,9 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message, *, attemp
     result.fallback_reason = f"{kind}: {message}"
     result.method_used = GenerationMethod.RULE_BASED
     result.artifacts = [_validate(a) for a in _rule_based_traced(bundle, result)]
+    log_event(logger, logging.WARNING, "generation.fallback_applied", "Kontrollü fallback: kural tabanlı üretim.",
+              method_requested=result.method_requested.value, method_used=result.method_used.value,
+              reason_category=llm_error_category(kind), error_kind=kind, generated_count=len(result.artifacts))
     return result
 
 

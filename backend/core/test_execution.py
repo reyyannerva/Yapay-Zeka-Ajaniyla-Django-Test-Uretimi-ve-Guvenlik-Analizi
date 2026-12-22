@@ -23,6 +23,7 @@ from django.utils import timezone
 
 from .models import AnalysisRun, GeneratedTest, TestExecution
 from .sandbox.protocol import check_exit_consistency, check_exit_result_consistency
+from .observability import log_event
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -194,6 +195,9 @@ class _Recorder:
             error_origin=TestExecution.ErrorOrigin.TEST_CODE,
             error_summary="Test toplanamadı (modül import/sözdizimi hatası veya test bulunamadı).",
             result_details={"reason": "NOT_COLLECTED"})
+        log_event(logger, logging.WARNING if missing else logging.INFO, "sandbox.collection",
+                  "Test toplama tamamlandı.", analysis_run_id=self.run_id, attempt=self.attempt,
+                  collected=len(nodeids), not_collected=len(missing))
         self._heartbeat(collected=len(nodeids), phase="RUNNING_TESTS")
 
     def event(self, ev) -> None:
@@ -222,6 +226,10 @@ class _Recorder:
                                           "skip_reason": d.get("skip_reason") or None, "phase": d.get("phase")})
         row.save()
         self.results += 1
+        # Test bazında sonuç (DEBUG): FAIL geçerli bir test sonucudur, sistem hatası değildir.
+        log_event(logger, logging.DEBUG, "execution.test_result", "Test sonucu.", analysis_run_id=self.run_id,
+                  attempt=self.attempt, nodeid=ev.nodeid, status=row.status, error_type=row.error_type or None,
+                  error_origin=row.error_origin or None, duration_ms=row.duration_ms)
         self._heartbeat()
 
     def _heartbeat(self, **changes) -> None:
@@ -265,6 +273,14 @@ def _mark_conflicted(attempt: int, generated_test_ids: list[int]) -> None:
 def _fail(run_id: int, attempt: int, code: str, *, technical: str = "", running_status=None,
           error_type: str | None = None, extra: dict | None = None) -> dict:
     from .tasks import mark_run_failed
+    ex = extra or {}
+    log_event(logger, logging.WARNING if code in _EXPECTED_FAILURES else logging.ERROR, "execution.failed",
+              "Test yürütmesi başarısız sonlandı.", analysis_run_id=run_id, attempt=attempt, error_code=code,
+              category="sandbox_timeout" if code == "EXECUTION_TIMEOUT" else
+              "resource_limit" if error_type == "OOM" or ex.get("output_truncated") else
+              "test_collection" if code == "EXECUTION_COLLECTION_FAILED" else "system",
+              exit_code=ex.get("exit_code"), wall_ms=ex.get("wall_ms"), timed_out=ex.get("timed_out"),
+              oom_killed=ex.get("oom_killed"), output_truncated=ex.get("output_truncated"))
     with transaction.atomic():
         run = AnalysisRun.objects.select_for_update().get(pk=run_id)
         if run.status in (AnalysisRun.Status.EXECUTING, AnalysisRun.Status.SCANNING):
@@ -275,6 +291,30 @@ def _fail(run_id: int, attempt: int, code: str, *, technical: str = "", running_
             run.save(update_fields=["processing_metadata", "updated_at"])
     mark_run_failed(run_id, code, EXECUTION_FAILURE_MESSAGES.get(code), technical=technical or None)
     return {"status": AnalysisRun.Status.FAILED, "error_code": code}
+
+
+#: Ortamın değil yürütülen kodun/sınırın sonucu olan sonlanmalar (WARNING); diğerleri sistem hatasıdır (ERROR).
+_EXPECTED_FAILURES = frozenset({"EXECUTION_TIMEOUT", "EXECUTION_COLLECTION_FAILED"})
+
+
+def _log_execution_summary(run_id: int, attempt: int, wall_ms: int | None) -> None:
+    """H8-04 / #61: yürütme özeti. Test sonuçları (PASS/FAIL/SKIPPED/TIMEOUT), test/hedef uygulama kaynaklı hatalar
+    (``test_errors``) ve altyapı (sistem) hataları ayrı sayılır; geçerli test başarısızlığı (FAIL) ve test kaynaklı
+    ERROR sistem hatası olarak değerlendirilmez (log seviyesi yalnızca altyapı hatasında WARNING olur)."""
+    counts: dict[str, int] = {}
+    system_errors = test_errors = 0
+    for status, origin in TestExecution.objects.filter(generated_test__analysis_run_id=run_id,
+                                                        attempt_number=attempt).values_list("status", "error_origin"):
+        counts[status] = counts.get(status, 0) + 1
+        if status == TestExecution.Status.ERROR:
+            if origin == TestExecution.ErrorOrigin.INFRASTRUCTURE:
+                system_errors += 1
+            else:  # test kodu veya hedef uygulama kaynaklı hata: yürütülen testin sonucudur
+                test_errors += 1
+    log_event(logger, logging.WARNING if system_errors else logging.INFO, "execution.completed",
+              "Test yürütmesi tamamlandı.", analysis_run_id=run_id, attempt=attempt,
+              by_status=dict(sorted(counts.items())), test_failures=counts.get(TestExecution.Status.FAIL, 0),
+              test_errors=test_errors, system_errors=system_errors, wall_ms=wall_ms)
 
 
 def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner=None) -> dict:
@@ -300,11 +340,15 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             _save_meta(run, state="RUNNING", phase="PREPARING", task_id=task_id, started_at=timezone.now().isoformat())
             run.save(update_fields=["processing_metadata", "updated_at"])
     if redelivered:
-        logger.warning("AnalysisRun %s deneme %s yeniden teslim edildi; yarım deneme kapatılıyor.", run_id, attempt)
+        log_event(logger, logging.WARNING, "execution.redelivered",
+                  "Yürütme görevi yeniden teslim edildi; yarım deneme kapatılıyor.", analysis_run_id=run_id,
+                  attempt=attempt)
         return _fail(run_id, attempt, "EXECUTION_INTERRUPTED")
 
     tests = list(eligible_tests(run).filter(executions__attempt_number=attempt))
     modules, rejected = group_modules(tests)
+    log_event(logger, logging.INFO, "execution.started", "Test yürütmesi başladı.", analysis_run_id=run_id,
+              attempt=attempt, tests=len(tests), modules=len(modules), rejected_modules=len(rejected))
     if rejected:
         rejected_ids = [r["generated_test"] for r in rejected]
         TestExecution.objects.filter(generated_test_id__in=rejected_ids, attempt_number=attempt).update(
@@ -344,7 +388,8 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
         return _fail(run_id, attempt, "WORKSPACE_ERROR", technical=f"{exc.code}: {exc.message}",
                      running_status=TestExecution.Status.NOT_RUN)
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s: çalışma alanı hazırlanamadı (%s).", run_id, type(exc).__name__, exc_info=exc)
+        log_event(logger, logging.ERROR, "sandbox.workspace_failed", "Sandbox çalışma alanı hazırlanamadı.",
+                  analysis_run_id=run_id, attempt=attempt, exception_type=type(exc).__name__, exc_info=exc)
         return _fail(run_id, attempt, "WORKSPACE_ERROR", technical=type(exc).__name__,
                      running_status=TestExecution.Status.NOT_RUN)
 
@@ -410,10 +455,18 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             meta["security"] = sec
             run.processing_metadata = meta
             run.save(update_fields=["status", "finished_at", "processing_metadata", "updated_at"])
+        _log_execution_summary(run_id, attempt, result.wall_ms)
         return {"status": AnalysisRun.Status.COMPLETED, "results": len(proto.finished)}
     except Exception as exc:  # noqa: BLE001 — kontrollü FAILED, ham ayrıntı yalnızca maskelenmiş logda
-        logger.error("AnalysisRun %s: yürütme hatası (%s).", run_id, type(exc).__name__, exc_info=exc)
+        log_event(logger, logging.ERROR, "execution.error", "Beklenmeyen yürütme hatası.", analysis_run_id=run_id,
+                  attempt=attempt, exception_type=type(exc).__name__, exc_info=exc)
         return _fail(run_id, attempt, "EXECUTION_ERROR", technical=type(exc).__name__)
     finally:
         if ws is not None:
-            ws.cleanup()
+            try:
+                ws.cleanup()
+                log_event(logger, logging.DEBUG, "sandbox.workspace.cleaned", "Çalışma alanı silindi.",
+                          analysis_run_id=run_id, attempt=attempt)
+            except Exception as exc:  # noqa: BLE001 — temizlik hatası sonucu değiştirmez ama izlenir
+                log_event(logger, logging.ERROR, "sandbox.cleanup_failed", "Çalışma alanı silinemedi.",
+                          analysis_run_id=run_id, attempt=attempt, exception_type=type(exc).__name__)

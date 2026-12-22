@@ -12,3 +12,6 @@ class CoreConfig(AppConfig):
         # PDQ-REPORT: rapor kaydı silinince dosyası da silinir.
         from .reporting import signals  # noqa: F401
         from . import checks  # noqa: F401  (sistem kontrolleri kaydı)
+        # H8-04 / #61: Celery görevi, AnalysisRun durum geçişi ve kimlik doğrulama olay logları.
+        from .log_signals import connect
+        connect()

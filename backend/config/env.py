@@ -62,6 +62,32 @@ def env_int(name: str, default: int | None = None, *, minimum: int | None = None
     return value
 
 
+def env_choice(name: str, default: str, choices: tuple[str, ...]) -> str:
+    """Küçük harfli sınırlı değer kümesinden seçim (H8-04 / #61: log biçimi). Geçersiz değer adıyla bildirilir."""
+    raw = os.environ.get(name)
+    value = (default if raw is None or raw.strip() == "" else raw.strip()).lower()
+    if value not in choices:
+        raise ImproperlyConfigured(f"{name} şu değerlerden biri olmalı: {', '.join(choices)}")
+    return value
+
+
+_LOG_LEVEL_NUMBERS = {10: "DEBUG", 20: "INFO", 30: "WARNING", 40: "ERROR", 50: "CRITICAL"}
+
+
+def env_log_level(name: str, default: str) -> str:
+    """Log seviyesi adı (DEBUG…CRITICAL) veya standart sayısal karşılığı (10…50).
+
+    Sayısal biçim gereklidir: Celery worker başlarken ``CELERY_LOG_LEVEL``'ı ``"20"`` gibi sayısal değerle yeniden
+    yazar; aynı süreçte ayarlar yeniden yüklenirse bu değer de geçerli sayılmalıdır."""
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    value = _LOG_LEVEL_NUMBERS.get(int(raw)) if raw.isdigit() else raw.upper()
+    if value not in _LOG_LEVEL_NUMBERS.values():
+        raise ImproperlyConfigured(f"{name} şu değerlerden biri olmalı: {', '.join(_LOG_LEVEL_NUMBERS.values())}")
+    return value
+
+
 def env_list(name: str, default: list[str] | None = None) -> list[str]:
     raw = os.environ.get(name)
     if raw is None:
