@@ -2956,6 +2956,7 @@ components:
             type: integer
             maximum: 599
             minimum: 100
+        request_body: {}
       required:
       - endpoint
       - expected_status_by_role
@@ -2980,6 +2981,7 @@ components:
             type: integer
             maximum: 599
             minimum: 100
+        request_body: {}
       required:
       - endpoint
       - expected_status_by_role

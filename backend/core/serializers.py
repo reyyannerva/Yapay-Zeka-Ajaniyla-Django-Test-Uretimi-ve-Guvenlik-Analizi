@@ -4,6 +4,7 @@ API uç noktaları H4-04 (#36) kapsamındadır; burada yalnızca izinli HTTP yö
 ``specification`` yapısını (veri sözlüğü 10.2) doğrulayan serializer'lar tanımlanır. Aynı kural
 veritabanında ``ck_reference_requirements_access_rule_method`` kısıtıyla da zorlanır.
 """
+import json
 import re
 
 from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
@@ -23,6 +24,24 @@ class AccessRuleSpecificationSerializer(serializers.Serializer):
     expected_status_by_role = serializers.DictField(
         child=serializers.IntegerField(min_value=100, max_value=599), allow_empty=False
     )
+    # Faz C (girdi doğrulama): isteğe bağlı JSON istek gövdesi. Yalnızca VERİDİR; hiçbir zaman çalıştırılmaz veya
+    # değerlendirilmez. Boyut ve derinlik sınırlıdır.
+    request_body = serializers.JSONField(required=False)
+
+    def validate_request_body(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("İstek gövdesi bir JSON nesnesi olmalıdır.", code="invalid_body")
+
+        def depth(v, d=0):
+            if isinstance(v, dict):
+                return max([depth(x, d + 1) for x in v.values()] + [d + 1])
+            if isinstance(v, list):
+                return max([depth(x, d + 1) for x in v] + [d + 1])
+            return d
+        if len(json.dumps(value, ensure_ascii=False)) > 4096 or depth(value) > 4:
+            raise serializers.ValidationError("İstek gövdesi en fazla 4096 karakter ve 4 düzey derinlikte olabilir.",
+                                              code="body_too_large")
+        return value
 
     # H6-02 / #46: uç nokta yolu ve rol adları da doğrulanır (önceden yalnızca tür/aralık kontrolü vardı).
     # Bu ek kurallar yalnızca specification bu istekte gönderildiğinde (context["strict"]) uygulanır;

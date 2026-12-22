@@ -1,0 +1,598 @@
+{
+ "method": "ast_vs_runtime_url_resolver_v1",
+ "projects": 15,
+ "excluded": {
+  "backend/core/tests/ast_projects/django_lab": "yalnızca statik AST girdisi; INSTALLED_APPS yok, içe aktarılamaz",
+  "backend/core/tests/ast_projects/drf_lab": "yalnızca statik AST girdisi; ortam sırrı gerektirir"
+ },
+ "errors": [],
+ "totals": {
+  "paths": {
+   "tp": 63,
+   "fp": 0,
+   "fn": 2,
+   "precision": 1.0,
+   "recall": 0.9692307692307692,
+   "f1": 0.9843749999999999
+  },
+  "operations": {
+   "tp": 107,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "permission_exact": {
+   "compared": 100,
+   "exact": 99,
+   "dynamic_skipped": 6,
+   "abstained": 1,
+   "wrong": 0,
+   "rate": 0.99
+  },
+  "authentication_exact": {
+   "compared": 106,
+   "exact": 106,
+   "dynamic_skipped": 0,
+   "rate": 1.0
+  }
+ },
+ "per_project": {
+  "backend/core/tests/ast_projects/kutuphane_api": {
+   "paths": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "benchmarks/drf_fixtures/sample_app": {
+   "paths": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 12,
+    "exact": 12,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 12,
+    "exact": 12,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "docs/demo/h7-05/demo-verileri/ornek-proje": {
+   "paths": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 1
+  },
+  "experiments/h5_05_hybrid_experiment/layer_b/target_app": {
+   "paths": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 10,
+    "exact": 10,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 10,
+    "exact": 10,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/audit_llm_diag/fixtures/rota_api": {
+   "paths": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 3,
+    "exact": 3,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 3,
+    "exact": 3,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/bellek_api": {
+   "paths": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 1,
+    "exact": 1,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 1,
+    "exact": 1,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/destek_api": {
+   "paths": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 9,
+    "exact": 9,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 9,
+    "exact": 9,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/ekipman_api": {
+   "paths": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/etkinlik_api": {
+   "paths": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.7142857142857143,
+    "f1": 0.8333333333333333
+   },
+   "operations": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [
+    "/hakkinda/",
+    "/iletisim/"
+   ],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 8,
+    "exact": 7,
+    "abstained": 1,
+    "dynamic_skipped": 0,
+    "mismatches": [
+     {
+      "op": "GET /api/v1/etkinlikler/{}/katilimcilar/",
+      "ast": "UNKNOWN",
+      "runtime": [
+       "IsAuthenticated"
+      ]
+     }
+    ]
+   },
+   "authentication_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 1
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/gozcu_api": {
+   "paths": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/fixtures/randevu_api": {
+   "paths": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [
+    "/api/durum/"
+   ],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/v1_1/fixtures/bellek_api_v11": {
+   "paths": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 2,
+    "exact": 2,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 2,
+    "exact": 2,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/h7_03_surprise_inputs/v1_1/fixtures/gozcu_api_v11": {
+   "paths": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 8,
+    "exact": 8,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/phase2_dev_corpus/fixtures/kurs_api": {
+   "paths": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [
+    "/api/v1/saglik/"
+   ],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 1,
+    "exact": 1,
+    "abstained": 0,
+    "dynamic_skipped": 6,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 7,
+    "exact": 7,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  },
+  "experiments/phase2_dev_corpus/fixtures/siparis_api": {
+   "paths": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "operations": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "paths_any_method": [],
+   "false_positive_ops": [],
+   "missed_ops": [],
+   "permission_classes": {
+    "compared": 9,
+    "exact": 9,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "authentication_classes": {
+    "compared": 9,
+    "exact": 9,
+    "abstained": 0,
+    "dynamic_skipped": 0,
+    "mismatches": []
+   },
+   "ast_unresolved": 0
+  }
+ }
+}

@@ -10,4 +10,11 @@ Not: Bu modül gizli bilgi (API anahtarı) içermez; anahtar ortam değişkenind
 """
 
 VERSION = "1.0.0"
-PROMPT_VERSION = "pytest_v1"
+#: Ürünün varsayılan istem sürümü (sürüm seçimi: docs/audit/week-01-07/istem-deneyleri.md).
+#: pytest_v2: geliştirme matrisinde (qwen2.5-coder:1.5b, 47400851466 ve 47406266425) eşleştirilmiş 34 vakada
+#: 26/34 doğru sonuç verdi; pytest_v3 15/34'e geriledi (model kimlik satırını atladı), bu yüzden varsayılan
+#: değildir. Diğer sürümler LLM_PROMPT_VERSION ile seçilir.
+PROMPT_VERSION = "pytest_v2"
+PROMPT_VERSIONS = ("pytest_v1", "pytest_v2", "pytest_v3", "pytest_v4", "pytest_v5_scaffold")
+#: İskelet destekli sürümler doğrudan LLM olarak raporlanmaz.
+SCAFFOLD_ASSISTED = frozenset({"pytest_v5_scaffold"})

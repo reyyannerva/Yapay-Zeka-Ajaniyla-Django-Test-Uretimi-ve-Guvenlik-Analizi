@@ -18,6 +18,7 @@ taşınır; elle hazırlanmış özet gerçek AST çıktısı gibi raporlanmaz.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -125,21 +126,30 @@ def access_rule_key(spec: dict) -> tuple[str, str] | None:
     return _norm_endpoint(endpoint), method.upper()
 
 
+def _body_key(spec: dict) -> str:
+    """İstek gövdesinin kanonik gösterimi; gövdesiz ve boş gövde aynı istektir."""
+    body = spec.get("request_body") if isinstance(spec, dict) else None
+    return json.dumps(body, sort_keys=True, ensure_ascii=False) if body else ""
+
+
 def find_reference_conflict_details(rules: list[dict]) -> list[dict]:
     """ACCESS_RULE kuralları arasında çelişki/tekrar bulur: ``[{"message", "codes"}]``.
 
     ``rules``: ``{"requirement_code", "category", "specification", "is_active"}`` sözlükleri. Yalnızca
     aktif ACCESS_RULE kayıtları karşılaştırılır. ``codes`` çelişkiye karışan kayıt kodlarının kümesidir
-    (alt dize eşleşmesi yapılmaz)."""
-    by_key: dict[tuple[str, str], list[dict]] = {}
+    (alt dize eşleşmesi yapılmaz). Aynı uç nokta + metot için farklı ``request_body`` taşıyan kurallar
+    farklı isteklerdir (ör. geçerli gövde 201, geçersiz gövde 400) ve birbiriyle çelişmez; aynı gövdeli
+    (veya ikisi de gövdesiz) kurallar eskisi gibi denetlenir."""
+    by_key: dict[tuple[str, str, str], list[dict]] = {}
     for r in rules:
         if r.get("category") != "ACCESS_RULE" or not r.get("is_active", True):
             continue
-        key = access_rule_key(r.get("specification") or {})
+        spec = r.get("specification") or {}
+        key = access_rule_key(spec)
         if key:
-            by_key.setdefault(key, []).append(r)
+            by_key.setdefault((*key, _body_key(spec)), []).append(r)
     problems: list[dict] = []
-    for (endpoint, method), group in sorted(by_key.items()):
+    for (endpoint, method, _body), group in sorted(by_key.items()):
         if len(group) < 2:
             continue
         roles: dict[str, tuple[int, str]] = {}

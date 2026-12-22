@@ -1,0 +1,4 @@
+# Üretilen testlerin çalışması için (ürün sandbox'ıyla aynı pytest sürümleri; DRF, Django 4.2 ile uyumlu sürüm).
+djangorestframework==3.15.2
+pytest==9.2.0
+pytest-django==4.14.0

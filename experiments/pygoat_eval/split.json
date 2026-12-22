@@ -1,0 +1,14 @@
+{
+  "pygoat_commit": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21",
+  "rationale": "Nihai küme protokolü (docs/audit/week-01-07/nihai-kume-protokolu.md §3) PyGoat modüllerinden bir alt kümeyi nihai değerlendirmeye ayırır; geliştirmede kullanılan modül nihai kümeye giremez. Bu ayrım ilk PyGoat çalışma zamanı koşusundan ÖNCE yazıldı.",
+  "development": [
+    "challenge: custom-labs/list, custom-labs/create, custom-labs/update/<id>, custom-labs/delete/<id>, list-labs, stop-labs, start-lab/<slug>, stop-lab/<slug>, <str:challenge>",
+    "introduction (OWASP 2017 lab sayfaları): '', xss, sql, cmd, ba, data_exp, robots.txt, auth, ssrf, bau, sec_mis"
+  ],
+  "reserved_for_final": [
+    "scoring: scores/, achievements/, dashboard/",
+    "introduction (OWASP 2021 sayfaları): broken_access_control, injection, ssti, cryptographic_failure, A03, auth_failure, 2021/A8, insecure-design, insec_des, xxe, a9, a10",
+    "introduction: auth/verify/, 500error",
+    "register, accounts/ (allauth), django.contrib.auth URL'leri, admin/"
+  ]
+}

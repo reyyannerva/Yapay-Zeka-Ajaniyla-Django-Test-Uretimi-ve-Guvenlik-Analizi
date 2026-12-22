@@ -1,0 +1,218 @@
+name: audit-llm-diagnostic
+
+# Hafta 1–7 geriye dönük denetimi: sınırlı LLM teşhis koşusu (geliştirme fixture'ları, gerçek Ollama + Docker).
+# mode=mutation: aynı ortamda mutasyon harness'ı (experiments/mutation/harness.py).
+on:
+  workflow_dispatch:
+    inputs:
+      projects:
+        description: "Virgülle ayrılmış geliştirme projeleri"
+        default: "destek_api,ekipman_api,rota_api"
+      matrix:
+        description: "Varyant listesi (JSON)"
+        default: >-
+          [{"variant":"direct-v2","method":"DIRECT_LLM","prompt":"pytest_v2","filter":"true"},
+          {"variant":"direct-v3","method":"DIRECT_LLM","prompt":"pytest_v3","filter":"true"},
+          {"variant":"direct-v4","method":"DIRECT_LLM","prompt":"pytest_v4","filter":"true"},
+          {"variant":"scaffold-v5","method":"DIRECT_LLM","prompt":"pytest_v5_scaffold","filter":"true"},
+          {"variant":"direct-v3-scientific","method":"DIRECT_LLM","prompt":"pytest_v3","filter":"false"},
+          {"variant":"hybrid-v3","method":"HYBRID","prompt":"pytest_v3","filter":"true"},
+          {"variant":"rule-based","method":"RULE_BASED","prompt":"","filter":"true"}]
+      model:
+        description: "Ollama modeli"
+        default: "qwen2.5-coder:1.5b"
+      mode:
+        description: "diagnostic, mutation veya predeploy (Compose yığını + sınırlı yük; matrix kullanılmaz)"
+        default: "diagnostic"
+      limit:
+        description: "mutation: proje başına en fazla mutant (0 = tümü)"
+        default: "0"
+      extras:
+        description: "Virgülle: pygoat (sabit commit, türetilmiş sandbox), coverage (hedef kod kapsamı), resources (kaynak örnekleme)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-llm-diagnostic-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: ${{ matrix.variant }}
+    if: inputs.mode != 'predeploy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.matrix) }}
+    env:
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: testkalkan_ci
+      POSTGRES_USER: testkalkan_ci
+      POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      GROQ_API_KEY: ""
+      GEMINI_API_KEY: ""
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: ${{ inputs.model }}
+      OLLAMA_ALLOWED_MODELS: ${{ inputs.model }}
+      DIAG_MODEL: ${{ inputs.model }}
+      DIAG_PROJECTS: ${{ inputs.projects }}
+      DIAG_METHODS: ${{ matrix.method }}
+      DIAG_VARIANT: ${{ matrix.variant }}
+      LLM_PROMPT_VERSION: ${{ matrix.prompt }}
+      GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter || 'true' }}
+      MUT_LIMIT: ${{ inputs.limit }}
+      # Yalnızca bu deney ortamı: mutasyon her mutant için proje yükler (ürün varsayılanı değişmez).
+      PROJECT_UPLOAD_THROTTLE_RATE: 5000/hour
+      ANALYSIS_CREATE_THROTTLE_RATE: 5000/hour
+      LLM_REQUEST_TIMEOUT: "600"
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      SANDBOX_ENABLED: "true"
+      SANDBOX_AUTO_EXECUTE: "true"
+      SANDBOX_IMAGE: ${{ contains(inputs.extras, 'pygoat') && 'testkalkan-sandbox-pygoat:2aa4cc1' || 'testkalkan-sandbox:h7-02' }}
+      # Yalnızca deney: PyGoat sabit commit'i (experiments/pygoat_eval/split.json) ve kapsam image'ı.
+      PYGOAT_COMMIT: 2aa4cc14f251e4a780e94e200aed6b36a5b15c21
+      PYGOAT_DIR: ${{ contains(inputs.extras, 'pygoat') && format('{0}/pygoat_src', github.workspace) || '' }}
+      DIAG_COVERAGE_IMAGE: ${{ contains(inputs.extras, 'coverage') && 'testkalkan-sandbox-cov:diag' || '' }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: PyGoat kaynağı (sabit commit, salt okunur kullanım)
+        if: contains(inputs.extras, 'pygoat')
+        uses: actions/checkout@v5
+        with:
+          repository: adeyosemanputra/pygoat
+          ref: 2aa4cc14f251e4a780e94e200aed6b36a5b15c21
+          path: pygoat_src
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Ortam, Ollama ve model
+        run: |
+          set -euo pipefail
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/diag" "$RUNNER_TEMP/sandbox"
+          echo "SANDBOX_WORK_ROOT=$RUNNER_TEMP/sandbox" >> "$GITHUB_ENV"
+          python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed > "$RUNNER_TEMP/diag/sealed_integrity.json"
+          if [ "$DIAG_METHODS" != "RULE_BASED" ]; then
+            docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0
+            for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+            docker exec ollama ollama pull "$DIAG_MODEL"
+            curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
+          fi
+          python -m pip install -q -r backend/requirements.txt
+          docker build -q -t testkalkan-sandbox:h7-02 -f sandbox/Dockerfile sandbox
+          if [ -n "$PYGOAT_DIR" ]; then
+            test "$(git -C "$PYGOAT_DIR" rev-parse HEAD)" = "$PYGOAT_COMMIT"
+            bash experiments/pygoat_eval/make_requirements.sh "$PYGOAT_DIR" experiments/pygoat_eval/pygoat-runtime-requirements.txt
+            cp experiments/pygoat_eval/pygoat-runtime-requirements.txt "$RUNNER_TEMP/diag/"
+            docker build -q -t "$SANDBOX_IMAGE" -f experiments/pygoat_eval/Dockerfile experiments/pygoat_eval
+            docker run --rm --network none --entrypoint cat "$SANDBOX_IMAGE" /opt/pip-freeze.txt > "$RUNNER_TEMP/diag/pygoat-image-freeze.txt"
+            git -C "$PYGOAT_DIR" rev-parse HEAD > "$RUNNER_TEMP/diag/pygoat-commit.txt"
+          fi
+          if [ -n "$DIAG_COVERAGE_IMAGE" ]; then
+            docker build -q --build-arg BASE="$SANDBOX_IMAGE" -t "$DIAG_COVERAGE_IMAGE" experiments/code_coverage
+          fi
+          docker image inspect --format '{{.Id}} {{index .RepoTags 0}}' "$SANDBOX_IMAGE" > "$RUNNER_TEMP/diag/sandbox-image.txt"
+          (cd backend && python manage.py migrate --noinput > /dev/null)
+      - name: Kaynak örnekleyici (CPU-only GitHub koşucusu)
+        if: contains(inputs.extras, 'resources')
+        run: nohup bash experiments/audit_llm_diag/sample_resources.sh "$RUNNER_TEMP/diag" > /dev/null 2>&1 &
+      - name: Teşhis koşusu
+        if: inputs.mode != 'mutation'
+        working-directory: backend
+        run: |
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -v -o "$RUNNER_TEMP/diag/harness-time.txt" python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+          else
+            python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+          fi
+      - name: Mutasyon işleç testleri
+        if: inputs.mode == 'mutation'
+        run: python -m pytest experiments/mutation/tests -q -p no:cacheprovider
+      - name: Mutasyon koşusu
+        if: inputs.mode == 'mutation'
+        working-directory: backend
+        run: python ../experiments/mutation/harness.py "$RUNNER_TEMP/diag"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: ${{ inputs.mode == 'mutation' && 'mutation' || 'llm-diagnostic' }}-${{ matrix.variant }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/diag
+          retention-days: 30
+
+  predeploy:
+    name: predeploy-compose
+    if: inputs.mode == 'predeploy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Geçici .env (gizli değerler iş başına üretilir ve maskelenir)
+        run: |
+          set -euo pipefail
+          cp .env.docker.example .env
+          for k in DJANGO_SECRET_KEY POSTGRES_PASSWORD REDIS_PASSWORD; do
+            v="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+            echo "::add-mask::$v"
+            sed -i "s|^$k=.*|$k=$v|" .env
+          done
+          gid="$(stat -c %g /var/run/docker.sock)"
+          sed -i "s|^DOCKER_SOCKET_GID=.*|DOCKER_SOCKET_GID=$gid|" .env
+          mkdir -p "$RUNNER_TEMP/predeploy"
+          { nproc; free -m; docker version --format '{{.Server.Version}}'; docker compose version; } > "$RUNNER_TEMP/predeploy/host.txt"
+      - name: Kaynak örnekleyici
+        run: nohup bash experiments/audit_llm_diag/sample_resources.sh "$RUNNER_TEMP/predeploy" > /dev/null 2>&1 &
+      - name: Dağıtım öncesi doğrulama
+        run: bash e2e/predeploy/run.sh "$RUNNER_TEMP/predeploy"
+      - name: Yığın günlükleri (yalnızca başarısızlıkta, son satırlar)
+        if: failure()
+        run: docker compose logs --no-color --tail 80 backend worker migrate > "$RUNNER_TEMP/predeploy/compose-logs.txt" 2>&1 || true
+      - name: Kanıtlarda gizli değer yok
+        if: always()
+        shell: python
+        run: |
+          import os, pathlib, re, sys
+          secrets = [m.group(3) for line in open(".env", encoding="utf-8")
+                     if (m := re.match(r"^([A-Z_]*(KEY|PASSWORD|SECRET)[A-Z_]*)=(.+)$", line.strip())) and len(m.group(3)) >= 8]
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "predeploy"
+          hits = [str(p) for p in root.rglob("*") if p.is_file()
+                  and any(s in p.read_text(encoding="utf-8", errors="ignore") for s in secrets)]
+          print("gizli değer içeren kanıt:", hits or "YOK")
+          sys.exit(1 if hits else 0)
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: predeploy-compose-${{ github.run_id }}
+          path: ${{ runner.temp }}/predeploy
+          retention-days: 30
+      - name: Temizlik
+        if: always()
+        run: docker compose --profile mail --profile setup down -v --remove-orphans || true

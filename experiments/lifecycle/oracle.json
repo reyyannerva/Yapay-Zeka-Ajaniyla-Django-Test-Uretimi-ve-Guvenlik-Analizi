@@ -1,0 +1,945 @@
+{
+ "destek_api": {
+  "probe_status": "OK",
+  "scenarios": {
+   "DST-01-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/talepler/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-01-USER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-02-ADMIN": {
+    "actor": "destek_uzmani",
+    "endpoint": "/api/talepler/1/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-02-OWNER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/1/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-02-USER": {
+    "actor": "musteri_tolga",
+    "endpoint": "/api/talepler/1/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-03-OWNER": {
+    "actor": null,
+    "endpoint": "/api/talepler/1/",
+    "expected": 200,
+    "method": "PUT",
+    "observed": null,
+    "plan": "SKIPPED",
+    "skip_code": "MISSING_SCENARIO_DATA"
+   },
+   "DST-03-USER": {
+    "actor": "musteri_tolga",
+    "endpoint": "/api/talepler/1/",
+    "expected": 403,
+    "method": "PUT",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-04-OWNER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/1/",
+    "expected": 200,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-04-USER": {
+    "actor": "musteri_tolga",
+    "endpoint": "/api/talepler/1/",
+    "expected": 403,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-05-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/talepler/2/",
+    "expected": 401,
+    "method": "DELETE",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-05-OWNER": {
+    "actor": "musteri_tolga",
+    "endpoint": "/api/talepler/2/",
+    "expected": 204,
+    "method": "DELETE",
+    "observed": 204,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-05-USER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/2/",
+    "expected": 403,
+    "method": "DELETE",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-06-ADMIN": {
+    "actor": "destek_uzmani",
+    "endpoint": "/api/talepler/1/kapat/",
+    "expected": 200,
+    "method": "POST",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-06-USER": {
+    "actor": "musteri_tolga",
+    "endpoint": "/api/talepler/1/kapat/",
+    "expected": 403,
+    "method": "POST",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-07-ADMIN": {
+    "actor": "destek_uzmani",
+    "endpoint": "/api/talepler/ozet/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-07-USER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/ozet/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-08-USER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/999/",
+    "expected": 404,
+    "method": "GET",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "DST-09-USER": {
+    "actor": "musteri_selin",
+    "endpoint": "/api/talepler/",
+    "expected": 405,
+    "method": "PUT",
+    "observed": 405,
+    "plan": "PLANNED",
+    "skip_code": null
+   }
+  }
+ },
+ "ekipman_api": {
+  "probe_status": "OK",
+  "scenarios": {
+   "EKP-01-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/ekipmanlar/",
+    "expected": 401,
+    "method": "GET",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-01-USER": {
+    "actor": "teknisyen_ali",
+    "endpoint": "/api/ekipmanlar/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-02-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/ekipmanlar/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-02-USER": {
+    "actor": "teknisyen_ali",
+    "endpoint": "/api/ekipmanlar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-03-OWNER": {
+    "actor": null,
+    "endpoint": "/api/ekipmanlar/1/",
+    "expected": 200,
+    "method": "PUT",
+    "observed": null,
+    "plan": "SKIPPED",
+    "skip_code": "MISSING_SCENARIO_DATA"
+   },
+   "EKP-03-USER": {
+    "actor": "teknisyen_ece",
+    "endpoint": "/api/ekipmanlar/1/",
+    "expected": 403,
+    "method": "PUT",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-04-ADMIN": {
+    "actor": "depo_sorumlusu",
+    "endpoint": "/api/ekipmanlar/1/",
+    "expected": 200,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-04-OWNER": {
+    "actor": "teknisyen_ali",
+    "endpoint": "/api/ekipmanlar/1/",
+    "expected": 200,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-04-USER": {
+    "actor": "teknisyen_ece",
+    "endpoint": "/api/ekipmanlar/1/",
+    "expected": 403,
+    "method": "PATCH",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-05-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/ekipmanlar/2/",
+    "expected": 401,
+    "method": "DELETE",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-05-OWNER": {
+    "actor": "teknisyen_ece",
+    "endpoint": "/api/ekipmanlar/2/",
+    "expected": 204,
+    "method": "DELETE",
+    "observed": 204,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-05-USER": {
+    "actor": "teknisyen_ali",
+    "endpoint": "/api/ekipmanlar/2/",
+    "expected": 403,
+    "method": "DELETE",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-06-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/ekipmanlar/3/odunc/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-06-USER": {
+    "actor": "teknisyen_ece",
+    "endpoint": "/api/ekipmanlar/3/odunc/",
+    "expected": 200,
+    "method": "POST",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-07-ADMIN": {
+    "actor": "depo_sorumlusu",
+    "endpoint": "/api/bakim-raporu/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "EKP-07-USER": {
+    "actor": "teknisyen_ali",
+    "endpoint": "/api/bakim-raporu/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   }
+  }
+ },
+ "kurs_api": {
+  "probe_status": "OK",
+  "scenarios": {
+   "KRS-01-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-02-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-02-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-02-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 403,
+    "method": "POST",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-03-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-04-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-05-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-06-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-07-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-08-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-09-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 200,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-09-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 401,
+    "method": "PATCH",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-09-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 403,
+    "method": "PATCH",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-10-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 400,
+    "method": "PATCH",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-11-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 200,
+    "method": "PUT",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-11-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 403,
+    "method": "PUT",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-12-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 204,
+    "method": "DELETE",
+    "observed": 204,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-12-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 403,
+    "method": "DELETE",
+    "observed": 204,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-13-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/YOK999/",
+    "expected": 404,
+    "method": "GET",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-14-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/MAT101/kayit/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-14-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/MAT101/kayit/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-15-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/FIZ201/kayit/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-16-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/saglik/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-17-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/MAT101/kayit/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-18-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 401,
+    "method": "DELETE",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-19-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/MAT101/",
+    "expected": 401,
+    "method": "PUT",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-20-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/v1/kurslar/FIZ201/kayit/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-21-USER": {
+    "actor": "ogrenci_ayse",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-22-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "KRS-23-ADMIN": {
+    "actor": "yonetici_selim",
+    "endpoint": "/api/v1/kurslar/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   }
+  }
+ },
+ "rota_api": {
+  "probe_status": "OK",
+  "scenarios": {
+   "ROT-01-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/notlar/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "ROT-01-USER": {
+    "actor": "yazar_can",
+    "endpoint": "/api/notlar/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "ROT-02-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/notlar/ilk-not/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "ROT-03-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/notlar/2026/ilk-not/ozet/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 403,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "ROT-04-USER": {
+    "actor": null,
+    "endpoint": "/api/notlar/ilk-not/",
+    "expected": 200,
+    "method": "GET",
+    "observed": null,
+    "plan": "SKIPPED",
+    "skip_code": "MISSING_SCENARIO_DATA"
+   },
+   "ROT-05-USER": {
+    "actor": null,
+    "endpoint": "/api/notlar/2026/ilk-not/ozet/",
+    "expected": 200,
+    "method": "GET",
+    "observed": null,
+    "plan": "SKIPPED",
+    "skip_code": "MISSING_SCENARIO_DATA"
+   }
+  }
+ },
+ "siparis_api": {
+  "probe_status": "OK",
+  "scenarios": {
+   "SIP-01-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-01-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-02-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-03-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-04-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-05-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-06-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-07-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-08-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 400,
+    "method": "POST",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-09-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/1/",
+    "expected": 401,
+    "method": "PUT",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-09-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 200,
+    "method": "PUT",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-09-USER": {
+    "actor": "musteri_ece",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 404,
+    "method": "PUT",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-10-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 400,
+    "method": "PATCH",
+    "observed": 400,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-11-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 200,
+    "method": "PATCH",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-11-USER": {
+    "actor": "musteri_ece",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 404,
+    "method": "PATCH",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-12-OWNER": {
+    "actor": "musteri_ece",
+    "endpoint": "/api/siparisler/2/",
+    "expected": 204,
+    "method": "DELETE",
+    "observed": 204,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-12-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/2/",
+    "expected": 404,
+    "method": "DELETE",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-13-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/1/iptal/",
+    "expected": 401,
+    "method": "POST",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-13-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/iptal/",
+    "expected": 200,
+    "method": "POST",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-13-USER": {
+    "actor": "musteri_ece",
+    "endpoint": "/api/siparisler/1/iptal/",
+    "expected": 404,
+    "method": "POST",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-14-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/",
+    "expected": 401,
+    "method": "GET",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-14-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-15-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/999/",
+    "expected": 404,
+    "method": "GET",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-16-ADMIN": {
+    "actor": "yonetici_zeynep",
+    "endpoint": "/api/siparisler/rapor/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-16-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/rapor/",
+    "expected": 403,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-17-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/2/",
+    "expected": 401,
+    "method": "DELETE",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-18-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/1/",
+    "expected": 401,
+    "method": "GET",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-18-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 200,
+    "method": "GET",
+    "observed": 200,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-18-USER": {
+    "actor": "musteri_ece",
+    "endpoint": "/api/siparisler/1/",
+    "expected": 404,
+    "method": "GET",
+    "observed": 404,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-19-ANONYMOUS": {
+    "actor": null,
+    "endpoint": "/api/siparisler/rapor/",
+    "expected": 401,
+    "method": "GET",
+    "observed": 401,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-20-OWNER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/1/iptal/",
+    "expected": 405,
+    "method": "GET",
+    "observed": 405,
+    "plan": "PLANNED",
+    "skip_code": null
+   },
+   "SIP-21-USER": {
+    "actor": "musteri_ali",
+    "endpoint": "/api/siparisler/",
+    "expected": 201,
+    "method": "POST",
+    "observed": 201,
+    "plan": "PLANNED",
+    "skip_code": null
+   }
+  }
+ }
+}

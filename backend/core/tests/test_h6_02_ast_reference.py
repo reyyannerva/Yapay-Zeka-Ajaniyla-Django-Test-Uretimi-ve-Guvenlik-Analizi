@@ -257,3 +257,20 @@ def test_find_reference_conflicts_unit():
     a, b = rule("A", "user", 403), rule("B", "user", 200)
     b["specification"]["endpoint"] = "/api/x/1/"
     assert len(find_reference_conflicts([a, b])) == 1
+
+
+def test_find_reference_conflicts_request_body():
+    def rule(code, status, body=None):
+        spec = {"endpoint": "/api/x/", "method": "POST", "expected_status_by_role": {"user": status}}
+        if body is not None:
+            spec["request_body"] = body
+        return {"requirement_code": code, "category": "ACCESS_RULE", "is_active": True, "specification": spec}
+    # farklı gövdeler farklı isteklerdir: geçerli 201, geçersiz 400 çelişki değildir
+    assert find_reference_conflicts([rule("A", 201, {"n": 1}), rule("B", 400, {"n": 0})]) == []
+    # aynı gövde (anahtar sırası farklı olsa da) hâlâ çelişkidir
+    assert len(find_reference_conflicts([rule("A", 201, {"n": 1, "m": 2}), rule("B", 400, {"m": 2, "n": 1})])) == 1
+    # gövdesiz ve boş gövde aynı istektir
+    assert len(find_reference_conflicts([rule("A", 201), rule("B", 400, {})])) == 1
+    # aynı gövdeli birebir tekrar hâlâ tekrar olarak raporlanır
+    assert len(find_reference_conflicts([rule("A", 400, {"n": 0}), rule("B", 400, {"n": 0})])) == 1
+    assert find_reference_conflicts([rule("A", 400, {"n": 0}), rule("B", 400, {"n": -1})]) == []
