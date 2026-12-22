@@ -6,23 +6,7 @@
     <!-- Şifre sıfırlama gibi sayfaların adresi başka kökenlere Referer ile gönderilmez (H5-03 / #41). -->
     <meta name="referrer" content="same-origin" />
     <title>Django Test Üretimi ve Güvenlik Analizi</title>
-    <script>
-      // İlk boyamadan önce temayı uygula (yanlış tema flaşını önler). Mantık theme-context.tsx ile aynıdır.
-      (function () {
-        var theme = 'light';
-        try {
-          var stored = localStorage.getItem('theme');
-          if (stored === 'light' || stored === 'dark') {
-            theme = stored;
-          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            theme = 'dark';
-          }
-        } catch (e) {
-          /* localStorage erişilemez: açık tema */
-        }
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

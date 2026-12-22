@@ -8,14 +8,22 @@ istemci IP'si başına ``login`` oranıyla (``LOGIN_THROTTLE_RATE``, varsayılan
 görünümün ``throttle_scope`` özniteliğinden okuduğu için sınır HİÇ uygulanmıyordu. Artık kapsam sınıfın kendisindedir
 (``SimpleRateThrottle``) ve anahtar kimlik doğrulama durumundan bağımsız olarak istemci IP'sidir. Sayaç Django
 önbelleğindedir; çok süreçli dağıtımda ``CACHE_URL`` (Redis) ile paylaşılır.
+
+H8-02 / #59: istemci IP'si ``client_ip`` ile bulunur; X-Forwarded-For yalnızca güvenilen ters vekilden kabul edilir
+(önceden başlığın tamamı kimlikti ve her istekte farklı başlık göndererek sınır atlatılabiliyordu).
 """
 from rest_framework.throttling import SimpleRateThrottle
+
+from .client_ip import client_ip
 
 
 class LoginRateThrottle(SimpleRateThrottle):
     """`login` oranıyla anonim kimlik uçlarını istemci IP'si başına sınırlar."""
 
     scope = "login"
+
+    def get_ident(self, request):
+        return client_ip(request)
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}

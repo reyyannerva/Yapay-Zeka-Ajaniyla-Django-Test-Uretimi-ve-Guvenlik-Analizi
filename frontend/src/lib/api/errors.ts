@@ -3,6 +3,20 @@
 import type { ApiError } from '../../types';
 import { SERVER_ERROR_DETAIL, isApiError } from './client';
 
+/** Bilinen 5xx kodları → istemcide yazılmış, ne yapılacağını söyleyen mesaj (H8-02 / #59). */
+const SERVER_CODE_MESSAGES: Record<string, string> = {
+  llm_provider_unavailable:
+    'Seçilen LLM sağlayıcısı sunucuda yapılandırılmamış. Fallback\'i açın, başka bir sağlayıcı ya da kural tabanlı yöntemi seçin.',
+  sandbox_unavailable: "Test yürütme sandbox'ı (Docker) bu ortamda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+  queue_unavailable: 'Görev kuyruğa alınamadı. Lütfen biraz sonra tekrar deneyin.',
+  service_unavailable: 'Servis şu anda kullanılamıyor. Lütfen biraz sonra tekrar deneyin.',
+};
+
+function codeOf(error: ApiError): string | undefined {
+  const code = (error.body as { code?: unknown }).code;
+  return typeof code === 'string' ? code : undefined;
+}
+
 function detailOf(error: ApiError): string | undefined {
   const detail = (error.body as { detail?: unknown }).detail;
   return typeof detail === 'string' ? detail : undefined;
@@ -31,7 +45,11 @@ export function errorMessage(error: unknown): string {
     case 429:
       return 'Kısa sürede çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.';
     default:
-      return error.status >= 500 ? SERVER_ERROR_DETAIL : `İstek başarısız oldu (HTTP ${error.status}).`;
+      if (error.status >= 500) {
+        const code = codeOf(error);
+        return code && Object.hasOwn(SERVER_CODE_MESSAGES, code) ? SERVER_CODE_MESSAGES[code]! : SERVER_ERROR_DETAIL;
+      }
+      return `İstek başarısız oldu (HTTP ${error.status}).`;
   }
 }
 

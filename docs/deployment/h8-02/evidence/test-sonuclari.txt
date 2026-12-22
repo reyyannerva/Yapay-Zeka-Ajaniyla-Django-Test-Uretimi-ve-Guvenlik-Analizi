@@ -1,0 +1,26 @@
+H8-02 / #59 — otomatik test özetleri (2026-12-22, Windows 11 + Docker Desktop)
+
+Frontend (frontend/, Node 22):
+  npx vitest run            -> Test Files 44 passed (44), Tests 406 passed (406)
+  npx tsc -b                -> hata yok
+  npm run build             -> başarılı
+
+Frontend imajı duman testi (backend YOK; --read-only, --cap-drop ALL, no-new-privileges):
+  python e2e/h8-02/smoke_image.py http://127.0.0.1:18090   -> 18/18 PASS
+  (CI: mvp-integration.yml "Frontend Docker imajı ve duman testi" adımı aynı betiği çalıştırır)
+
+Backend (CI eşdeğeri Linux çalıştırıcı: Python 3.12 + PostgreSQL 16, requirements.txt kurulu):
+  manage.py check                        -> System check identified no issues (1 silenced)
+  manage.py makemigrations --check       -> No changes detected
+  pytest (tam takım, --basetemp=/tmp/tk-sandbox/...)  -> 1215 passed, 15 skipped, 5 failed
+    5 başarısız: core/tests/test_h8_01_work_root_guard.py (sahte `celery` betiği çalıştırılan testler).
+    Kök neden ortam: --basetemp olarak verilen /tmp/tk-sandbox tmpfs'i `noexec` bağlıdır
+    ("exec: celery: Permission denied", çıkış 126). Aynı dosya varsayılan geçici dizinde:
+  pytest core/tests/test_pdq_reports.py core/tests/test_h8_01_work_root_guard.py -> 31 passed, 1 skipped
+  15 atlanan: GROQ_API_KEY gerektiren canlı LLM, isteğe bağlı gerçek Docker (TK_REAL_DOCKER) / gerçek Redis
+  (TK_TEST_REDIS_URL) testleri ve root olmayan kullanıcı gerektiren testler (çalıştırıcı root).
+  Yeni testler: core/tests/test_h8_02_client_ip.py (istemci IP'si / sahte X-Forwarded-For) bu takımın içindedir.
+
+Gerçek yığın doğrulaması (e2e/h8-02/run.py --ollama, 19:10:31–19:21:31 UTC):
+  HTTP 8/8, derleme sır taraması OK (54 dosya), tarayıcı 23/23, RATE-01 OK, yeniden başlatma 2/2
+  Ayrıntı: h8-02-dogrulama.json, tarayici-sonuclari.json, derleme-sir-taramasi.json, ekran-goruntuleri/
