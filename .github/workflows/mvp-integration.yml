@@ -2,7 +2,7 @@
 #
 # İşler:
 #   backend      Django system check, migration tutarlılığı, OpenAPI doğrulaması, tüm backend testleri, sır taraması
-#   frontend     npm ci (lockfile), Vitest, TypeScript typecheck, production build
+#   frontend     npm ci (lockfile), Vitest, TypeScript typecheck, production build, frontend Docker imajı + duman testi
 #   integration  GERÇEK Docker daemon + sandbox image + PostgreSQL + Redis + Celery + Chromium:
 #                zorunlu gerçek Docker izolasyon/yürütme testleri (SKIP = FAIL), H7-02 gerçek sandbox E2E,
 #                H7-02 sandbox-kapalı E2E, H7-01 E2E ve H5-03 E2E regresyonu
@@ -171,6 +171,20 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      # H8-02 / #59: dağıtım imajı derlenir (Dockerfile içinde `nginx -t`) ve backend'siz, compose'daki
+      # sertleştirmeyle (salt okunur kök, tüm yetenekler düşük) çalıştırılıp duman testinden geçirilir.
+      - name: Frontend Docker imajı ve duman testi
+        run: |
+          docker build -t testkalkan-frontend:ci .
+          docker run -d --name tk-frontend-ci --read-only \
+            --tmpfs /tmp:size=64m,uid=101,gid=101,mode=0700 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -p 127.0.0.1:18080:8080 testkalkan-frontend:ci
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:18080/healthz >/dev/null && break; sleep 1; done
+          python3 ../e2e/h8-02/smoke_image.py http://127.0.0.1:18080
+      - name: Frontend container günlükleri
+        if: failure()
+        run: docker logs tk-frontend-ci || true
       - name: Özet
         if: always()
         shell: python
