@@ -6,6 +6,7 @@
 #   worker   Celery worker (test üretimi, sandbox yürütmesi, güvenlik analizi)
 #   migrate  advisory lock altında migration (tek seferlik servis; eş zamanlı çalıştırmaya karşı korumalı)
 #   manage   python manage.py <argümanlar> (bakım komutları; ör. createsuperuser, check --deploy)
+#   sandbox-gate  worker ile socket proxy arasındaki Docker API politika kapısı (H8-05)
 #
 # Gizli değerler yalnızca ortamdan gelir; bu betik gizli değer yazdırmaz (tanı için yalnızca çalışma alanı yolu).
 set -eu
@@ -52,8 +53,12 @@ case "$role" in
   manage)
     exec python manage.py "$@"
     ;;
+  sandbox-gate)
+    # H8-05: Docker API politika kapısı (Django yüklenmez; yalnızca standart kütüphane).
+    exec python -m core.sandbox.gate "$@"
+    ;;
   *)
-    echo "Bilinmeyen rol: $role (web | worker | migrate | manage)" >&2
+    echo "Bilinmeyen rol: $role (web | worker | migrate | manage | sandbox-gate)" >&2
     exit 64
     ;;
 esac

@@ -1,0 +1,288 @@
+{
+ "_comment": "H8-05 / #62: worker imajındaki Docker CLI ile core.sandbox.config.docker_run_argv argv’sinden üretilen gerçek POST /containers/create gövdeleri. Sahte daemon ile yakalandı; gizli değer içermez. Varsayılan: imajdaki sabit CLI (29.10.2).",
+ "query": "name=testkalkan-run-42-0123456789ab",
+ "default": "29.10.2",
+ "captures": {
+  "29.10.2": {
+   "Hostname": "",
+   "Domainname": "",
+   "User": "10001:10001",
+   "AttachStdin": true,
+   "AttachStdout": true,
+   "AttachStderr": true,
+   "Tty": false,
+   "OpenStdin": true,
+   "StdinOnce": true,
+   "Env": [
+    "PYTHONUNBUFFERED=1",
+    "TMPDIR=/tmp",
+    "DJANGO_SETTINGS_MODULE=config.settings",
+    "HOME=/sandbox/home",
+    "PATH=/usr/local/bin:/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "PYTHONHASHSEED=0",
+    "PYTHONPATH=/sandbox/work/project:/sandbox/work/tk_runner:/sandbox/work/tk_tests"
+   ],
+   "Cmd": [
+    "-m",
+    "tk_runner"
+   ],
+   "Image": "testkalkan-sandbox:h7-02",
+   "Volumes": {},
+   "WorkingDir": "/sandbox/work",
+   "Entrypoint": [
+    "python"
+   ],
+   "Labels": {
+    "testkalkan.role": "sandbox"
+   },
+   "HostConfig": {
+    "Binds": null,
+    "ContainerIDFile": "",
+    "LogConfig": {
+     "Type": "json-file",
+     "Config": {
+      "max-file": "1",
+      "max-size": "5m"
+     }
+    },
+    "NetworkMode": "none",
+    "PortBindings": {},
+    "RestartPolicy": {
+     "Name": "no",
+     "MaximumRetryCount": 0
+    },
+    "AutoRemove": false,
+    "VolumeDriver": "",
+    "VolumesFrom": null,
+    "ConsoleSize": [
+     0,
+     0
+    ],
+    "CapAdd": null,
+    "CapDrop": [
+     "ALL"
+    ],
+    "CgroupnsMode": "",
+    "Dns": null,
+    "DnsOptions": [],
+    "DnsSearch": [],
+    "ExtraHosts": null,
+    "GroupAdd": null,
+    "IpcMode": "private",
+    "Cgroup": "",
+    "Links": null,
+    "OomScoreAdj": 0,
+    "PidMode": "",
+    "Privileged": false,
+    "PublishAllPorts": false,
+    "ReadonlyRootfs": true,
+    "SecurityOpt": [
+     "no-new-privileges"
+    ],
+    "Tmpfs": {
+     "/sandbox/home": "rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001",
+     "/tmp": "rw,noexec,nosuid,nodev,size=128m"
+    },
+    "UTSMode": "",
+    "UsernsMode": "",
+    "ShmSize": 0,
+    "Isolation": "",
+    "CpuShares": 0,
+    "Memory": 805306368,
+    "NanoCpus": 1000000000,
+    "CgroupParent": "",
+    "BlkioWeight": 0,
+    "BlkioWeightDevice": [],
+    "BlkioDeviceReadBps": [],
+    "BlkioDeviceWriteBps": [],
+    "BlkioDeviceReadIOps": [],
+    "BlkioDeviceWriteIOps": [],
+    "CpuPeriod": 0,
+    "CpuQuota": 0,
+    "CpuRealtimePeriod": 0,
+    "CpuRealtimeRuntime": 0,
+    "CpusetCpus": "",
+    "CpusetMems": "",
+    "Devices": [],
+    "DeviceCgroupRules": null,
+    "DeviceRequests": null,
+    "MemoryReservation": 0,
+    "MemorySwap": 805306368,
+    "MemorySwappiness": -1,
+    "OomKillDisable": false,
+    "PidsLimit": 256,
+    "Ulimits": [
+     {
+      "Name": "core",
+      "Hard": 0,
+      "Soft": 0
+     },
+     {
+      "Name": "nofile",
+      "Hard": 1024,
+      "Soft": 1024
+     }
+    ],
+    "CpuCount": 0,
+    "CpuPercent": 0,
+    "IOMaximumIOps": 0,
+    "IOMaximumBandwidth": 0,
+    "Mounts": [
+     {
+      "Type": "bind",
+      "Source": "/srv/testkalkan/work/run-42-abc",
+      "Target": "/sandbox/work",
+      "ReadOnly": true
+     }
+    ],
+    "MaskedPaths": null,
+    "ReadonlyPaths": null
+   },
+   "NetworkingConfig": {
+    "EndpointsConfig": {}
+   }
+  },
+  "28.5.2": {
+   "Hostname": "",
+   "Domainname": "",
+   "User": "10001:10001",
+   "AttachStdin": true,
+   "AttachStdout": true,
+   "AttachStderr": true,
+   "Tty": false,
+   "OpenStdin": true,
+   "StdinOnce": true,
+   "Env": [
+    "PATH=/usr/local/bin:/usr/bin:/bin",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "PYTHONHASHSEED=0",
+    "PYTHONPATH=/sandbox/work/project:/sandbox/work/tk_runner:/sandbox/work/tk_tests",
+    "PYTHONUNBUFFERED=1",
+    "TMPDIR=/tmp",
+    "DJANGO_SETTINGS_MODULE=config.settings",
+    "HOME=/sandbox/home"
+   ],
+   "Cmd": [
+    "-m",
+    "tk_runner"
+   ],
+   "Image": "testkalkan-sandbox:h7-02",
+   "Volumes": {},
+   "WorkingDir": "/sandbox/work",
+   "Entrypoint": [
+    "python"
+   ],
+   "OnBuild": null,
+   "Labels": {
+    "testkalkan.role": "sandbox"
+   },
+   "HostConfig": {
+    "Binds": null,
+    "ContainerIDFile": "",
+    "LogConfig": {
+     "Type": "json-file",
+     "Config": {
+      "max-file": "1",
+      "max-size": "5m"
+     }
+    },
+    "NetworkMode": "none",
+    "PortBindings": {},
+    "RestartPolicy": {
+     "Name": "no",
+     "MaximumRetryCount": 0
+    },
+    "AutoRemove": false,
+    "VolumeDriver": "",
+    "VolumesFrom": null,
+    "ConsoleSize": [
+     0,
+     0
+    ],
+    "CapAdd": null,
+    "CapDrop": [
+     "ALL"
+    ],
+    "CgroupnsMode": "",
+    "Dns": [],
+    "DnsOptions": [],
+    "DnsSearch": [],
+    "ExtraHosts": null,
+    "GroupAdd": null,
+    "IpcMode": "private",
+    "Cgroup": "",
+    "Links": null,
+    "OomScoreAdj": 0,
+    "PidMode": "",
+    "Privileged": false,
+    "PublishAllPorts": false,
+    "ReadonlyRootfs": true,
+    "SecurityOpt": [
+     "no-new-privileges"
+    ],
+    "Tmpfs": {
+     "/sandbox/home": "rw,noexec,nosuid,nodev,size=16m,uid=10001,gid=10001",
+     "/tmp": "rw,noexec,nosuid,nodev,size=128m"
+    },
+    "UTSMode": "",
+    "UsernsMode": "",
+    "ShmSize": 0,
+    "Isolation": "",
+    "CpuShares": 0,
+    "Memory": 805306368,
+    "NanoCpus": 1000000000,
+    "CgroupParent": "",
+    "BlkioWeight": 0,
+    "BlkioWeightDevice": [],
+    "BlkioDeviceReadBps": [],
+    "BlkioDeviceWriteBps": [],
+    "BlkioDeviceReadIOps": [],
+    "BlkioDeviceWriteIOps": [],
+    "CpuPeriod": 0,
+    "CpuQuota": 0,
+    "CpuRealtimePeriod": 0,
+    "CpuRealtimeRuntime": 0,
+    "CpusetCpus": "",
+    "CpusetMems": "",
+    "Devices": [],
+    "DeviceCgroupRules": null,
+    "DeviceRequests": null,
+    "MemoryReservation": 0,
+    "MemorySwap": 805306368,
+    "MemorySwappiness": -1,
+    "OomKillDisable": false,
+    "PidsLimit": 256,
+    "Ulimits": [
+     {
+      "Name": "core",
+      "Hard": 0,
+      "Soft": 0
+     },
+     {
+      "Name": "nofile",
+      "Hard": 1024,
+      "Soft": 1024
+     }
+    ],
+    "CpuCount": 0,
+    "CpuPercent": 0,
+    "IOMaximumIOps": 0,
+    "IOMaximumBandwidth": 0,
+    "Mounts": [
+     {
+      "Type": "bind",
+      "Source": "/srv/testkalkan/work/run-42-abc",
+      "Target": "/sandbox/work",
+      "ReadOnly": true
+     }
+    ],
+    "MaskedPaths": null,
+    "ReadonlyPaths": null
+   },
+   "NetworkingConfig": {
+    "EndpointsConfig": {}
+   }
+  }
+ }
+}
