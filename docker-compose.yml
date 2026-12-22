@@ -12,7 +12,8 @@
 #   frontend          nginx: React/Vite production build + /api/ ters vekili (host'ta 127.0.0.1:${FRONTEND_PORT})
 #   backend           gunicorn + Django/DRF API (host'ta yalnızca 127.0.0.1:${BACKEND_PORT} açılır)
 #   worker            Celery worker: test üretimi, Docker sandbox yürütmesi, güvenlik analizi
-#   socket-proxy      Docker daemon'a erişimi kısıtlı proxy (yalnızca worker erişebilir; tek socket sahibi)
+#   sandbox-gate      Docker API kapısı (H8-05): container oluşturma gövdesini sandbox politikasına göre denetler
+#   socket-proxy      Docker daemon'a erişimi kısıtlı proxy (yalnızca sandbox-gate erişebilir; tek socket sahibi)
 #   sandbox-image     tek seferlik: güvenilmeyen testlerin çalıştığı sandbox imajını oluşturur
 #   sandbox-workdir   sandbox çalışma alanı kökünü hazırlar ve Docker yeniden başlasa da hazır tutar (sahiplik/izin)
 #   ollama            yerel LLM servisi (LiteLLM üzerinden); model volume'da kalıcı
@@ -20,10 +21,16 @@
 #   mailpit           (profil: mail) yerel SMTP + web arayüzü; şifre sıfırlama akışını doğrulamak için
 #
 # Ağlar
-#   edge              internete çıkış (Groq/Gemini, SMTP, model indirme) ve host'a yayınlanan backend portu.
+#   edge              internete çıkış (Groq/Gemini, SMTP) ve host'a yayınlanan portlar (yalnızca 127.0.0.1).
 #                     frontend (H8-02) bu ağdan backend'e http://backend:8000 ile ulaşır.
 #   data              internal: PostgreSQL/Redis yalnızca backend, worker ve migrate'e açıktır.
-#   sandbox-control   internal: yalnızca worker ↔ socket-proxy.
+#   llm               yalnızca worker ↔ ollama (H8-05; kimlik doğrulamasız Ollama API'si frontend/backend'e açık
+#                     değildir). Internal değildir: model indirmeyi ollama sunucusu yapar.
+#   sandbox-control   internal: yalnızca worker ↔ sandbox-gate.
+#   docker-api        internal: yalnızca sandbox-gate ↔ socket-proxy (worker proxy'ye doğrudan ulaşamaz).
+#   Sandbox container'ları hiçbir ağa bağlı değildir (--network none).
+#
+# Kaynak sınırları (H8-05): her servisin bellek ve süreç sayısı sınırı vardır (*_MEM_LIMIT, .env.docker.example).
 
 name: testkalkan
 
@@ -35,6 +42,13 @@ x-logging: &default-logging
 
 x-hardening: &hardening
   cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# H8-05: üçüncü taraf imajların giriş betikleri root olarak başlayıp veri dizinini sahiplenir ve ayrıcalıksız
+# kullanıcıya geçer (postgres → 999, redis → 999). Bunun için gereken capability'ler dışında hepsi düşürülür.
+x-drop-to-user: &drop-to-user
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
   security_opt: ["no-new-privileges:true"]
 
 # Backend, worker ve migrate'in ortak ortamı. Zorunlu gizli değerler eksikse Compose başlamaz (":?").
@@ -111,7 +125,11 @@ services:
       - pgdata:/var/lib/postgresql/data
     networks: [data]
     shm_size: 128mb
-    security_opt: ["no-new-privileges:true"]
+    <<: *drop-to-user
+    read_only: true
+    tmpfs: ["/var/run/postgresql:size=1m", "/tmp:size=64m"]
+    mem_limit: ${POSTGRES_MEM_LIMIT:-1g}
+    pids_limit: 256
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -q -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -123,14 +141,19 @@ services:
 
   redis:
     image: redis:7.4.12-alpine
-    # Parola komut satırına Compose tarafından değil container içinde ortamdan eklenir ($$).
-    command: ["sh", "-c", "exec redis-server --appendonly yes --save '' --requirepass \"$$REDIS_PASSWORD\""]
+    # Parola komut satırına Compose tarafından değil container içinde ortamdan eklenir ($$). H8-05: sunucu imajın
+    # giriş betiğiyle başlatılır; betik /data'yı sahiplenip redis kullanıcısına (uid 999) geçer. Önceden "sh -c" ile
+    # doğrudan başlatıldığı için bu adım atlanıyor ve redis-server root olarak çalışıyordu.
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --save '' --requirepass \"$$REDIS_PASSWORD\""]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD .env dosyasında tanımlı olmalı}
     volumes:
       - redisdata:/data
     networks: [data]
-    security_opt: ["no-new-privileges:true"]
+    <<: *drop-to-user
+    read_only: true
+    mem_limit: ${REDIS_MEM_LIMIT:-512m}
+    pids_limit: 64
     healthcheck:
       test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 5s
@@ -156,6 +179,8 @@ services:
     <<: *hardening
     read_only: true
     tmpfs: ["/tmp:size=64m", "/home/app:size=16m,uid=10002,gid=10002,mode=0700"]
+    mem_limit: ${BACKEND_MEM_LIMIT:-1g}
+    pids_limit: 128
     restart: "no"
     logging: *default-logging
 
@@ -183,6 +208,8 @@ services:
     <<: *hardening
     read_only: true
     tmpfs: ["/tmp:size=128m", "/home/app:size=64m,uid=10002,gid=10002,mode=0700"]
+    mem_limit: ${BACKEND_MEM_LIMIT:-1g}
+    pids_limit: 256
     healthcheck:
       test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready/', timeout=4).status == 200 else 1)"]
       interval: 15s
@@ -210,6 +237,8 @@ services:
     read_only: true
     # nginx (uid 101) pid ve geçici gövde/önbellek dosyaları; yükleme gövdeleri burada tamponlanır (≤ 60 MiB).
     tmpfs: ["/tmp:size=192m,uid=101,gid=101,mode=0700"]
+    mem_limit: ${FRONTEND_MEM_LIMIT:-256m}
+    pids_limit: 128
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
       interval: 30s
@@ -230,8 +259,8 @@ services:
       <<: *app-env
       SERVICE_NAME: worker
       CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-2}
-      # Daemon'a tek erişim yolu: kısıtlı socket proxy (container'a Docker socket'i bağlanmaz).
-      SANDBOX_DOCKER_HOST: tcp://socket-proxy:2375
+      # Daemon'a tek erişim yolu: politika kapısı → kısıtlı socket proxy (container'a Docker socket'i bağlanmaz).
+      SANDBOX_DOCKER_HOST: tcp://sandbox-gate:2375
       SANDBOX_IMAGE: ${SANDBOX_IMAGE:-testkalkan-sandbox:h7-02}
       # Çalışma alanı yolu worker içinde ve daemon tarafında AYNIDIR (sandbox bind mount kaynağı geçerli olsun).
       SANDBOX_WORK_ROOT: ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
@@ -244,13 +273,13 @@ services:
       - archives:/var/lib/testkalkan/archives
       - appcache:/var/lib/testkalkan/cache
       - ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}:${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
-    networks: [edge, data, sandbox-control]
+    networks: [edge, data, llm, sandbox-control]
     depends_on:
       migrate:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
-      socket-proxy:
+      sandbox-gate:
         condition: service_healthy
       sandbox-image:
         condition: service_completed_successfully
@@ -260,6 +289,10 @@ services:
     <<: *hardening
     read_only: true
     tmpfs: ["/tmp:size=256m", "/home/app:size=64m,uid=10002,gid=10002,mode=0700"]
+    # Celery süreçleri + LiteLLM + eş zamanlı Docker CLI çağrıları. Sandbox container'ları kendi sınırlarıyla
+    # daemon tarafında çalışır; bu sınıra dahil değildir.
+    mem_limit: ${WORKER_MEM_LIMIT:-2g}
+    pids_limit: 512
     healthcheck:
       test: ["CMD-SHELL", "celery -A config inspect ping --destination \"worker@$${HOSTNAME}\" --timeout 10 >/dev/null"]
       interval: 30s
@@ -271,13 +304,50 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  sandbox-gate:
+    # H8-05: worker ile socket proxy arasındaki politika kapısı (core/sandbox/gate.py; yalnızca standart kütüphane).
+    # Proxy uç noktayı denetler; kapı ayrıca create gövdesini denetler: privileged, capability, host ağı/PID/IPC,
+    # aygıt, adlandırılmış volume, çalışma alanı dışı bağlama, maskesiz /proc, sınırsız kaynak → 403. Kimliğe dayalı
+    # işlemler yalnızca kapıdan oluşturulan container'lar için geçerlidir; container listesi sandbox'larla sınırlıdır.
+    build: *backend-build
+    image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    command: ["sandbox-gate"]
+    environment:
+      SERVICE_NAME: sandbox-gate
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      CORE_LOG_LEVEL: ${CORE_LOG_LEVEL:-INFO}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-testkalkan-sandbox:h7-02}
+      SANDBOX_WORK_ROOT: ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
+      SANDBOX_GATE_UPSTREAM: socket-proxy:2375
+      SANDBOX_GATE_ALLOW_FROM: worker
+    networks: [sandbox-control, docker-api]
+    depends_on:
+      socket-proxy:
+        condition: service_healthy
+    init: true
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=8m"]
+    mem_limit: 128m
+    pids_limit: 32
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:2375/_gate/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+      start_interval: 1s
+    restart: unless-stopped
+    logging: *default-logging
+
   socket-proxy:
-    image: wollomatic/socket-proxy:1@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    image: wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
     # nobody kullanıcısı + socket'in grubu (Docker Desktop: 0; Linux'ta genellikle "docker" grubunun GID'i).
     user: "65534:${DOCKER_SOCKET_GID:-0}"
     command:
       - -listenip=0.0.0.0
-      - -allowfrom=worker
+      # H8-05: yalnızca politika kapısı bağlanabilir (worker bu ağda değildir).
+      - -allowfrom=sandbox-gate
       - -allowhealthcheck
       - -watchdoginterval=30
       - -stoponwatchdog
@@ -292,10 +362,11 @@ services:
       - -allowDELETE=^(/v1\.[0-9]{1,3})?/containers/([a-f0-9]{64}|testkalkan-run-[0-9]{1,18}-[a-f0-9]{8,32})$$
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks: [sandbox-control]
+    networks: [docker-api]
     <<: *hardening
     read_only: true
     mem_limit: 64m
+    pids_limit: 64
     healthcheck:
       test: ["CMD", "/healthcheck"]
       interval: 10s
@@ -313,6 +384,8 @@ services:
     network_mode: none
     <<: *hardening
     read_only: true
+    mem_limit: 128m
+    pids_limit: 16
     restart: "no"
     logging: *default-logging
 
@@ -335,6 +408,8 @@ services:
     cap_add: [CHOWN, FOWNER]
     security_opt: ["no-new-privileges:true"]
     read_only: true
+    mem_limit: 32m
+    pids_limit: 16
     healthcheck:
       test: ["CMD-SHELL", "test \"$$(stat -c %u:%g:%a \"$$SANDBOX_WORK_ROOT\")\" = 10002:10002:700"]
       interval: 30s
@@ -351,8 +426,14 @@ services:
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
     volumes:
       - ollama_models:/root/.ollama
-    networks: [edge]
-    security_opt: ["no-new-privileges:true"]
+    # H8-05: yalnızca worker ile paylaşılan ağ. İmaj root kullanıcısıyla çalışır (model volume'u /root altında);
+    # bütün capability'ler düşürülmüştür, kök dosya sistemi salt okunurdur.
+    networks: [llm]
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    mem_limit: ${OLLAMA_MEM_LIMIT:-4g}
+    pids_limit: 256
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s
@@ -371,21 +452,28 @@ services:
     entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5-coder:1.5b}"]
     environment:
       OLLAMA_HOST: http://ollama:11434
-    networks: [edge]
+    networks: [llm]
     depends_on:
       ollama:
         condition: service_healthy
-    security_opt: ["no-new-privileges:true"]
+    <<: *hardening
+    read_only: true
+    mem_limit: 128m
     restart: "no"
     logging: *default-logging
 
   mailpit:
     profiles: [mail]
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
     networks: [edge]
+    user: "1000:1000"
     <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=64m,uid=1000,gid=1000"]
+    mem_limit: 256m
+    pids_limit: 64
     restart: unless-stopped
     logging: *default-logging
 
@@ -393,7 +481,10 @@ networks:
   edge: {}
   data:
     internal: true
+  llm: {}
   sandbox-control:
+    internal: true
+  docker-api:
     internal: true
 
 volumes:
