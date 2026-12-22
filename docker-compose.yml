@@ -2,12 +2,14 @@
 #
 # Kurulum: .env.docker.example dosyasını .env olarak kopyalayın, zorunlu gizli değerleri üretin, ardından
 #   docker compose up -d --build --wait && docker compose run --rm ollama-init
-# Ayrıntılar ve doğrulama kanıtları: docs/deployment/h8-01/README.md
+# Arayüz: http://localhost:${FRONTEND_PORT:-8080}
+# Ayrıntılar ve doğrulama kanıtları: docs/deployment/h8-01/README.md, docs/deployment/h8-02/README.md
 #
 # Servisler
 #   postgres          PostgreSQL 16 (yalnızca iç "data" ağında; host'a port açılmaz)
 #   redis             Celery broker/sonuç deposu (parolalı, AOF kalıcılığı; yalnızca "data" ağında)
 #   migrate           tek seferlik: advisory lock altında migration (backend ve worker bunu bekler)
+#   frontend          nginx: React/Vite production build + /api/ ters vekili (host'ta 127.0.0.1:${FRONTEND_PORT})
 #   backend           gunicorn + Django/DRF API (host'ta yalnızca 127.0.0.1:${BACKEND_PORT} açılır)
 #   worker            Celery worker: test üretimi, Docker sandbox yürütmesi, güvenlik analizi
 #   socket-proxy      Docker daemon'a erişimi kısıtlı proxy (yalnızca worker erişebilir; tek socket sahibi)
@@ -19,7 +21,7 @@
 #
 # Ağlar
 #   edge              internete çıkış (Groq/Gemini, SMTP, model indirme) ve host'a yayınlanan backend portu.
-#                     H8-02 frontend servisi bu ağa katılır ve backend'e http://backend:8000 ile ulaşır.
+#                     frontend (H8-02) bu ağdan backend'e http://backend:8000 ile ulaşır.
 #   data              internal: PostgreSQL/Redis yalnızca backend, worker ve migrate'e açıktır.
 #   sandbox-control   internal: yalnızca worker ↔ socket-proxy.
 
@@ -54,6 +56,8 @@ x-app-env: &app-env
   JWT_REFRESH_DAYS: ${JWT_REFRESH_DAYS:-7}
   AXES_FAILURE_LIMIT: ${AXES_FAILURE_LIMIT:-3}
   AXES_COOLOFF_MINUTES: ${AXES_COOLOFF_MINUTES:-15}
+  # H8-02: X-Forwarded-For'a yalnızca bu ters vekil(ler)den gelince güvenilir (istek sınırı istemci IP'si).
+  TRUSTED_PROXY_HOSTS: ${TRUSTED_PROXY_HOSTS:-frontend}
   CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
   CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
   FRONTEND_PASSWORD_RESET_URL: ${FRONTEND_PASSWORD_RESET_URL:-http://localhost:8080/reset-password}
@@ -170,6 +174,34 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    restart: unless-stopped
+    logging: *default-logging
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # "/" = aynı köken: tarayıcı /api/... isteklerini bu servise yapar, nginx backend'e iletir.
+        VITE_API_BASE_URL: /
+    image: testkalkan-frontend:${TK_IMAGE_TAG:-h8-01}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    networks: [edge]
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    <<: *hardening
+    read_only: true
+    # nginx (uid 101) pid ve geçici gövde/önbellek dosyaları; yükleme gövdeleri burada tamponlanır (≤ 60 MiB).
+    tmpfs: ["/tmp:size=192m,uid=101,gid=101,mode=0700"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
     restart: unless-stopped
     logging: *default-logging
 

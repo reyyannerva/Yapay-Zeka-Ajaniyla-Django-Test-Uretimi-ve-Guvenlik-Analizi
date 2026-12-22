@@ -37,6 +37,11 @@ describe('yapılandırma', () => {
     expect(normalizeBaseUrl('  ')).toBe('http://localhost:8000');
     expect(normalizeBaseUrl(undefined)).toBe('http://localhost:8000');
   });
+
+  test('H8-02: "/" aynı köken demektir; istekler göreli /api/ yoluna gider (nginx ters vekili)', () => {
+    expect(normalizeBaseUrl('/')).toBe('');
+    expect(`${normalizeBaseUrl('/')}/api/projects/`).toBe('/api/projects/');
+  });
 });
 
 describe('istek ve yanıt', () => {

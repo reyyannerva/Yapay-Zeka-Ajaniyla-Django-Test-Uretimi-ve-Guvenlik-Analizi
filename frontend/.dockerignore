@@ -1,0 +1,12 @@
+# frontend/Dockerfile derleme bağlamı filtresi — H8-02 / Issue #59.
+# Yerel bağımlılıklar, derleme çıktıları ve ortam dosyaları imaja/derleme önbelleğine girmez
+# (.env yerel API adresi içerebilir; imaj VITE_API_BASE_URL derleme argümanını kullanır).
+node_modules
+dist
+coverage
+*.log
+*.tsbuildinfo
+.env
+.env.*
+Dockerfile
+.dockerignore
