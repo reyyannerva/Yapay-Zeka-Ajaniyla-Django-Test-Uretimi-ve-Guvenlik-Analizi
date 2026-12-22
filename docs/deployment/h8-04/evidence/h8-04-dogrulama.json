@@ -1,0 +1,490 @@
+{
+  "report": "H8-04 / #61 dağıtım ortamında loglama ve hata izleme doğrulaması",
+  "started_utc": "2026-12-22T21:57:39+00:00",
+  "base": "http://127.0.0.1:18080",
+  "steps": [
+    {
+      "id": "AUTH-01",
+      "title": "Başarılı giriş istek kimliğiyle; başarısız denemeler, kilit ve şifre sıfırlama isteği loglanır",
+      "result": "PASS",
+      "observed": {
+        "login_succeeded": 1,
+        "login_failed": 3,
+        "account_locked": 1,
+        "password_reset_requested": [
+          {
+            "email_hash": "5ec7ac9d22d8",
+            "emails_sent": 1,
+            "emails_failed": 0
+          }
+        ],
+        "reset_token_captured": true
+      },
+      "utc": "2026-12-22T21:57:47+00:00"
+    },
+    {
+      "id": "SCN-01",
+      "title": "Başarılı analiz: istek → görev → durum geçişleri → üretim → sandbox → güvenlik zinciri",
+      "result": "PASS",
+      "observed": {
+        "run_id": 109,
+        "request_id": "h804-basarili-45de5f",
+        "events": [
+          "analysis.created",
+          "analysis.started",
+          "analysis.status_changed",
+          "ast.analysis.completed",
+          "celery.task.completed",
+          "celery.task.started",
+          "execution.completed",
+          "execution.started",
+          "generation.completed",
+          "generation.started",
+          "log",
+          "sandbox.collection",
+          "sandbox.container.finished",
+          "sandbox.container.removed",
+          "sandbox.container.started",
+          "security.findings.recorded",
+          "security.scan.started",
+          "security.tool.completed"
+        ],
+        "transitions": [
+          "QUEUED->ANALYZING",
+          "ANALYZING->GENERATING",
+          "GENERATING->GENERATED",
+          "GENERATED->EXECUTING",
+          "EXECUTING->SCANNING",
+          "SCANNING->COMPLETED"
+        ],
+        "task_ids": [
+          "55b7e482-4ee6-4280-8685-600610e5d4c9",
+          "afd3ee5d-3091-489a-b9c8-d6c1b38814b1"
+        ],
+        "services": [
+          "backend",
+          "worker"
+        ],
+        "levels": [
+          "INFO"
+        ],
+        "generation": {
+          "method_requested": "RULE_BASED",
+          "method_used": "RULE_BASED",
+          "provider": null,
+          "model": null,
+          "duration_ms": 59,
+          "generated_count": 17,
+          "validation": {
+            "VALID": 17
+          },
+          "repaired_count": 0,
+          "llm_calls": 0,
+          "llm_retries": 0,
+          "fallback_applied": false,
+          "error_kind": "",
+          "llm_error_attempts": null,
+          "hybrid_replaced": 0
+        },
+        "execution": {
+          "attempt": 1,
+          "by_status": {
+            "FAIL": 1,
+            "PASS": 16
+          },
+          "test_failures": 1,
+          "test_errors": 0,
+          "system_errors": 0,
+          "wall_ms": 1672
+        }
+      },
+      "utc": "2026-12-22T21:57:54+00:00"
+    },
+    {
+      "id": "SCN-02",
+      "title": "Geçersiz girdi: bozuk arşiv, izinli olmayan model, referanssız proje (400) ve uç noktası olmayan proje (worker'da endpoint çıkarımı hatası)",
+      "result": "PASS",
+      "observed": {
+        "upload_status": 400,
+        "upload_rejected": [
+          {
+            "owner_id": 53,
+            "reason_code": "CORRUPT_ARCHIVE",
+            "entry_count": 0
+          }
+        ],
+        "invalid_model_status": 400,
+        "no_reference_status": 400,
+        "no_reference_code": "validation_error",
+        "http_400_events": [
+          {
+            "method": "POST",
+            "path": "/api/projects/",
+            "status": 400,
+            "duration_ms": 5,
+            "user_id": 53
+          },
+          {
+            "method": "POST",
+            "path": "/api/analysis-runs/",
+            "status": 400,
+            "duration_ms": 4,
+            "user_id": 53
+          },
+          {
+            "method": "POST",
+            "path": "/api/analysis-runs/",
+            "status": 400,
+            "duration_ms": 13,
+            "user_id": 53
+          }
+        ],
+        "no_endpoint_run": 110,
+        "no_endpoint_error": "AST_NO_ENDPOINTS",
+        "input_invalid": [
+          {
+            "error_code": "AST_NO_ENDPOINTS",
+            "issue_count": 1,
+            "stage": "endpoint_extraction"
+          }
+        ]
+      },
+      "utc": "2026-12-22T21:57:58+00:00"
+    },
+    {
+      "id": "SCN-03",
+      "title": "Model hatası (Ollama erişilemez, fallback kapalı): kategori, yeniden denemeler, ERROR",
+      "result": "PASS",
+      "observed": {
+        "run_id": 111,
+        "error_code": "LLM_CONNECTION",
+        "llm_error": {
+          "provider": "OLLAMA",
+          "model": "qwen2.5-coder:1.5b",
+          "category": "connection",
+          "error_kind": "connection",
+          "attempts": 3,
+          "decision": "fail"
+        },
+        "retries": 2,
+        "events": [
+          "analysis.created",
+          "analysis.started",
+          "analysis.status_changed",
+          "ast.analysis.completed",
+          "celery.task.completed",
+          "celery.task.started",
+          "generation.failed",
+          "generation.started",
+          "llm.error",
+          "llm.retry",
+          "log",
+          "security.findings.recorded",
+          "security.scan.started",
+          "security.tool.completed"
+        ],
+        "transitions": [
+          "QUEUED->ANALYZING",
+          "ANALYZING->FAILED"
+        ],
+        "task_ids": [
+          "1ceb9973-5822-411d-9f41-c204ab5fcab5"
+        ],
+        "services": [
+          "backend",
+          "worker"
+        ],
+        "levels": [
+          "ERROR",
+          "INFO",
+          "WARNING"
+        ]
+      },
+      "utc": "2026-12-22T21:59:06+00:00"
+    },
+    {
+      "id": "SCN-04",
+      "title": "Kontrollü fallback: neden kategorisi ve son üretim yöntemi loglanır; analiz tamamlanır",
+      "result": "PASS",
+      "observed": {
+        "run_id": 112,
+        "status": "COMPLETED",
+        "fallback": {
+          "method_requested": "DIRECT_LLM",
+          "method_used": "RULE_BASED",
+          "reason_category": "connection",
+          "error_kind": "connection",
+          "generated_count": 17
+        },
+        "events": [
+          "analysis.created",
+          "analysis.started",
+          "analysis.status_changed",
+          "ast.analysis.completed",
+          "celery.task.completed",
+          "celery.task.started",
+          "execution.completed",
+          "execution.started",
+          "generation.completed",
+          "generation.fallback_applied",
+          "generation.started",
+          "llm.error",
+          "llm.retry",
+          "log",
+          "sandbox.collection",
+          "sandbox.container.finished",
+          "sandbox.container.removed",
+          "sandbox.container.started",
+          "security.findings.recorded",
+          "security.scan.started",
+          "security.tool.completed"
+        ],
+        "transitions": [
+          "QUEUED->ANALYZING",
+          "ANALYZING->GENERATING",
+          "GENERATING->GENERATED",
+          "GENERATED->EXECUTING",
+          "EXECUTING->SCANNING",
+          "SCANNING->COMPLETED"
+        ],
+        "task_ids": [
+          "5a12e2b0-bcf0-42f1-8423-07b2ef479b97",
+          "96220d97-5db8-4d90-a908-eca47648b4b9"
+        ],
+        "services": [
+          "backend",
+          "worker"
+        ],
+        "levels": [
+          "INFO",
+          "WARNING"
+        ]
+      },
+      "utc": "2026-12-22T21:59:06+00:00"
+    },
+    {
+      "id": "SCN-05",
+      "title": "Sandbox zaman aşımı: timeout, kaynak temizliği ve sınıflandırılmış başarısızlık loglanır",
+      "result": "PASS",
+      "observed": {
+        "run_id": 113,
+        "error_code": "EXECUTION_TIMEOUT",
+        "timeout": {
+          "container": "testkalkan-run-113-6ee349e85fed",
+          "wall_ms": 10117,
+          "total_timeout_s": 10
+        },
+        "failed": {
+          "attempt": 1,
+          "error_code": "EXECUTION_TIMEOUT",
+          "category": "sandbox_timeout",
+          "exit_code": 137,
+          "wall_ms": 10117,
+          "timed_out": true,
+          "oom_killed": false,
+          "output_truncated": false
+        },
+        "events": [
+          "analysis.created",
+          "analysis.started",
+          "analysis.status_changed",
+          "ast.analysis.completed",
+          "celery.task.completed",
+          "celery.task.started",
+          "execution.failed",
+          "execution.started",
+          "generation.completed",
+          "generation.started",
+          "log",
+          "sandbox.container.finished",
+          "sandbox.container.removed",
+          "sandbox.container.started",
+          "sandbox.timeout",
+          "sandbox.workspace.cleaned",
+          "security.findings.recorded",
+          "security.scan.started",
+          "security.tool.completed"
+        ],
+        "transitions": [
+          "QUEUED->ANALYZING",
+          "ANALYZING->GENERATING",
+          "GENERATING->GENERATED",
+          "GENERATED->EXECUTING",
+          "EXECUTING->FAILED"
+        ],
+        "task_ids": [
+          "6557b96a-a112-46b0-a55f-02b915cd512c",
+          "89a8728d-006a-4552-9584-3f851aa3f50a"
+        ],
+        "services": [
+          "backend",
+          "worker"
+        ],
+        "levels": [
+          "DEBUG",
+          "INFO",
+          "WARNING"
+        ]
+      },
+      "utc": "2026-12-22T21:59:32+00:00"
+    },
+    {
+      "id": "LOG-02",
+      "title": "Log seviyesi ortam değişkeniyle yönetilir (CORE_LOG_LEVEL=DEBUG: DEBUG olaylar görünür; varsayılan INFO'da görünmez)",
+      "result": "PASS",
+      "observed": {
+        "debug_events_with_override": [
+          "sandbox.workspace.cleaned"
+        ],
+        "debug_events_default_run": []
+      },
+      "utc": "2026-12-22T21:59:32+00:00"
+    },
+    {
+      "id": "SCN-06",
+      "title": "Başarısız Celery görevi görev kimliğiyle ERROR olarak loglanır",
+      "result": "PASS",
+      "observed": {
+        "task_id": "h804-hatali-gorev-45de5f",
+        "events": [
+          "celery.task.started",
+          "celery.task.failed",
+          "log"
+        ],
+        "failed": {
+          "task": "core.tasks.run_test_generation",
+          "exception_type": "ValueError",
+          "duration_ms": 21
+        }
+      },
+      "utc": "2026-12-22T21:59:53+00:00"
+    },
+    {
+      "id": "LOG-01",
+      "title": "backend ve worker uygulama logları ortak JSON şemasında; servis adları doğru",
+      "result": "PASS",
+      "observed": {
+        "json_records": 326,
+        "missing_keys": 0,
+        "services": [
+          "backend",
+          "worker"
+        ],
+        "non_json_lines": 18,
+        "non_json_examples": [
+          " -------------- worker@82f3de7a30a3 v5.7.0 (collider)",
+          "--- ***** ----- ",
+          "-- ******* ---- Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36 2026-12-23 00:59:13"
+        ],
+        "events": 34
+      },
+      "utc": "2026-12-22T21:59:53+00:00"
+    },
+    {
+      "id": "LOG-04",
+      "title": "ERROR kayıtları yalnızca gerçek hatalardan gelir (beklenmeyen/sahte ERROR yok)",
+      "result": "PASS",
+      "observed": {
+        "error_records": [
+          [
+            "generation.failed",
+            "core.tasks"
+          ],
+          [
+            "celery.task.failed",
+            "core.events"
+          ],
+          [
+            "log",
+            "celery.app.trace"
+          ]
+        ],
+        "unexpected": []
+      },
+      "utc": "2026-12-22T21:59:53+00:00"
+    },
+    {
+      "id": "LOG-03",
+      "title": "Docker log sürücüsü json-file; boyut ve dosya sayısı sınırlı (rotasyon)",
+      "result": "PASS",
+      "observed": {
+        "backend": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "worker": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "frontend": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "postgres": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "redis": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "ollama": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "socket-proxy": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        },
+        "mailpit": {
+          "Type": "json-file",
+          "Config": {
+            "max-file": "3",
+            "max-size": "10m"
+          }
+        }
+      },
+      "utc": "2026-12-22T21:59:55+00:00"
+    },
+    {
+      "id": "SEC-01",
+      "title": "Toplanan loglarda .env sırları, parolalar, kullanıcı adları, JWT ve sıfırlama token'ı yok",
+      "result": "PASS",
+      "observed": {
+        "env_secrets_checked": 6,
+        "env_secret_hits": 0,
+        "session_values_checked": 8,
+        "session_value_hits": 0,
+        "account_identifier_hits": 0,
+        "reset_token_checked": true
+      },
+      "utc": "2026-12-22T21:59:55+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-22T21:59:56+00:00",
+  "summary": {
+    "total": 12,
+    "passed": 12
+  }
+}
