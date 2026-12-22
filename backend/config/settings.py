@@ -219,6 +219,11 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
     # PDQ-REPORT: kullanıcı başına rapor oluşturma (PDF üretimi CPU kullanır).
     "report_create": env_str("REPORT_CREATE_THROTTLE_RATE", "30/hour"),
 }
+# H8-02 / #59: X-Forwarded-For'a varsayılan olarak güvenilmez (istemci yazabilir; sınır atlatılırdı). DRF'nin kendi
+# kimliklendirmesi REMOTE_ADDR kullanır; kimlik uçlarının sınırı (core/auth/client_ip.py) başlığı yalnızca isteği
+# doğrudan ileten güvenilen ters vekilden kabul eder. Compose'da: TRUSTED_PROXY_HOSTS=frontend.
+REST_FRAMEWORK["NUM_PROXIES"] = 0
+TRUSTED_PROXY_HOSTS = env_list("TRUSTED_PROXY_HOSTS", [])
 
 # =====================================================================
 # Ortam yapılandırması ve backend güvenlik kontrolleri (H4-06 / Issue #38)
