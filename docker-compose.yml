@@ -12,7 +12,7 @@
 #   worker            Celery worker: test üretimi, Docker sandbox yürütmesi, güvenlik analizi
 #   socket-proxy      Docker daemon'a erişimi kısıtlı proxy (yalnızca worker erişebilir; tek socket sahibi)
 #   sandbox-image     tek seferlik: güvenilmeyen testlerin çalıştığı sandbox imajını oluşturur
-#   sandbox-workdir   tek seferlik: sandbox çalışma alanı kökünü hazırlar (sahiplik/izin)
+#   sandbox-workdir   sandbox çalışma alanı kökünü hazırlar ve Docker yeniden başlasa da hazır tutar (sahiplik/izin)
 #   ollama            yerel LLM servisi (LiteLLM üzerinden); model volume'da kalıcı
 #   ollama-init       (profil: setup) kurulumda bir kez: OLLAMA_MODEL modelini indirir
 #   mailpit           (profil: mail) yerel SMTP + web arayüzü; şifre sıfırlama akışını doğrulamak için
@@ -207,7 +207,7 @@ services:
       sandbox-image:
         condition: service_completed_successfully
       sandbox-workdir:
-        condition: service_completed_successfully
+        condition: service_healthy
     init: true
     <<: *hardening
     read_only: true
@@ -272,17 +272,29 @@ services:
     build: *backend-build
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
     user: "0:0"
-    entrypoint: ["/bin/sh", "-c", "install -d -o 10002 -g 10002 -m 0700 \"$$SANDBOX_WORK_ROOT\" && echo hazir"]
+    # Tek seferlik DEĞİL: Docker Desktop'ta bind kaynağı VM'in geçici kök dosya sisteminde durur; daemon yeniden
+    # başlayınca silinir ve worker Compose'a bakılmadan başlatılırken root:root 0755 olarak yeniden oluşur. Bu servis
+    # restart politikasıyla daemon başlangıcında da çalışır ve kökü periyodik olarak yeniden hazırlar (yalnızca kök
+    # dizin; içerik değiştirilmez). Worker giriş noktası kök yazılabilir olana kadar Celery'yi başlatmaz.
+    entrypoint: ["/bin/sh", "-c", "set -eu; while :; do install -d -o 10002 -g 10002 -m 0700 \"$$SANDBOX_WORK_ROOT\"; sleep 30; done"]
     environment:
       SANDBOX_WORK_ROOT: ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
     volumes:
       - ${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}:${SANDBOX_WORK_ROOT:-/srv/testkalkan/work}
     network_mode: none
+    init: true
     cap_drop: [ALL]
     cap_add: [CHOWN, FOWNER]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(stat -c %u:%g:%a \"$$SANDBOX_WORK_ROOT\")\" = 10002:10002:700"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
+    restart: unless-stopped
     logging: *default-logging
 
   ollama:

@@ -40,15 +40,15 @@ doğrulama kanıtlarını anlatır.
 | `worker` | `testkalkan-worker` (hedef `worker`) | Celery: üretim, sandbox yürütmesi, güvenlik analizi | edge, data, sandbox-control | `archives`, `appcache`, çalışma alanı kökü |
 | `socket-proxy` | `wollomatic/socket-proxy:1` (digest sabit) | Docker API'sine izin listeli erişim | sandbox-control | — |
 | `sandbox-image` | `testkalkan-sandbox:h7-02` | Sandbox imajını oluşturur (tek seferlik) | yok | — |
-| `sandbox-workdir` | `testkalkan-backend` | Çalışma alanı kökünü hazırlar (tek seferlik) | yok | çalışma alanı kökü |
+| `sandbox-workdir` | `testkalkan-backend` | Çalışma alanı kökünü hazırlar ve Docker yeniden başlasa da hazır tutar (sağlık denetimli) | yok | çalışma alanı kökü |
 | `ollama` | `ollama/ollama:0.9.0` | Yerel LLM (LiteLLM üzerinden) | edge | `ollama_models` |
 | `ollama-init` | `ollama/ollama:0.9.0` | Profil `setup`: `OLLAMA_MODEL`'i bir kez indirir (`docker compose run --rm ollama-init`) | edge | — |
 | `mailpit` | `axllent/mailpit:v1.34.1` (profil `mail`) | Yerel SMTP + arayüz | edge | — |
 
 Başlatma sırası Compose bağımlılıklarıyla zorlanır: `postgres` sağlıklı → `migrate` başarıyla biter →
 `backend`/`worker` başlar; `worker` ayrıca `redis` ve `socket-proxy` sağlıklı, `sandbox-image` ve
-`sandbox-workdir` başarıyla bitmiş olmadan başlamaz. Uzun süren servisler `restart: unless-stopped`,
-tek seferlik servisler `restart: "no"` kullanır.
+`sandbox-image` başarıyla bitmiş ve `sandbox-workdir` sağlıklı olmadan başlamaz. Uzun süren servisler
+`restart: unless-stopped`, tek seferlik servisler `restart: "no"` kullanır.
 
 **H8-02 için:** frontend servisi `edge` ağına katılır ve API'ye `http://backend:8000` adresiyle ulaşır
 (`backend` `DJANGO_ALLOWED_HOSTS` içindedir). Tarayıcı kökenleri `CORS_ALLOWED_ORIGINS`/`CSRF_TRUSTED_ORIGINS` ile
@@ -157,6 +157,15 @@ reddedilir).
 Sandbox bind mount'unun kaynağı daemon tarafındaki bir yoldur. Bu yüzden çalışma alanı kökü (`SANDBOX_WORK_ROOT`,
 varsayılan `/srv/testkalkan/work`) worker'a **aynı mutlak yolla** bağlanır. Böylece worker'ın yazdığı yol, daemon için
 de geçerlidir. `sandbox-workdir` servisi bu kökü worker kullanıcısına (0700) hazırlar.
+
+**Docker yeniden başlatıldığında:** Docker Desktop'ta bu yol VM'in geçici kök dosya sistemindedir ve daemon yeniden
+başlayınca silinir. Daemon `restart: unless-stopped` servislerini Compose bağımlılıklarına bakmadan başlatır ve eksik
+bind kaynağını `root:root 0755` olarak yeniden oluşturur; tek seferlik bir hazırlık servisi bu durumda yeniden
+çalışmaz ve analiz `WORKSPACE_ERROR` ile düşer. Bu yüzden `sandbox-workdir` uzun süreli bir servistir: her başlatmada
+(daemon başlangıcı dahil) ve 30 saniyede bir yalnızca kök dizinin sahipliğini/iznini yeniden uygular, sağlık denetimi
+`10002:10002:700` durumunu doğrular. Worker giriş noktası, sandbox etkinse kök yazılabilir olana kadar Celery'yi
+başlatmaz (`SANDBOX_WORK_ROOT_WAIT_SECONDS`, varsayılan 60 sn; süre dolarsa 75 ile çıkar ve restart politikası yeniden
+dener). Kalıcı `/srv` kullanan Linux sunucularda da davranış aynıdır.
 
 ### 3.4 Sağlık kontrolleri
 - `GET /api/health/live/`: süreç ayakta mı. `GET /api/health/ready/`: PostgreSQL (`SELECT 1`) ve Redis broker
