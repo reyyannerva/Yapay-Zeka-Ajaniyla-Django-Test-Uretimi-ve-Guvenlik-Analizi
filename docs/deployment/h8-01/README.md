@@ -235,7 +235,7 @@ oluşan container IP'leriyle proxy erişim listesinin de çalıştığını gös
 | İmaj boyutu | `backend` 758 MB, `worker` 820 MB. Büyük kısım LiteLLM bağımlılık ağacından geliyor. Küçültme için bağımlılık incelemesi ileride yapılabilir. |
 | Log yönetimi | Docker `json-file` (10 MB × 3) döndürmesi var. Merkezi log toplama ve izleme → **#61 (H8-04)**. |
 | LLM sağlayıcıları | #58'de uçtan uca yalnızca `RULE_BASED` koşuldu. Ollama erişimi doğrulandı. Groq/Gemini ile canlı üretim → **#60 (H8-03)**. |
-| Frontend | Bu issue yalnızca ağ ve API yapılandırmasını hazırlar. Frontend servisi → **#59 (H8-02)**. |
+| Frontend | Bu issue yalnızca ağ ve API yapılandırmasını hazırlar. Frontend servisi **#59 (H8-02)** ile eklendi: [`docs/deployment/h8-02/README.md`](../h8-02/README.md). |
 | Linux socket grubu | Linux'ta `DOCKER_SOCKET_GID` ayarlanmalıdır (Docker Desktop'ta `0`). Kanıtlar yalnızca Docker Desktop'ta alındı. |
 | `--fresh` ve model volume'u | `run.sh --fresh` `ollama_models` volume'unu bilerek korur (~1 GB'lık model yeniden indirilmez). Model indirme `ollama-init` ile ayrıca doğrulandı. |
 | Windows'ta yerel testler | Windows'ta, Python 3.12 ile 29 test başarısız. Bunlar platforma özgü: SIGALRM ve sembolik bağ ayrıcalığı. Aynı 29 hata değişiklik öncesi `main` (a948b72) üzerinde de görülüyor. Linux/CI ortamında hepsi geçiyor (§4.2). |

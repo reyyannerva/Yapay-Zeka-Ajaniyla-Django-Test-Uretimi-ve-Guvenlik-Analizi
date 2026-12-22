@@ -1,0 +1,202 @@
+{
+  "started_utc": "2026-12-22T17:15:43+00:00",
+  "front": "http://127.0.0.1:18080",
+  "users": [
+    "h802_a_5df529",
+    "h802_b_5df529",
+    "h802_l_5df529",
+    "h802_r_5df529"
+  ],
+  "http": [
+    {
+      "id": "HTTP-01",
+      "title": "Frontend sağlık ucu",
+      "ok": true,
+      "observed": {
+        "status": 200
+      }
+    },
+    {
+      "id": "HTTP-02",
+      "title": "React Router derin bağlantıları index.html ile 200 döner (doğrudan erişim/yenileme)",
+      "ok": true,
+      "observed": {
+        "/dashboard": [
+          200,
+          "text/html",
+          true
+        ],
+        "/projects/123": [
+          200,
+          "text/html",
+          true
+        ],
+        "/projects/123/edit": [
+          200,
+          "text/html",
+          true
+        ],
+        "/analyses/45/summary": [
+          200,
+          "text/html",
+          true
+        ],
+        "/analyses/45/report": [
+          200,
+          "text/html",
+          true
+        ],
+        "/forgot-password": [
+          200,
+          "text/html",
+          true
+        ],
+        "/reset-password?uid=x&token=y": [
+          200,
+          "text/html",
+          true
+        ]
+      }
+    },
+    {
+      "id": "HTTP-03",
+      "title": "Eksik asset 404 döner (index.html'e düşmez)",
+      "ok": true,
+      "observed": {
+        "status": 404
+      }
+    },
+    {
+      "id": "HTTP-04",
+      "title": "Statik yanıtlarda güvenlik başlıkları var; sunucu sürümü gizli",
+      "ok": true,
+      "observed": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "same-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "Server": "nginx"
+      }
+    },
+    {
+      "id": "HTTP-05",
+      "title": "API aynı kökenden nginx vekiliyle backend'e gider (JSON; anonim 401)",
+      "ok": true,
+      "observed": {
+        "ready": 200,
+        "projects_anonymous": 401
+      }
+    },
+    {
+      "id": "HTTP-06",
+      "title": "Yükleme sınırı: 51 MiB backend'in standart 413'ü; 61 MiB vekilin JSON 413'ü",
+      "ok": true,
+      "observed": {
+        "51MiB": [
+          413,
+          "payload_too_large"
+        ],
+        "61MiB": [
+          413,
+          "application/json",
+          "payload_too_large"
+        ]
+      }
+    },
+    {
+      "id": "HTTP-07",
+      "title": "Erişim günlüğü sorgu dizesini yazmaz (sıfırlama token'ı günlüğe girmez)",
+      "ok": true,
+      "observed": {
+        "token_in_log": false
+      }
+    }
+  ],
+  "build_scan": {
+    "ok": true,
+    "file": "derleme-sir-taramasi.json"
+  },
+  "browser": {
+    "exit": 0,
+    "file": "tarayici-sonuclari.json",
+    "passed": 19,
+    "total": 19
+  },
+  "rate_limit": {
+    "id": "RATE-01",
+    "title": "Sahte X-Forwarded-For giriş sınırını atlatamaz (vekil ve doğrudan port)",
+    "ok": true,
+    "observed": {
+      "frontend_vekili": [
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        429,
+        429
+      ],
+      "dogrudan_backend": [
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429,
+        429
+      ]
+    }
+  },
+  "restart": [
+    {
+      "id": "REST-01",
+      "title": "Frontend yeniden başlatılınca sağlıklı döner; SPA ve API vekili çalışır",
+      "ok": true,
+      "observed": {
+        "healthy": true,
+        "restarted": true,
+        "healthz": 200,
+        "deep_link": 200,
+        "api_ready_after_s": 0.0
+      }
+    },
+    {
+      "id": "REST-02",
+      "title": "Backend yeni IP ile yeniden oluşturulunca vekil yeni adresi çözer; frontend yeniden başlatılmaz",
+      "ok": true,
+      "observed": {
+        "healthy": true,
+        "network": "tkfe_edge",
+        "edge_ip_before": "172.24.0.6",
+        "edge_ip_after": "172.24.0.7",
+        "old_ip_held_by_placeholder": true,
+        "placeholders": 1,
+        "frontend_restarted": false,
+        "api_ready_after_s": 0.4
+      }
+    }
+  ],
+  "summary": {
+    "http_passed": 7,
+    "http_total": 7,
+    "build_scan_ok": true,
+    "browser_passed": 19,
+    "browser_total": 19,
+    "rate_limit_ok": true,
+    "restart_passed": 2,
+    "restart_total": 2
+  },
+  "ok": true,
+  "finished_utc": "2026-12-22T17:21:16+00:00"
+}

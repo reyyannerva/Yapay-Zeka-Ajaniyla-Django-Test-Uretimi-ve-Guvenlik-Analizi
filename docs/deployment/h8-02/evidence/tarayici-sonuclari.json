@@ -1,0 +1,286 @@
+{
+  "front": "http://127.0.0.1:18080",
+  "steps": [
+    {
+      "id": "FE-01",
+      "title": "Production build nginx'ten sunulur (Vite geliştirme sunucusu yok); giriş ekranı açılır",
+      "ok": true,
+      "ms": 248,
+      "observed": {
+        "status": 200,
+        "server": "nginx",
+        "scripts": [
+          "/theme-init.js",
+          "/assets/index-CHyU3Agn.js"
+        ]
+      }
+    },
+    {
+      "id": "FE-02",
+      "title": "Gerçek kullanıcı A ile giriş (JWT); panel gerçek API verisiyle yüklenir",
+      "ok": true,
+      "ms": 2381,
+      "observed": {
+        "project_listed": "H8-02 destek_api 5df529"
+      }
+    },
+    {
+      "id": "FE-03",
+      "title": "Doğrudan URL ve sayfa yenileme: oturum refresh token ile nginx üzerinden yenilenir",
+      "ok": true,
+      "ms": 2277,
+      "observed": {
+        "visited": [
+          "/projects/9",
+          "/projects",
+          "/dashboard"
+        ],
+        "refresh_statuses": [
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "FE-04",
+      "title": "Arayüzden proje oluşturma (ZIP yükleme) ve bağımsız referans JSON yükleme (5 HTTP metodu)",
+      "ok": true,
+      "ms": 796,
+      "observed": {
+        "project_id": 10,
+        "reference_requirements": 5
+      }
+    },
+    {
+      "id": "FE-05",
+      "title": "Arayüzden proje güncelleme; liste gerçek kayıttan yeni adı gösterir",
+      "ok": true,
+      "ms": 194,
+      "observed": {
+        "name": "H8-02 Demo mxyytk1b (güncellendi)"
+      }
+    },
+    {
+      "id": "FE-06",
+      "title": "Model seçenekleri sunucudan gelir; anahtarsız Groq/Gemini \"yapılandırılmamış\", Ollama seçilebilir",
+      "ok": true,
+      "ms": 1318,
+      "observed": {
+        "providers": [
+          {
+            "provider": "GROQ",
+            "configured": false,
+            "models": [
+              "openai/gpt-oss-120b"
+            ]
+          },
+          {
+            "provider": "GEMINI",
+            "configured": false,
+            "models": [
+              "gemini-1.5-flash"
+            ]
+          },
+          {
+            "provider": "OLLAMA",
+            "configured": true,
+            "models": [
+              "qwen2.5-coder:1.5b"
+            ]
+          }
+        ],
+        "ui_provider_options": [
+          "Groq (sunucuda yapılandırılmamış)",
+          "Gemini (sunucuda yapılandırılmamış)",
+          "Ollama"
+        ]
+      }
+    },
+    {
+      "id": "FE-07",
+      "title": "Kural tabanlı analiz (demo projesi): AST ekranı GET/POST/PUT/PATCH/DELETE işlemlerini gösterir",
+      "ok": true,
+      "ms": 8469,
+      "observed": {
+        "run": 11,
+        "status": "COMPLETED",
+        "operations": 7,
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      }
+    },
+    {
+      "id": "FE-08",
+      "title": "Gerçek sandbox yürütmesi (destek_api): canlı ilerleme, test sonuçları, Pytest kodu ve güvenlik bulguları",
+      "ok": true,
+      "ms": 5514,
+      "observed": {
+        "run": 12,
+        "status": "COMPLETED",
+        "counts": {
+          "FAIL": 1,
+          "PASS": 16
+        },
+        "executions_api": 17,
+        "live_progress_texts": [
+          "17 / 17"
+        ],
+        "eta_texts_seen": [],
+        "ui_states_seen": [
+          "Analiz ediliyor",
+          "Taranıyor"
+        ],
+        "api_states_seen": [
+          "ANALYZING",
+          "EXECUTING",
+          "SCANNING",
+          "COMPLETED"
+        ],
+        "findings": 7,
+        "classifications": [
+          "UNCERTAIN",
+          "VERIFIED"
+        ],
+        "eta_seconds_final": null
+      }
+    },
+    {
+      "id": "FE-09",
+      "title": "HYBRID + gerçek Ollama (Compose ollama servisi): kullanılan sağlayıcı/model gerçek kayıttan gösterilir",
+      "ok": true,
+      "ms": 152945,
+      "observed": {
+        "run": 13,
+        "status": "COMPLETED",
+        "generation": {
+          "method_requested": "HYBRID",
+          "method_used": "HYBRID",
+          "provider_used": "OLLAMA",
+          "model_used": "qwen2.5-coder:1.5b",
+          "fallback_applied": false
+        }
+      }
+    },
+    {
+      "id": "FE-10",
+      "title": "Raporlama: JSON ve PDF raporu oluşturulur ve indirilir (gerçek rapor API'si)",
+      "ok": true,
+      "ms": 2661,
+      "observed": {
+        "JSON": {
+          "name": "testkalkan-analiz-12-rapor-9.json",
+          "bytes": 120504,
+          "head": "{"
+        },
+        "PDF": {
+          "name": "testkalkan-analiz-12-rapor-10.pdf",
+          "bytes": 115843,
+          "head": "%PDF-"
+        }
+      }
+    },
+    {
+      "id": "FE-11",
+      "title": "Yetkisiz erişim: kullanıcı B, A'nın analizini göremez (\"bulunamadı\"; veri sızmaz)",
+      "ok": true,
+      "ms": 1339,
+      "observed": {
+        "user_b": 404,
+        "anonymous": 401
+      }
+    },
+    {
+      "id": "FE-12",
+      "title": "DEMO ayrımı: gerçek analiz ekranı \"Örnek veri\" uyarısı taşımaz; DEMO rotası taşır",
+      "ok": true,
+      "ms": 213,
+      "observed": null
+    },
+    {
+      "id": "FE-13",
+      "title": "Backend kesintisi: arayüz anlaşılır hata gösterir (ham HTML/iz yok); backend dönünce toparlanır",
+      "ok": true,
+      "ms": 15375,
+      "observed": {
+        "alert": "Projeler alınamadı"
+      }
+    },
+    {
+      "id": "FE-14",
+      "title": "Oturum süresi dolması: geçersiz refresh token ile açılış oturum ekranına düşer; veri gösterilmez",
+      "ok": true,
+      "ms": 1309,
+      "observed": {
+        "landed": "/session-expired"
+      }
+    },
+    {
+      "id": "FE-15",
+      "title": "Çıkış: korumalı sayfa açılmaz, eski refresh token sunucuda geçersizdir",
+      "ok": true,
+      "ms": 114,
+      "observed": {
+        "refresh_after_logout": 401
+      }
+    },
+    {
+      "id": "FE-16",
+      "title": "Hesap kilitleme: 3 hatalı giriş sonrası arayüz kilidi bildirir; doğru parola da 15 dk reddedilir",
+      "ok": true,
+      "ms": 4789,
+      "observed": {
+        "locked_message": "Hesap kilitlendi",
+        "minutes_hint": true
+      }
+    },
+    {
+      "id": "FE-17",
+      "title": "Şifre sıfırlama: arayüzden istek → SMTP (mailpit) e-postası → bağlantı frontend'e açılır → yeni parola ile giriş",
+      "ok": true,
+      "ms": 2402,
+      "observed": {
+        "link_origin": "http://localhost:18080",
+        "link_path": "/reset-password",
+        "confirm_status": 200
+      }
+    },
+    {
+      "id": "FE-18",
+      "title": "Arayüzden proje silme: onay sonrası liste güncellenir, API 404 döner",
+      "ok": true,
+      "ms": 37455,
+      "observed": {
+        "api_status": 404
+      }
+    },
+    {
+      "id": "FE-19",
+      "title": "Tüm API istekleri aynı kökenden (/api/ nginx vekili); başka kökene istek yok; CSP ihlali yok",
+      "ok": true,
+      "ms": 1,
+      "observed": {
+        "api_requests": 233,
+        "foreign_origins": [],
+        "csp_violations": 0
+      }
+    }
+  ],
+  "passed": 19,
+  "total": 19,
+  "console_issues": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Temporarily Unavailable)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+    "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+  ]
+}
