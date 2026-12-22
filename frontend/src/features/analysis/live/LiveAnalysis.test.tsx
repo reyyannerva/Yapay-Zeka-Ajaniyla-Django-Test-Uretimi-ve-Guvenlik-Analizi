@@ -208,6 +208,23 @@ describe('özet: üretim, doğrulama ve yürütme ayrımı', () => {
     expect(screen.queryByText(/%100/)).not.toBeInTheDocument();
   });
 
+  test('WORKSPACE_ERROR: hiçbir test çalışmadıysa yürütme kartı "Başarısız"; "Tamamlandı · 17/17 yürütüldü" gösterilmez', async () => {
+    seedTests(4, tests());
+    patchRun(4, {
+      status: 'FAILED', error_code: 'WORKSPACE_ERROR', error_message: 'Proje, izole çalışma alanına güvenli biçimde hazırlanamadı; testler çalıştırılmadı.',
+      generated_test_count: 17,
+      progress: { total: 17, completed: 17, running: 0, pending: 0, by_status: { NOT_RUN: 17 }, completed_duration_ms_total: 0, completed_with_duration: 0, run_started_at: null, percent: 100 },
+    });
+    renderAt('/analyses/4/summary');
+    const stages = await screen.findByRole('list', { name: 'Üretim, doğrulama ve yürütme aşamaları' });
+    const execution = within(stages).getAllByRole('listitem')[2]!;
+    expect(execution).toHaveAttribute('data-state', 'failed');
+    expect(within(execution).getByText('Başarısız')).toBeInTheDocument();
+    expect(execution).toHaveTextContent('17 test çalıştırılmadı');
+    expect(execution).not.toHaveTextContent('Tamamlandı');
+    expect(execution).not.toHaveTextContent('yürütüldü');
+  });
+
   test('istenen ve kullanılan sağlayıcı/model ayrı gösterilir', async () => {
     patchRun(4, { method: 'HYBRID', llm_provider: 'GROQ', llm_model: 'openai/gpt-oss-120b', generation: generation() });
     renderAt('/analyses/4/summary');

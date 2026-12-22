@@ -72,6 +72,44 @@ describe('liveModel', () => {
     expect(completed[2]!.detail).toBe('3 / 3 test yürütüldü.');
   });
 
+  test('aşamalar: çalışma alanı hatasında (NOT_RUN) yürütme "Tamamlandı" ve "yürütüldü" gösterilmez', () => {
+    // Regresyon: WORKSPACE_ERROR'da 17 test NOT_RUN işaretlenir; progress.completed NOT_RUN'ı da sayar.
+    const failed = pipelineStages(
+      run({
+        status: 'FAILED', error_code: 'WORKSPACE_ERROR', generated_test_count: 17,
+        progress: { ...mockAnalysisRuns[0]!.progress, total: 17, completed: 17, by_status: { NOT_RUN: 17 }, percent: 100 },
+      }),
+      tests(),
+    );
+    expect(failed[2]!.state).toBe('failed');
+    expect(failed[2]!.detail).not.toMatch(/yürütüldü/);
+    expect(failed[2]!.detail).toBe('Yürütme tamamlanamadı · 17 test çalıştırılmadı.');
+  });
+
+  test('aşamalar: kısmi yürütmeden sonra başarısızlıkta yalnızca gerçekten yürütülenler sayılır', () => {
+    const failed = pipelineStages(
+      run({
+        status: 'FAILED', error_code: 'EXECUTION_TIMEOUT', generated_test_count: 5,
+        progress: { ...mockAnalysisRuns[0]!.progress, total: 5, completed: 5, by_status: { PASS: 2, TIMEOUT: 1, NOT_RUN: 2 }, percent: 100 },
+      }),
+      tests(),
+    );
+    expect(failed[2]!.state).toBe('failed');
+    expect(failed[2]!.detail).toBe('Yürütme tamamlanamadı · 3 / 5 test yürütüldü · 2 test çalıştırılmadı.');
+  });
+
+  test('aşamalar: tamamlanan analizde çalıştırılmayan testler "yürütüldü" sayılmaz', () => {
+    const completed = pipelineStages(
+      run({
+        status: 'COMPLETED', generated_test_count: 4,
+        progress: { ...mockAnalysisRuns[0]!.progress, total: 4, completed: 4, by_status: { PASS: 3, NOT_RUN: 1 }, percent: 100 },
+      }),
+      tests(),
+    );
+    expect(completed[2]!.state).toBe('done');
+    expect(completed[2]!.detail).toBe('3 / 4 test yürütüldü · 1 test çalıştırılmadı.');
+  });
+
   test('aşamalar: kuyrukta üretim bekliyor; testsiz başarısızlıkta doğrulama atlandı', () => {
     expect(pipelineStages(run({ status: 'QUEUED' }), undefined)[0]!.state).toBe('waiting');
     expect(pipelineStages(run({ status: 'ANALYZING' }), undefined)[0]!.state).toBe('active');
