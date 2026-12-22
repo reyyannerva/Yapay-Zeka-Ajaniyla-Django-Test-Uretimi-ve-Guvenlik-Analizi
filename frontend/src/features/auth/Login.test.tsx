@@ -19,17 +19,18 @@ beforeEach(() => tokenStore.clear());
 const WRONG = { username: 'ornek-kullanici', password: MOCK_WRONG_PASSWORD };
 const RIGHT = { username: 'ornek-kullanici', password: 'dogru-parola-ornek' };
 
-function renderLogin() {
+function renderLogin(entry: string | { pathname: string; state: unknown } = '/login') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <ThemeProvider>
       <ToastProvider>
         <QueryClientProvider client={client}>
           <AuthProvider>
-            <MemoryRouter initialEntries={['/login']} future={ROUTER_FUTURE}>
+            <MemoryRouter initialEntries={[entry]} future={ROUTER_FUTURE}>
               <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/dashboard" element={<div data-testid="dashboard-route" />} />
+                <Route path="/projects/:id" element={<div data-testid="project-route" />} />
               </Routes>
             </MemoryRouter>
           </AuthProvider>
@@ -128,4 +129,17 @@ test("başarılı girişte gerçek token'lar saklanır, kullanıcı doğrulanır
   expect(window.sessionStorage.getItem('testkalkan.refresh')).toBe('test-refresh');
   const me = fakeCalls().find((c) => c.path === '/api/auth/me/');
   expect(me?.headers.get('Authorization')).toBe('Bearer test-access');
+});
+
+test('girişten sonra korunan uygulama içi yola dönülür', async () => {
+  renderLogin({ pathname: '/login', state: { from: { pathname: '/projects/42' } } });
+  await submit(RIGHT);
+  expect(await screen.findByTestId('project-route')).toBeInTheDocument();
+});
+
+// H8-05 / #62: korunan "*" rotasının sakladığı saldırgan yolu dış siteye yönlendirme yapamaz.
+test('girişten sonra protokole göreli dış yol yerine panoya dönülür', async () => {
+  renderLogin({ pathname: '/login', state: { from: { pathname: '//evil.example/x' } } });
+  await submit(RIGHT);
+  expect(await screen.findByTestId('dashboard-route')).toBeInTheDocument();
 });
