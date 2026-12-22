@@ -1,0 +1,597 @@
+{
+  "GEN-01": {
+    "request": {
+      "method": "RULE_BASED",
+      "provider": null,
+      "model": null,
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "rule_based": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "GEN-02": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "llm": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 13,
+          "d": 17,
+          "pct": 76.5
+        },
+        "valid_after_one_repair": {
+          "n": 13,
+          "d": 17,
+          "pct": 76.5
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 13,
+        "executable_of_valid": {
+          "n": 13,
+          "d": 13,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 12,
+          "d": 13,
+          "pct": 92.3
+        },
+        "invalid_by_status": {
+          "UNVERIFIABLE": 1,
+          "INVALID_SYNTAX": 3
+        },
+        "issue_types": {
+          "UNDEFINED_NAME": 3
+        }
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 4,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "GEN-03": {
+    "request": {
+      "method": "HYBRID",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "llm": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 13,
+          "d": 17,
+          "pct": 76.5
+        },
+        "valid_after_one_repair": {
+          "n": 13,
+          "d": 17,
+          "pct": 76.5
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 4,
+        "executed": 13,
+        "executable_of_valid": {
+          "n": 13,
+          "d": 13,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 12,
+          "d": 13,
+          "pct": 92.3
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "GEN-04": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "GROQ",
+      "model": "openai/gpt-oss-120b",
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "llm": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "GEN-05": {
+    "request": {
+      "method": "HYBRID",
+      "provider": "GROQ",
+      "model": "openai/gpt-oss-120b",
+      "fallback_enabled": false
+    },
+    "status": "FAILED",
+    "metrics": {},
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "QUOTA_EXCEEDED",
+          "error": "quota: litellm.RateLimitError: RateLimitError: GroqException - Rate limit reached for model `openai/gpt-oss-120b` in organization `org_***` service tier `on_demand` on requests "
+        }
+      ],
+      "llm_error_code": "LLM_QUOTA",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 0,
+      "execution_errors": 0
+    }
+  },
+  "GEN-06": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "GEMINI",
+      "model": "gemini-3.1-flash-lite",
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "llm": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "GEN-07": {
+    "request": {
+      "method": "HYBRID",
+      "provider": "GEMINI",
+      "model": "gemini-3.1-flash-lite",
+      "fallback_enabled": false
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "llm": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [],
+      "llm_error_code": "",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "FLT-01": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "GROQ",
+      "model": "openai/gpt-oss-120b",
+      "fallback_enabled": true
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "rule_based": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "auth: litellm.AuthenticationError: GroqException - Invalid API Key"
+        }
+      ],
+      "llm_error_code": "LLM_AUTH",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "FLT-02": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "GROQ",
+      "model": "openai/gpt-oss-120b",
+      "fallback_enabled": false
+    },
+    "status": "FAILED",
+    "metrics": {},
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "auth: litellm.AuthenticationError: GroqException - Invalid API Key"
+        }
+      ],
+      "llm_error_code": "LLM_AUTH",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 0,
+      "execution_errors": 0
+    }
+  },
+  "FLT-03": {
+    "request": {
+      "method": "HYBRID",
+      "provider": "OLLAMA",
+      "model": "h803-olmayan-model:latest",
+      "fallback_enabled": true
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "rule_based": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "model_not_found: litellm.NotFoundError: OllamaException - {\"error\":\"model 'h803-olmayan-model:latest' not found\"}"
+        }
+      ],
+      "llm_error_code": "LLM_MODEL_NOT_FOUND",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "FLT-04": {
+    "request": {
+      "method": "HYBRID",
+      "provider": "OLLAMA",
+      "model": "h803-olmayan-model:latest",
+      "fallback_enabled": false
+    },
+    "status": "FAILED",
+    "metrics": {},
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "model_not_found: litellm.NotFoundError: OllamaException - {\"error\":\"model 'h803-olmayan-model:latest' not found\"}"
+        }
+      ],
+      "llm_error_code": "LLM_MODEL_NOT_FOUND",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 0,
+      "execution_errors": 0
+    }
+  },
+  "FLT-05": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": true
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "rule_based": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "connection: litellm.APIConnectionError: OllamaException - [Errno -3] Temporary failure in name resolution"
+        }
+      ],
+      "llm_error_code": "LLM_CONNECTION",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "FLT-06": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": false
+    },
+    "status": "FAILED",
+    "metrics": {},
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "ERROR",
+          "error": "connection: litellm.APIConnectionError: OllamaException - [Errno -3] Temporary failure in name resolution"
+        }
+      ],
+      "llm_error_code": "LLM_CONNECTION",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 0,
+      "execution_errors": 0
+    }
+  },
+  "FLT-07": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": true
+    },
+    "status": "COMPLETED",
+    "metrics": {
+      "rule_based": {
+        "candidates": 17,
+        "first_pass_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "valid_after_one_repair": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "repaired": 0,
+        "replaced_by_rule_based": 0,
+        "executed": 17,
+        "executable_of_valid": {
+          "n": 17,
+          "d": 17,
+          "pct": 100.0
+        },
+        "pass_of_executed": {
+          "n": 16,
+          "d": 17,
+          "pct": 94.1
+        },
+        "invalid_by_status": {},
+        "issue_types": {}
+      }
+    },
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "TIMEOUT",
+          "error": "timeout: litellm.Timeout: OllamaException: litellm.Timeout: Read timed out. Timeout passed=1.0, time taken=1.002 seconds"
+        }
+      ],
+      "llm_error_code": "LLM_TIMEOUT",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 1,
+      "execution_errors": 0
+    }
+  },
+  "FLT-08": {
+    "request": {
+      "method": "DIRECT_LLM",
+      "provider": "OLLAMA",
+      "model": "qwen2.5-coder:1.5b",
+      "fallback_enabled": false
+    },
+    "status": "FAILED",
+    "metrics": {},
+    "errors": {
+      "model_service_errors": [
+        {
+          "status": "TIMEOUT",
+          "error": "timeout: litellm.Timeout: OllamaException: litellm.Timeout: Read timed out. Timeout passed=1.0, time taken=1.002 seconds"
+        }
+      ],
+      "llm_error_code": "LLM_TIMEOUT",
+      "technical_generation_errors": 0,
+      "valid_test_failures": 0,
+      "execution_errors": 0
+    }
+  }
+}

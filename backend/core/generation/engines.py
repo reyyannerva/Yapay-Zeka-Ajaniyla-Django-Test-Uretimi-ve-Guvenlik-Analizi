@@ -110,7 +110,7 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
         llm_calls.append({
             "scenario_id": case.scenario_id, "model": native_model_name(getattr(client, "provider", ""), comp.model),
             "prompt_tokens": comp.prompt_tokens, "completion_tokens": comp.completion_tokens,
-            "latency_ms": comp.latency_ms,
+            "latency_ms": comp.latency_ms, "retries": getattr(comp, "retries", 0),
             "settings": {"prompt_version": version, "temperature": getattr(client, "temperature", None),
                          "max_tokens": getattr(client, "max_tokens", None),
                          "scaffold_rendered": rendered},

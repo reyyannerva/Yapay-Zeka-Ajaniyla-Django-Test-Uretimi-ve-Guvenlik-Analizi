@@ -52,8 +52,8 @@ docker compose up -d --build --wait  # frontend dahil tüm servisler healthy ola
 # Arayüz: http://localhost:8080   (FRONTEND_PORT ile değiştirilebilir)
 ```
 
-Port değiştirilirse `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` ve `FRONTEND_PASSWORD_RESET_URL` aynı adrese
-güncellenmelidir (şifre sıfırlama e-postasındaki bağlantı bu değerden üretilir).
+Port değiştirilirse `FRONTEND_PASSWORD_RESET_URL` aynı adrese güncellenmelidir (şifre sıfırlama e-postasındaki
+bağlantı bu değerden üretilir). Arayüz aynı kökenden çalıştığı için CORS/CSRF listelerine adres eklenmez (§1).
 
 Doğrulamayı yeniden üretmek için (çalışan yığına karşı; Playwright + Chromium ve Python 3.11+ gerekir; şifre
 sıfırlama adımı için `--profile mail` ile Mailpit açık ve `EMAIL_BACKEND` SMTP olmalıdır):

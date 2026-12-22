@@ -1,0 +1,118 @@
+H8-03 / #60 — simüle edilen hata yollarının birim testleri (gerçek çağrı DEĞİLDİR)
+Ortam: CI eşdeğeri Linux çalıştırıcı (Python 3.12 + PostgreSQL 16), 2026-12-23. Sağlayıcı anahtarları bilerek boş.
+Komut: python -m pytest -v core/tests/test_h6_02_llm_errors.py core/tests/test_generation_persistence.py core/tests/test_generation_service.py core/tests/test_h8_03_llm_retry.py core/tests/test_h8_03_model_defaults.py core/tests/test_generation_providers.py ; python -m pytest -v agent/test_generation/validation/tests/test_service.py
+
+core/tests/test_h6_02_llm_errors.py::test_task_records_classified_failure_without_fallback[quota-LLM_QUOTA] PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_records_classified_failure_without_fallback[rate_limit-LLM_RATE_LIMIT] PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_records_classified_failure_without_fallback[timeout-LLM_TIMEOUT] PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_records_classified_failure_without_fallback[connection-LLM_CONNECTION] PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_records_classified_failure_without_fallback[model_not_found-LLM_MODEL_NOT_FOUND] PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_with_fallback_is_generated_and_traceable PASSED
+core/tests/test_h6_02_llm_errors.py::test_task_invalid_output_without_fallback_fails_with_invalid_output PASSED
+core/tests/test_generation_persistence.py::test_repair_preserves_first_pass_code PASSED
+core/tests/test_generation_persistence.py::test_no_repair_leaves_original_empty PASSED
+core/tests/test_generation_persistence.py::test_llm_calls_are_persisted_and_linked PASSED
+core/tests/test_generation_persistence.py::test_rule_based_run_writes_no_llm_calls PASSED
+core/tests/test_generation_persistence.py::test_unverifiable_is_not_marked_valid PASSED
+core/tests/test_generation_persistence.py::test_failed_llm_call_is_recorded_with_error_class PASSED
+core/tests/test_generation_persistence.py::test_persistence_is_idempotent PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc0-model_not_found] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc1-rate_limit] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc2-quota] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc3-quota] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc4-service_unavailable] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc5-service_unavailable] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc6-bad_request] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc7-bad_request] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc8-auth] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc9-auth] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc10-model_not_found] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc11-quota] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc12-timeout] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc13-service_unavailable] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc14-timeout] PASSED
+core/tests/test_h6_02_llm_errors.py::test_provider_exceptions_are_classified[exc15-connection] PASSED
+core/tests/test_h6_02_llm_errors.py::test_classified_message_is_redacted PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[quota] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[rate_limit] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[timeout] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[connection] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[service_unavailable] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[model_not_found] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_with_fallback_switches_to_rule_based_and_records_reason[auth] PASSED
+core/tests/test_h6_02_llm_errors.py::test_llm_error_without_fallback_is_a_failure_not_empty_success PASSED
+core/tests/test_h6_02_llm_errors.py::test_all_invalid_llm_output_is_invalid_output_and_falls_back PASSED
+core/tests/test_h6_02_llm_errors.py::test_partially_valid_hybrid_output_is_kept_and_substituted_per_scenario PASSED
+core/tests/test_h6_02_llm_errors.py::test_validation_repair_limit_is_at_most_one PASSED
+core/tests/test_generation_service.py::test_controlled_bundle_loads PASSED
+core/tests/test_generation_service.py::test_rule_based_generation_produces_validated_tests PASSED
+core/tests/test_generation_service.py::test_rule_based_covers_all_five_http_methods PASSED
+core/tests/test_generation_service.py::test_rule_based_records_planned_cases_it_cannot_generate PASSED
+core/tests/test_generation_service.py::test_llm_falls_back_to_rule_based_when_provider_unconfigured PASSED
+core/tests/test_generation_service.py::test_fallback_disabled_yields_no_tests_and_records_reason PASSED
+core/tests/test_generation_service.py::test_direct_llm_generation_live SKIPPED
+core/tests/test_generation_service.py::test_hybrid_generation_live SKIPPED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_and_quota_are_distinguished[message0-rate_limit] PASSED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_and_quota_are_distinguished[message1-quota] PASSED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_and_quota_are_distinguished[You exceeded your current quota, please check your plan and billing details.-quota] PASSED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_and_quota_are_distinguished[Resource has been exhausted (e.g. check quota).-quota] PASSED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_and_quota_are_distinguished[429 Too Many Requests: requests per minute exceeded, try again in 2s-rate_limit] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_after_hint_is_parsed[Please try again in 292.5ms.-0.2925] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_after_hint_is_parsed[Please try again in 4.0575s.-4.0575] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_after_hint_is_parsed[Please try again in 7m12.5s.-432.5] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_after_hint_is_parsed[Please retry in 18.3s-18.3] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_after_hint_is_parsed[no hint here-None] PASSED
+core/tests/test_h8_03_llm_retry.py::test_rate_limit_is_retried_after_provider_hint PASSED
+core/tests/test_h8_03_llm_retry.py::test_non_transient_errors_are_not_retried[AuthenticationError-Invalid API Key-401] PASSED
+core/tests/test_h8_03_llm_retry.py::test_non_transient_errors_are_not_retried[RateLimitError-message1-429] PASSED
+core/tests/test_h8_03_llm_retry.py::test_non_transient_errors_are_not_retried[NotFoundError-model not found-404] PASSED
+core/tests/test_h8_03_llm_retry.py::test_non_transient_errors_are_not_retried[BadRequestError-invalid parameter-400] PASSED
+core/tests/test_h8_03_llm_retry.py::test_retries_are_bounded_and_last_error_is_raised PASSED
+core/tests/test_h8_03_llm_retry.py::test_hint_longer_than_max_wait_is_not_waited PASSED
+core/tests/test_h8_03_llm_retry.py::test_timeout_is_retried_at_most_once PASSED
+core/tests/test_h8_03_llm_retry.py::test_timeout_then_success PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_disabled_with_zero PASSED
+core/tests/test_h8_03_llm_retry.py::test_build_client_reads_retry_settings PASSED
+core/tests/test_h8_03_llm_retry.py::test_retry_count_is_recorded_in_llm_call_summary PASSED
+core/tests/test_h8_03_llm_retry.py::test_gemini_per_minute_limit_is_rate_limit_not_quota PASSED
+core/tests/test_h8_03_llm_retry.py::test_default_wait_covers_a_full_per_minute_window PASSED
+core/tests/test_h8_03_llm_retry.py::test_exhausted_retries_report_attempt_count PASSED
+core/tests/test_h8_03_llm_retry.py::test_non_retried_error_reports_single_attempt PASSED
+core/tests/test_h8_03_llm_retry.py::test_attempt_count_is_traceable_in_generation_diagnostics[True] PASSED
+core/tests/test_h8_03_llm_retry.py::test_attempt_count_is_traceable_in_generation_diagnostics[False] PASSED
+core/tests/test_h8_03_model_defaults.py::test_model_default_is_consistent_across_deploy_configs[GEMINI_MODEL] PASSED
+core/tests/test_h8_03_model_defaults.py::test_model_default_is_consistent_across_deploy_configs[GROQ_MODEL] PASSED
+core/tests/test_h8_03_model_defaults.py::test_ollama_compose_default_matches_docker_env_example PASSED
+core/tests/test_h8_03_model_defaults.py::test_retired_gemini_models_are_not_configured_defaults PASSED
+core/tests/test_generation_providers.py::test_model_string_adds_provider_prefix PASSED
+core/tests/test_generation_providers.py::test_model_string_keeps_existing_prefix PASSED
+core/tests/test_generation_providers.py::test_classify_exception[exc0-auth] PASSED
+core/tests/test_generation_providers.py::test_classify_exception[exc1-quota] PASSED
+core/tests/test_generation_providers.py::test_classify_exception[exc2-timeout] PASSED
+core/tests/test_generation_providers.py::test_classify_exception[exc3-connection] PASSED
+core/tests/test_generation_providers.py::test_classify_exception[exc4-other] PASSED
+core/tests/test_generation_providers.py::test_classify_sanitizes_key_in_message PASSED
+core/tests/test_generation_providers.py::test_build_client_missing_key_raises PASSED
+core/tests/test_generation_providers.py::test_build_client_ollama_uses_base_url PASSED
+core/tests/test_generation_providers.py::test_real_groq_completion SKIPPED
+core/tests/test_generation_providers.py::test_native_model_name_strips_only_the_litellm_routing_prefix PASSED
+================== 91 passed, 3 skipped, 4 warnings in 40.87s ==================
+agent/test_generation/validation/tests/test_service.py::test_repair_strips_markdown_fences PASSED
+agent/test_generation/validation/tests/test_service.py::test_repair_strips_leading_prose PASSED
+agent/test_generation/validation/tests/test_service.py::test_repair_returns_none_for_clean_code PASSED
+agent/test_generation/validation/tests/test_service.py::test_repair_returns_none_for_unfixable_syntax_error PASSED
+agent/test_generation/validation/tests/test_service.py::test_repair_does_not_change_asserted_status_code PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_valid_code_no_reference PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_valid_code_matching_reference PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_fenced_code_is_repaired_then_valid PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_unfixable_syntax_is_invalid_without_repair PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_missing_test_function_is_invalid PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_reference_mismatch_is_invalid_not_executed PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_unverifiable_when_reference_partial PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_blocks_second_repair_attempt PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_rejects_bad_module_name PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_accepts_good_module_name_and_reports_structure_info PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_to_metadata_is_serializable_summary PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_accepts_real_generated_tests[h3_05_llm_baseline] PASSED
+agent/test_generation/validation/tests/test_service.py::test_service_accepts_real_generated_tests[h3_04_rule_based_baseline] PASSED
+============================== 18 passed in 0.94s ==============================

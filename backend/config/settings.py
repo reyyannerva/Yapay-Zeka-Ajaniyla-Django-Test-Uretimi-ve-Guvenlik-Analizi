@@ -324,6 +324,13 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 # (bkz. core.providers.require_llm_provider). Gizli anahtarlar hiçbir çıktıya yazılmaz.
 LLM_DEFAULT_PROVIDER = env_str("LLM_DEFAULT_PROVIDER", "groq")
 LLM_REQUEST_TIMEOUT = env_int("LLM_REQUEST_TIMEOUT", 60, minimum=1)
+# H8-03 / #60: geçici sağlayıcı hatalarında (dakikalık hız sınırı, 5xx, bağlantı; zaman aşımı en fazla 1 kez)
+# sınırlı yeniden deneme. Sağlayıcının önerdiği bekleme LLM_RETRY_MAX_WAIT_S'yi aşarsa beklenmez, hata hemen döner.
+# 0 yeniden denemeyi kapatır. Günlük kota, kimlik doğrulama ve model hataları hiçbir zaman denenmez.
+LLM_TRANSIENT_RETRIES = env_int("LLM_TRANSIENT_RETRIES", 2, minimum=0)
+# 60 sn bir dakikalık hız penceresini kapsar (Gemini ücretsiz katmanı: 15 istek/dk, öneri ~59 sn). Celery görev
+# süre sınırı (CELERY_TASK_SOFT_TIME_LIMIT) bekleme dahil tüm üretimi kapsar; aşılırsa kayıt TASK_TIMEOUT olur.
+LLM_RETRY_MAX_WAIT_S = env_int("LLM_RETRY_MAX_WAIT_S", 60, minimum=0)
 # Hafta 1–7 denetimi: istem sürümü (boş: ürün varsayılanı) ve bilimsel doğrudan LLM protokolü (F-005).
 LLM_PROMPT_VERSION = env_str("LLM_PROMPT_VERSION", "")
 GENERATION_DIRECT_LLM_REFERENCE_FILTER = env_bool("GENERATION_DIRECT_LLM_REFERENCE_FILTER", True)
@@ -342,7 +349,10 @@ LLM_PROVIDERS = {
     "gemini": {
         "requires": "api_key",
         "api_key": env_str("GEMINI_API_KEY", ""),
-        "model": env_str("GEMINI_MODEL", "gemini-1.5-flash"),
+        # H8-03 / #60 (2026-12-22 gerçek çağrı): gemini-1.5-flash listede yok, gemini-2.5-flash(-lite) yeni
+        # kullanıcılara kapalı (404). 3.5+ modeller bu LiteLLM sürümünde temperature'ı reddediyor; tekrarlanabilirlik
+        # protokolü temperature=0 sabitlediği için onu kabul eden kalıcı (preview olmayan) model seçildi.
+        "model": env_str("GEMINI_MODEL", "gemini-3.1-flash-lite"),
     },
     "ollama": {
         # Yerel servis; API anahtarı gerektirmez.

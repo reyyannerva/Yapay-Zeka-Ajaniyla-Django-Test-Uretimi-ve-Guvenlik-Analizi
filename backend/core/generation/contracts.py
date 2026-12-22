@@ -67,6 +67,8 @@ class GenerationServiceResult:
     # H6-02 / #46: LLM yolu başarısızsa sınıflandırılmış hata türü (LLMProviderError.kind); fallback
     # uygulandıysa da dolu kalır. Boşsa LLM yolu hatasız tamamlanmıştır (veya kullanılmamıştır).
     error_kind: str = ""
+    # H8-03 / #60: sağlayıcı çağrı hatasından önce yapılan toplam deneme (0 = sağlayıcı çağrı hatası yok).
+    llm_error_attempts: int = 0
     # H6-02 / #46: üretim girdisi doğrulama özeti (endpoint özeti kaynağı/metot sayıları; sır içermez).
     inputs: dict = field(default_factory=dict)
     # F-005: yöntemin bilimsel tanımı (istem sürümü, LLM atfı, referans filtresi, güvenlik politikası).
@@ -87,6 +89,7 @@ class GenerationServiceResult:
             "fallback_applied": self.fallback_applied,
             "fallback_reason": self.fallback_reason,
             "error_kind": self.error_kind,
+            "llm_error_attempts": self.llm_error_attempts,
             "inputs": dict(self.inputs),
             "generated_count": len(self.artifacts),
             "diagnostics": list(self.diagnostics),
