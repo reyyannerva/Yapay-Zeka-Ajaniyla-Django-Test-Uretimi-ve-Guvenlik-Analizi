@@ -230,13 +230,22 @@ export function pipelineStages(run: AnalysisRunDetail, tests: readonly ApiGenera
       : `${tally.valid} sözdizimi ve politika uygun · ${tally.invalid} geçersiz${tally.repaired ? ` · ${tally.repaired} düzeltildi` : ''}${tally.pending ? ` · ${tally.pending} bekliyor` : ''}. Bu bir yürütme sonucu değildir.`,
   };
   const progress = run.progress;
+  // progress.completed sonuçlanmış denemeleri sayar ve NOT_RUN'ı da içerir (core/progress.py); NOT_RUN bir yürütme
+  // değildir (ör. WORKSPACE_ERROR'da hiçbir test çalışmaz). Gerçekten yürütülen sayı NOT_RUN düşülerek bulunur.
+  const notRun = progress.by_status?.NOT_RUN ?? 0;
+  const executed = Math.max(progress.completed - notRun, 0);
+  const executionFailed = s === 'FAILED' && progress.total > 0;
+  const counts = [
+    ...(executed > 0 || notRun === 0 ? [`${executed} / ${progress.total} test yürütüldü`] : []),
+    ...(notRun > 0 ? [`${notRun} test çalıştırılmadı`] : []),
+  ].join(' · ');
   const execution: PipelineStage = {
     key: 'execution',
     title: 'Gerçek sandbox yürütmesi',
-    state: s === 'EXECUTING' ? 'active' : s === 'COMPLETED' ? 'done'
+    state: executionFailed ? 'failed' : s === 'EXECUTING' ? 'active' : s === 'COMPLETED' ? 'done'
       : progress.total > 0 ? (progress.completed === progress.total ? 'done' : 'active') : 'not_available',
     detail: progress.total > 0
-      ? `${progress.completed} / ${progress.total} test yürütüldü.`
+      ? `${executionFailed ? 'Yürütme tamamlanamadı · ' : ''}${counts}.`
       : 'Testler henüz çalıştırılmadı. Gerçek yürütme motoru (H7-02) bağlandığında sonuçlar burada görünür.',
   };
   return [generation, validation, execution];
