@@ -9,11 +9,18 @@ Kasıtlı davranış değişikliği: H7-05 D01 düzeltmesiyle "fixture verisi ol
 Tarihsel betiklerin iki denetimi (H6-06 E-12, H6-07 A-10) eski davranışı sabitler. Bu denetimler betikte
 değiştirilmez; burada yalnızca YENİ davranışın beklenen biçimi doğrulanır. Diğer tüm denetimler PASS olmalıdır.
 
+Ortam uyarlaması (H8-03 / #60): H6-02 betiği R-12'de (worker logunda sahte Gemini anahtarının maskelenmesi)
+``gemini-1.5-flash`` modelini açıkça ister. H8-03'te sağlayıcıda artık bulunmayan bu model varsayılandan ve
+dolayısıyla varsayılan izin listesinden çıkarıldı; betik değiştirilmeden çalışsın diye model, betiğin R-08'de
+kullandığı yöntemle (yönetici izin listesine eklemiş gibi) yalnızca bu alt süreç için ``GEMINI_ALLOWED_MODELS``'a
+eklenir. Denetimin sınadığı şey (canary anahtarın hiçbir çıktıya yazılmaması) değişmez.
+
 Kullanım (depo kökünden): python e2e/h7-05/run_h6_scripts.py <kanıt_dizini>
 """
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -21,6 +28,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPTS = ("h6-02", "h6-06", "h6-07")
+#: Betik başına ek ortam (betikler değiştirilmez; bkz. modül açıklaması).
+SCRIPT_ENV = {"h6-02": {"GEMINI_ALLOWED_MODELS": "gemini-3.1-flash-lite,gemini-1.5-flash"}}
 
 
 def _e12(detail: dict) -> bool:
@@ -51,7 +60,7 @@ def main(evidence: Path) -> int:
         log = evidence / f"{name}.log"
         with log.open("w", encoding="utf-8") as fh:
             proc = subprocess.run([sys.executable, str(script)], cwd=REPO, stdout=fh, stderr=subprocess.STDOUT,
-                                  timeout=1500)
+                                  timeout=1500, env={**os.environ, **SCRIPT_ENV.get(name, {})})
         entry: dict = {"exit_code": proc.returncode, "checks": [], "unexpected_failures": [], "intended_changes": []}
         produced = out_json.exists() and out_json.read_bytes() != before
         if not produced:
