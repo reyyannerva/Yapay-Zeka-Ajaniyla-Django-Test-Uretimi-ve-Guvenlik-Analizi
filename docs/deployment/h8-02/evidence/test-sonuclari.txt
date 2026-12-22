@@ -1,7 +1,7 @@
 H8-02 / #59 — otomatik test özetleri (2026-12-22, Windows 11 + Docker Desktop)
 
 Frontend (frontend/, Node 22):
-  npx vitest run            -> Test Files 44 passed (44), Tests 398 passed (398)
+  npx vitest run            -> Test Files 44 passed (44), Tests 406 passed (406)
   npx tsc -b                -> hata yok
   npm run build             -> başarılı
 
@@ -21,6 +21,6 @@ Backend (CI eşdeğeri Linux çalıştırıcı: Python 3.12 + PostgreSQL 16, req
   (TK_TEST_REDIS_URL) testleri ve root olmayan kullanıcı gerektiren testler (çalıştırıcı root).
   Yeni testler: core/tests/test_h8_02_client_ip.py (istemci IP'si / sahte X-Forwarded-For) bu takımın içindedir.
 
-Gerçek yığın doğrulaması (e2e/h8-02/run.py --ollama, 17:15:43–17:21:16 UTC):
-  HTTP 7/7, derleme sır taraması OK, tarayıcı 19/19, RATE-01 OK, yeniden başlatma 2/2
+Gerçek yığın doğrulaması (e2e/h8-02/run.py --ollama, 19:10:31–19:21:31 UTC):
+  HTTP 8/8, derleme sır taraması OK (54 dosya), tarayıcı 23/23, RATE-01 OK, yeniden başlatma 2/2
   Ayrıntı: h8-02-dogrulama.json, tarayici-sonuclari.json, derleme-sir-taramasi.json, ekran-goruntuleri/

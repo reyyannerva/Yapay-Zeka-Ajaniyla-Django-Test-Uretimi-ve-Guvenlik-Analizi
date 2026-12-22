@@ -1,11 +1,11 @@
 {
-  "started_utc": "2026-12-22T17:15:43+00:00",
+  "started_utc": "2026-12-22T19:10:31+00:00",
   "front": "http://127.0.0.1:18080",
   "users": [
-    "h802_a_5df529",
-    "h802_b_5df529",
-    "h802_l_5df529",
-    "h802_r_5df529"
+    "h802_a_2d3ae2",
+    "h802_b_2d3ae2",
+    "h802_l_2d3ae2",
+    "h802_r_2d3ae2"
   ],
   "http": [
     {
@@ -111,6 +111,26 @@
       "observed": {
         "token_in_log": false
       }
+    },
+    {
+      "id": "HTTP-08",
+      "title": "Çapraz köken (CORS) izni verilmez; aynı kökenden vekil çalışır",
+      "ok": true,
+      "observed": {
+        "yabanci_koken": {
+          "status": 200,
+          "allow_origin": null,
+          "allow_credentials": null
+        },
+        "arayuz_koken": {
+          "status": 200,
+          "allow_origin": null,
+          "allow_credentials": null
+        },
+        "ayni_koken_vekil": {
+          "status": 200
+        }
+      }
     }
   ],
   "build_scan": {
@@ -120,8 +140,8 @@
   "browser": {
     "exit": 0,
     "file": "tarayici-sonuclari.json",
-    "passed": 19,
-    "total": 19
+    "passed": 23,
+    "total": 23
   },
   "rate_limit": {
     "id": "RATE-01",
@@ -183,20 +203,20 @@
         "old_ip_held_by_placeholder": true,
         "placeholders": 1,
         "frontend_restarted": false,
-        "api_ready_after_s": 0.4
+        "api_ready_after_s": 0.8
       }
     }
   ],
   "summary": {
-    "http_passed": 7,
-    "http_total": 7,
+    "http_passed": 8,
+    "http_total": 8,
     "build_scan_ok": true,
-    "browser_passed": 19,
-    "browser_total": 19,
+    "browser_passed": 23,
+    "browser_total": 23,
     "rate_limit_ok": true,
     "restart_passed": 2,
     "restart_total": 2
   },
   "ok": true,
-  "finished_utc": "2026-12-22T17:21:16+00:00"
+  "finished_utc": "2026-12-22T19:21:31+00:00"
 }

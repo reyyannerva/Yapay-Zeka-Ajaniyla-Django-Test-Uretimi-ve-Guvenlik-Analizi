@@ -1,6 +1,6 @@
 {
   "files": 54,
-  "bytes": 1667679,
+  "bytes": 1669043,
   "source_maps": [],
   "env_secret_names_checked": [
     "DJANGO_SECRET_KEY",
