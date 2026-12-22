@@ -253,10 +253,12 @@ def analyze(args) -> int:
     rep.step("H8-E2E-09", "Sahiplik dağıtımda korunuyor (B: 404, anonim: 401)",
              all(v == 404 for v in own.values()) and anon == 401, {"user_b": own, "anonymous": anon})
 
-    tags = {svc: ollama_tags(svc) for svc in ("backend", "worker")}
+    # H8-05 / #62: Ollama yalnızca worker ile paylaşılan "llm" ağındadır (LLM çağrılarını yalnızca worker yapar);
+    # kimlik doğrulamasız Ollama API'sine backend'den erişilememesi beklenir.
+    tags = {svc: ollama_tags(svc) for svc in ("worker", "backend")}
     model = args.ollama_model
-    rep.step("H8-E2E-10", f"Ollama servisine backend ve worker'dan erişiliyor; {model} indirilmiş",
-             all(model in t.get("models", []) for t in tags.values()), tags)
+    rep.step("H8-E2E-10", f"Ollama servisine worker'dan erişiliyor ({model} indirilmiş); backend'den erişilemiyor",
+             model in tags["worker"].get("models", []) and "error" in tags["backend"], tags)
 
     arc = archive_sha_in_volume(pid)
     rep.step("H8-E2E-11", "Arşiv dosyası volume'da; içerik özeti veritabanı kaydıyla aynı",

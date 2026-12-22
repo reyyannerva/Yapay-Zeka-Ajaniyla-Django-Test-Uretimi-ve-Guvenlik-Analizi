@@ -72,7 +72,7 @@ log "5) Yeniden başlatma sonrası kalıcılık (down + up; volume'lar silinmez)
 dc down
 dc up -d --wait --wait-timeout 300
 "$PY" e2e/h8-01/verify_compose.py persist --out "$EVID/e2e-persist.json"
-# Container'lar ve IP'leri yeniden oluştu: socket proxy erişim listesi (allowfrom=worker) ve tüm akış yeniden denenir.
+# Container'lar ve IP'leri yeniden oluştu: kapı ve socket proxy erişim listeleri (allowfrom=worker / sandbox-gate) ve tüm akış yeniden denenir.
 "$PY" e2e/h8-01/verify_compose.py analyze --out "$EVID/e2e-analyze-after-restart.json"
 
 log "6) Güvenlik ve izolasyon probları"

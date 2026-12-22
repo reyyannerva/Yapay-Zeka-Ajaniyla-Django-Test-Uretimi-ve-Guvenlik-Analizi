@@ -22,7 +22,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_compose import Api, Report, compose, create_user  # noqa: E402
 
-PROXY = "tcp://socket-proxy:2375"
+# H8-05 / #62: worker'ın Docker'a tek yolu politika kapısıdır (sandbox-gate → socket-proxy); worker proxy'ye doğrudan
+# ulaşamaz. Reddedilen istekler kapıda "sandbox-gate: politika ihlali", proxy'de "Forbidden" ile döner.
+PROXY = "tcp://sandbox-gate:2375"
+DENIED_MARKERS = ("Forbidden", "sandbox-gate: politika ihlali")
 
 
 def out_of(res) -> str:
@@ -56,14 +59,14 @@ def security(rep: Report) -> None:
     published = {s["Service"]: [f"{p.get('URL')}:{p.get('PublishedPort')}" for p in s.get("Publishers") or []
                                 if p.get("PublishedPort")] for s in services}
     published = {k: v for k, v in published.items() if v}
-    rep.step("SEC-01", "Host'a yalnızca backend 127.0.0.1 üzerinden açık (PostgreSQL/Redis/Ollama/proxy kapalı)",
-             set(published) <= {"backend", "mailpit"} and all(u.startswith("127.0.0.1:") for v in published.values()
+    rep.step("SEC-01", "Host'a yalnızca frontend/backend 127.0.0.1 üzerinden açık (PostgreSQL/Redis/Ollama/proxy kapalı)",
+             set(published) <= {"frontend", "backend", "mailpit"} and all(u.startswith("127.0.0.1:") for v in published.values()
                                                                 for u in v), published)
 
     allowed = {"version": worker_docker("version", "--format", "{{.Server.Version}}"),
                "ps (sandbox etiketi)": worker_docker("ps", "-a", "--filter", "label=testkalkan.role=sandbox",
                                                      "--format", "{{.Names}}")}
-    rep.step("SEC-02", "Worker, proxy üzerinden yalnızca izinli uçları kullanabiliyor (sürüm, sandbox listesi)",
+    rep.step("SEC-02", "Worker, kapı ve proxy üzerinden yalnızca izinli uçları kullanabiliyor (sürüm, sandbox listesi)",
              all(r.returncode == 0 for r in allowed.values()),
              {k: {"exit": r.returncode, "output": out_of(r)} for k, r in allowed.items()})
 
@@ -81,8 +84,8 @@ def security(rep: Report) -> None:
                                              "testkalkan-sandbox:h7-02", "-c", "print(1)"),
         "sistem bilgisi": worker_docker("info"),
     }
-    rep.step("SEC-03", "Proxy izin listesi dışındaki Docker işlemleri reddediliyor (403 Forbidden)",
-             all(r.returncode != 0 and "Forbidden" in out_of(r) for r in denied.values()),
+    rep.step("SEC-03", "İzin listesi dışındaki Docker işlemleri reddediliyor (kapı veya proxy: 403)",
+             all(r.returncode != 0 and any(m in out_of(r) for m in DENIED_MARKERS) for r in denied.values()),
              {k: {"exit": r.returncode, "output": out_of(r)[-160:]} for k, r in denied.items()})
 
     backend_docker = compose("exec", "-T", "backend", "sh", "-c", "command -v docker || echo yok")
@@ -128,8 +131,13 @@ def security(rep: Report) -> None:
 
     logs = compose("logs", "--no-color", "socket-proxy").stdout
     blocked = [ln.split("reason=", 1)[1][:90] for ln in logs.splitlines() if "blocked request" in ln]
-    rep.step("SEC-09", "Proxy reddedilen istekleri gerekçesiyle logluyor", len(blocked) >= len(denied),
-             {"blocked_count": len(blocked), "reasons": sorted(set(blocked))})
+    gate = [json.loads(ln.split("| ", 1)[1]) for ln in compose("logs", "--no-color", "sandbox-gate").stdout.splitlines()
+            if "sandbox.gate.denied" in ln and "| {" in ln]
+    gate_reasons = [",".join(r["fields"].get("reasons") or []) for r in gate]
+    rep.step("SEC-09", "Reddedilen istekler gerekçesiyle loglanıyor (kapı ve proxy)",
+             len(blocked) + len(gate) >= len(denied),
+             {"blocked_by_proxy": len(blocked), "denied_by_gate": len(gate),
+              "reasons": sorted(set(blocked) | set(gate_reasons))})
 
 
 def health_outage(rep: Report, base: str) -> None:
