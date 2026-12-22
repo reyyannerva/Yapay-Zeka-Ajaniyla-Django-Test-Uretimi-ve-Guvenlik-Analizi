@@ -178,12 +178,12 @@ Maskeleme her kayıtta biçimlendirmeden **önce** çalışır. Sıra: `redact` 
 
 - Test yürütme çıktısı ve hata özetleri kullanıcıya gösterilir. Bunlar veritabanında (`TestExecution`) tutulur ve
   yalnızca kaydın sahibine API'den sunulur. Başka bir kullanıcı 404 alır.
-- Teknik uygulama logları yalnızca container stdout'una gider ve Docker'a erişimi olan yöneticiye açıktır.
+- Teknik uygulama logları yalnızca container log akışına (stderr) gider ve Docker'a erişimi olan yöneticiye açıktır.
 - Beklenmeyen hatanın ayrıntısı API'de görünmez. Kullanıcı yalnızca güvenli katalog mesajını görür.
 
 ## 6. Docker: log akışı, rotasyon ve boyut
 
-- Bütün uygulama logları stdout'a yazılır: `docker compose logs <servis>`.
+- Bütün uygulama logları stderr'e yazılır (Docker stdout ve stderr'i birlikte toplar): `docker compose logs <servis>`.
 - Compose'daki 12 servisin hepsi `json-file` sürücüsünü `max-size: 10m` ve `max-file: 3` ile kullanır. Bu, servis
   başına en fazla yaklaşık 30 MB eder.
 - Sandbox container'ları da `--log-driver json-file --log-opt max-size=<sınır>m --log-opt max-file=1` ile başlatılır

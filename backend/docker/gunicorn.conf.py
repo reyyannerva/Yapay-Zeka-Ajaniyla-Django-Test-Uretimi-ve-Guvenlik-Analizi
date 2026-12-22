@@ -23,7 +23,7 @@ max_requests = _int("GUNICORN_MAX_REQUESTS", 1000)
 max_requests_jitter = _int("GUNICORN_MAX_REQUESTS_JITTER", 100)
 # Salt okunur kök dosya sisteminde işçi kalp atışı dosyaları bellekte tutulur.
 worker_tmp_dir = "/dev/shm"
-# Loglar stdout'a (docker logs). H8-04 / #61: API erişim kayıtları Django'da istek kimliğiyle ``http.request``
+# Loglar stderr'e (docker logs). H8-04 / #61: API erişim kayıtları Django'da istek kimliğiyle ``http.request``
 # olayı olarak yazılır; gunicorn erişim logu bu yüzden varsayılan olarak kapalıdır (GUNICORN_ACCESS_LOG=true açar;
 # sorgu dizesi ve başlıklar yazılmaz). Gunicorn'un kendi kayıtları da uygulamayla aynı biçimdedir (LOG_FORMAT).
 accesslog = "-" if os.environ.get("GUNICORN_ACCESS_LOG", "false").strip().lower() in ("1", "true", "yes", "on") else None
@@ -37,7 +37,7 @@ logconfig_dict = {
     "filters": {"context": {"()": "core.observability.ContextFilter"}},
     "formatters": {"json": {"()": "core.observability.JsonFormatter"},
                    "text": {"()": "core.observability.TextFormatter"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout",
+    "handlers": {"console": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr",
                              "filters": ["context"], "formatter": _log_format}},
     "root": {"level": "WARNING", "handlers": ["console"]},
     "loggers": {

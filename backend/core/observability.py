@@ -148,7 +148,10 @@ class TextFormatter(logging.Formatter):
 
 def build_logging_config(*, log_format: str, root_level: str, core_level: str,
                          extra_loggers: dict[str, str] | None = None) -> dict:
-    """``LOGGING`` sözlüğü: tek konsol işleyicisi (stdout), maskeleme + bağlam filtreleri, seçilen biçim."""
+    """``LOGGING`` sözlüğü: tek konsol işleyicisi, maskeleme + bağlam filtreleri, seçilen biçim.
+
+    Akış stderr'dir (Python/Django/gunicorn geleneği; Docker iki akışı da toplar, Celery'nin "ready." satırını
+    bekleyen araçlar onu stderr'de arar)."""
     formatter = "json" if log_format == "json" else "text"
     loggers = {"core": {"level": core_level, "propagate": True}}
     for name, level in (extra_loggers or {}).items():
@@ -165,7 +168,7 @@ def build_logging_config(*, log_format: str, root_level: str, core_level: str,
             "text": {"()": "core.observability.TextFormatter"},
         },
         "handlers": {
-            "console": {"class": "logging.StreamHandler", "stream": "ext://sys.stdout",
+            "console": {"class": "logging.StreamHandler", "stream": "ext://sys.stderr",
                         "filters": ["redact", "context"], "formatter": formatter},
         },
         "root": {"handlers": ["console"], "level": root_level},

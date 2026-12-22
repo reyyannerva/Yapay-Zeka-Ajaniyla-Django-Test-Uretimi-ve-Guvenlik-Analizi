@@ -1,7 +1,7 @@
 """H8-04 / Issue #61 — yapılandırılmış loglar, kayıt ilişkilendirme, hata sınıflandırma ve hassas veri maskeleme.
 
 Loglar, dağıtımdaki işleyiciyle **aynı** filtre ve biçimlendirici zinciriyle (RedactingFilter → ContextFilter →
-JsonFormatter) yakalanır ve JSON olarak ayrıştırılır; yani testler stdout'a gerçekten yazılacak metni denetler
+JsonFormatter) yakalanır ve JSON olarak ayrıştırılır; yani testler log akışına gerçekten yazılacak metni denetler
 (pytest ``caplog`` maskelenmemiş kaydı görür, burada kullanılmaz). LLM sağlayıcıları ve sandbox sahtedir
 (mock): gerçek model/Docker çağrısı yoktur; gerçek dağıtım senaryoları docs/deployment/h8-04'te raporlanır.
 """
@@ -126,7 +126,7 @@ def test_log_levels_and_format_are_validated_from_environment(monkeypatch):
                                extra_loggers={"celery": "INFO"})
     assert cfg["root"]["level"] == "ERROR" and cfg["loggers"]["core"]["level"] == "DEBUG"
     assert cfg["handlers"]["console"]["formatter"] == "json"
-    assert cfg["handlers"]["console"]["stream"] == "ext://sys.stdout"
+    assert cfg["handlers"]["console"]["stream"] == "ext://sys.stderr"
     assert cfg["handlers"]["console"]["filters"] == ["redact", "context"]  # maskeleme her zaman önce
 
 
