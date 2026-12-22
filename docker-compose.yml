@@ -74,10 +74,13 @@ x-app-env: &app-env
   EMAIL_USE_SSL: ${EMAIL_USE_SSL:-false}
   LLM_DEFAULT_PROVIDER: ${LLM_DEFAULT_PROVIDER:-ollama}
   LLM_REQUEST_TIMEOUT: ${LLM_REQUEST_TIMEOUT:-120}
+  # H8-03: geçici sağlayıcı hatalarında (hız sınırı, 5xx, bağlantı) sınırlı yeniden deneme; 0 kapatır.
+  LLM_TRANSIENT_RETRIES: ${LLM_TRANSIENT_RETRIES:-2}
+  LLM_RETRY_MAX_WAIT_S: ${LLM_RETRY_MAX_WAIT_S:-60}
   GROQ_API_KEY: ${GROQ_API_KEY:-}
   GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
   GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-1.5-flash}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
   OLLAMA_BASE_URL: http://ollama:11434
   OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:1.5b}
   OLLAMA_ALLOWED_MODELS: ${OLLAMA_ALLOWED_MODELS:-qwen2.5-coder:1.5b}

@@ -97,7 +97,7 @@ def generate_tests(
         client = build_client(provider, model=model)
     except ImproperlyConfigured as exc:
         # Sağlayıcı sunucuda yapılandırılmamış (anahtar/adres yok): "kimlik doğrulama/yapılandırma" sınıfı.
-        return _fallback_or_fail(result, bundle, fallback_enabled, "auth", str(exc))
+        return _fallback_or_fail(result, bundle, fallback_enabled, "auth", str(exc), attempts=0)
 
     result.provider_used = (provider or "").upper()
     # LiteLLM öneki ("groq/", "ollama/") yalnızca çağrı yönlendirmesidir; kayıtta sağlayıcının model adı tutulur.
@@ -106,7 +106,8 @@ def generate_tests(
         llm_artifacts, llm_calls = run_llm(bundle, client, limit=limit,
                                            prompt_version=result.protocol.get("prompt_version"))
     except LLMProviderError as exc:
-        return _fallback_or_fail(result, bundle, fallback_enabled, exc.kind, exc.message)
+        return _fallback_or_fail(result, bundle, fallback_enabled, exc.kind, exc.message,
+                                 attempts=getattr(exc, "attempts", 1))
 
     result.llm_calls = llm_calls
     filtering = result.protocol["reference_filtering"] if method is GenerationMethod.DIRECT_LLM else True
@@ -116,7 +117,7 @@ def generate_tests(
         # H6-02 / #46: modelin hiçbir çıktısı yürütmeye uygun değil -> "geçersiz model çıktısı" sınıfı;
         # H6-01 fallback politikası uygulanır (kapalıysa üretim başarısızdır, yanıltıcı başarı yok).
         return _fallback_or_fail(result, bundle, fallback_enabled, "invalid_output",
-                                 f"{len(validated)} LLM çıktısının hiçbiri geçerli Pytest kodu değil.")
+                                 f"{len(validated)} LLM çıktısının hiçbiri geçerli Pytest kodu değil.", attempts=0)
 
     if method is GenerationMethod.HYBRID:
         validated = _apply_hybrid_policy(validated, bundle, result)
@@ -152,10 +153,16 @@ def _load_validated_bundle() -> tuple[ControlledBundle, dict]:
     return bundle, {"endpoint_summary": report.as_metadata(), "scenario_count": len(bundle.rb_cases)}
 
 
-def _fallback_or_fail(result, bundle, fallback_enabled, kind, message) -> GenerationServiceResult:
-    """LLM kullanılamadığında kural tabanlı fallback uygular veya hatayı sonuca yazar."""
+def _fallback_or_fail(result, bundle, fallback_enabled, kind, message, *, attempts: int = 1) -> GenerationServiceResult:
+    """LLM kullanılamadığında kural tabanlı fallback uygular veya hatayı sonuca yazar.
+
+    ``attempts``: sağlayıcı çağrı hatasından önce yapılan deneme sayısı (H8-03 yeniden deneme). 0 = sağlayıcı çağrı
+    hatası yok (sağlayıcı yapılandırılmamış veya çağrılar başarılı ama çıktı geçersiz)."""
     message = redact(message)
     result.error_kind = kind
+    result.llm_error_attempts = attempts
+    if attempts > 1:
+        result.diagnostics.append(f"LLM çağrısı {attempts} denemeden sonra başarısız oldu ({kind}).")
     if not fallback_enabled:
         result.diagnostics.append(f"LLM kullanılamadı ({kind}) ve fallback kapalı: {message}")
         result.method_used = result.method_requested
