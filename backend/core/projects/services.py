@@ -108,7 +108,10 @@ def create_project(owner, name: str, description: str, uploaded) -> Project:
         if stored_name:
             _delete_stored_archive(storage, stored_name, "kayıt oluşturulamadı")
         raise
-    logger.info("Proje oluşturuldu: id=%s owner=%s", project.pk, owner.pk)
+    from ..observability import log_event
+    log_event(logger, logging.INFO, "project.uploaded", "Proje yüklendi.", project_id=project.pk,
+              owner_id=owner.pk, size_bytes=inspection.size_bytes, file_count=inspection.file_count,
+              archive_sha256=inspection.sha256)
     return project
 
 

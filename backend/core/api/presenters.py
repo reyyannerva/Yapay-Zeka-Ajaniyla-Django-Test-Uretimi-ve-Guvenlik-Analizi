@@ -187,7 +187,16 @@ def execution_summary(run) -> dict | None:
                          and r["duration_ms"] is not None]
             running = [r["started_at"] for r in rows if r["status"] == "RUNNING" and r["started_at"]]
             elapsed = int((timezone.now() - running[0]).total_seconds() * 1000) if running else 0
-            out["eta_seconds"] = estimate_remaining_seconds(durations, total - done, running_elapsed_ms=elapsed)
+            try:
+                out["eta_seconds"] = estimate_remaining_seconds(durations, total - done, running_elapsed_ms=elapsed)
+            except Exception as exc:  # noqa: BLE001 — H8-04 / #61: ETA hatası detayı bozmaz, izlenir
+                import logging
+
+                from ..observability import log_event
+                log_event(logging.getLogger("core.progress"), logging.ERROR, "progress.eta_failed",
+                          "Kalan süre tahmini hesaplanamadı; ETA belirsiz gösteriliyor.", analysis_run_id=run.pk,
+                          exception_type=type(exc).__name__, exc_info=exc)
+                out["eta_seconds"] = None
         elif run.status != "EXECUTING":
             out["eta_seconds"] = None
     if out.get("outcome") and out["outcome"] not in ("COMPLETED",):

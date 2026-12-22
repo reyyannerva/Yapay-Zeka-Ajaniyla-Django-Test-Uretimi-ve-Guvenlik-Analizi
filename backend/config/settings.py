@@ -11,7 +11,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
-from .env import database_config, env_bool, env_int, env_list, env_str, load_dotenv_file
+from .env import (database_config, env_bool, env_choice, env_int, env_list, env_log_level, env_str,
+                  load_dotenv_file)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv_file(BASE_DIR / ".env")
@@ -467,16 +468,29 @@ SPECTACULAR_SETTINGS = {
 
 
 # =====================================================================
-# Loglama ve hassas bilgi maskeleme (H6-02 / Issue #46)
+# Loglama, hata izleme ve hassas bilgi maskeleme (H6-02 / #46, H8-04 / #61)
 # =====================================================================
-# Bütün loglar konsola (veya üst süreç yönlendirmesine) gider; gizli değerler RedactingFilter ile
-# maskelenir, her kayıtta istek kimliği (request_id) bulunur.
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "filters": {"redact": {"()": "core.security.logging.RedactingFilter"}},
-    "formatters": {"standard": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["redact"], "formatter": "standard"}},
-    "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "WARNING")},
-    "loggers": {"core": {"level": env_str("CORE_LOG_LEVEL", "INFO"), "propagate": True}},
-}
+# Bütün loglar stdout'a (Docker log sürücüsü) gider. Ortak biçim ve alanlar core/observability.py'dedir:
+# ts, level, service, logger, event, message, request_id, analysis_run_id, task_id, fields, exc.
+# Gizli değerler RedactingFilter ile maskelenir (mesaj, yığın izi ve olay alanları).
+#   LOG_FORMAT        json (dağıtım varsayılanı) | text (DEBUG=true iken varsayılan; okunur tek satır)
+#   LOG_LEVEL         kök logger (üçüncü taraf kütüphaneler), varsayılan WARNING
+#   CORE_LOG_LEVEL    uygulama olayları (core.*), varsayılan INFO; DEBUG test bazında sonuçları da yazar
+#   DJANGO_LOG_LEVEL  django.* logger'ları, varsayılan WARNING (django.request 4xx/5xx ayrıntıları)
+#   CELERY_LOG_LEVEL  celery.* logger'ları, varsayılan INFO (görev alındı/tamamlandı satırları)
+from core.observability import LOG_FORMATS, build_logging_config  # noqa: E402
+
+LOG_FORMAT = env_choice("LOG_FORMAT", "text" if DEBUG else "json", LOG_FORMATS)
+LOGGING = build_logging_config(
+    log_format=LOG_FORMAT,
+    root_level=env_log_level("LOG_LEVEL", "WARNING"),
+    core_level=env_log_level("CORE_LOG_LEVEL", "INFO"),
+    extra_loggers={
+        "django": env_log_level("DJANGO_LOG_LEVEL", "WARNING"),
+        "celery": env_log_level("CELERY_LOG_LEVEL", "INFO"),
+        # Bandit eklenti yükleyicisi, kullanılmayan isteğe bağlı biçimlendiricinin (sarif) bağımlılığı yokken her
+        # yeni worker sürecinde ERROR yazar; bu sahte hata kaydı hata izlemeyi yanıltır. Bandit'in gerçek hataları
+        # araç durumu olarak ayrıca loglanır (security.tool.failed).
+        "stevedore.extension": "CRITICAL",
+    },
+)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
@@ -25,6 +26,7 @@ from .generation.inputs import GenerationInputError
 from .generation.service import generate_tests
 from .models import AnalysisRun, GeneratedTest, LlmCall
 from .models.analysis import LlmProvider
+from .observability import log_event
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -184,6 +186,49 @@ def mark_run_failed(run_id: int, error_code: str, message: str | None = None, *,
                                 "finished_at", "updated_at"])
 
 
+def _input_stage(code: str) -> str:
+    """Girdi hatasının aşaması: endpoint çıkarımı, AST analizi veya bağımsız referans JSON doğrulaması."""
+    if code == "AST_NO_ENDPOINTS":
+        return "endpoint_extraction"
+    if code.startswith("REFERENCE") or code == "FIXTURE_DATA_MISSING":
+        return "reference_validation"
+    return "ast_analysis"
+
+
+def _log_generation_result(run_id: int, result, started: float | None) -> None:
+    """H8-04 / #61: üretim sonucu — istenen/kullanılan yöntem, sağlayıcı/model, süre, fallback nedeni (kategori),
+    LLM çağrı/yeniden deneme sayıları ve doğrulama/teknik düzeltme sonuçları. İstem, kod ve ham sağlayıcı mesajı
+    yazılmaz; ``fallback_reason`` metni yerine yalnızca hata kategorisi (``error_kind``) loglanır."""
+    calls = list(result.llm_calls or [])
+    outcomes: dict[str, int] = {}
+    repaired = 0
+    for a in result.artifacts:
+        vr = getattr(a, "validation", None)
+        out = getattr(getattr(vr, "outcome", None), "value", None) or "PENDING"
+        outcomes[out] = outcomes.get(out, 0) + 1
+        repaired += 1 if getattr(vr, "repair_applied", False) else 0
+    fields = dict(
+        method_requested=result.method_requested.value, method_used=result.method_used.value,
+        provider=result.provider_used or None, model=result.model_used or None,
+        duration_ms=int((time.monotonic() - started) * 1000) if started else None,
+        generated_count=len(result.artifacts), validation=dict(sorted(outcomes.items())), repaired_count=repaired,
+        llm_calls=len(calls), llm_retries=sum(int(c.get("retries") or 0) for c in calls),
+        fallback_applied=result.fallback_applied, error_kind=result.error_kind,
+        llm_error_attempts=result.llm_error_attempts or None,
+        hybrid_replaced=sum(1 for a in result.artifacts if getattr(a, "hybrid_replaced", None)),
+    )
+    if result.failed:
+        log_event(logger, logging.ERROR, "generation.failed",
+                  "LLM yolu başarısız ve fallback kapalı; üretim başarısız.", analysis_run_id=run_id,
+                  error_code=llm_error_code(result.error_kind), **fields)
+    elif not result.artifacts:
+        log_event(logger, logging.WARNING, "generation.empty", "Üretim test çıkarmadı.", analysis_run_id=run_id,
+                  **fields)
+    else:
+        log_event(logger, logging.INFO, "generation.completed", "Test üretimi tamamlandı.", analysis_run_id=run_id,
+                  **fields)
+
+
 # H6-02 / #46: sonuç PostgreSQL'deki AnalysisRun kaydında tutulur; Celery sonuç backend'i kullanılmaz.
 # ignore_result=True, yayınlama sırasında sonuç kanalına abonelik denemesini kaldırır: Redis kapalıyken
 # API yanıtı ~19 sn yerine <1 sn'de 503 olur (gerçek Redis ile ölçüldü, bkz. docs/integration/h6-02).
@@ -202,9 +247,12 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
         try:
             run = AnalysisRun.objects.select_for_update().get(pk=analysis_run_id)
         except AnalysisRun.DoesNotExist:
-            logger.warning("Görev %s: AnalysisRun %s bulunamadı (silinmiş olabilir).", task_id, analysis_run_id)
+            log_event(logger, logging.WARNING, "generation.run_missing", "AnalysisRun bulunamadı (silinmiş olabilir).",
+                      analysis_run_id=analysis_run_id)
             return {"skipped": True, "status": None}
         if run.status in AnalysisRun.TERMINAL_STATUSES:
+            log_event(logger, logging.INFO, "generation.skipped", "Terminal durumdaki analiz yeniden işlenmedi.",
+                      analysis_run_id=analysis_run_id, status=run.status)
             return {"skipped": True, "status": run.status}
         if task_id and not run.celery_task_id:
             run.celery_task_id = task_id
@@ -215,6 +263,8 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
 
     endpoint_ids: dict = {}
     endpoint_paths: dict = {}
+    started = time.monotonic()
+    generation_started = None
     try:
         method = GenerationMethod(run.method)
         bundle = inputs = None
@@ -226,6 +276,14 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             finally:
                 _static_security_scan(analysis_run_id)  # H7-02: üretim sonucundan bağımsız
             endpoint_paths = {ep.endpoint_id: ep.path for ep in bundle.summary.endpoints}
+            log_event(logger, logging.INFO, "ast.analysis.completed", "Statik AST analizi ve referans doğrulaması tamam.",
+                      analysis_run_id=analysis_run_id, endpoint_count=len(endpoint_paths),
+                      scenario_count=len(getattr(bundle, "rb_cases", []) or []),
+                      duration_ms=int((time.monotonic() - started) * 1000))
+        generation_started = time.monotonic()
+        log_event(logger, logging.INFO, "generation.started", "Test üretimi başladı.", analysis_run_id=analysis_run_id,
+                  method=run.method, llm_provider=run.llm_provider or None, llm_model=run.llm_model or None,
+                  fallback_enabled=run.fallback_enabled)
         result = generate_tests(
             method=method,
             provider=run.llm_provider or None,
@@ -236,30 +294,37 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             inputs=inputs,
         )
     except GenerationInputError as exc:
-        logger.warning("AnalysisRun %s: üretim girdisi kullanılamaz (%s).", analysis_run_id, exc.code)
+        # AST analizi / bağımsız referans JSON doğrulaması / endpoint çıkarımı hatası (kaynak kod yazılmaz).
+        log_event(logger, logging.WARNING, "generation.input_invalid", "Üretim girdisi kullanılamaz.",
+                  analysis_run_id=analysis_run_id, error_code=exc.code, issue_count=len(exc.issues or []),
+                  stage=_input_stage(exc.code))
         mark_run_failed(analysis_run_id, exc.code, technical="; ".join(exc.issues) or exc.message)
         return {"status": AnalysisRun.Status.FAILED, "error_code": exc.code}
     except SoftTimeLimitExceeded:
-        logger.warning("AnalysisRun %s: görev zaman sınırını aştı.", analysis_run_id)
+        log_event(logger, logging.ERROR, "generation.timeout", "Üretim görevi zaman sınırını aştı.",
+                  analysis_run_id=analysis_run_id, soft_time_limit_s=getattr(settings, "CELERY_TASK_SOFT_TIME_LIMIT", None),
+                  duration_ms=int((time.monotonic() - started) * 1000))
         mark_run_failed(analysis_run_id, "TASK_TIMEOUT")
         return {"status": AnalysisRun.Status.FAILED, "error_code": "TASK_TIMEOUT"}
     except Exception as exc:  # noqa: BLE001 — her hata kontrollü FAILED'e yazılır
-        logger.error("AnalysisRun %s: beklenmeyen üretim hatası (%s).", analysis_run_id, type(exc).__name__,
-                     exc_info=exc)
+        log_event(logger, logging.ERROR, "generation.error", "Beklenmeyen üretim hatası.",
+                  analysis_run_id=analysis_run_id, exception_type=type(exc).__name__,
+                  stage="ast_reference" if generation_started is None else "generation", exc_info=exc)
         mark_run_failed(analysis_run_id, "TASK_ERROR", technical=f"{type(exc).__name__}: {exc}")
         raise
 
     summary = result.summary_metadata()
+    _log_generation_result(analysis_run_id, result, generation_started)
     if result.failed:
         code = llm_error_code(result.error_kind)
-        logger.warning("AnalysisRun %s: LLM yolu başarısız (%s), fallback kapalı.", analysis_run_id, code)
         try:  # başarısız LLM çağrısını (durum + hata sınıfı) kaydet; kayıt hatası FAILED akışını bozmasın
             with transaction.atomic():
                 run = AnalysisRun.objects.select_for_update().get(pk=analysis_run_id)
                 if run.status not in AnalysisRun.TERMINAL_STATUSES:
                     record_failed_llm_call(run, result)
         except Exception:  # noqa: BLE001
-            logger.exception("AnalysisRun %s: başarısız LLM çağrısı kaydedilemedi.", analysis_run_id)
+            log_event(logger, logging.ERROR, "generation.llm_call_record_failed",
+                      "Başarısız LLM çağrısı kaydedilemedi.", analysis_run_id=analysis_run_id, exc_info=True)
         mark_run_failed(analysis_run_id, code, technical=result.fallback_reason, metadata={"generation": summary})
         return {"status": AnalysisRun.Status.FAILED, "error_code": code}
     if not result.artifacts:
@@ -281,14 +346,15 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             run.finished_at = timezone.now()
             run.save(update_fields=["status", "finished_at", "processing_metadata", "updated_at"])
     except Exception as exc:  # noqa: BLE001 — kalıcılık hatası: kayıt izlenebilir FAILED kalır
-        logger.error("AnalysisRun %s: sonuçlar kaydedilemedi (%s).", analysis_run_id, type(exc).__name__,
-                     exc_info=exc)
+        log_event(logger, logging.ERROR, "generation.persist_failed", "Üretim sonuçları kaydedilemedi.",
+                  analysis_run_id=analysis_run_id, exception_type=type(exc).__name__, exc_info=exc)
         mark_run_failed(analysis_run_id, "TASK_ERROR", technical=f"{type(exc).__name__}: {exc}")
         raise
     try:
         auto = maybe_start_execution(analysis_run_id)
     except Exception as exc:  # noqa: BLE001 — yürütme başlatılamaması üretim sonucunu bozmaz
-        logger.error("AnalysisRun %s: yürütme başlatılamadı (%s).", analysis_run_id, type(exc).__name__, exc_info=exc)
+        log_event(logger, logging.ERROR, "execution.start_failed", "Yürütme başlatılamadı.",
+                  analysis_run_id=analysis_run_id, exception_type=type(exc).__name__, exc_info=exc)
         auto = "not_started:error"
     return {
         "status": AnalysisRun.Status.GENERATED,
@@ -309,13 +375,14 @@ def _static_security_scan(run_id: int) -> None:
     try:
         static_scan(run_id)
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s: statik güvenlik taraması başarısız (%s).", run_id, type(exc).__name__,
-                     exc_info=exc)
+        log_event(logger, logging.ERROR, "security.static_scan.error", "Statik güvenlik taraması teknik hatası.",
+                  analysis_run_id=run_id, exception_type=type(exc).__name__, exc_info=exc)
         try:
             from .security_analysis import _store_security_meta
             _store_security_meta(run_id, tools={"static_scan": {"status": "TOOL_ERROR", "detail": type(exc).__name__}})
         except Exception:  # noqa: BLE001
-            logger.exception("AnalysisRun %s: araç durumu kaydedilemedi.", run_id)
+            log_event(logger, logging.ERROR, "security.tool_status_record_failed", "Araç durumu kaydedilemedi.",
+                      analysis_run_id=run_id, exc_info=True)
 
 
 def maybe_start_execution(run_id: int) -> str:
@@ -342,7 +409,8 @@ def maybe_start_execution(run_id: int) -> str:
     try:
         run_test_execution.delay(run_id, attempt)
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s yürütme görevi kuyruğa alınamadı (%s).", run_id, type(exc).__name__)
+        log_event(logger, logging.ERROR, "execution.enqueue_failed", "Yürütme görevi kuyruğa alınamadı.",
+                  analysis_run_id=run_id, attempt=attempt, exception_type=type(exc).__name__)
         revert_unqueued(run_id, attempt)
         return "not_started:queue_unavailable"
     return "queued"

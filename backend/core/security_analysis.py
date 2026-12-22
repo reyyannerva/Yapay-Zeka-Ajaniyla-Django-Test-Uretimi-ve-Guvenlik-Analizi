@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -39,6 +40,7 @@ from django.utils import timezone
 
 from .access_semantics import login_redirect_denial
 from .models import AnalysisRun, Endpoint, SecurityFinding, TestExecution
+from .observability import log_event
 from .security.redaction import redact, redact_data
 
 logger = logging.getLogger(__name__)
@@ -438,6 +440,43 @@ def correlate_secret_findings(config_cands: list[Candidate], bandit_cands: list[
     return n
 
 
+# ---------------------------------------------------------------------------------------------- H8-04 / #61 logları
+#: Araç çalışmadı / sonuç üretemedi (teknik hata) — bulgu yokluğu ile karıştırılmaz.
+_TOOL_FAILED = {"TOOL_ERROR", "TIMEOUT"}
+#: Araç bu ortamda/girdide uygulanamadı (yapılandırma veya girdi sınırı).
+_TOOL_SKIPPED = {"NOT_AVAILABLE", "NOT_INSTALLED", "SKIPPED_LIMIT"}
+
+
+def _tool_exception(run_id: int, tool: str, exc: Exception) -> None:
+    log_event(logger, logging.ERROR, "security.tool.failed", "Güvenlik aracı teknik hatası.", analysis_run_id=run_id,
+              tool=tool, status="TOOL_ERROR", exception_type=type(exc).__name__, exc_info=exc)
+
+
+def _log_scan_result(run_id: int, phase: str, tools: dict, counts: dict, candidates: list, started: float,
+                     excepted: set[str]) -> None:
+    """Araç durumları (tamamlandı / uygulanamadı / teknik hata) ile tespit edilen bulgular ayrı olaylardır."""
+    for tool, st in tools.items():
+        status = (st or {}).get("status")
+        if status in _TOOL_FAILED:
+            if tool not in excepted:
+                log_event(logger, logging.ERROR, "security.tool.failed", "Güvenlik aracı sonuç üretemedi.",
+                          analysis_run_id=run_id, tool=tool, status=status, exit_code=st.get("exit_code"))
+        elif status in _TOOL_SKIPPED:
+            log_event(logger, logging.WARNING, "security.tool.skipped", "Güvenlik aracı uygulanamadı.",
+                      analysis_run_id=run_id, tool=tool, status=status, reason=st.get("reason"))
+        else:
+            log_event(logger, logging.INFO, "security.tool.completed", "Güvenlik aracı tamamlandı.",
+                      analysis_run_id=run_id, tool=tool, status=status, findings=st.get("findings"))
+    by_severity: dict[str, int] = {}
+    for c in candidates:
+        sev = str(getattr(c, "severity", None) or "UNKNOWN")
+        by_severity[sev] = by_severity.get(sev, 0) + 1
+    log_event(logger, logging.INFO, "security.findings.recorded", "Güvenlik bulguları kaydedildi.",
+              analysis_run_id=run_id, phase=phase, candidates=len(candidates), created=counts.get("created"),
+              merged=counts.get("merged"), by_severity=dict(sorted(by_severity.items())),
+              duration_ms=int((time.monotonic() - started) * 1000))
+
+
 def static_scan(run_id: int) -> dict:
     """ANALYZING aşamasından sonra (üretimden bağımsız) çalışan statik tarama. Hata yükseltmez; durum döner."""
     from .ast_analysis import SourceError
@@ -447,6 +486,10 @@ def static_scan(run_id: int) -> dict:
     report = run.ast_results or {}
     tools: dict = {}
     candidates: list[Candidate] = []
+    excepted: set[str] = set()
+    started = time.monotonic()
+    log_event(logger, logging.INFO, "security.scan.started", "Statik güvenlik analizi başladı.",
+              analysis_run_id=run_id, phase="static", tools=["django_checklist", "ast_access", "bandit"])
     if report.get("status") in (None, "failed") or not report.get("settings"):
         tools["django_checklist"] = {"status": "NOT_AVAILABLE", "reason": "AST_NOT_AVAILABLE"}
         tools["ast_access"] = {"status": "NOT_AVAILABLE", "reason": "AST_NOT_AVAILABLE"}
@@ -463,13 +506,15 @@ def static_scan(run_id: int) -> dict:
     except SourceError:
         status, bc = {"status": "TOOL_ERROR", "detail": "kaynak okunamadı"}, []
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s: Bandit taraması hatası (%s).", run_id, type(exc).__name__, exc_info=exc)
+        _tool_exception(run_id, "bandit", exc)
+        excepted.add("bandit")
         status, bc = {"status": "TOOL_ERROR", "detail": type(exc).__name__}, []
     tools["bandit"] = status
     correlate_secret_findings(candidates, bc)
     candidates += bc
     counts = persist_findings(run_id, candidates)
     _store_security_meta(run_id, tools=tools, static_scanned_at=timezone.now().isoformat(), static=counts)
+    _log_scan_result(run_id, "static", tools, counts, candidates, started, excepted)
     return tools
 
 
@@ -621,6 +666,10 @@ def post_execution_scan(run_id: int, *, attempt: int, runner, workspace, events_
     doğrulama kanıtı sayılmaz."""
     tools: dict = {}
     candidates: list[Candidate] = []
+    excepted: set[str] = set()
+    started = time.monotonic()
+    log_event(logger, logging.INFO, "security.scan.started", "Dinamik güvenlik analizi başladı.",
+              analysis_run_id=run_id, phase="dynamic", attempt=attempt, tools=["check_deploy", "behavioural"])
     try:
         code, lines, evidence = runner.run_command(
             run_id=run_id, workspace_root=str(workspace.root), settings_module=workspace.settings_module,
@@ -635,7 +684,8 @@ def post_execution_scan(run_id: int, *, attempt: int, runner, workspace, events_
         else:
             candidates += check_deploy_candidates(pairs)
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s: check --deploy hatası (%s).", run_id, type(exc).__name__, exc_info=exc)
+        _tool_exception(run_id, "check_deploy", exc)
+        excepted.add("check_deploy")
         tools["check_deploy"] = {"status": "TOOL_ERROR", "detail": type(exc).__name__}
     try:
         run = AnalysisRun.objects.get(pk=run_id)
@@ -648,8 +698,10 @@ def post_execution_scan(run_id: int, *, attempt: int, runner, workspace, events_
                                 "events_trusted": events_trusted}
         candidates += bc
     except Exception as exc:  # noqa: BLE001
-        logger.error("AnalysisRun %s: davranışsal analiz hatası (%s).", run_id, type(exc).__name__, exc_info=exc)
+        _tool_exception(run_id, "behavioural", exc)
+        excepted.add("behavioural")
         tools["behavioural"] = {"status": "TOOL_ERROR", "detail": type(exc).__name__}
     counts = persist_findings(run_id, candidates)
     _store_security_meta(run_id, tools=tools, dynamic=counts, dynamic_scanned_at=timezone.now().isoformat())
+    _log_scan_result(run_id, "dynamic", tools, counts, candidates, started, excepted)
     return {}

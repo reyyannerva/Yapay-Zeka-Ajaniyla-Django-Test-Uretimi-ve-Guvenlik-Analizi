@@ -92,8 +92,13 @@ x-app-env: &app-env
   CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-false}
   SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-0}
   SECURE_PROXY_SSL_HEADER: ${SECURE_PROXY_SSL_HEADER:-false}
+  # H8-04: ortak yapılandırılmış log (satır başına JSON; docs/deployment/h8-04). Seviyeler: DEBUG|INFO|WARNING|ERROR.
+  LOG_FORMAT: ${LOG_FORMAT:-json}
   LOG_LEVEL: ${LOG_LEVEL:-WARNING}
   CORE_LOG_LEVEL: ${CORE_LOG_LEVEL:-INFO}
+  DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-WARNING}
+  CELERY_LOG_LEVEL: ${CELERY_LOG_LEVEL:-INFO}
+  GUNICORN_LOG_LEVEL: ${GUNICORN_LOG_LEVEL:-info}
 
 services:
   postgres:
@@ -141,7 +146,9 @@ services:
       target: web
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
     command: ["migrate"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      SERVICE_NAME: migrate
     networks: [data]
     depends_on:
       postgres:
@@ -156,7 +163,9 @@ services:
     build: *backend-build
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
     command: ["web"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      SERVICE_NAME: backend
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     volumes:
@@ -219,6 +228,7 @@ services:
     command: ["worker"]
     environment:
       <<: *app-env
+      SERVICE_NAME: worker
       CELERY_CONCURRENCY: ${CELERY_CONCURRENCY:-2}
       # Daemon'a tek erişim yolu: kısıtlı socket proxy (container'a Docker socket'i bağlanmaz).
       SANDBOX_DOCKER_HOST: tcp://socket-proxy:2375

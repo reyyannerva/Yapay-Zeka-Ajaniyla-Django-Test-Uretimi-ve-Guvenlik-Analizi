@@ -1,4 +1,10 @@
-"""Kimlik doğrulama uç noktaları — H4-02 / Issue #34."""
+"""Kimlik doğrulama uç noktaları — H4-02 / Issue #34.
+
+H8-04 / #61: giriş/kilit olayları sinyallerle (``core.log_signals``), şifre sıfırlama olayları burada loglanır.
+E-posta adresi, bağlantı, uid/token ve parola loga yazılmaz.
+"""
+import logging
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
@@ -20,6 +26,7 @@ from .serializers import (
 from .throttling import LoginRateThrottle
 
 User = get_user_model()
+logger = logging.getLogger("core.events")
 
 
 class LoginView(TokenObtainPairView):
@@ -75,13 +82,24 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
+        sent = failed = 0
         for user in User.objects.filter(email__iexact=email, is_active=True):
-            self._send_reset_email(user)
+            if self._send_reset_email(user):
+                sent += 1
+            else:
+                failed += 1
+        from ..observability import log_event
+        from ..log_signals import username_hash
+        log_event(logger, logging.WARNING if failed else logging.INFO, "auth.password_reset.requested",
+                  "Şifre sıfırlama istendi.", email_hash=username_hash(email), emails_sent=sent,
+                  emails_failed=failed)
         # Hesap varlığını ifşa etmemek için her durumda aynı yanıt.
         return Response(self.GENERIC, status=status.HTTP_200_OK)
 
     @staticmethod
-    def _send_reset_email(user):
+    def _send_reset_email(user) -> bool:
+        """Bağlantıyı gönderir; başarıyı döndürür. Hata kullanıcıya yansımaz (hesap varlığı sızdırılmaz) ama
+        SMTP sorunları izlenebilsin diye yalnızca hata türü loglanır (adres, bağlantı, kimlik bilgisi yazılmaz)."""
         uid, token = make_reset_uid_token(user)
         link = f"{settings.FRONTEND_PASSWORD_RESET_URL}?uid={uid}&token={token}"
         try:
@@ -90,10 +108,15 @@ class PasswordResetRequestView(APIView):
                 message=f"Parolanızı sıfırlamak için: {link}\nBağlantı sınırlı süre geçerlidir.",
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],
-                fail_silently=True,  # e-posta hatası kullanıcıya hesap varlığını sızdırmaz
+                fail_silently=False,
             )
-        except Exception:  # pragma: no cover — gönderim hatasında da genel yanıt döner
-            pass
+        except Exception as exc:  # noqa: BLE001 — gönderim hatasında da genel yanıt döner
+            from ..observability import log_event
+            log_event(logger, logging.ERROR, "auth.password_reset.mail_failed",
+                      "Şifre sıfırlama e-postası gönderilemedi.", user_id=user.pk,
+                      exception_type=type(exc).__name__)
+            return False
+        return True
 
 
 class PasswordResetConfirmView(APIView):
@@ -103,7 +126,14 @@ class PasswordResetConfirmView(APIView):
     throttle_classes = [LoginRateThrottle]
 
     def post(self, request):
+        from ..observability import log_event
         serializer = PasswordResetConfirmSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            log_event(logger, logging.WARNING, "auth.password_reset.rejected", "Şifre sıfırlama reddedildi.",
+                      reason="invalid_link" if "token" in serializer.errors
+                      else "password_policy" if "new_password" in serializer.errors else "invalid_input")
+            serializer.is_valid(raise_exception=True)
         serializer.save()
+        log_event(logger, logging.INFO, "auth.password_reset.completed", "Parola sıfırlandı.",
+                  user_id=getattr(serializer.validated_data.get("user"), "pk", None))
         return Response({"detail": "Parola güncellendi."}, status=status.HTTP_200_OK)

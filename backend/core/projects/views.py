@@ -14,6 +14,8 @@ Kimlik doğrulama SimpleJWT (H4-02 ``DEFAULT_AUTHENTICATION_CLASSES``); sahiplik
 """
 from __future__ import annotations
 
+import logging
+
 from django.conf import settings
 from django.db.models import Count
 from rest_framework import mixins, status, viewsets
@@ -34,6 +36,8 @@ from .upload import MaxSizeUploadHandler
 # multipart sınırları ve form alanları için tanınan pay (bayt).
 _MULTIPART_OVERHEAD = 64 * 1024
 
+
+logger = logging.getLogger("core.projects")
 
 class ProjectPagination(PageNumberPagination):
     page_size = 20
@@ -87,6 +91,10 @@ class ProjectViewSet(OwnedQuerysetMixin, mixins.ListModelMixin, mixins.RetrieveM
         try:
             project = services.create_project(request.user, v["name"], v.get("description", ""), v["archive"])
         except ArchiveRejected as exc:
+            # H8-04 / #61: geçersiz/güvensiz yükleme nedeni izlenebilir (dosya adları ve içerik yazılmaz).
+            from ..observability import log_event
+            log_event(logger, logging.WARNING, "project.upload_rejected", "Proje arşivi reddedildi.",
+                      owner_id=request.user.pk, reason_code=exc.code, entry_count=len(exc.entries))
             raise ValidationError({"archive": [exc.as_dict()]}) from None
         except services.DuplicateProjectName:
             raise ValidationError({"name": ["Bu adla kayıtlı bir projeniz zaten var."]}) from None
