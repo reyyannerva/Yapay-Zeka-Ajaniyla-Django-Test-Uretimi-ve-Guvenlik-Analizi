@@ -119,6 +119,45 @@ def throttle_check(front: str, backend: str) -> dict:
             "ok": ok, "observed": result}
 
 
+def empty_django_zip() -> bytes:
+    """Geçerli ama hiç endpoint'i olmayan Django projesi: analiz gerçek bir hatayla (AST_NO_ENDPOINTS) başarısız olur."""
+    import io
+    import zipfile
+    files = {
+        "bos_api/manage.py": "import os, sys\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bos_api.settings')\n"
+                             "from django.core.management import execute_from_command_line\n"
+                             "execute_from_command_line(sys.argv)\n",
+        "bos_api/bos_api/__init__.py": "",
+        "bos_api/bos_api/settings.py": "SECRET_KEY = 'yalnizca-test'\nINSTALLED_APPS = ['django.contrib.contenttypes']\n"
+                                       "ROOT_URLCONF = 'bos_api.urls'\n",
+        "bos_api/bos_api/urls.py": "urlpatterns = []\n",
+    }
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return buf.getvalue()
+
+
+def cors_check(front: str, backend: str) -> dict:
+    """Dağıtımda çapraz köken izni verilmez: yabancı (ve arayüzün kendi) kökeninden preflight izin başlığı almaz."""
+    observed = {}
+    for label, origin in (("yabanci_koken", "http://evil.example"), ("arayuz_koken", front)):
+        s, h, _ = http("OPTIONS", f"{backend}/api/auth/login/", headers={
+            "Origin": origin, "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type"})
+        hl = {k.lower(): v for k, v in h.items()}
+        observed[label] = {"status": s, "allow_origin": hl.get("access-control-allow-origin"),
+                           "allow_credentials": hl.get("access-control-allow-credentials")}
+    s, h, _ = http("GET", f"{front}/api/health/ready/", headers={"Origin": front})
+    observed["ayni_koken_vekil"] = {"status": s}
+    ok = (all(v.get("allow_origin") is None and v.get("allow_credentials") is None
+              for k, v in observed.items() if k != "ayni_koken_vekil") and s == 200)
+    print(f"[{'PASS' if ok else 'FAIL'}] HTTP-08 Çapraz köken (CORS) izni verilmez; aynı köken çalışır")
+    return {"id": "HTTP-08", "title": "Çapraz köken (CORS) izni verilmez; aynı kökenden vekil çalışır",
+            "ok": ok, "observed": observed}
+
+
 def _container(service: str) -> str:
     return vc.compose("ps", "-q", service).stdout.strip()
 
@@ -247,9 +286,25 @@ def main() -> int:
     for r in json.loads(vc.REFERENCE.read_text(encoding="utf-8")):
         api.call("POST", "/api/reference-requirements/", token_a, body={**r, "project": proj["id"]})
 
+    body, ctype = vc.multipart({"name": f"H8-02 endpointsiz {stamp}", "description": "Başarısız analiz senaryosu"},
+                               "archive", "bos_api.zip", empty_django_zip())
+    s, proj_empty = api.call("POST", "/api/projects/", token_a, raw=body, content_type=ctype, timeout=120)
+    if s != 201:
+        raise SystemExit(f"endpointsiz proje oluşturulamadı: {s} {proj_empty}")
+    # Analiz başlatılabilsin diye bağımsız referanslar (rol + etkin erişim kuralı); kodda karşılık gelen endpoint yoktur.
+    for r in ({"requirement_code": "ROL-ANONIM", "category": "ROLE", "title": "Anonim ziyaretçi",
+               "specification": {"schema_version": 1, "role": "anonim"}},
+              {"requirement_code": "BOS-01", "category": "ACCESS_RULE", "title": "Örnek liste girişi zorunlu",
+               "expected_result": "Anonim 401.",
+               "specification": {"schema_version": 1, "endpoint": "/api/ornek/", "method": "GET",
+                                 "expected_status_by_role": {"anonim": 401}}}):
+        s, body_r = api.call("POST", "/api/reference-requirements/", token_a, body={**r, "project": proj_empty["id"]})
+        if s != 201:
+            raise SystemExit(f"endpointsiz proje referansı eklenemedi: {s} {body_r}")
+
     report = {"started_utc": started.isoformat(timespec="seconds"), "front": front,
               "users": [u["username"] for u in users.values()]}
-    report["http"] = http_checks(front, backend, token_a)
+    report["http"] = http_checks(front, backend, token_a) + [cors_check(front, backend)]
 
     scan_out = args.out / "derleme-sir-taramasi.json"
     scan = subprocess.run([sys.executable, str(ROOT / "e2e/h8-02/scan_build.py"), "--out", str(scan_out)], cwd=ROOT)
@@ -262,7 +317,7 @@ def main() -> int:
             json.dump({k.upper(): v for k, v in users.items()}, fh)
         browser_out = args.out / "tarayici-sonuclari.json"
         env = {**os.environ, "H802_FRONT": front, "H802_CREDS": creds_path, "H802_OUT": str(browser_out),
-               "H802_SHOTS": str(shots), "H802_PROJECT2": str(proj["id"]), "H802_MAILPIT": args.mailpit,
+               "H802_SHOTS": str(shots), "H802_PROJECT2": str(proj["id"]), "H802_PROJECT_EMPTY": str(proj_empty["id"]), "H802_MAILPIT": args.mailpit,
                "H802_OLLAMA": "1" if args.ollama else "0"}
         rc = subprocess.run(["node", str(ROOT / "e2e/h8-02/verify_frontend.cjs")], cwd=ROOT, env=env).returncode
         browser = json.loads(browser_out.read_text(encoding="utf-8")) if browser_out.exists() else {"steps": []}

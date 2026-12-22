@@ -17,9 +17,19 @@ const ROOT = path.resolve(__dirname, '../..');
 const DEMO_ZIP = path.join(ROOT, 'docs/demo/h5-06/demo-verileri/ornek-proje.zip');
 const DEMO_REF = path.join(ROOT, 'docs/demo/h5-06/demo-verileri/referans-gereksinimler.json');
 const PROJECT2 = Number(E.H802_PROJECT2);
+const PROJECT_EMPTY = Number(E.H802_PROJECT_EMPTY);
 const MAILPIT = (E.H802_MAILPIT || '').replace(/\/+$/, '');
 const OLLAMA = E.H802_OLLAMA === '1';
-const TERMINAL = new Set(['COMPLETED', 'FAILED', 'GENERATED', 'CANCELLED']);
+const FINAL = new Set(['COMPLETED', 'FAILED', 'CANCELLED']);
+const EXECUTION_ACTIVE = new Set(['QUEUED', 'RUNNING', 'SCANNING']);
+// GENERATED, sandbox açık dağıtımda geçicidir (ardından EXECUTING gelir). Backend GENERATED'i commit ettikten hemen
+// sonra yürütme durumunu yazar (core/tasks.py maybe_start_execution); bu kısa pencerede execution.state boştur.
+// GENERATED yalnızca yürütme durumu yazılmış ve etkin değilse (ör. sandbox kapalı: UNAVAILABLE) uç durumdur.
+const isTerminal = (run) => {
+  if (FINAL.has(run.status)) return true;
+  const state = run.execution && run.execution.state;
+  return run.status === 'GENERATED' && Boolean(state) && !EXECUTION_ACTIVE.has(state);
+};
 
 const steps = [];
 const consoleIssues = [];
@@ -76,7 +86,7 @@ async function waitRun(token, id, timeoutMs = 600000) {
   const until = Date.now() + timeoutMs;
   for (;;) {
     const r = await api(token, 'GET', `/api/analysis-runs/${id}/`);
-    if (r.status === 200 && TERMINAL.has(r.body.status)) return r.body;
+    if (r.status === 200 && isTerminal(r.body)) return r.body;
     expect(Date.now() < until, `analiz ${id} zaman aşımı (${r.body && r.body.status})`);
     await sleep(1500);
   }
@@ -261,6 +271,22 @@ const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd:
   await step('FE-08', 'Gerçek sandbox yürütmesi (destek_api): canlı ilerleme, test sonuçları, Pytest kodu ve güvenlik bulguları', async () => {
     const token = await apiToken(A);
     state.run2 = await startAnalysis(page, PROJECT2, { method: 'RULE_BASED' });
+    // Arayüzden bağımsız, vekil üzerinden ~50 ms aralıkla API yoklaması: canlı ilerleme verisinin (sayaç, aşama, ETA)
+    // dağıtımda gerçekten aktığını gösterir. Arayüz kendi yoklamasını 3 sn'de bir yapar.
+    const snaps = [];
+    const poller = (async () => {
+      for (;;) {
+        const r = (await api(token, 'GET', `/api/analysis-runs/${state.run2}/`)).body;
+        const pr = r.progress || {};
+        const ex = r.execution || {};
+        const snap = { status: r.status, completed: pr.completed ?? null, running: pr.running ?? null, total: pr.total ?? null,
+          phase: ex.phase ?? null, collected: ex.collected ?? null, eta_seconds: ex.eta_seconds ?? null };
+        const key = JSON.stringify(snap);
+        if (!snaps.length || snaps[snaps.length - 1].key !== key) snaps.push({ key, ...snap });
+        if (isTerminal(r)) return;
+        await sleep(50);
+      }
+    })();
     await page.goto(`${FRONT}/analyses/${state.run2}/results`);
     const live = new Set();
     const etaTexts = new Set();
@@ -278,10 +304,11 @@ const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd:
       if (label && uiStates[uiStates.length - 1] !== label) uiStates.push(label);
       run = (await api(token, 'GET', `/api/analysis-runs/${state.run2}/`)).body;
       if (apiStates[apiStates.length - 1] !== run.status) apiStates.push(run.status);
-      if (TERMINAL.has(run.status)) break;
+      if (isTerminal(run)) break;
       expect(Date.now() < until, 'yürütme zaman aşımı');
       await sleep(400);
     }
+    await poller;
     expect(run.status === 'COMPLETED', `durum ${run.status} ${run.error_code}`);
     const counts = run.execution && run.execution.counts || {};
     const executed = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -302,13 +329,25 @@ const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd:
     const classes = [...new Set(findings.map((x) => x.classification))].sort();
     for (const x of findings.slice(0, 3)) await page.getByText(x.title).first().waitFor({ timeout: 10000 });
     await shot(page, '06-guvenlik-bulgulari');
+    // Her bulgu kartı bulguya özel bir düzeltme önerisi ("Öneri: …") taşımalı.
+    const mainText = await page.locator('main').innerText();
+    const remediation = mainText.split('\n').filter((l) => /^Öneri:/.test(l.trim()))
+      .map((l) => ({ shown: l.trim().length > 'Öneri: '.length + 10, recommendation: l.trim().slice(0, 160) }));
+    expect(remediation.length === findings.length, `${findings.length} bulgu, ${remediation.length} öneri`);
+    for (const x of findings) expect(mainText.includes(x.title), `bulgu başlığı yok: ${x.title}`);
+    expect(remediation.length && remediation.every((r) => r.shown), `öneri gösterilmeyen bulgu: ${JSON.stringify(remediation)}`);
+    await shot(page, '06b-bulgu-duzeltme-onerisi');
     // Arayüz çalışmayı canlı izler: en az bir ara (terminal olmayan) durum etiketi gösterilmiş olmalı. destek_api'nin
     // 17 testi tek pytest oturumunda ~0,4 sn sürer; test bazındaki ara sayaçlar 3 sn'lik yoklamadan kısadır (README §5).
     const terminalLabels = new Set(['Tamamlandı', 'Başarısız']);
     expect(uiStates.some((l) => !terminalLabels.has(l)), `arayüz ara durum göstermedi: ${uiStates}`);
     return { run: state.run2, status: run.status, counts, executions_api: rows.length, live_progress_texts: [...live].slice(0, 12),
       eta_texts_seen: [...etaTexts].slice(0, 12), ui_states_seen: uiStates, api_states_seen: apiStates,
-      findings: findings.length, classifications: classes, eta_seconds_final: run.execution && run.execution.eta_seconds };
+      findings: findings.length, classifications: classes, remediation,
+      api_live_snapshots: snaps.map(({ key, ...rest }) => rest).slice(0, 40),
+      api_live_intermediate_counts: [...new Set(snaps.filter((x) => x.status === 'EXECUTING' && x.completed !== null)
+        .map((x) => `${x.completed}/${x.total}`))],
+      api_eta_values_seen: [...new Set(snaps.map((x) => x.eta_seconds).filter((v) => v !== null))] };
   });
 
   if (OLLAMA) {
@@ -498,7 +537,106 @@ const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd:
     return { api_status: st };
   });
 
-  await step('FE-19', 'Tüm API istekleri aynı kökenden (/api/ nginx vekili); başka kökene istek yok; CSP ihlali yok', async () => {
+  if (OLLAMA) {
+    activePage = page;
+    await step('FE-19', 'LLM tabanlı (DIRECT_LLM) + gerçek Ollama: istenen ve kullanılan yöntem/model gerçek kayıttan gösterilir', async () => {
+      const token = await apiToken(A);  // sayfa FE-18'den beri A ile oturum açık
+      const opts = (await api(token, 'GET', '/api/analysis-runs/generation-options/')).body;
+      const model = opts.providers.find((p) => p.provider === 'OLLAMA').default_model;
+      const id = await startAnalysis(page, PROJECT2, { method: 'DIRECT_LLM', provider: 'OLLAMA', model, fallback: true });
+      const run = await waitRun(token, id, 1500000);
+      const g = run.generation || {};
+      expect(['COMPLETED', 'GENERATED'].includes(run.status), `durum ${run.status} ${run.error_code}`);
+      expect(run.method === 'DIRECT_LLM' && g.method_requested !== 'RULE_BASED', `istenen yöntem ${run.method}`);
+      await page.goto(`${FRONT}/analyses/${id}/summary`);
+      const panel = page.getByLabel('Üretim yöntemi ve model');
+      await panel.waitFor({ timeout: 15000 });
+      const text = await panel.innerText();
+      const used = { RULE_BASED: 'Kural tabanlı', DIRECT_LLM: 'LLM tabanlı', HYBRID: 'Hibrit' }[g.method_used];
+      expect(text.includes('LLM tabanlı') && used && text.includes(used), `panel: ${text.slice(0, 300)}`);
+      if (g.fallback_applied) expect(/Uygulandı/.test(text) && /kural tabanlı yöntemle tamamlandı/.test(text), 'fallback panelde yok');
+      else expect(g.provider_used === 'OLLAMA' && text.includes(model), `kullanılan model panelde yok: ${text.slice(0, 300)}`);
+      await shot(page, '14-llm-tabanli-ollama');
+      return { run: id, status: run.status, generation: { method_requested: g.method_requested, method_used: g.method_used,
+        provider_used: g.provider_used, model_used: g.model_used, fallback_applied: g.fallback_applied,
+        llm_error_code: g.llm_error_code, generated_count: g.generated_count, llm_calls: g.llm_calls } };
+    });
+  }
+
+  activePage = page;
+  await step('FE-20', 'Fallback: yapılandırılmamış Groq + fallback açık → kural tabanlı üretim; arayüz fallback\'i ve nedenini gösterir', async () => {
+    const token = await apiToken(A);  // sayfa FE-18'den beri A ile oturum açık
+    const opts = (await api(token, 'GET', '/api/analysis-runs/generation-options/')).body;
+    const groq = opts.providers.find((p) => p.provider === 'GROQ');
+    expect(groq && !groq.configured, 'bu senaryo Groq anahtarı olmayan ortam içindir');
+    await page.goto(`${FRONT}/projects/${PROJECT2}`);
+    const form = startForm(page);
+    await form.getByLabel('Yöntem').selectOption('DIRECT_LLM');
+    await form.getByLabel('LLM sağlayıcı').selectOption('GROQ');
+    await form.getByText(/yapılandırılmamış; analiz başlarsa testler kural tabanlı yöntemle üretilir/).waitFor({ timeout: 5000 });
+    const id = await startAnalysis(page, PROJECT2, { method: 'DIRECT_LLM', provider: 'GROQ', fallback: true });
+    const run = await waitRun(token, id, 600000);
+    const g = run.generation || {};
+    expect(g.fallback_applied === true && g.method_used === 'RULE_BASED', `fallback ${g.fallback_applied} ${g.method_used}`);
+    await page.goto(`${FRONT}/analyses/${id}/summary`);
+    const panel = page.getByLabel('Üretim yöntemi ve model');
+    await panel.waitFor({ timeout: 15000 });
+    const text = await panel.innerText();
+    expect(/Uygulandı/.test(text) && /bu testler LLM çıktısı değildir/.test(text), `panel: ${text.slice(0, 400)}`);
+    await shot(page, '15-fallback-gosterimi');
+    return { run: id, status: run.status, fallback_applied: g.fallback_applied, method_used: g.method_used,
+      llm_error_code: g.llm_error_code, panel_note: (text.match(/[^\n]*LLM çıktısı değildir[^\n]*/) || [''])[0] };
+  });
+
+  await step('FE-21', 'API hatası: yapılandırılmamış Groq + fallback kapalı → sunucu 503 llm_provider_unavailable ile reddeder; arayüz anlaşılır hata gösterir, run oluşmaz', async () => {
+    const token = await apiToken(A);
+    const before = (await api(token, 'GET', `/api/analysis-runs/?project=${PROJECT2}`)).body;
+    const countBefore = Array.isArray(before) ? before.length : before.count;
+    await page.goto(`${FRONT}/projects/${PROJECT2}`);
+    const form = startForm(page);
+    await form.getByLabel('Yöntem').selectOption('DIRECT_LLM');
+    await form.getByLabel('LLM sağlayıcı').selectOption('GROQ');
+    await form.getByLabel('Birincil model erişilemezse yedeğe (fallback) geçilsin').uncheck();
+    const [res] = await Promise.all([
+      page.waitForResponse((r) => /\/api\/analysis-runs\/$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST'),
+      form.getByRole('button', { name: 'Analiz başlat' }).click(),
+    ]);
+    const alert = form.getByRole('alert').first();
+    await alert.waitFor({ timeout: 10000 });
+    const msg = (await alert.innerText()).trim();
+    // Sözleşme (backend/core/api/views.py): kayıt/görev oluşturulmadan 503 `llm_provider_unavailable`. Yanıtın
+    // nginx'in genel 503'ü değil backend'in kendi hatası olduğu `code` alanından doğrulanır.
+    const body = await res.json().catch(() => ({}));
+    expect(res.status() === 503 && body.code === 'llm_provider_unavailable', `yanıt ${res.status()} ${JSON.stringify(body)}`);
+    // Arayüz nedeni ve çözümü söylemeli (genel "beklenmeyen hata" değil); sunucu metni değil istemci metni gösterilir.
+    expect(/LLM sağlayıcısı sunucuda yapılandırılmamış/.test(msg) && !/beklenmeyen bir hata|<html|Traceback/i.test(msg),
+      `hata metni: ${msg}`);
+    expect(/\/projects\/\d+$/.test(new URL(page.url()).pathname), `sayfadan ayrıldı: ${page.url()}`);
+    const after = (await api(token, 'GET', `/api/analysis-runs/?project=${PROJECT2}`)).body;
+    const countAfter = Array.isArray(after) ? after.length : after.count;
+    expect(countAfter === countBefore, `run oluştu: ${countBefore} -> ${countAfter}`);
+    await shot(page, '16-api-hatasi');
+    return { http_status: res.status(), code: body.code, message: msg.slice(0, 200), runs_before: countBefore, runs_after: countAfter };
+  });
+
+  await step('FE-22', 'Başarısız analiz: endpoint\'siz Django projesi → FAILED; arayüz hatayı açıklar, yürütme "tamamlandı" gösterilmez', async () => {
+    const token = await apiToken(A);
+    const id = await startAnalysis(page, PROJECT_EMPTY, { method: 'RULE_BASED' });
+    const run = await waitRun(token, id, 300000);
+    expect(run.status === 'FAILED' && run.error_code, `durum ${run.status} ${run.error_code}`);
+    await page.goto(`${FRONT}/analyses/${id}/summary`);
+    await page.getByText('Başarısız').first().waitFor({ timeout: 15000 });
+    const main = await page.locator('main').innerText();
+    expect(run.error_message && main.includes(run.error_message), `hata mesajı gösterilmedi: ${run.error_message}`);
+    expect(!/test yürütüldü/.test(main) || /Yürütme tamamlanamadı|çalıştırılmadı/.test(main), 'başarısız run yürütülmüş gibi gösterildi');
+    expect(!/Traceback|<html/i.test(main), 'ham hata metni gösterildi');
+    // Yürütme kartı nedeni doğru söylemeli; "motor bağlandığında" gibi dağıtımda geçersiz ifade olmamalı.
+    expect(/yürütme aşamasına gelmeden sonlandı/.test(main) && !/bağlandığında/.test(main), 'yürütme kartı metni yanlış');
+    await shot(page, '17-basarisiz-analiz');
+    return { run: id, status: run.status, error_code: run.error_code, error_message: run.error_message };
+  });
+
+  await step('FE-23', 'Tüm API istekleri aynı kökenden (/api/ nginx vekili); başka kökene istek yok; CSP ihlali yok', async () => {
     const csp = consoleIssues.filter((m) => /Content Security Policy|Refused to (load|execute|apply|connect)/i.test(m));
     expect(foreignRequests.size === 0, `başka kökenler: ${[...foreignRequests]}`);
     expect(apiCalls.total > 0 && apiCalls.total === apiCalls.sameOrigin, JSON.stringify(apiCalls));
