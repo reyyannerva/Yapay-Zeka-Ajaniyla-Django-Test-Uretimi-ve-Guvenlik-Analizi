@@ -239,14 +239,24 @@ export function pipelineStages(run: AnalysisRunDetail, tests: readonly ApiGenera
     ...(executed > 0 || notRun === 0 ? [`${executed} / ${progress.total} test yürütüldü`] : []),
     ...(notRun > 0 ? [`${notRun} test çalıştırılmadı`] : []),
   ].join(' · ');
+  // Yürütme kaydı yoksa (progress.total = 0) nedeni duruma göre söylenir (H8-02 / #59): analiz bu aşamaya gelmeden
+  // bittiyse "atlandı"; sunucuda sandbox kapalıysa (execution.state = UNAVAILABLE) bu açıkça yazılır.
+  const endedBeforeExecution = progress.total === 0 && (s === 'FAILED' || s === 'CANCELLED');
+  const noExecutionDetail = s === 'FAILED'
+    ? 'Analiz yürütme aşamasına gelmeden sonlandı; testler çalıştırılmadı.'
+    : s === 'CANCELLED'
+      ? 'Analiz iptal edildi; testler çalıştırılmadı.'
+      : run.execution?.state === 'UNAVAILABLE'
+        ? "Testler henüz çalıştırılmadı: sunucuda test yürütme sandbox'ı kapalı veya erişilemez."
+        : "Testler henüz çalıştırılmadı; üretim ve doğrulama bitince izole sandbox'ta çalıştırılır.";
   const execution: PipelineStage = {
     key: 'execution',
     title: 'Gerçek sandbox yürütmesi',
-    state: executionFailed ? 'failed' : s === 'EXECUTING' ? 'active' : s === 'COMPLETED' ? 'done'
+    state: endedBeforeExecution ? 'skipped' : executionFailed ? 'failed' : s === 'EXECUTING' ? 'active' : s === 'COMPLETED' ? 'done'
       : progress.total > 0 ? (progress.completed === progress.total ? 'done' : 'active') : 'not_available',
     detail: progress.total > 0
       ? `${executionFailed ? 'Yürütme tamamlanamadı · ' : ''}${counts}.`
-      : 'Testler henüz çalıştırılmadı. Gerçek yürütme motoru (H7-02) bağlandığında sonuçlar burada görünür.',
+      : noExecutionDetail,
   };
   return [generation, validation, execution];
 }

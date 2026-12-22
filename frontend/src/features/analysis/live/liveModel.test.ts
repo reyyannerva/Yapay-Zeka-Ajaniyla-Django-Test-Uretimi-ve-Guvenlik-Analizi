@@ -72,6 +72,23 @@ describe('liveModel', () => {
     expect(completed[2]!.detail).toBe('3 / 3 test yürütüldü.');
   });
 
+  test('H8-02: yürütme kaydı yokken metin duruma göre doğrudur; "motor bağlandığında" gibi eski ifade yok', () => {
+    const empty = { ...mockAnalysisRuns[0]!.progress, total: 0, completed: 0, by_status: {}, percent: null };
+    const exec = (state: string) => ({ attempt: null, state, phase: null, eligible: null, collected: null, outcome: null,
+      queued_at: null, started_at: null, finished_at: null, counts: null, percent: null, eta_seconds: null, isolation: null });
+    const failed = pipelineStages(run({ status: 'FAILED', error_code: 'AST_NO_ENDPOINTS', generated_test_count: 0, progress: empty }), []);
+    expect(failed[2]!.state).toBe('skipped');
+    expect(failed[2]!.detail).toBe('Analiz yürütme aşamasına gelmeden sonlandı; testler çalıştırılmadı.');
+    const cancelled = pipelineStages(run({ status: 'CANCELLED', generated_test_count: 0, progress: empty }), []);
+    expect(cancelled[2]!.detail).toBe('Analiz iptal edildi; testler çalıştırılmadı.');
+    const disabled = pipelineStages(run({ status: 'GENERATED', generated_test_count: 3, progress: empty, execution: exec('UNAVAILABLE') }), tests());
+    expect(disabled[2]!.state).toBe('not_available');
+    expect(disabled[2]!.detail).toMatch(/^Testler henüz çalıştırılmadı: sunucuda test yürütme sandbox'ı kapalı/);
+    const pending = pipelineStages(run({ status: 'GENERATING', generated_test_count: 0, progress: empty }), []);
+    expect(pending[2]!.detail).toMatch(/^Testler henüz çalıştırılmadı; üretim ve doğrulama bitince izole sandbox'ta çalıştırılır/);
+    for (const st of [failed, cancelled, disabled, pending]) expect(st[2]!.detail).not.toMatch(/bağlandığında|H7-02/);
+  });
+
   test('aşamalar: çalışma alanı hatasında (NOT_RUN) yürütme "Tamamlandı" ve "yürütüldü" gösterilmez', () => {
     // Regresyon: WORKSPACE_ERROR'da 17 test NOT_RUN işaretlenir; progress.completed NOT_RUN'ı da sayar.
     const failed = pipelineStages(
@@ -114,7 +131,8 @@ describe('liveModel', () => {
     expect(pipelineStages(run({ status: 'QUEUED' }), undefined)[0]!.state).toBe('waiting');
     expect(pipelineStages(run({ status: 'ANALYZING' }), undefined)[0]!.state).toBe('active');
     const failed = pipelineStages(run({ status: 'FAILED', generated_test_count: 0 }), []);
-    expect(failed.map((s) => s.state)).toEqual(['failed', 'skipped', 'not_available']);
+    // H8-02: yürütmeye gelmeden biten analizde yürütme "Henüz yok" (gelecekmiş gibi) değil "Atlandı" gösterilir.
+    expect(failed.map((s) => s.state)).toEqual(['failed', 'skipped', 'skipped']);
   });
 
   test('aktif durumlar ve hata önerileri', () => {

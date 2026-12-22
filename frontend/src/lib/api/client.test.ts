@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { apiFetch, apiFetchBlob, isApiError, onSessionExpired, refreshAccessToken } from './client';
-import { normalizeBaseUrl } from './config';
+import { defaultApiBaseUrl, normalizeBaseUrl } from './config';
 import { tokenStore } from './token-store';
 
 // Bu dosya `fetch`'i doğrudan taklit eder (gerçek backend değil): istemcinin ortak davranışı test edilir.
@@ -36,6 +36,32 @@ describe('yapılandırma', () => {
     expect(normalizeBaseUrl('https://api.ornek.test/')).toBe('https://api.ornek.test');
     expect(normalizeBaseUrl('  ')).toBe('http://localhost:8000');
     expect(normalizeBaseUrl(undefined)).toBe('http://localhost:8000');
+  });
+
+  test('H8-02: production derlemesinde varsayılan aynı kökendir; localhost:8000 yalnızca geliştirmede', () => {
+    expect(defaultApiBaseUrl(true)).toBe('');
+    expect(normalizeBaseUrl(undefined, defaultApiBaseUrl(true))).toBe('');
+    expect(normalizeBaseUrl('', defaultApiBaseUrl(true))).toBe('');
+    expect(defaultApiBaseUrl(false)).toBe('http://localhost:8000');
+    // Açıkça verilen adres her iki modda da varsayılanın önüne geçer.
+    expect(normalizeBaseUrl('https://api.ornek.test/', defaultApiBaseUrl(true))).toBe('https://api.ornek.test');
+  });
+
+  test('H8-02: değişkensiz production derlemesinde API_BASE_URL aynı kökendir', async () => {
+    vi.resetModules();
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_API_BASE_URL', '');
+    try {
+      const prod = await import('./config');
+      expect(prod.API_BASE_URL).toBe('');
+      vi.resetModules();
+      vi.stubEnv('PROD', false);
+      const dev = await import('./config');
+      expect(dev.API_BASE_URL).toBe('http://localhost:8000');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   test('H8-02: "/" aynı köken demektir; istekler göreli /api/ yoluna gider (nginx ters vekili)', () => {
@@ -100,6 +126,20 @@ describe('istek ve yanıt', () => {
     expect(isApiError(error) && error.status).toBe(500);
     expect(JSON.stringify(error)).not.toContain('Traceback');
     expect(JSON.stringify(error)).toContain('beklenmeyen bir hata');
+  });
+
+  test('H8-02: 5xx\'te bilinen hata kodu korunur, sunucunun metni yine iletilmez', async () => {
+    route(() => json(503, { code: 'llm_provider_unavailable', detail: 'SUNUCU-METNI iç ayrıntı' }));
+    const error = await apiFetch('/api/x/').catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 503, body: { code: 'llm_provider_unavailable' } });
+    expect(JSON.stringify(error)).not.toContain('SUNUCU-METNI');
+  });
+
+  test('H8-02: 5xx\'te bilinmeyen kod ve iç ayrıntı korunmaz', async () => {
+    route(() => json(500, { code: 'db_password_wrong', detail: 'SUNUCU-METNI' }));
+    const error = await apiFetch('/api/x/').catch((e: unknown) => e);
+    expect(JSON.stringify(error)).not.toContain('db_password_wrong');
+    expect(JSON.stringify(error)).not.toContain('SUNUCU-METNI');
   });
 
   test('ağ hatası status 0 / network_error olarak normalize edilir', async () => {

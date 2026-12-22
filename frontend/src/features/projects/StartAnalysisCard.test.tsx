@@ -159,3 +159,22 @@ test('gönderim sürerken çift tıklama ikinci kayıt oluşturmaz; hata sonras�
   expect(await screen.findByRole('alert')).toHaveTextContent(/beklenmeyen/i);
   expect(creates()).toHaveLength(1);
 });
+
+test('H8-02: açıklama yürütmeyi yanlış anlatmaz (sandbox varken çalıştırılır, yoksa çalıştırılmadığı gösterilir)', () => {
+  renderCard();
+  expect(screen.queryByText(/bu sürümde yapılmaz/)).not.toBeInTheDocument();
+  expect(screen.getByText(/izole Docker sandbox'ında çalıştırılır/)).toBeInTheDocument();
+  expect(screen.getByText(/sandbox kapalıysa testler çalıştırılmaz ve bu durum sonuçta açıkça gösterilir/)).toBeInTheDocument();
+});
+
+test('H8-02: sağlayıcı yapılandırılmamış ve fallback kapalıysa sunucunun 503 nedeni anlaşılır biçimde gösterilir', async () => {
+  onCreate(() => Promise.resolve(jsonResponse(503, { code: 'llm_provider_unavailable', detail: 'x' })));
+  renderCard();
+  await userEvent.selectOptions(screen.getByLabelText('Yöntem'), 'DIRECT_LLM');
+  await waitFor(() => expect(screen.getByLabelText('Model')).not.toBeDisabled());
+  await userEvent.click(screen.getByRole('checkbox'));
+  await userEvent.click(screen.getByRole('button', { name: 'Analiz başlat' }));
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent(/LLM sağlayıcısı sunucuda yapılandırılmamış/);
+  expect(alert).not.toHaveTextContent(/beklenmeyen bir hata/);
+});

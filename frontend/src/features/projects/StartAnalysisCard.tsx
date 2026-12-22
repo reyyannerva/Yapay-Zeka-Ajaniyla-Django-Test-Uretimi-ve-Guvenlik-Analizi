@@ -115,7 +115,8 @@ export function StartAnalysisCard({ project }: { project: Project }) {
       </div>
       <p className="text-sm text-muted">
         Analiz arka planda çalışır: kaynak kod statik olarak analiz edilir, bağımsız referans gereksinimlerine göre Pytest
-        testleri üretilir ve doğrulanır. Testlerin gerçek sandbox yürütmesi bu sürümde yapılmaz.
+        testleri üretilir ve doğrulanır; ardından testler izole Docker sandbox'ında çalıştırılır ve güvenlik analizi yapılır.
+        Sunucuda sandbox kapalıysa testler çalıştırılmaz ve bu durum sonuçta açıkça gösterilir.
       </p>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4" aria-label="Analiz başlat">
         {formError ? (

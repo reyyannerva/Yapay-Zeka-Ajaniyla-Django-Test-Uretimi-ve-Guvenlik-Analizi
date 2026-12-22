@@ -81,10 +81,24 @@ async function parseBody(response: Response, binary = false): Promise<unknown> {
   return undefined; // HTML hata sayfaları vb. kullanıcıya iletilmez
 }
 
+/**
+ * Backend'in güvenli hata kataloğundaki (backend/core/api/errors.py) 5xx kodları. 5xx yanıtında yalnızca bu
+ * listedeki `code` korunur; sunucunun `detail` metni hiçbir zaman iletilmez. Kullanıcı mesajı istemcide
+ * (lib/api/errors.ts) yazılır (H8-02 / #59).
+ */
+export const KNOWN_SERVER_ERROR_CODES = new Set([
+  'llm_provider_unavailable',
+  'sandbox_unavailable',
+  'queue_unavailable',
+  'service_unavailable',
+]);
+
 function toApiError(status: number, body: unknown): ApiError {
   if (status >= 500) {
-    // Stack trace veya sunucu ayrıntısı gösterilmez.
-    return { status, body: { detail: SERVER_ERROR_DETAIL } };
+    // Stack trace veya sunucu ayrıntısı gösterilmez; yalnızca bilinen hata kodu korunur.
+    const code = body && typeof body === 'object' ? (body as { code?: unknown }).code : undefined;
+    const known = typeof code === 'string' && KNOWN_SERVER_ERROR_CODES.has(code);
+    return { status, body: known ? { detail: SERVER_ERROR_DETAIL, code } : { detail: SERVER_ERROR_DETAIL } };
   }
   if (body && typeof body === 'object') return { status, body: body as ApiError['body'] };
   return { status, body: { detail: `İstek başarısız oldu (HTTP ${status}).` } };
