@@ -119,6 +119,25 @@ def test_password_reset_request_registered_sends_email(account, api, mailoutbox)
     assert len(mailoutbox) == 1 and "merve@example.test" in mailoutbox[0].to
 
 
+def test_password_reset_link_from_email_resets_password_once(account, api, mailoutbox, settings):
+    """H9-01 / #64: test e-posta backend'ine düşen mesajdaki bağlantı yapılandırılmış ön yüz adresini ve
+    çalışan uid/token'ı taşır; parola mesajda yer almaz; bağlantı yalnızca bir kez kullanılabilir."""
+    from urllib.parse import parse_qs, urlsplit
+    settings.FRONTEND_PASSWORD_RESET_URL = "https://app.example.test/reset-password"
+    assert api.post(reverse("auth:password-reset"), {"email": "merve@example.test"},
+                    format="json").status_code == 200
+    body = mailoutbox[0].body
+    assert PASSWORD not in body
+    link = next(w for w in body.split() if w.startswith("https://app.example.test/reset-password?"))
+    query = {k: v[0] for k, v in parse_qs(urlsplit(link).query).items()}
+    confirm = {"uid": query["uid"], "token": query["token"], "new_password": "Yeni-Gizli-456"}
+    assert api.post(reverse("auth:password-reset-confirm"), confirm, format="json").status_code == 200
+    assert login(api, password="Yeni-Gizli-456").status_code == 200
+    again = api.post(reverse("auth:password-reset-confirm"), {**confirm, "new_password": "Baska-Gizli-789"},
+                     format="json")
+    assert again.status_code == 400
+
+
 def test_password_reset_request_unknown_email_generic_no_email(api, mailoutbox):
     resp = api.post(reverse("auth:password-reset"), {"email": "yok@example.test"}, format="json")
     assert resp.status_code == 200  # hesap varlığı ifşa edilmez
