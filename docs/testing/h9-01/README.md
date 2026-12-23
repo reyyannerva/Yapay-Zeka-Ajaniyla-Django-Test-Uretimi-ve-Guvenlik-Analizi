@@ -173,14 +173,17 @@ Düşük kapsamlı dosyaların nedeni:
 
 ## 7. Kusurlar ve regresyon
 
-Eklenen testler üretim kodunda kusur ortaya çıkarmadı; bu nedenle üretim kodu değiştirilmedi. Bulunan iki
+Eklenen testler üretim kodunda kusur ortaya çıkarmadı; bu nedenle üretim kodu değiştirilmedi. Bulunan üç
 eksiklik test altyapısındaydı ve giderildi:
 
 1. Kapsam ölçümü yoktu (kabul kriteri 11): `pytest-cov`, `.coveragerc` ve CI adımı eklendi.
 2. Gerçek Redis testleri hiçbir CI işinde koşmuyordu: backend işine Redis servisi eklendi; iki test artık PASS.
+3. H8-06 Compose E2E'nin FLOW-04 kararı örnekleme zamanlamasına bağlıydı: deterministik ETA sözleşmesi denetimiyle
+   değiştirildi ve regresyon testi eklendi (§9).
 
 Merve'nin çalışmalarının korunması: `main`'deki testlerin tamamı aynı CI işinde koşar ve PASS'tir (§6.1).
-Bu PR'da Merve'nin yazdığı üretim kodunda ve E2E betiklerinde değişiklik yoktur.
+Bu PR'da Merve'nin yazdığı üretim kodunda değişiklik yoktur. H8-06 E2E betiğinde (`e2e/h8-06/run.py`) yalnızca
+FLOW-04 ve OUT-01'in ETA kararı değişti (§9); diğer adımlar, örnekleme ve kanıt biçimi aynıdır.
 
 
 ## 8. Çalıştırma
@@ -200,12 +203,62 @@ Testler pytest-django'nun oluşturduğu geçici test veritabanında (`test_<POST
 veritabanı kullanılmaz ve değiştirilmez. LLM sağlayıcıları sahte istemcilerle, e-posta pytest-django'nun bellek içi
 test e-posta backend'iyle (`mailoutbox` fikstürü) çalışır; gerçek SMTP veya model servisine bağlanılmaz.
 
-## 9. Sınırlılıklar ve bağlantılar
+## 9. Docker Compose E2E (H8-06) FLOW-04 kararsızlığı: kök neden ve düzeltme
+
+Bu bölüm H9-02 (#65) entegrasyon testleri için kayıttır; aynı inceleme orada yinelenmez.
+
+**Gözlem.** PR koşularında `Docker Compose temiz kurulum + uçtan uca (H8-06)` işi iki kez FLOW-04 adımında FAIL
+verdi (51302365309; 51304956163 1. deneme). Aynı commit'te yalnızca başarısız işin yeniden çalıştırılması
+(51304956163 2. deneme) ve `main` üzerinde başlatılan kontrol koşusu (51307151198) PASS verdi. Bu PR'ın değiştirdiği
+dosyalar bu işin derlediği imajlara ve çalıştırdığı koda girmez (imaj `requirements-runtime.lock.txt` ile kurulur).
+
+**Kök neden.** Ürün ETA'yı yalnızca bu yürütmede ölçülmüş en az 3 test süresinden üretir (`core/sandbox/eta.py`,
+`MIN_SAMPLES`); kalan test yoksa `0`, ölçüm yetersizse `null` döner. `destek_api`'nin 17 testi ~1,3 sn'de bittiği için
+ETA'nın hesaplanabildiği pencere 1 sn'nin altındadır. E2E betiği durumu ~0,5 sn aralıkla ve yalnızca değişen
+örnekleri kaydederek izler. Eski FLOW-04 koşulu "en az bir örnekte ETA dolu" olduğundan sonuç, örneklemenin bu
+pencereye denk gelip gelmemesine bağlıydı. Kanıt dosyalarındaki örnekler:
+
+| Koşu | FLOW-04 örnekleri (`counts` → `eta_seconds`) | Eski koşul |
+|---|---|---|
+| 51302365309 | `PENDING 17` → `null` | FAIL |
+| 51304956163 (1. deneme) | `PENDING 17` → `null`; `PENDING 16, RUNNING 1` → `null` | FAIL |
+| 51304956163 (2. deneme) | `PENDING 17` → `null`; `FAIL 1, PASS 16` → `0` | PASS |
+| 51307151198 (`main` kontrol) | `PENDING 17` → `null`; `FAIL 1, PASS 15, PENDING 1` → `1` | PASS |
+
+2. denemedeki tek ETA, testlerin tamamı bittikten sonra gösterilen `0`'dır. Yani eski koşul geçtiğinde de ileriye
+dönük bir tahmini kanıtlamıyordu. `main` kontrol koşusunda örnekleme pencereye denk gelmiş ve 16/17 testte gerçek
+`1` sn ETA görülmüştür; aynı ürün kodu, farklı örnekleme zamanı. Ürün davranışı sözleşmeye uygundur; ürün kusuru yoktur.
+
+**Düzeltme** (`e2e/h8-06/run.py`):
+
+- `eta_contract()`: gözlenen her örnek ürünün ETA sözleşmesine göre sınıflandırılır.
+  - Uydurma ETA: ölçüm 3'ten azken ya da yürütme `RUNNING` değilken gösterilen değer.
+  - Geçersiz ETA: tam sayı olmayan değer; kalan test varken `< 1`; kalan test yokken `0` dışı değer.
+  - Hesaplanabilir pencere örnekleri ve gerçek (`>= 1`) ETA gözlemi ayrıca işaretlenir.
+- FLOW-04: yürütme tamamlanmış, sonuçlar aktarılmış ve canlı örnek alınmış olmalıdır. Ayrıca hiçbir örnekte uydurma
+  veya geçersiz ETA bulunmamalı, hesaplanabilir pencereden gelen her örnekte ETA dolu olmalıdır. Karar deterministiktir.
+- OUT-01: gerçek ETA gözlemi zorunludur ve artık uydurma veya geçersiz ETA da kabul edilmez. Bu adımdaki kontrollü
+  modülde zaman aşımına giden test, ETA penceresini en az `OVERRUN_GRACE_MS` (5 sn) açık tutar. Bu nedenle ileriye
+  dönük ETA'nın gözlendiğinin pozitif kanıtı burada deterministik olarak aranır; incelenen dört koşunun dördünde de
+  4 ölçüm ve 2 kalan testle `eta_seconds = 1` gözlenmiştir. Pencerede aşım sonrası `null` görülmesi ürün
+  sözleşmesidir; bu yüzden FLOW-04'ün "pencerede ETA zorunlu" kuralı OUT-01'e uygulanmaz.
+
+ETA doldurulmadı, örnek üretilmedi, kontrol kaldırılmadı veya atlanmadı.
+
+**Regresyon testi.** `backend/core/tests/test_h9_01_e2e_eta_contract.py` (18 test) betiğin kararını dört CI
+koşusunun kanıt dosyalarından birebir alınan örnek dizileriyle ve sözleşme ihlali senaryolarıyla doğrular:
+
+- uydurma ETA;
+- kalan test varken `0`;
+- tam sayı olmayan veya bool değer;
+- kuyruktaki örnekte ETA;
+- pencerede ETA'sız örnek.
+
+`ETA_MIN_SAMPLES` değerinin ürünün `MIN_SAMPLES` değeriyle eşitliği de denetlenir. Test backend CI işinde çalışır.
+
+## 10. Sınırlılıklar ve bağlantılar
 
 - Kapsam yalnızca backend uygulama kodunu (`core`, `config`) ölçer; `agent/` paketi bu işin test yoluna
   (`testpaths = core/tests`) dahil değildir.
 - Canlı Groq/Gemini/Ollama çağrıları bu birim test paketinin parçası değildir (H8-03 / #60).
-- Docker Compose E2E işinde (H8-06) kısa süren yürütmelerde canlı ilerleme örneklemesinin ETA'lı bir örnek
-  yakalayamadığı zamanlama kararsızlığı gözlendi (koşu 51302365309, FLOW-04: yürütme ~1,3 sn, tek örnek). Kod
-  değişikliği içermeyen bu kararsızlık H9-02 (#65) entegrasyon testlerinde ele alınmalıdır.
 - PR: #131 · Issue: #64
