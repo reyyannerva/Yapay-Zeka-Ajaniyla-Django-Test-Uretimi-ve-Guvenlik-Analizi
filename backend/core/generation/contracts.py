@@ -73,6 +73,9 @@ class GenerationServiceResult:
     inputs: dict = field(default_factory=dict)
     # F-005: yöntemin bilimsel tanımı (istem sürümü, LLM atfı, referans filtresi, güvenlik politikası).
     protocol: dict = field(default_factory=dict)
+    # H9-03 / #66: statik doğrulama + teknik düzeltmeye harcanan toplam süre (ms, ondalıklı birikir; monotonik saat,
+    # LLM çağrısı hariç). Okuyan taraf tamsayıya yuvarlar.
+    validation_ms: float = 0.0
 
     @property
     def failed(self) -> bool:

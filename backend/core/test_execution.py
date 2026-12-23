@@ -15,6 +15,7 @@ teslimat işçi çökmesiyle yarıda kaldıysa açık satırlar INFRASTRUCTURE h
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -345,6 +346,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
                   attempt=attempt)
         return _fail(run_id, attempt, "EXECUTION_INTERRUPTED")
 
+    prepare_started = time.monotonic()
     tests = list(eligible_tests(run).filter(executions__attempt_number=attempt))
     modules, rejected = group_modules(tests)
     log_event(logger, logging.INFO, "execution.started", "Test yürütmesi başladı.", analysis_run_id=run_id,
@@ -393,6 +395,8 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
         return _fail(run_id, attempt, "WORKSPACE_ERROR", technical=type(exc).__name__,
                      running_status=TestExecution.Status.NOT_RUN)
 
+    # H9-03 / #66: sandbox hazırlığı (Docker erişim denetimi + çalışma alanı), ms, monotonik saat.
+    prepare_ms = int((time.monotonic() - prepare_started) * 1000)
     recorder = _Recorder(run_id=run_id, attempt=attempt, ids=dict(ws.nodeids))
     try:
         recorder._heartbeat(phase="RUNNING_TESTS", docker_server_version=docker_version,
@@ -404,7 +408,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
         check_exit_result_consistency(proto, result.exit_code, killed=result.timed_out or result.output_truncated)
         summary = {
             "exit_code": result.exit_code, "timed_out": result.timed_out, "oom_killed": result.oom_killed,
-            "output_truncated": result.output_truncated, "wall_ms": result.wall_ms,
+            "output_truncated": result.output_truncated, "wall_ms": result.wall_ms, "prepare_ms": prepare_ms,
             "violations": proto.violations[:20], "collect_errors": proto.collect_errors[:20],
             "unexpected_nodeids": proto.unexpected_collected[:20], "output_tail": result.output_tail[-15:],
             "evidence": result.evidence, "results": len(proto.finished),
@@ -440,6 +444,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             _save_meta(run, state="SCANNING", phase="SCANNING", **summary)
             run.save(update_fields=["status", "processing_metadata", "updated_at"])
         from .security_analysis import post_execution_scan
+        security_started = time.monotonic()
         security = post_execution_scan(run_id, attempt=attempt, runner=runner, workspace=ws,
                                        events_trusted=not proto.tamper_suspected)
         with transaction.atomic():
@@ -448,7 +453,8 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
                 return {"skipped": True, "status": run.status}
             run.status = AnalysisRun.Status.COMPLETED
             run.finished_at = timezone.now()
-            _save_meta(run, state="COMPLETED", phase="DONE", outcome="COMPLETED", finished_at=run.finished_at.isoformat())
+            _save_meta(run, state="COMPLETED", phase="DONE", outcome="COMPLETED", finished_at=run.finished_at.isoformat(),
+                       security_ms=int((time.monotonic() - security_started) * 1000))
             meta = dict(run.processing_metadata)
             sec = dict(meta.get("security") or {})
             sec.update(redact_data(security))

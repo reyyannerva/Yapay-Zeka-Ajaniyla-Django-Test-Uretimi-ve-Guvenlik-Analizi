@@ -8,6 +8,7 @@ veya — H6-07 / #76 sonrası varsayılan görev yolunda — gerçek AST analizi
 from __future__ import annotations
 
 import logging
+import time
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
@@ -60,6 +61,15 @@ def _validate(a: GeneratedArtifact, reference_filtering: bool = True) -> Generat
     return a
 
 
+def _validate_all(result: GenerationServiceResult, artifacts, reference_filtering: bool = True) -> list:
+    """Adayları doğrular ve süreyi ``result.validation_ms``'e ekler (H9-03 aşama süresi ölçümü)."""
+    started = time.monotonic()
+    try:
+        return [_validate(a, reference_filtering) for a in artifacts]
+    finally:
+        result.validation_ms += (time.monotonic() - started) * 1000
+
+
 def generation_protocol(method: GenerationMethod) -> dict:
     """Bilimsel yöntem tanımının çalışma kaydı (F-005). Üründe doğrudan LLM de referansla doğrulanır; deney
     protokolünde (``GENERATION_DIRECT_LLM_REFERENCE_FILTER=false``) öneri formundaki "referans doğrulaması olmayan
@@ -104,7 +114,7 @@ def generate_tests(
         result.inputs = inputs
 
     if method is GenerationMethod.RULE_BASED:
-        result.artifacts = [_validate(a) for a in _rule_based_traced(bundle, result)]
+        result.artifacts = _validate_all(result, _rule_based_traced(bundle, result))
         result.method_used = GenerationMethod.RULE_BASED
         return result
 
@@ -127,7 +137,7 @@ def generate_tests(
 
     result.llm_calls = llm_calls
     filtering = result.protocol["reference_filtering"] if method is GenerationMethod.DIRECT_LLM else True
-    validated = [_validate(a, filtering) for a in llm_artifacts]
+    validated = _validate_all(result, llm_artifacts, filtering)
     if method is GenerationMethod.DIRECT_LLM and not any(
             getattr(a.validation, "execution_ready", False) for a in validated):
         # H6-02 / #46: modelin hiçbir çıktısı yürütmeye uygun değil -> "geçersiz model çıktısı" sınıfı;
@@ -193,7 +203,7 @@ def _fallback_or_fail(result, bundle, fallback_enabled, kind, message, *, attemp
     result.fallback_applied = True
     result.fallback_reason = f"{kind}: {message}"
     result.method_used = GenerationMethod.RULE_BASED
-    result.artifacts = [_validate(a) for a in _rule_based_traced(bundle, result)]
+    result.artifacts = _validate_all(result, _rule_based_traced(bundle, result))
     log_event(logger, logging.WARNING, "generation.fallback_applied", "Kontrollü fallback: kural tabanlı üretim.",
               method_requested=result.method_requested.value, method_used=result.method_used.value,
               reason_category=llm_error_category(kind), error_kind=kind, generated_count=len(result.artifacts))
@@ -236,7 +246,7 @@ def _apply_hybrid_policy(llm_artifacts, bundle, result) -> list[GeneratedArtifac
     for a in llm_artifacts:
         ok = _outcome(a) in _EXECUTABLE_OUTCOMES
         if not ok and a.requirement_code in rb_by_req:
-            rb = _validate(rb_by_req[a.requirement_code])
+            rb = _validate_all(result, [rb_by_req[a.requirement_code]])[0]
             rb.hybrid_replaced = {"engine": "LLM", "validation_outcome": _outcome(a),
                                   "code_sha256": hashlib.sha256((a.source_code or "").encode("utf-8")).hexdigest(),
                                   "reason": "LLM adayı yürütmeye uygun değildi (VALID/REPAIRED değil)"}
