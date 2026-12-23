@@ -134,6 +134,17 @@ def test_password_reset_confirm_valid_changes_password(account, api):
     assert account.check_password("Yeni-Gizli-456")
 
 
+def test_after_password_reset_old_password_fails_and_new_password_logs_in(account, api):
+    """H9-01 / #64: sıfırlamadan sonra eski parola reddedilir, yeni parolayla JWT oturumu açılır."""
+    uid, token = make_reset_uid_token(account)
+    assert api.post(reverse("auth:password-reset-confirm"),
+                    {"uid": uid, "token": token, "new_password": "Yeni-Gizli-456"}, format="json").status_code == 200
+    old = api.post(reverse("auth:login"), {"username": "merve", "password": PASSWORD}, format="json")
+    assert old.status_code == 401 and "access" not in old.json()
+    new = api.post(reverse("auth:login"), {"username": "merve", "password": "Yeni-Gizli-456"}, format="json")
+    assert new.status_code == 200 and {"access", "refresh"} <= set(new.json())
+
+
 def test_password_reset_confirm_expired_token_400(account, api):
     # Token'ı PASSWORD_RESET_TIMEOUT (3600 sn) öncesinden üretilmiş gibi oluştur → süresi dolmuş.
     # Django'nun token _now()'ı naive datetime kullanır.

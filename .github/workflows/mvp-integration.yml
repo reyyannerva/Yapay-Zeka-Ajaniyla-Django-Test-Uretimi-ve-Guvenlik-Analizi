@@ -91,8 +91,13 @@ jobs:
           python manage.py migrate --check
       - name: OpenAPI şeması geçerli ve uyarısız
         run: python manage.py spectacular --validate --fail-on-warn --file "$RUNNER_TEMP/openapi.yaml"
-      - name: Backend test paketinin tamamı
-        run: python -m pytest -q -rfE --junitxml="$RUNNER_TEMP/backend-junit.xml"
+      - name: Backend test paketinin tamamı (satır + dal kapsamı, H9-01 / #64)
+        # Kapsam ayarları backend/.coveragerc'tedir (kaynak: core + config; testler ve migration'lar hariç).
+        run: >-
+          python -m pytest -q -rfEs --junitxml="$RUNNER_TEMP/backend-junit.xml"
+          --cov --cov-report=term --cov-report=xml:"$RUNNER_TEMP/coverage.xml"
+          --cov-report=json:"$RUNNER_TEMP/coverage.json" | tee "$RUNNER_TEMP/backend-pytest.txt";
+          exit "${PIPESTATUS[0]}"
       - name: Sır taraması (izlenen dosyalar; değerler yazdırılmaz)
         working-directory: .
         shell: python
@@ -140,16 +145,32 @@ jobs:
               line = f"| Backend | {s.get('tests')} | {s.get('failures')} | {s.get('errors')} | {s.get('skipped')} |"
           else:
               line = "| Backend | — | — | — | — (junit yok) |"
+          cov = os.path.join(os.environ["RUNNER_TEMP"], "coverage.json")
+          if os.path.exists(cov):
+              import json
+              t = json.load(open(cov, encoding="utf-8"))["totals"]
+              cov_line = (f"Kapsam (core + config): satır {t['covered_lines']}/{t['num_statements']} "
+                          f"(%{100 * t['covered_lines'] / max(t['num_statements'], 1):.2f}), dal "
+                          f"{t['covered_branches']}/{t['num_branches']} "
+                          f"(%{100 * t['covered_branches'] / max(t['num_branches'], 1):.2f}), birleşik "
+                          f"%{t['percent_covered']:.2f}\n\n")
+          else:
+              cov_line = "Kapsam raporu yok.\n\n"
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
               fh.write(f"### Backend\n\n| Paket | Test | Fail | Error | Skip |\n|---|---|---|---|---|\n{line}\n\n"
+                       + cov_line +
                        "Not: atlanan testler isteğe bağlı gerçek Docker/LLM testleridir; gerçek Docker testleri "
                        "`integration` işinde zorunlu olarak çalışır.\n")
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: backend-junit
-          path: ${{ runner.temp }}/backend-junit.xml
-          retention-days: 7
+          path: |
+            ${{ runner.temp }}/backend-junit.xml
+            ${{ runner.temp }}/backend-pytest.txt
+            ${{ runner.temp }}/coverage.xml
+            ${{ runner.temp }}/coverage.json
+          retention-days: 30
 
   frontend:
     name: Frontend (test, typecheck, build)

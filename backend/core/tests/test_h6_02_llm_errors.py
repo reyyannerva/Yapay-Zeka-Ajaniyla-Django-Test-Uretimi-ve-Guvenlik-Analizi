@@ -155,6 +155,8 @@ def test_task_with_fallback_is_generated_and_traceable(use_client, llm_run):
     assert (gen["method_requested"], gen["method_used"], gen["fallback_applied"], gen["error_kind"]) == \
         ("DIRECT_LLM", "RULE_BASED", True, "quota")
     assert GeneratedTest.objects.filter(analysis_run=run, generation_method="RULE_BASED").exists()
+    # H9-01 / #64: tam yedeğe geçişte hiçbir test LLM/hibrit üretimi olarak kaydedilmez.
+    assert not GeneratedTest.objects.filter(analysis_run=run).exclude(generation_method="RULE_BASED").exists()
     assert run.status not in ("EXECUTING", "COMPLETED")  # üretim ≠ yürütme
 
 

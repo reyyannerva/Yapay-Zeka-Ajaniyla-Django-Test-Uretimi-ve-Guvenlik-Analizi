@@ -46,6 +46,14 @@ def test_archive_sha256_format(user):
                      "ck_projects_archive_sha256_format")
 
 
+@pytest.mark.parametrize("path", ["/srv/a.zip", "project_archives/../../etc/a.zip"])
+def test_archive_path_must_be_relative_without_traversal(user, path):
+    """H9-01 / #64: arşiv yolu depolama köküne göreli olmalı; mutlak yol ve '..' veritabanında reddedilir."""
+    assert_integrity(lambda: Project.objects.create(owner=user, name="a", source_type="ARCHIVE",
+                                                    source_archive=path, archive_sha256=sha()),
+                     "ck_projects_source_archive_relative")
+
+
 def test_unique_name_per_owner_but_not_globally(user):
     make_project(user, name="ayni")
     assert_integrity(lambda: make_project(user, name="ayni"), "uq_projects_owner_name")
