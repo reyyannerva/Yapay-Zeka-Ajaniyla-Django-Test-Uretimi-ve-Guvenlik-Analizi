@@ -28,6 +28,20 @@ async function step(id, title, page, fn) {
   }
 }
 
+// Tablodaki satır sayısı beklenen değere ulaşana kadar (en çok `timeout`) yoklanır; son sayı döner. Beklenen değer
+// değişmez: sayı hiç tutmazsa adım yine FAIL olur. Liste sunucuyla eşitlenirken ilk sayımın erken alınmasını önler
+// (main 51393634440 ve 51401863337, R-UI-04/05).
+async function settledRowCount(page, expected, timeout = 30_000) {
+  const rows = page.getByRole('table').locator('tbody tr');
+  const end = Date.now() + timeout;
+  let n = await rows.count();
+  while (n !== expected && Date.now() < end) {
+    await page.waitForTimeout(250);
+    n = await rows.count();
+  }
+  return n;
+}
+
 async function createAndDownload(page, format, uncheck) {
   await page.goto(`${FRONT}/analyses/${RUN}/report`);
   await page.getByRole('heading', { name: 'Bu analizin raporları' }).waitFor();
@@ -83,7 +97,7 @@ async function createAndDownload(page, format, uncheck) {
     // "Raporlar yükleniyor" durumundadır ve count() beklemeden 0 döner (main 51393634440, hata-R-UI-04.png).
     // Listenin yüklenmesi beklenir; beklenen satır sayısı (tam 2) değişmez.
     await page.getByRole('status').filter({ hasText: 'Raporlar yükleniyor' }).waitFor({ state: 'detached', timeout: 30_000 });
-    const rows = await page.getByRole('table').locator('tbody tr').count();
+    const rows = await settledRowCount(page, 2);
     expect(rows === 2, `analiz rapor listesinde ${rows} satır`);
     await page.screenshot({ path: path.join(SHOTS, '03-json-hazir-liste.png'), fullPage: true });
     return { ...downloads.json, listedReports: rows };
@@ -93,9 +107,8 @@ async function createAndDownload(page, format, uncheck) {
     await page.getByRole('link', { name: 'Raporlar' }).click();
     await page.waitForURL(/\/reports$/);
     await page.getByRole('heading', { name: 'Raporlar' }).waitFor();
-    const rows = page.getByRole('table').locator('tbody tr');
-    await rows.first().waitFor();
-    const n = await rows.count();
+    await page.getByRole('table').locator('tbody tr').first().waitFor();
+    const n = await settledRowCount(page, 2);
     expect(n === 2, `Raporlar sayfasında ${n} satır`);
     await page.screenshot({ path: path.join(SHOTS, '04-raporlar-sayfasi.png'), fullPage: true });
     return { rows: n, first: (await rows.first().innerText()).replace(/\s+/g, ' ') };

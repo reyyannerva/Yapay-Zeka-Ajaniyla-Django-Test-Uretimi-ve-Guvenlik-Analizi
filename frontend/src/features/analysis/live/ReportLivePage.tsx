@@ -36,9 +36,16 @@ export function ReportLivePage() {
 
   const create = useMutation({
     mutationFn: () => createReport(run.id, { format, sections }),
-    onSuccess: async (report) => {
+    onSuccess: (report) => {
+      // Oluşan rapor, "hazır" bildirimiyle aynı anda bu analizin ve tüm raporların listesine eklenir. Önceden
+      // liste yeniden yüklenmesi beklenirken bildirim "hazır", liste eski, düğme "hazırlanıyor" görünüyordu
+      // (main 51401863337, PDQ-REPORT R-UI-04). Sunucuyla eşitleme arka planda sürer; düğmeyi bekletmez.
+      const prepend = (old: ApiReport[] | undefined) =>
+        old ? [report, ...old.filter((r) => r.id !== report.id)] : old;
+      queryClient.setQueryData<ApiReport[]>(queryKeys.reports.run(run.id), prepend);
+      queryClient.setQueryData<ApiReport[]>(queryKeys.reports.list(), prepend);
       setCreated(report);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.reports.all() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all() });
     },
     onError: (err) => setMessage(reportErrorMessage(err)),
   });

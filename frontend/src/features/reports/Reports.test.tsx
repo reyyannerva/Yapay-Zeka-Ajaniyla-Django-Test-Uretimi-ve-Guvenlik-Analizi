@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { FAKE_REPORT_BYTES, failNextReportCreate, fakeCalls, patchRun, seedReport } from '../../test/fake-api';
+import { FAKE_REPORT_BYTES, failNextReportCreate, fakeCalls, fakeFetch, patchRun, seedReport } from '../../test/fake-api';
 import { ROUTER_FUTURE } from '../../test/router-future';
 import { AnalysisLayout } from '../analysis/AnalysisLayout';
 import { ReportPage } from '../analysis/ReportPage';
@@ -123,6 +123,37 @@ describe('analiz rapor sekmesi (gerçek API)', () => {
     expect(await screen.findByText('Rapor henüz hazırlanamaz')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /raporu oluştur/ })).not.toBeInTheDocument();
     expect(reportPosts()).toHaveLength(0);
+  });
+
+  test('oluşan rapor, liste yeniden yüklenmesi beklenmeden listede ve düğme hazır durumda görünür', async () => {
+    // main 51401863337 (PDQ-REPORT R-UI-04): "Rapor #2 hazır" görünürken liste eski (1 satır) ve düğme
+    // "Rapor hazırlanıyor…" kalıyordu; çünkü düğme listenin yeniden yüklenmesini bekliyordu.
+    const user = userEvent.setup();
+    seedReport({ analysis_run: 4, format: 'PDF' });
+    renderAt('/analyses/4/report');
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByRole('row').slice(1)).toHaveLength(1);
+
+    // Oluşturmadan sonraki liste istekleri hiç yanıtlanmaz (yavaş sunucu).
+    let hold = false;
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (hold && (init?.method ?? 'GET') === 'GET' && /\/reports\/$/.test(new URL(url).pathname)) {
+        return new Promise<Response>(() => {});
+      }
+      if ((init?.method ?? 'GET') === 'POST') hold = true;
+      return fakeFetch(input, init);
+    });
+    await user.click(screen.getByLabelText('JSON'));
+    await user.click(screen.getByRole('button', { name: 'JSON raporu oluştur' }));
+
+    const ready = await screen.findByTestId('report-ready');
+    expect(ready).toHaveTextContent('Rapor #2 hazır: JSON');
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByRole('button', { name: 'Rapor #2 sil' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'JSON raporu oluştur' })).toBeEnabled();
+    expect(screen.queryByText('Rapor hazırlanıyor')).not.toBeInTheDocument();
   });
 
   test('rapor onayla silinir; vazgeçilirse silinmez', async () => {
