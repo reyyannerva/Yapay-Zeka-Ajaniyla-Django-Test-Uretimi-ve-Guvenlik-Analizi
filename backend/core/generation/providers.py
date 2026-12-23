@@ -109,6 +109,22 @@ def litellm_model_string(provider: str, model: str) -> str:
     return f"{prefix}/{model}"
 
 
+def _task_time_limit(exc: BaseException) -> SoftTimeLimitExceeded | None:
+    """İstisna zincirinde (``__cause__``/``__context__``/``original_exception``) Celery yumuşak süre sınırı varsa
+    onu döndürür."""
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen and len(seen) < 20:
+        if isinstance(cur, SoftTimeLimitExceeded):
+            return cur
+        seen.add(id(cur))
+        orig = getattr(cur, "original_exception", None)
+        if isinstance(orig, SoftTimeLimitExceeded):
+            return orig
+        cur = cur.__cause__ or cur.__context__
+    return None
+
+
 def classify_exception(exc: Exception) -> LLMProviderError:
     """LiteLLM/sağlayıcı istisnasını sınıflandırır. Önce istisna türü, sonra HTTP durum kodu, en son mesaj
     kullanılır; mesaj maskelenir."""
@@ -203,6 +219,11 @@ class LLMClient:
             except SoftTimeLimitExceeded:
                 raise  # Celery görev zaman sınırı sağlayıcı hatası değildir (H6-02 / #46: TASK_TIMEOUT)
             except Exception as exc:  # LiteLLM çeşitli istisna türleri atar
+                limit = _task_time_limit(exc)
+                if limit is not None:
+                    # H9-03 / #66: sinyal HTTP okuması sırasında gelirse LiteLLM onu APIConnectionError içine sarar;
+                    # "connection" diye yeniden denenirse görev sert sınırla öldürülür ve kayıt aktif kalır.
+                    raise limit from None
                 err = classify_exception(exc)
             timeouts += err.kind == "timeout"
             wait = self._retry_wait(err, retries, timeouts)

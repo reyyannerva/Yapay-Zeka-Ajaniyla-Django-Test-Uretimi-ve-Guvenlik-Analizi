@@ -195,6 +195,20 @@ def _input_stage(code: str) -> str:
     return "ast_analysis"
 
 
+def _ms_since(started: float) -> int:
+    # H9-03: aşama süreleri ``perf_counter`` ile ölçülür; ``time.monotonic``'i sahteleyen testlerin saat
+    # dizisini tüketmez (ürün zaman aşımı mantığı monotonic kullanmaya devam eder).
+    return int((time.perf_counter() - started) * 1000)
+
+
+def _generation_timings(result, generation_started: float, base: dict) -> dict:
+    """H9-03 / #66: aşama süreleri (ms, monotonik saat). ``llm_ms`` başarılı çağrıların sağlayıcı gecikmeleri
+    toplamıdır (yeniden deneme beklemeleri dahil değil); ``validation_ms`` statik doğrulama + teknik düzeltme."""
+    return {**base, "generation_ms": _ms_since(generation_started),
+            "llm_ms": sum(int(c.get("latency_ms") or 0) for c in (result.llm_calls or [])),
+            "validation_ms": round(getattr(result, "validation_ms", 0) or 0)}
+
+
 def _log_generation_result(run_id: int, result, started: float | None) -> None:
     """H8-04 / #61: üretim sonucu — istenen/kullanılan yöntem, sağlayıcı/model, süre, fallback nedeni (kategori),
     LLM çağrı/yeniden deneme sayıları ve doğrulama/teknik düzeltme sonuçları. İstem, kod ve ham sağlayıcı mesajı
@@ -211,6 +225,7 @@ def _log_generation_result(run_id: int, result, started: float | None) -> None:
         method_requested=result.method_requested.value, method_used=result.method_used.value,
         provider=result.provider_used or None, model=result.model_used or None,
         duration_ms=int((time.monotonic() - started) * 1000) if started else None,
+        validation_ms=round(getattr(result, "validation_ms", 0) or 0),
         generated_count=len(result.artifacts), validation=dict(sorted(outcomes.items())), repaired_count=repaired,
         llm_calls=len(calls), llm_retries=sum(int(c.get("retries") or 0) for c in calls),
         fallback_applied=result.fallback_applied, error_kind=result.error_kind,
@@ -264,7 +279,9 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
     endpoint_ids: dict = {}
     endpoint_paths: dict = {}
     started = time.monotonic()
+    ast_started = time.perf_counter()
     generation_started = None
+    timings: dict[str, int] = {}
     try:
         method = GenerationMethod(run.method)
         bundle = inputs = None
@@ -274,13 +291,16 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             try:
                 bundle, inputs, endpoint_ids = prepare_ast_input(run)
             finally:
+                timings["ast_ms"] = _ms_since(ast_started)
+                scan_started = time.perf_counter()
                 _static_security_scan(analysis_run_id)  # H7-02: üretim sonucundan bağımsız
+                timings["static_scan_ms"] = _ms_since(scan_started)
             endpoint_paths = {ep.endpoint_id: ep.path for ep in bundle.summary.endpoints}
             log_event(logger, logging.INFO, "ast.analysis.completed", "Statik AST analizi ve referans doğrulaması tamam.",
                       analysis_run_id=analysis_run_id, endpoint_count=len(endpoint_paths),
                       scenario_count=len(getattr(bundle, "rb_cases", []) or []),
                       duration_ms=int((time.monotonic() - started) * 1000))
-        generation_started = time.monotonic()
+        generation_started = time.perf_counter()
         log_event(logger, logging.INFO, "generation.started", "Test üretimi başladı.", analysis_run_id=analysis_run_id,
                   method=run.method, llm_provider=run.llm_provider or None, llm_model=run.llm_model or None,
                   fallback_enabled=run.fallback_enabled)
@@ -314,6 +334,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
         raise
 
     summary = result.summary_metadata()
+    timings = _generation_timings(result, generation_started, timings)
     _log_generation_result(analysis_run_id, result, generation_started)
     if result.failed:
         code = llm_error_code(result.error_kind)
@@ -325,10 +346,11 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
         except Exception:  # noqa: BLE001
             log_event(logger, logging.ERROR, "generation.llm_call_record_failed",
                       "Başarısız LLM çağrısı kaydedilemedi.", analysis_run_id=analysis_run_id, exc_info=True)
-        mark_run_failed(analysis_run_id, code, technical=result.fallback_reason, metadata={"generation": summary})
+        mark_run_failed(analysis_run_id, code, technical=result.fallback_reason,
+                        metadata={"generation": summary, "timings": timings})
         return {"status": AnalysisRun.Status.FAILED, "error_code": code}
     if not result.artifacts:
-        mark_run_failed(analysis_run_id, "GENERATION_EMPTY", metadata={"generation": summary})
+        mark_run_failed(analysis_run_id, "GENERATION_EMPTY", metadata={"generation": summary, "timings": timings})
         return {"status": AnalysisRun.Status.FAILED, "error_code": "GENERATION_EMPTY"}
 
     try:
@@ -338,9 +360,12 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
                 return {"skipped": True, "status": run.status}
             run.status = AnalysisRun.Status.GENERATING
             run.save(update_fields=["status", "updated_at"])
+            persist_started = time.perf_counter()
             _persist_artifacts(run, result, endpoint_ids, endpoint_paths)
+            timings["persist_ms"] = _ms_since(persist_started)
             meta = dict(run.processing_metadata or {})
             meta["generation"] = redact_data(summary)
+            meta["timings"] = timings
             run.processing_metadata = meta
             run.status = AnalysisRun.Status.GENERATED
             run.finished_at = timezone.now()

@@ -1,0 +1,5 @@
+clone	0	0	clone.log
+build	0	43	build.log
+up	0	56	up.log
+ollama_init	0	9	ollama-init.log
+createsuperuser	0	2	createsuperuser.log
