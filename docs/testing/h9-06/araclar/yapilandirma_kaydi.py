@@ -76,7 +76,7 @@ def main() -> int:
         "dosya_ozetleri": dosyalar,
         "muhurlu_h3_03_butunlugu": {"dosyalar": muhur, "ok": all(v["ok"] for v in muhur.values())},
     }
-    OUT.write_text(json.dumps(kayit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(kayit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("muhur ok" if kayit["muhurlu_h3_03_butunlugu"]["ok"] else "MUHUR UYUSMAZLIGI")
     return 0 if kayit["muhurlu_h3_03_butunlugu"]["ok"] else 1
 
