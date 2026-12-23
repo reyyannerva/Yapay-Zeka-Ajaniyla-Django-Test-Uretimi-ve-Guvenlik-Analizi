@@ -64,6 +64,30 @@ class Executor(Protocol):
     def remove(self, name: str) -> None: ...
 
 
+def _stamped_lines(stream):
+    """``(monotonic geliş zamanı, satır)`` üretir; okuma ayrı iş parçacığında yapılır, tüketici yavaşlasa da damga
+    satırın akıştan okunduğu anı gösterir. Akış sonu (veya okuma hatası) yinelemeyi bitirir."""
+    import queue
+
+    lines: queue.Queue = queue.Queue()
+
+    def _read():
+        try:
+            for raw in iter(stream.readline, b""):
+                lines.put((time.monotonic(), raw))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put((time.monotonic(), None))
+
+    threading.Thread(target=_read, name="sandbox-stdout", daemon=True).start()
+    while True:
+        received_at, raw = lines.get()
+        if raw is None:
+            return
+        yield received_at, raw
+
+
 def _flush(stream) -> None:
     flush = getattr(stream, "flush", None)
     if flush:
@@ -278,7 +302,10 @@ class SandboxRunner:
             # Eklenti nonce'u satır sonuna kadar okur ve fd 0'ı /dev/null'a çevirir; EOF'a ihtiyaç yoktur. stdin
             # stdout bitince (aşağıdaki finally) kapatılır.
             collected_seen = False
-            for raw in iter(proc.stdout.readline, b""):
+            # H9-04 / #67: satırlar ayrı bir okuyucu iş parçacığında, geldikleri anda monotonic zamanla damgalanır.
+            # Olay işleme (DB yazımı, ilerleme) senkron okumada sonraki satırı bekletiyordu; host tarafı süre üst
+            # sınırı (``received_at`` farkı) bu gecikme kadar kısalıp test süresini olduğundan düşük gösteriyordu.
+            for received_at, raw in _stamped_lines(proc.stdout):
                 read_bytes += len(raw)
                 if read_bytes > limits.output_bytes:
                     truncated = True
@@ -296,6 +323,7 @@ class SandboxRunner:
                     if on_collected:
                         on_collected(list(state.collected))
                 for ev in events:
+                    ev.received_at = received_at
                     if on_event:
                         on_event(ev)
             try:
