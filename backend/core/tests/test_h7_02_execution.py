@@ -275,8 +275,15 @@ def test_eta_counts_running_test_elapsed_time():
 def test_eta_is_null_when_running_test_overruns_observed_durations():
     """H8-06 / #63: çalışan test gözlenen test süresini aştıysa kalan süresi bilinmez; eski "~1 sn" sabit
     kalıyordu (gerçek dağıtımda 30 sn'lik TIMEOUT testi boyunca). Uydurma süre yerine belirsiz gösterilir."""
-    assert estimate_remaining_seconds([1000] * 3, 1, running_elapsed_ms=5000) is None
-    assert estimate_remaining_seconds([1000] * 3, 3, running_elapsed_ms=1500) is None
+    assert estimate_remaining_seconds([1000] * 3, 1, running_elapsed_ms=30000) is None
+    assert estimate_remaining_seconds([1000] * 3, 3, running_elapsed_ms=6500) is None
+
+
+def test_eta_tolerates_short_overrun_of_fast_tests():
+    """Milisaniyelik testlerde çalışan testin geçen süresi (yoklama gecikmesiyle) ortalamayı hep aşar; bu kısa aşım
+    tahmini belirsiz yapmamalı (CI compose işinde ETA hiç gösterilmiyordu)."""
+    assert estimate_remaining_seconds([20, 30, 25], 5, running_elapsed_ms=400) == 1
+    assert estimate_remaining_seconds([1000] * 3, 3, running_elapsed_ms=1500) == 2   # 3×1000 − 1000 ms
 
 
 def test_conflicting_events_make_result_untrusted_and_downgrade_behavioural_finding(project):
