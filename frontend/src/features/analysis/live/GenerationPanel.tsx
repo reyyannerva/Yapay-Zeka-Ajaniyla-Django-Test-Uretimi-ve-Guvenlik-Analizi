@@ -56,6 +56,25 @@ export function GenerationPanel({ run }: { run: AnalysisRunDetail }) {
             <Muted>{run.method === 'RULE_BASED' || g?.method_used === 'RULE_BASED' ? 'Dil modeli kullanılmadı' : 'Henüz yok'}</Muted>
           )}
         </Row>
+        <Row label="İstem sürümü / güvenlik politikası">
+          {g?.protocol ? (
+            <>
+              {g.protocol.prompt_version ? (
+                <code className="break-all font-mono text-xs">{g.protocol.prompt_version}</code>
+              ) : (
+                <Muted>İstem yok (kural tabanlı)</Muted>
+              )}
+              {g.protocol.security_policy ? (
+                <>
+                  {' · '}
+                  <code className="break-all font-mono text-xs">{g.protocol.security_policy}</code>
+                </>
+              ) : null}
+            </>
+          ) : (
+            <Muted>{g ? 'Kayıtta yok' : '—'}</Muted>
+          )}
+        </Row>
         <Row label="Üretilen / atlanan senaryo">
           {g ? `${g.generated_count} test · ${g.skipped_scenarios.length} senaryo atlandı` : <Muted>—</Muted>}
         </Row>

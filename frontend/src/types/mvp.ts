@@ -84,6 +84,24 @@ export interface GenerationSummary {
   input_source: string | null;
   skipped_scenarios: { scenario_id: string; code: string }[];
   ast: { status: string | null; endpoints: number | null; operations: number | null; unresolved: number | null; excluded: number | null } | null;
+  /** H8-06 (İST-13): yöntem protokolü; kural tabanlıda prompt_version null. Eski kayıtlarda alan olmayabilir. */
+  protocol?: GenerationProtocol | null;
+  /** LLM çağrılarında gerçekten kullanılan ayarların farklı değer kümeleri; kural tabanlıda boş. */
+  llm_settings?: LlmCallSettings[];
+}
+
+export interface GenerationProtocol {
+  protocol_version: string | null;
+  prompt_version: string | null;
+  llm_attribution: string | null;
+  reference_filtering: boolean | null;
+  security_policy: string | null;
+}
+
+export interface LlmCallSettings {
+  prompt_version: string | null;
+  temperature: number | null;
+  max_tokens: number | null;
 }
 
 export interface ProviderOption {
