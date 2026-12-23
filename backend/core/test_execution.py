@@ -346,7 +346,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
                   attempt=attempt)
         return _fail(run_id, attempt, "EXECUTION_INTERRUPTED")
 
-    prepare_started = time.monotonic()
+    prepare_started = time.perf_counter()
     tests = list(eligible_tests(run).filter(executions__attempt_number=attempt))
     modules, rejected = group_modules(tests)
     log_event(logger, logging.INFO, "execution.started", "Test yürütmesi başladı.", analysis_run_id=run_id,
@@ -395,8 +395,9 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
         return _fail(run_id, attempt, "WORKSPACE_ERROR", technical=type(exc).__name__,
                      running_status=TestExecution.Status.NOT_RUN)
 
-    # H9-03 / #66: sandbox hazırlığı (Docker erişim denetimi + çalışma alanı), ms, monotonik saat.
-    prepare_ms = int((time.monotonic() - prepare_started) * 1000)
+    # H9-03 / #66: sandbox hazırlığı (Docker erişim denetimi + çalışma alanı), ms; perf_counter (sahte monotonic
+    # saat kullanan zaman aşımı testlerinin dizisini tüketmez).
+    prepare_ms = int((time.perf_counter() - prepare_started) * 1000)
     recorder = _Recorder(run_id=run_id, attempt=attempt, ids=dict(ws.nodeids))
     try:
         recorder._heartbeat(phase="RUNNING_TESTS", docker_server_version=docker_version,
@@ -444,7 +445,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             _save_meta(run, state="SCANNING", phase="SCANNING", **summary)
             run.save(update_fields=["status", "processing_metadata", "updated_at"])
         from .security_analysis import post_execution_scan
-        security_started = time.monotonic()
+        security_started = time.perf_counter()
         security = post_execution_scan(run_id, attempt=attempt, runner=runner, workspace=ws,
                                        events_trusted=not proto.tamper_suspected)
         with transaction.atomic():
@@ -454,7 +455,7 @@ def execute_run(run_id: int, attempt: int, *, task_id: str | None = None, runner
             run.status = AnalysisRun.Status.COMPLETED
             run.finished_at = timezone.now()
             _save_meta(run, state="COMPLETED", phase="DONE", outcome="COMPLETED", finished_at=run.finished_at.isoformat(),
-                       security_ms=int((time.monotonic() - security_started) * 1000))
+                       security_ms=int((time.perf_counter() - security_started) * 1000))
             meta = dict(run.processing_metadata)
             sec = dict(meta.get("security") or {})
             sec.update(redact_data(security))

@@ -574,7 +574,7 @@ class Experiment:
         self.accounts = [{"username": u} for u in names]
         self.special = {k: {"username": v} for k, v in special.items()}
         data = vc.zip_fixture()
-        broken = no_fixture_zip()
+        broken = no_endpoint_zip()
         t = time.perf_counter()
 
         def up(acct):
@@ -594,7 +594,7 @@ class Experiment:
         multi["projects"] = [self.upload_project(c, multi, data, f"h903-multi-{i}").get("project") for i in range(
             self.plan["same_user_projects"])]
         fail = self.special["fail"]
-        fail["project"] = self.upload_project(c, fail, broken, "h903-fixture-yok").get("project")
+        fail["project"] = self.upload_project(c, fail, broken, "h903-endpoint-yok").get("project")
         c.close()
         expected_refs = len(json.loads(vc.REFERENCE.read_text(encoding="utf-8")))
         ok = all(a.get("project") and a.get("refs") == expected_refs for a in targets) and all(multi["projects"])
@@ -602,7 +602,7 @@ class Experiment:
                       "destek_api projeleri yüklendi (10 eşzamanlı yükleme)", ok,
                       {"accounts": len(targets) + 3, "projects": sum(1 for a in targets if a.get("project")),
                        "refs_per_project": expected_refs, "upload_wall_s": round(time.perf_counter() - t, 2),
-                       "fixture_missing_project": fail.get("project")})
+                       "no_endpoint_project": fail.get("project")})
 
     def baseline_pipeline(self):
         self.phase("PIPE")
@@ -672,7 +672,9 @@ class Experiment:
                           {"accepted": len(accepted), "post_status": sorted({s["status"] for s in starts}),
                            "final_status": statuses, "client_drain_s": w["drain_s"], "timed_out": w["timed_out"],
                            "tests_per_run": tests, "executions_by_status_variants": [json.loads(e) for e in execs],
-                           "integrity": integ})
+                           "integrity": integ,
+                           "failure_detail": {k: v.get("failure_detail") for k, v in rows.items()
+                                              if v.get("failure_detail")}})
             if w["timed_out"]:
                 self.stopped_levels.append({"phase": "Q", "level": level, "reason": "queue_drain_timeout"})
                 break
@@ -745,7 +747,7 @@ class Experiment:
 
         fail = self.special["fail"]
         if not fail.get("project"):
-            self.rep.step("CON-03", "Kontrollü görev hatası: fixture verisi olmayan proje yüklenemedi (uygulanamaz)",
+            self.rep.step("CON-03", "Kontrollü görev hatası: endpoint içermeyen proje yüklenemedi (uygulanamaz)",
                           False, {"project": None})
         else:
             group = [dict(a, _p=a["project"]) for a in self.accounts[:4]] + [dict(fail, _p=fail["project"])]
@@ -754,7 +756,7 @@ class Experiment:
             rows = self.fetch_runs([s["run"] for s in starts if s.get("run")])
             frow = next((v for v in rows.values() if v["owner"] == fail["username"]), {})
             others = [v for v in rows.values() if v["owner"] != fail["username"]]
-            self.rep.step("CON-03", "Kontrollü görev hatası (fixture verisi olmayan proje) eşzamanlı analizler "
+            self.rep.step("CON-03", "Kontrollü görev hatası (endpoint içermeyen proje → AST_NO_ENDPOINTS) eşzamanlı analizler "
                           "arasında: hatalı kayıt sınıflandırılmış koda sahip FAILED, diğerleri etkilenmeden COMPLETED",
                           frow.get("status") == "FAILED" and frow.get("error_code") not in ("", None, "TASK_ERROR")
                           and len(others) == 4 and all(v["status"] == "COMPLETED" for v in others),
@@ -1264,7 +1266,7 @@ class Experiment:
             for name, text in (("loglar-kuyruk.jsonl.gz", logs_q), ("loglar-son.jsonl.gz", logs_end)):
                 with gzip.open(self.out / "ham" / name, "wt", encoding="utf-8") as fh:
                     fh.write(text)
-            self.guarded("INT-02", "Durum geçişleri", lambda: self.transitions(logs_q + "\n" + logs_end))
+            self.guarded("INT-02", "Durum geçişleri", lambda: self.transitions(dedup_lines(logs_q, logs_end)))
         finally:
             self.sampler.halt.set()
             self.sampler.join(timeout=60)
@@ -1324,15 +1326,27 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         w.writerows(rows)
 
 
-def no_fixture_zip() -> bytes:
-    """Kontrollü hata girdisi: destek_api, fixture verisi (``talepler/fixtures``) çıkarılmış."""
+def no_endpoint_zip() -> bytes:
+    """Kontrollü hata girdisi: destek_api, ``urls.py`` boş ``urlpatterns`` ile değiştirilmiş. Ürün bu durumu AST
+    aşamasında ``AST_NO_ENDPOINTS`` ile sınıflandırır (bkz. test_h6_07_ast_integration). İlk turdaki "fixture
+    verisi çıkarılmış" girdisi hata üretmedi (koşu COMPLETED oldu): kontrollü hata girdisi değildi."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(vc.FIXTURE.rglob("*")):
             rel = p.relative_to(vc.FIXTURE).as_posix()
-            if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc" and "/fixtures/" not in "/" + rel:
+            if not p.is_file() or "__pycache__" in p.parts or p.suffix == ".pyc":
+                continue
+            if rel == "destek_projesi/urls.py":
+                z.writestr("destek_api/" + rel, "urlpatterns = []\n")
+            else:
                 z.write(p, "destek_api/" + rel)
     return buf.getvalue()
+
+
+def dedup_lines(*texts: str) -> str:
+    """Log anlık görüntülerini birleştirir; ``docker compose logs`` her çağrıda baştan verdiği için aynı satır
+    birden çok görüntüde bulunur. Birebir aynı satırlar bir kez sayılır (ms zaman damgası + koşu + olay içerir)."""
+    return "\n".join(dict.fromkeys(line for text in texts for line in text.splitlines() if line.strip()))
 
 
 def main() -> int:

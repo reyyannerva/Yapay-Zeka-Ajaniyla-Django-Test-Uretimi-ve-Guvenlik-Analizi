@@ -61,13 +61,15 @@ def _validate(a: GeneratedArtifact, reference_filtering: bool = True) -> Generat
     return a
 
 
-def _validate_all(result: GenerationServiceResult, artifacts, reference_filtering: bool = True) -> list:
-    """Adayları doğrular ve süreyi ``result.validation_ms``'e ekler (H9-03 aşama süresi ölçümü)."""
-    started = time.monotonic()
+def _validate_all(result: GenerationServiceResult, artifacts, *validate_args) -> list:
+    """Adayları doğrular ve süreyi ``result.validation_ms``'e ekler (H9-03 aşama süresi ölçümü). ``_validate``
+    önceki çağrı biçimiyle (ek argüman yalnızca verildiğinde) çağrılır; süre ``perf_counter`` ile ölçülür."""
+    started = time.perf_counter()
     try:
-        return [_validate(a, reference_filtering) for a in artifacts]
+        return [_validate(a, *validate_args) for a in artifacts]
     finally:
-        result.validation_ms += (time.monotonic() - started) * 1000
+        elapsed = (time.perf_counter() - started) * 1000
+        result.validation_ms = getattr(result, "validation_ms", 0.0) + elapsed
 
 
 def generation_protocol(method: GenerationMethod) -> dict:

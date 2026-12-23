@@ -82,6 +82,11 @@ def runs(args: dict) -> dict:
             "execution": {k: ex.get(k) for k in ("attempt", "state", "outcome", "eligible", "queued_at", "started_at",
                                                  "finished_at", "task_id", "wall_ms", "prepare_ms", "security_ms",
                                                  "timed_out", "oom_killed", "exit_code")},
+            # Başarısız koşularda kök neden kanıtı (ürünün kendi redakte ettiği özet alanları; yalnızca FAILED).
+            "failure_detail": ({"error_code": r.error_code, "violations": ex.get("violations"),
+                                "collect_errors": ex.get("collect_errors"), "integrity": ex.get("integrity"),
+                                "results": ex.get("results"), "output_tail": ex.get("output_tail")}
+                               if r.status == "FAILED" else None),
             "generation": {k: gen.get(k) for k in ("method_used", "provider_used", "model_used", "fallback_applied",
                                                    "error_kind", "generated_count")},
             "tests_total": tests.count(),

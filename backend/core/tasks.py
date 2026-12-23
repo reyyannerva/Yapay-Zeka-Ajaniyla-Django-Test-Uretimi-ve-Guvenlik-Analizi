@@ -196,7 +196,9 @@ def _input_stage(code: str) -> str:
 
 
 def _ms_since(started: float) -> int:
-    return int((time.monotonic() - started) * 1000)
+    # H9-03: aşama süreleri ``perf_counter`` ile ölçülür; ``time.monotonic``'i sahteleyen testlerin saat
+    # dizisini tüketmez (ürün zaman aşımı mantığı monotonic kullanmaya devam eder).
+    return int((time.perf_counter() - started) * 1000)
 
 
 def _generation_timings(result, generation_started: float, base: dict) -> dict:
@@ -277,6 +279,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
     endpoint_ids: dict = {}
     endpoint_paths: dict = {}
     started = time.monotonic()
+    ast_started = time.perf_counter()
     generation_started = None
     timings: dict[str, int] = {}
     try:
@@ -288,8 +291,8 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
             try:
                 bundle, inputs, endpoint_ids = prepare_ast_input(run)
             finally:
-                timings["ast_ms"] = _ms_since(started)
-                scan_started = time.monotonic()
+                timings["ast_ms"] = _ms_since(ast_started)
+                scan_started = time.perf_counter()
                 _static_security_scan(analysis_run_id)  # H7-02: üretim sonucundan bağımsız
                 timings["static_scan_ms"] = _ms_since(scan_started)
             endpoint_paths = {ep.endpoint_id: ep.path for ep in bundle.summary.endpoints}
@@ -297,7 +300,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
                       analysis_run_id=analysis_run_id, endpoint_count=len(endpoint_paths),
                       scenario_count=len(getattr(bundle, "rb_cases", []) or []),
                       duration_ms=int((time.monotonic() - started) * 1000))
-        generation_started = time.monotonic()
+        generation_started = time.perf_counter()
         log_event(logger, logging.INFO, "generation.started", "Test üretimi başladı.", analysis_run_id=analysis_run_id,
                   method=run.method, llm_provider=run.llm_provider or None, llm_model=run.llm_model or None,
                   fallback_enabled=run.fallback_enabled)
@@ -357,7 +360,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
                 return {"skipped": True, "status": run.status}
             run.status = AnalysisRun.Status.GENERATING
             run.save(update_fields=["status", "updated_at"])
-            persist_started = time.monotonic()
+            persist_started = time.perf_counter()
             _persist_artifacts(run, result, endpoint_ids, endpoint_paths)
             timings["persist_ms"] = _ms_since(persist_started)
             meta = dict(run.processing_metadata or {})
