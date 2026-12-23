@@ -31,7 +31,8 @@ step() {  # step <ad> <log> <komut...>: süre ve çıkış kodu kaydedilir; hata
   tail -3 "$OUT/$log"
   [ "$rc" = 0 ] || { echo "ADIM BAŞARISIZ: $name (çıkış $rc)" >&2; exit "$rc"; }
 }
-setenv() { "$PY" - "$1" "$2" <<'PY'
+# Git Bash (Windows) "/srv/..." gibi argümanları "C:/Program Files/Git/srv/..." yapar; Linux/macOS'ta etkisizdir.
+setenv() { MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$PY" - "$1" "$2" <<'PY'
 import sys, re, pathlib
 key, value = sys.argv[1], sys.argv[2]
 p = pathlib.Path(".env"); s = p.read_text(encoding="utf-8")
