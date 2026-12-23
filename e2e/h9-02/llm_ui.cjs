@@ -123,6 +123,9 @@ const row = (card, label) => card.locator(`dt:text-is("${label}") + dd`).innerTe
         await llmButtons.first().click();
         await panel.getByText(/def test_/).first().waitFor({ timeout: 10000 });
         const llmModel = await panel.locator('dt:text-is("Sağlayıcı / model") + dd').innerText();
+        // Yürütülmüş testin ayrıntısı "henüz çalıştırılmadı" demez ve deneme sonucunu gösterir (H9-02 regresyonu).
+        await panel.getByText('Yürütme denemeleri').waitFor({ timeout: 10000 }).catch(() => {});
+        const readyText = await panel.locator('dt:text-is("Yürütmeye hazır") + dd').innerText();
         await page.screenshot({ path: path.join(SHOTS, `${tag}-02-llm-test-ayrintisi.png`), fullPage: true });
         let ruleModel = null;
         if (ruleCount > 0) {
@@ -134,10 +137,12 @@ const row = (card, label) => card.locator(`dt:text-is("${label}") + dd`).innerTe
         const apiTests = Array.isArray(tests) ? tests : ((tests || {}).results || []);
         const apiLlm = apiTests.filter((t) => t.generation_method === 'LLM').length;
         return { ok: llmCount > 0 && llmModel.includes(`Ollama · ${MODEL}`) && listed === apiTests.length
+                 // Tamamlanmış analizde yürütmeye hazır her test yürütülmüştür (core/test_execution.eligible_tests).
+                 && (run.status !== 'COMPLETED' || !readyText.includes('henüz çalıştırılmadı'))
                  && llmCount === apiLlm && (method !== 'DIRECT_LLM' || ruleCount === 0)
                  && (ruleModel === null || ruleModel.includes('dil modeli kullanılmadı')),
                  listed, llm_listed: llmCount, rule_listed: ruleCount, api_tests: apiTests.length, api_llm: apiLlm,
-                 llm_test_model: llmModel, rule_test_model: ruleModel };
+                 llm_test_model: llmModel, rule_test_model: ruleModel, execution_ready_text: readyText };
       });
     }
   } finally {

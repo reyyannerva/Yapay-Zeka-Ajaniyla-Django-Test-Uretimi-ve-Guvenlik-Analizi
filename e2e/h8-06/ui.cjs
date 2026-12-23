@@ -143,7 +143,7 @@ const mainText = (page) => page.locator('main').innerText().catch(() => '');
         if (r.error_type) expect.error_type = rowText.includes(r.error_type);
         if (r.error_origin) expect.error_origin = rowText.includes(r.error_origin);
         if (r.skip_reason) expect.skip_reason = rowText.includes(`Atlama nedeni: ${r.skip_reason}`);
-        rowChecks.push({ test: r.test_name, status: r.status, error_origin: r.error_origin, ...expect,
+        rowChecks.push({ test: r.test_name, status: r.status, api_error_origin: r.error_origin, shown: expect,
                          ok: Object.values(expect).every(Boolean) });
       }
       const byStatus = (st) => rows.filter((r) => r.status === st);
