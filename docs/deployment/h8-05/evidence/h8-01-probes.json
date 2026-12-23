@@ -1,0 +1,212 @@
+{
+  "report": "H8-01 Docker Compose doğrulaması (security)",
+  "issue": "#58",
+  "phase": "security",
+  "started_utc": "2026-12-22T23:50:39+00:00",
+  "steps": [
+    {
+      "id": "SEC-01",
+      "title": "Host'a yalnızca frontend/backend 127.0.0.1 üzerinden açık (PostgreSQL/Redis/Ollama/proxy kapalı)",
+      "result": "PASS",
+      "observed": {
+        "backend": [
+          "127.0.0.1:18000"
+        ],
+        "frontend": [
+          "127.0.0.1:18080"
+        ],
+        "mailpit": [
+          "127.0.0.1:18025"
+        ]
+      },
+      "utc": "2026-12-22T23:50:39+00:00"
+    },
+    {
+      "id": "SEC-02",
+      "title": "Worker, kapı ve proxy üzerinden yalnızca izinli uçları kullanabiliyor (sürüm, sandbox listesi)",
+      "result": "PASS",
+      "observed": {
+        "version": {
+          "exit": 0,
+          "output": "29.1.3"
+        },
+        "ps (sandbox etiketi)": {
+          "exit": 0,
+          "output": "testkalkan-run-950021-c460566a6a36"
+        }
+      },
+      "utc": "2026-12-22T23:50:39+00:00"
+    },
+    {
+      "id": "SEC-03",
+      "title": "İzin listesi dışındaki Docker işlemleri reddediliyor (kapı veya proxy: 403)",
+      "result": "PASS",
+      "observed": {
+        "image listesi": {
+          "exit": 1,
+          "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "image çekme": {
+          "exit": 1,
+          "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "ağ listesi": {
+          "exit": 1,
+          "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "volume listesi": {
+          "exit": 1,
+          "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "başka container'da exec": {
+          "exit": 1,
+          "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "host kökünü bağlama": {
+          "exit": 125,
+          "output": "nt,workdir,labels,networking,network,cap_drop,security_opt,readonly_rootfs,ipc,log_driver,memory,cpus,pids,mounts)\n\nRun 'docker run --help' for more information"
+        },
+        "docker.sock bağlama": {
+          "exit": 125,
+          "output": "nt,workdir,labels,networking,network,cap_drop,security_opt,readonly_rootfs,ipc,log_driver,memory,cpus,pids,mounts)\n\nRun 'docker run --help' for more information"
+        },
+        "sistem bilgisi": {
+          "exit": 1,
+          "output": "29.10.2\n Context:    default\n Debug Mode: false\n\nServer:\nERROR: Error response from daemon: sandbox-gate: politika ihlali (endpoint)\nerrors pretty printing info"
+        }
+      },
+      "utc": "2026-12-22T23:50:41+00:00"
+    },
+    {
+      "id": "SEC-04",
+      "title": "Backend (web) container'ında Docker CLI yok ve socket proxy'ye ağ erişimi yok",
+      "result": "PASS",
+      "observed": {
+        "docker_cli": "yok",
+        "socket_proxy": "erisilemez gaierror"
+      },
+      "utc": "2026-12-22T23:50:49+00:00"
+    },
+    {
+      "id": "SEC-05",
+      "title": "Redis parolasız erişimi reddediyor",
+      "result": "PASS",
+      "observed": {
+        "output": "reddedildi AuthenticationError"
+      },
+      "utc": "2026-12-22T23:50:53+00:00"
+    },
+    {
+      "id": "SEC-06",
+      "title": "Yalnızca 'data' ağındaki servisin internete çıkışı yok (internal ağ)",
+      "result": "PASS",
+      "observed": {
+        "output": "internet yok OSError"
+      },
+      "utc": "2026-12-22T23:50:54+00:00"
+    },
+    {
+      "id": "SEC-07",
+      "title": "Uygulama container'ları ayrıcalıksız, salt okunur ve socket'siz; socket yalnızca proxy'de (ro)",
+      "result": "PASS",
+      "observed": {
+        "backend": {
+          "user": "10002:10002",
+          "read_only_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "privileged": false,
+          "mounts": [
+            "volume:/var/lib/testkalkan/archives:rw",
+            "volume:/var/lib/testkalkan/cache:rw",
+            "volume:/var/lib/testkalkan/reports:rw"
+          ]
+        },
+        "worker": {
+          "user": "10002:10002",
+          "read_only_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "privileged": false,
+          "mounts": [
+            "bind:/srv/tkfe/work:rw",
+            "volume:/var/lib/testkalkan/archives:rw",
+            "volume:/var/lib/testkalkan/cache:rw"
+          ]
+        },
+        "socket-proxy": {
+          "user": "65534:0",
+          "read_only_rootfs": true,
+          "cap_drop": [
+            "ALL"
+          ],
+          "cap_add": null,
+          "security_opt": [
+            "no-new-privileges:true"
+          ],
+          "privileged": false,
+          "mounts": [
+            "bind:/var/run/docker.sock:ro"
+          ]
+        }
+      },
+      "utc": "2026-12-22T23:50:55+00:00"
+    },
+    {
+      "id": "SEC-08",
+      "title": "Yürütmelerden sonra sandbox container'ı ve çalışma alanı kalmadı",
+      "result": "FAIL",
+      "observed": {
+        "sandbox_containers": [
+          "testkalkan-run-950021-c460566a6a36"
+        ],
+        "workspace_entries": "0"
+      },
+      "utc": "2026-12-22T23:50:55+00:00"
+    },
+    {
+      "id": "SEC-09",
+      "title": "Reddedilen istekler gerekçesiyle loglanıyor (kapı ve proxy)",
+      "result": "PASS",
+      "observed": {
+        "blocked_by_proxy": 0,
+        "denied_by_gate": 62,
+        "reasons": [
+          "cap_add",
+          "endpoint",
+          "host:Binds",
+          "host:Devices",
+          "host:PidMode",
+          "image",
+          "image,user,entrypoint,workdir,labels,networking,network,cap_drop,security_opt,readonly_rootfs,ipc,log_driver,memory,cpus,pids,mounts",
+          "list_filter",
+          "maskedpaths,readonlypaths",
+          "memory",
+          "mounts",
+          "name",
+          "network",
+          "privileged",
+          "security_opt",
+          "unknown_container",
+          "user"
+        ]
+      },
+      "utc": "2026-12-22T23:50:55+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-22T23:50:55+00:00",
+  "summary": {
+    "total": 9,
+    "passed": 8
+  }
+}

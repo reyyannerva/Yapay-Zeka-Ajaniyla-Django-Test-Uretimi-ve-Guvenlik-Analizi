@@ -9,6 +9,13 @@ doğrulama kanıtlarını anlatır.
 - Backend imajı: [`backend/Dockerfile`](../../../backend/Dockerfile) (+ [`Dockerfile.dockerignore`](../../../backend/Dockerfile.dockerignore))
 - Doğrulama betikleri: [`e2e/h8-01/`](../../../e2e/h8-01/) · Kanıtlar: [`evidence/`](evidence/)
 
+> **H8-05 (#62) sonrası güncel topoloji:** worker Docker API'sine artık doğrudan socket proxy'ye değil,
+> istek gövdesini denetleyen **`sandbox-gate`** servisine (`tcp://sandbox-gate:2375`) bağlanır; proxy yalnızca
+> kapıdan bağlantı kabul eder ve ayrı, iç (`internal`) `docker-api` ağındadır. Ollama ayrı `llm` ağındadır;
+> bütün servislerde bellek/PID sınırları vardır. Bu belgedeki mimari ve kanıtlar H8-01 anındaki durumu anlatır;
+> güncel ayrıntı için bkz. [`docs/deployment/h8-05/README.md`](../h8-05/README.md). `e2e/h8-01` betikleri yeni
+> topolojiye uyarlanmıştır.
+
 ## 1. Mimari
 
 ```

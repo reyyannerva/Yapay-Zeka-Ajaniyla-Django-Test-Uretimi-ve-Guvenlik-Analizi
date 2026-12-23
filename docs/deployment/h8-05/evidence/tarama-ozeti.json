@@ -1,0 +1,223 @@
+{
+  "images": {
+    "backend": {
+      "image": "testkalkan-backend:tkfe",
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "high_critical": {
+        "HIGH": 83,
+        "CRITICAL": 2
+      },
+      "fixable": {},
+      "by_package_type": {
+        "debian": 85
+      },
+      "critical": [
+        "CVE-2023-45853 zlib1g 1:1.2.13.dfsg-1+deb12u1 -> düzeltme yok",
+        "CVE-2025-7458 libsqlite3-0 3.40.1-2+deb12u2 -> düzeltme yok"
+      ],
+      "secrets": 0
+    },
+    "frontend": {
+      "image": "testkalkan-frontend:tkfe",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.2"
+      },
+      "high_critical": {
+        "CRITICAL": 4,
+        "HIGH": 2
+      },
+      "fixable": {
+        "CRITICAL": 4,
+        "HIGH": 2
+      },
+      "by_package_type": {
+        "alpine": 6
+      },
+      "critical": [
+        "CVE-2026-113425 nginx 1.30.6-r1 -> 1.30.7-r0",
+        "CVE-2026-121810 nginx 1.30.6-r1 -> 1.30.7-r0",
+        "CVE-2026-123007 nginx 1.30.6-r1 -> 1.30.7-r0",
+        "CVE-2026-123633 nginx 1.30.6-r1 -> 1.30.7-r0"
+      ],
+      "secrets": 0
+    },
+    "mailpit": {
+      "image": "axllent/mailpit:v1.35.1",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.0"
+      },
+      "high_critical": {
+        "HIGH": 3
+      },
+      "fixable": {
+        "HIGH": 3
+      },
+      "by_package_type": {
+        "alpine": 3
+      },
+      "critical": [],
+      "secrets": 0
+    },
+    "ollama": {
+      "image": "ollama/ollama:0.9.0",
+      "os": {
+        "Family": "ubuntu",
+        "Name": "20.04",
+        "EOSL": true
+      },
+      "high_critical": {
+        "HIGH": 51,
+        "CRITICAL": 1
+      },
+      "fixable": {
+        "HIGH": 51,
+        "CRITICAL": 1
+      },
+      "by_package_type": {
+        "gobinary": 52
+      },
+      "critical": [
+        "CVE-2025-68121 stdlib v1.24.0 -> 1.24.13, 1.25.7, 1.26.0-rc.3"
+      ],
+      "secrets": 0
+    },
+    "postgres": {
+      "image": "postgres:16.16-bookworm",
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "high_critical": {
+        "HIGH": 149,
+        "CRITICAL": 4
+      },
+      "fixable": {
+        "HIGH": 51,
+        "CRITICAL": 1
+      },
+      "by_package_type": {
+        "debian": 123,
+        "gobinary": 30
+      },
+      "critical": [
+        "CVE-2023-45853 zlib1g 1:1.2.13.dfsg-1 -> düzeltme yok",
+        "CVE-2025-68121 stdlib v1.24.6 -> 1.24.13, 1.25.7, 1.26.0-rc.3",
+        "CVE-2025-7458 libsqlite3-0 3.40.1-2+deb12u2 -> düzeltme yok",
+        "CVE-2026-6653 libxml2 2.9.14+dfsg-1.3~deb12u6 -> düzeltme yok"
+      ],
+      "secrets": 1
+    },
+    "redis": {
+      "image": "redis:7.4.12-alpine",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.22.8"
+      },
+      "high_critical": {
+        "HIGH": 13
+      },
+      "fixable": {
+        "HIGH": 13
+      },
+      "by_package_type": {
+        "alpine": 13
+      },
+      "critical": [],
+      "secrets": 0
+    },
+    "sandbox": {
+      "image": "testkalkan-sandbox:h7-02",
+      "os": {
+        "Family": "debian",
+        "Name": "12.11"
+      },
+      "high_critical": {
+        "HIGH": 71,
+        "CRITICAL": 10
+      },
+      "fixable": {
+        "HIGH": 52,
+        "CRITICAL": 8
+      },
+      "by_package_type": {
+        "debian": 79,
+        "python-pkg": 2
+      },
+      "critical": [
+        "CVE-2023-45853 zlib1g 1:1.2.13.dfsg-1 -> düzeltme yok",
+        "CVE-2025-7458 libsqlite3-0 3.40.1-2+deb12u1 -> düzeltme yok",
+        "CVE-2026-132092 Django 5.2.19 -> 5.2.20, 6.0.11, 6.1.4",
+        "CVE-2026-13221 perl-base 5.36.0-7+deb12u2 -> 5.36.0-7+deb12u4",
+        "CVE-2026-31789 libssl3 3.0.16-1~deb12u1 -> 3.0.19-1~deb12u2",
+        "CVE-2026-31789 openssl 3.0.16-1~deb12u1 -> 3.0.19-1~deb12u2",
+        "CVE-2026-33845 libgnutls30 3.7.9-2+deb12u5 -> 3.7.9-2+deb12u7",
+        "CVE-2026-42010 libgnutls30 3.7.9-2+deb12u5 -> 3.7.9-2+deb12u7",
+        "CVE-2026-42496 perl-base 5.36.0-7+deb12u2 -> 5.36.0-7+deb12u4",
+        "CVE-2026-8376 perl-base 5.36.0-7+deb12u2 -> 5.36.0-7+deb12u4"
+      ],
+      "secrets": 0
+    },
+    "socket-proxy": {
+      "image": "wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045",
+      "os": null,
+      "high_critical": {
+        "HIGH": 10
+      },
+      "fixable": {
+        "HIGH": 10
+      },
+      "by_package_type": {
+        "gobinary": 10
+      },
+      "critical": [],
+      "secrets": 0
+    },
+    "worker": {
+      "image": "testkalkan-worker:tkfe",
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "high_critical": {
+        "HIGH": 83,
+        "CRITICAL": 2
+      },
+      "fixable": {},
+      "by_package_type": {
+        "debian": 85
+      },
+      "critical": [
+        "CVE-2023-45853 zlib1g 1:1.2.13.dfsg-1+deb12u1 -> düzeltme yok",
+        "CVE-2025-7458 libsqlite3-0 3.40.1-2+deb12u2 -> düzeltme yok"
+      ],
+      "secrets": 0
+    }
+  },
+  "npm_audit_production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 1,
+    "high": 2,
+    "critical": 0,
+    "total": 3
+  },
+  "gitleaks": {
+    "commits_scanned": 342,
+    "findings": 143,
+    "rules": {
+      "generic-api-key": 142,
+      "jwt": 1
+    },
+    "by_class": {
+      "test_sahte_veya_kanarya_degeri": 11,
+      "deney_ozet_alani_key_sha256": 132
+    },
+    "to_review": []
+  },
+  "dotenv_files_in_history": []
+}

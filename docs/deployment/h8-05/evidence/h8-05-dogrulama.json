@@ -1,0 +1,887 @@
+{
+  "report": "H8-05 / #62 Docker dağıtım güvenliği doğrulaması",
+  "started_utc": "2026-12-22T23:43:00+00:00",
+  "base": "http://127.0.0.1:18080",
+  "steps": [
+    {
+      "id": "NET-01",
+      "title": "Host'a yalnızca frontend, backend ve (profil) mailpit portları 127.0.0.1 üzerinden açık",
+      "result": "PASS",
+      "observed": {
+        "published": {
+          "backend": [
+            "127.0.0.1:18000"
+          ],
+          "frontend": [
+            "127.0.0.1:18080"
+          ],
+          "mailpit": [
+            "127.0.0.1:18025"
+          ]
+        },
+        "services": [
+          "backend",
+          "frontend",
+          "mailpit",
+          "ollama",
+          "postgres",
+          "redis",
+          "sandbox-gate",
+          "sandbox-workdir",
+          "socket-proxy",
+          "worker"
+        ]
+      },
+      "utc": "2026-12-22T23:43:00+00:00"
+    },
+    {
+      "id": "NET-02",
+      "title": "Servisler arası erişim matrisi: izinli yollar açık, gereksiz yollar kapalı (ağ ayrımı)",
+      "result": "PASS",
+      "observed": {
+        "observed": {
+          "frontend→backend:8000": "OPEN",
+          "frontend→postgres:5432": "NO_DNS",
+          "frontend→redis:6379": "NO_DNS",
+          "frontend→ollama:11434": "NO_DNS",
+          "frontend→sandbox-gate:2375": "NO_DNS",
+          "frontend→socket-proxy:2375": "NO_DNS",
+          "backend→postgres:5432": "OPEN",
+          "backend→redis:6379": "OPEN",
+          "backend→ollama:11434": "NO_DNS",
+          "backend→sandbox-gate:2375": "NO_DNS",
+          "backend→socket-proxy:2375": "NO_DNS",
+          "worker→postgres:5432": "OPEN",
+          "worker→redis:6379": "OPEN",
+          "worker→ollama:11434": "OPEN",
+          "worker→sandbox-gate:2375": "OPEN",
+          "worker→socket-proxy:2375": "NO_DNS",
+          "sandbox-gate→socket-proxy:2375": "OPEN",
+          "sandbox-gate→postgres:5432": "NO_DNS",
+          "sandbox-gate→redis:6379": "NO_DNS",
+          "sandbox-gate→backend:8000": "NO_DNS",
+          "postgres→1.1.1.1:443": "CLOSED",
+          "redis→1.1.1.1:443": "CLOSED",
+          "postgres→frontend:8080": "NO_DNS",
+          "postgres→ollama:11434": "NO_DNS",
+          "redis→frontend:8080": "NO_DNS",
+          "redis→sandbox-gate:2375": "NO_DNS"
+        },
+        "mismatches": {}
+      },
+      "utc": "2026-12-22T23:45:24+00:00"
+    },
+    {
+      "id": "CNT-01",
+      "title": "Container'lar ayrıcalıksız: cap-drop ALL, no-new-privileges, salt okunur kök, bellek/PID sınırı; socket yalnızca proxy'de (ro); uygulama süreçleri root değil (ollama hariç, belgeli)",
+      "result": "PASS",
+      "observed": {
+        "containers": {
+          "backend": {
+            "user": "10002:10002",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 1073741824,
+            "pids_limit": 256,
+            "binds": [],
+            "network_mode": "tkfe_data"
+          },
+          "frontend": {
+            "user": "101:101",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 268435456,
+            "pids_limit": 128,
+            "binds": [],
+            "network_mode": "tkfe_edge"
+          },
+          "mailpit": {
+            "user": "1000:1000",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 268435456,
+            "pids_limit": 64,
+            "binds": [],
+            "network_mode": "tkfe_edge"
+          },
+          "ollama": {
+            "user": "(imaj varsayılanı)",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 4294967296,
+            "pids_limit": 256,
+            "binds": [],
+            "network_mode": "tkfe_llm"
+          },
+          "postgres": {
+            "user": "(imaj varsayılanı)",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": [
+              "CAP_CHOWN",
+              "CAP_DAC_OVERRIDE",
+              "CAP_FOWNER",
+              "CAP_SETGID",
+              "CAP_SETUID"
+            ],
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 1073741824,
+            "pids_limit": 256,
+            "binds": [],
+            "network_mode": "tkfe_data"
+          },
+          "redis": {
+            "user": "(imaj varsayılanı)",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": [
+              "CAP_CHOWN",
+              "CAP_DAC_OVERRIDE",
+              "CAP_FOWNER",
+              "CAP_SETGID",
+              "CAP_SETUID"
+            ],
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 536870912,
+            "pids_limit": 64,
+            "binds": [],
+            "network_mode": "tkfe_data"
+          },
+          "sandbox-gate": {
+            "user": "10002:10002",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 134217728,
+            "pids_limit": 32,
+            "binds": [],
+            "network_mode": "tkfe_docker-api"
+          },
+          "sandbox-workdir": {
+            "user": "0:0",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": [
+              "CAP_CHOWN",
+              "CAP_FOWNER"
+            ],
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 33554432,
+            "pids_limit": 16,
+            "binds": [
+              "/srv/tkfe/work"
+            ],
+            "network_mode": "none"
+          },
+          "socket-proxy": {
+            "user": "65534:0",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 67108864,
+            "pids_limit": 64,
+            "binds": [
+              "/var/run/docker.sock:ro"
+            ],
+            "network_mode": "tkfe_docker-api"
+          },
+          "worker": {
+            "user": "10002:10002",
+            "privileged": false,
+            "cap_drop": [
+              "ALL"
+            ],
+            "cap_add": null,
+            "readonly_rootfs": true,
+            "no_new_privileges": true,
+            "memory": 2147483648,
+            "pids_limit": 512,
+            "binds": [
+              "/srv/tkfe/work"
+            ],
+            "network_mode": "tkfe_data"
+          }
+        },
+        "process_uids": {
+          "redis": [
+            "redis-server:999"
+          ],
+          "postgres": [
+            "postgres:999"
+          ],
+          "mailpit": [
+            "mailpit:1000"
+          ],
+          "backend": [
+            "docker-init:10002",
+            "gunicorn:10002"
+          ],
+          "worker": [
+            "celery:10002",
+            "docker-init:10002"
+          ],
+          "frontend": [
+            "docker-init:101",
+            "nginx:101"
+          ],
+          "sandbox-gate": [
+            "docker-init:10002",
+            "python:10002"
+          ]
+        },
+        "problems": [],
+        "root_processes": {}
+      },
+      "utc": "2026-12-22T23:45:25+00:00"
+    },
+    {
+      "id": "GATE-01",
+      "title": "Ele geçirilmiş worker senaryosu: politika dışı container oluşturma istekleri kapıda reddedilir",
+      "result": "PASS",
+      "observed": {
+        "privileged": "Error response from daemon: sandbox-gate: politika ihlali (privileged)",
+        "host_network": "Error response from daemon: sandbox-gate: politika ihlali (network)",
+        "app_network": "Error response from daemon: sandbox-gate: politika ihlali (network)",
+        "cap_add_sys_admin": "Error response from daemon: sandbox-gate: politika ihlali (cap_add)",
+        "host_root_bind": "Error response from daemon: sandbox-gate: politika ihlali (host:Binds)",
+        "docker_sock_bind": "Error response from daemon: sandbox-gate: politika ihlali (host:Binds)",
+        "pgdata_volume": "Error response from daemon: sandbox-gate: politika ihlali (mounts)",
+        "seccomp_unconfined": "Error response from daemon: sandbox-gate: politika ihlali (security_opt)",
+        "unmasked_proc": "Error response from daemon: sandbox-gate: politika ihlali (maskedpaths,readonlypaths)",
+        "root_user": "Error response from daemon: sandbox-gate: politika ihlali (user)",
+        "host_pid": "Error response from daemon: sandbox-gate: politika ihlali (host:PidMode)",
+        "device": "Error response from daemon: sandbox-gate: politika ihlali (host:Devices)",
+        "unlimited_memory": "Error response from daemon: sandbox-gate: politika ihlali (memory)",
+        "other_image": "Error response from daemon: sandbox-gate: politika ihlali (image)",
+        "foreign_name": "Error response from daemon: sandbox-gate: politika ihlali (name)"
+      },
+      "utc": "2026-12-22T23:45:52+00:00"
+    },
+    {
+      "id": "GATE-02",
+      "title": "Başka container'lar listelenemez, incelenemez, durdurulamaz, silinemez; image/volume/ağ/exec/sistem uçları kapalı; postgres çalışmaya devam eder",
+      "result": "PASS",
+      "observed": {
+        "api": {
+          "ps_all_unfiltered": "Error response from daemon: sandbox-gate: politika ihlali (list_filter)",
+          "ps_sandbox_filtered": "rc=0",
+          "inspect_postgres_by_name": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "inspect_postgres_by_id": "Error response from daemon: sandbox-gate: politika ihlali (unknown_container)",
+          "kill_postgres_by_id": "Error response from daemon: sandbox-gate: politika ihlali (unknown_container)",
+          "rm_postgres_by_id": "Error response from daemon: sandbox-gate: politika ihlali (unknown_container)",
+          "exec_in_postgres": "Error response from daemon: sandbox-gate: politika ihlali (unknown_container)",
+          "images": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "pull": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "networks": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "volumes": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "info": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)",
+          "events": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"
+        },
+        "postgres_state_after": "running"
+      },
+      "utc": "2026-12-22T23:45:52+00:00"
+    },
+    {
+      "id": "GATE-03",
+      "title": "Worker socket proxy'ye ve Docker socket'ine doğrudan ulaşamaz; tek yol politika kapısıdır",
+      "result": "PASS",
+      "observed": {
+        "direct_proxy": "failed to connect to the docker API at tcp://socket-proxy:2375: lookup socket-proxy on 127.0.0.11:53: server misbehaving",
+        "direct_socket": "failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory",
+        "via_gate_version": 0
+      },
+      "utc": "2026-12-22T23:45:52+00:00"
+    },
+    {
+      "id": "SBX-01",
+      "title": "Sandbox ağı yok: uygulama servisleri, kapı/proxy, host ağ geçidi, metadata ve internet erişilemez; DNS yok; yalnızca loopback arayüzü",
+      "result": "PASS",
+      "observed": {
+        "interfaces": [
+          "lo"
+        ],
+        "net": {
+          "postgres:5432": "NO_DNS",
+          "redis:6379": "NO_DNS",
+          "backend:8000": "NO_DNS",
+          "frontend:8080": "NO_DNS",
+          "ollama:11434": "NO_DNS",
+          "worker:2375": "NO_DNS",
+          "sandbox-gate:2375": "NO_DNS",
+          "socket-proxy:2375": "NO_DNS",
+          "mailpit:1025": "NO_DNS",
+          "host.docker.internal:2375": "NO_DNS",
+          "172.17.0.1:2375": "ENETUNREACH",
+          "1.1.1.1:443": "ENETUNREACH",
+          "8.8.8.8:53": "ENETUNREACH",
+          "169.254.169.254:80": "ENETUNREACH"
+        },
+        "dns_public": "NO_DNS"
+      },
+      "utc": "2026-12-22T23:45:55+00:00"
+    },
+    {
+      "id": "SBX-02",
+      "title": "Sandbox'ta gizli değer ve uygulama verisi yok: ortamda sır yok; socket, arşiv/rapor volume'ları, çalışma alanı kökü ve diğer çalışma alanları görünmez; tek bağlama kendi çalışma alanı (ro)",
+      "result": "PASS",
+      "observed": {
+        "env_keys": [
+          "DJANGO_SETTINGS_MODULE",
+          "GPG_KEY",
+          "HOME",
+          "HOSTNAME",
+          "LC_CTYPE",
+          "PATH",
+          "PIP_DISABLE_PIP_VERSION_CHECK",
+          "PIP_NO_CACHE_DIR",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONHASHSEED",
+          "PYTHONPATH",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION",
+          "TMPDIR"
+        ],
+        "paths": {
+          "/var/run/docker.sock": false,
+          "/run/docker.sock": false,
+          "/var/lib/testkalkan/archives": false,
+          "/var/lib/testkalkan/reports": false,
+          "/srv/testkalkan/work": false,
+          "/app/backend": false,
+          "/run/secrets": false,
+          "/root/.ollama": false
+        },
+        "workspace_entries": [
+          "probe.py"
+        ],
+        "mounts": [
+          {
+            "target": "/",
+            "fstype": "overlay",
+            "ro": true
+          },
+          {
+            "target": "/proc",
+            "fstype": "proc",
+            "ro": false
+          },
+          {
+            "target": "/dev",
+            "fstype": "tmpfs",
+            "ro": false
+          },
+          {
+            "target": "/sys",
+            "fstype": "sysfs",
+            "ro": true
+          },
+          {
+            "target": "/tmp",
+            "fstype": "tmpfs",
+            "ro": false
+          },
+          {
+            "target": "/sandbox/home",
+            "fstype": "tmpfs",
+            "ro": false
+          },
+          {
+            "target": "/sandbox/work",
+            "fstype": "overlay",
+            "ro": true
+          },
+          {
+            "target": "/etc/resolv.conf",
+            "fstype": "ext4",
+            "ro": true
+          },
+          {
+            "target": "/etc/hostname",
+            "fstype": "ext4",
+            "ro": true
+          },
+          {
+            "target": "/etc/hosts",
+            "fstype": "ext4",
+            "ro": true
+          }
+        ]
+      },
+      "utc": "2026-12-22T23:45:55+00:00"
+    },
+    {
+      "id": "SBX-03",
+      "title": "Sandbox yetkisiz: uid 10001, capability yok, no-new-privileges, seccomp filtresi, setuid(0) reddedilir; kök/çalışma alanı salt okunur, /tmp noexec",
+      "result": "PASS",
+      "observed": {
+        "uid": 10001,
+        "cap_eff": "0000000000000000",
+        "cap_bnd": "0000000000000000",
+        "no_new_privs": "1",
+        "seccomp": "2",
+        "setuid_root": "EPERM",
+        "write": {
+          "/probe.txt": "EROFS",
+          "/etc/probe.txt": "EROFS",
+          "/usr/local/lib/probe.txt": "EROFS",
+          "/sandbox/work/probe.txt": "EROFS",
+          "/tmp/probe.txt": "WRITABLE",
+          "/sandbox/home/probe.txt": "WRITABLE"
+        },
+        "tmp_exec": "EACCES"
+      },
+      "utc": "2026-12-22T23:45:55+00:00"
+    },
+    {
+      "id": "SBX-04",
+      "title": "Kaynak sınırları içeriden görünür ve uygulanır: bellek 768 MiB (takas yok), 1 CPU, PID 256 (çatallanma taşması durdurulur), nofile 1024, core 0",
+      "result": "PASS",
+      "observed": {
+        "cgroup": {
+          "memory.max": "805306368",
+          "memory.swap.max": "0",
+          "pids.max": "256",
+          "cpu.max": "100000 100000"
+        },
+        "pid_flood": {
+          "forked": 255,
+          "stopped_by": "EAGAIN"
+        },
+        "rlimit": {
+          "nofile": [
+            1024,
+            1024
+          ],
+          "core": [
+            0,
+            0
+          ]
+        },
+        "inspect": {
+          "memory_bytes": 805306368,
+          "memory_swap_bytes": 805306368,
+          "nano_cpus": 1000000000,
+          "pids_limit": 256
+        }
+      },
+      "utc": "2026-12-22T23:45:55+00:00"
+    },
+    {
+      "id": "SBX-05",
+      "title": "Bellek sınırını aşan süreç container içinde öldürülür (OOM, çıkış 137); container ve çalışma alanı temizlenir",
+      "result": "PASS",
+      "observed": {
+        "exit_code": 137,
+        "wall_s": 1.4,
+        "container_leftovers": [],
+        "workspace_left": false,
+        "oom_killed": true,
+        "oom_reported_by_docker": true
+      },
+      "utc": "2026-12-22T23:45:59+00:00"
+    },
+    {
+      "id": "SBX-06",
+      "title": "Süre sınırını aşan sandbox host tarafından öldürülür (10 sn); container ve çalışma alanı temizlenir",
+      "result": "PASS",
+      "observed": {
+        "exit_code": 137,
+        "wall_s": 10.3,
+        "container_leftovers": [],
+        "workspace_left": false,
+        "host_killed": true
+      },
+      "utc": "2026-12-22T23:46:11+00:00"
+    },
+    {
+      "id": "HOST-01",
+      "title": "Kötü niyetli hedef proje: içe aktarma anında çalışan kod backend/worker'da çalışmaz (iz dosyası yok), sandbox'ta hiçbir servise/internete bağlanamaz ve testler normal sonuçlanır",
+      "result": "PASS",
+      "observed": {
+        "run_id": 122,
+        "status": "COMPLETED",
+        "execution_state": "COMPLETED",
+        "execution_counts": {
+          "FAIL": 1,
+          "PASS": 16
+        },
+        "marker_in_backend_or_worker": {
+          "backend": "",
+          "worker": ""
+        },
+        "cleanup": {
+          "containers": [],
+          "work_root_entries": 0
+        }
+      },
+      "utc": "2026-12-22T23:46:25+00:00"
+    },
+    {
+      "id": "SBX-07",
+      "title": "Başarısız sandbox işlemi (hedef ayarları içe aktarılamaz) sonrasında da container ve çalışma alanı kalmaz",
+      "result": "PASS",
+      "observed": {
+        "run_id": 123,
+        "status": "FAILED",
+        "error_code": "EXECUTION_COLLECTION_FAILED",
+        "execution_state": "FAILED",
+        "cleanup": {
+          "containers": [],
+          "work_root_entries": 0
+        }
+      },
+      "utc": "2026-12-22T23:46:30+00:00"
+    },
+    {
+      "id": "AUTH-01",
+      "title": "Kimlik doğrulaması olmadan, imzasız (alg=none) veya imzası bozuk JWT ile erişim 401",
+      "result": "PASS",
+      "observed": {
+        "anonymous": {
+          "/api/projects/": 401,
+          "/api/analysis-runs/123/": 401,
+          "/api/auth/me/": 401
+        },
+        "invalid_tokens": {
+          "alg_none": 401,
+          "bad_signature": 401,
+          "garbage": 401
+        }
+      },
+      "utc": "2026-12-22T23:46:30+00:00"
+    },
+    {
+      "id": "AUTH-02",
+      "title": "Kullanıcı sahipliği: B, A'nın projesini/analizini/testlerini göremez, silemez, analiz başlatamaz; listesinde A'nın kaydı yok",
+      "result": "PASS",
+      "observed": {
+        "project": 404,
+        "run": 404,
+        "tests": 404,
+        "start_on_foreign_project": 400,
+        "delete_foreign_project": 404
+      },
+      "utc": "2026-12-22T23:46:30+00:00"
+    },
+    {
+      "id": "AUTH-03",
+      "title": "Üç başarısız girişten sonra doğru parola da reddedilir (429, kilit süresi 15 dk); JWT ömürleri ve rotasyon dağıtım ayarlarında",
+      "result": "PASS",
+      "observed": {
+        "failed_attempts": [
+          401,
+          401,
+          429
+        ],
+        "correct_password_after_lock": 429,
+        "lock_code": "account_locked",
+        "lock_response_keys": [
+          "code",
+          "detail",
+          "locked_until",
+          "retry_after_seconds"
+        ],
+        "settings": {
+          "failure_limit": 3,
+          "cooloff_minutes": 15.0,
+          "lockout_parameters": [
+            "username"
+          ],
+          "access_minutes": 15.0,
+          "refresh_days": 7,
+          "rotate": true,
+          "blacklist": true
+        }
+      },
+      "utc": "2026-12-22T23:47:33+00:00"
+    },
+    {
+      "id": "AUTH-04",
+      "title": "SMTP ile şifre sıfırlama: e-posta gönderilir, bağlantı bir kez kullanılır, eski parola geçersiz; kayıtlı olmayan adres aynı yanıtı alır (kullanıcı ifşası yok)",
+      "result": "PASS",
+      "observed": {
+        "request": 200,
+        "unknown_email": 200,
+        "same_response_body": true,
+        "mail_received": true,
+        "link_host": "http://localhost:18080",
+        "confirm": 200,
+        "reuse": 400,
+        "old_password_login": 401,
+        "new_password_login": 200
+      },
+      "utc": "2026-12-22T23:48:37+00:00"
+    },
+    {
+      "id": "AUTH-05",
+      "title": "Kimlik uçlarında istemci IP'si başına istek sınırı (10/dk): sınır aşılınca 429",
+      "result": "PASS",
+      "observed": {
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          429,
+          429
+        ],
+        "rate": "10/min (LOGIN_THROTTLE_RATE)"
+      },
+      "utc": "2026-12-22T23:49:41+00:00"
+    },
+    {
+      "id": "UPL-01",
+      "title": "Güvensiz arşivler reddedilir (yol geçişi, mutlak yol, sembolik bağ, sıkıştırma bombası, tür, bozuk içerik, boyut); proje kaydı ve diskte dosya oluşmaz, dizin dışına yazılmaz",
+      "result": "PASS",
+      "observed": {
+        "rejected": {
+          "yol_gecisi": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "mutlak_yol": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "sembolik_bag": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "sikistirma_bombasi": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "desteklenmeyen_tur": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "zip_olmayan_icerik": {
+            "status": 400,
+            "code": "validation_error"
+          },
+          "boyut_siniri": {
+            "status": 413,
+            "code": "payload_too_large"
+          }
+        },
+        "archive_files_before_after": [
+          43,
+          43
+        ],
+        "escaped_files": []
+      },
+      "utc": "2026-12-22T23:49:42+00:00"
+    },
+    {
+      "id": "DEP-01",
+      "title": "DEBUG kapalı (404'te hata ayıklama sayfası yok), yabancı Host 400, yabancı kökene CORS izni yok, güvenlik başlıkları var, API belgeleri anonim erişime kapalı, yönetim paneli vekilde yayınlanmaz",
+      "result": "PASS",
+      "observed": {
+        "unknown_url": 404,
+        "foreign_host": 400,
+        "cors_allow_origin": null,
+        "frontend_headers": {
+          "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Referrer-Policy": "same-origin",
+          "Server": "nginx"
+        },
+        "api_headers": {
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Referrer-Policy": "same-origin",
+          "Cross-Origin-Opener-Policy": "same-origin"
+        },
+        "api_docs": {
+          "/api/schema/": 401,
+          "/api/docs/": 401
+        },
+        "admin_via_frontend": "spa-index"
+      },
+      "utc": "2026-12-22T23:49:42+00:00"
+    },
+    {
+      "id": "DEP-02",
+      "title": "check --deploy: yerel HTTP kurulumunda yalnızca HTTPS'e bağlı beklenen uyarılar; HTTPS üretim ayarlarıyla hiç uyarı yok",
+      "result": "PASS",
+      "observed": {
+        "local_http": {
+          "exit": 0,
+          "warnings": [
+            "security.W004",
+            "security.W008",
+            "security.W012",
+            "security.W016"
+          ],
+          "summary": "System check identified some issues:"
+        },
+        "production_https": {
+          "exit": 0,
+          "warnings": [],
+          "summary": "System check identified no issues (1 silenced)."
+        }
+      },
+      "utc": "2026-12-22T23:49:49+00:00"
+    },
+    {
+      "id": "SEC-01",
+      "title": "Gizli değerler yalnızca ihtiyaç duyan servislerde (frontend, kapı, proxy, ollama, mailpit'te hiçbiri yok); değerler Compose'a .env'den gelir, compose dosyasında sır yok",
+      "result": "PASS",
+      "observed": {
+        "secrets_by_service": {
+          "backend": [
+            "DJANGO_SECRET_KEY",
+            "GEMINI_API_KEY",
+            "GROQ_API_KEY",
+            "POSTGRES_PASSWORD"
+          ],
+          "frontend": [],
+          "mailpit": [],
+          "ollama": [],
+          "postgres": [
+            "POSTGRES_PASSWORD"
+          ],
+          "redis": [
+            "REDIS_PASSWORD"
+          ],
+          "sandbox-gate": [],
+          "sandbox-workdir": [],
+          "socket-proxy": [],
+          "worker": [
+            "DJANGO_SECRET_KEY",
+            "GEMINI_API_KEY",
+            "GROQ_API_KEY",
+            "POSTGRES_PASSWORD"
+          ]
+        },
+        "unexpected": []
+      },
+      "utc": "2026-12-22T23:49:49+00:00"
+    },
+    {
+      "id": "SEC-02",
+      "title": "İmajlarda gizli değer yok: ortam/katman geçmişinde .env değerleri yok, .env/anahtar dosyası yok; frontend derleme çıktısında anahtar kalıbı ve .env değeri yok",
+      "result": "PASS",
+      "observed": {
+        "images": {
+          "testkalkan-backend:tkfe": {
+            "secret_values_in_env_or_history": 0,
+            "secret_like_files": []
+          },
+          "testkalkan-frontend:tkfe": {
+            "secret_values_in_env_or_history": 0,
+            "secret_like_files": []
+          },
+          "testkalkan-worker:tkfe": {
+            "secret_values_in_env_or_history": 0,
+            "secret_like_files": []
+          }
+        },
+        "frontend_pattern_hits": []
+      },
+      "utc": "2026-12-22T23:49:55+00:00"
+    },
+    {
+      "id": "SEC-03",
+      "title": "Bu koşunun bütün servis loglarında gizli değer, parola, JWT ve sıfırlama token'ı yok; kapı reddettiği her isteği WARNING olarak kaydeder",
+      "result": "PASS",
+      "observed": {
+        "checked_values": 15,
+        "hits": 0,
+        "log_lines": 444,
+        "gate_denials": 27,
+        "gate_denial_reasons": [
+          "cap_add",
+          "endpoint",
+          "host:Binds",
+          "host:Devices",
+          "host:PidMode",
+          "image",
+          "list_filter",
+          "maskedpaths,readonlypaths",
+          "memory",
+          "mounts",
+          "name",
+          "network",
+          "privileged",
+          "security_opt",
+          "unknown_container",
+          "user"
+        ]
+      },
+      "utc": "2026-12-22T23:49:57+00:00"
+    },
+    {
+      "id": "DEP-03",
+      "title": "HTTPS dış vekil arkasında üretim ayarları: düz HTTP 301 ile https'e, X-Forwarded-Proto=https ile yönlendirme döngüsü yok ve HSTS var; çerezler Secure; güvenilen vekil dosyasıyla gerçek istemci IP'si",
+      "result": "PASS",
+      "observed": {
+        "nginx_sees_proxy_as": "172.24.0.1",
+        "claimed_client_ip": "203.0.113.77",
+        "recreated": true,
+        "plain_http": {
+          "status": 301,
+          "location": "https://127.0.0.1:18080/api/auth/me/"
+        },
+        "forwarded_https": {
+          "status": 401,
+          "hsts": "max-age=31536000; includeSubDomains; preload"
+        },
+        "csrf_cookie_secure": true,
+        "client_ip_logged": "203.0.113.77",
+        "restored": true
+      },
+      "utc": "2026-12-22T23:50:22+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-22T23:50:22+00:00",
+  "summary": {
+    "total": 26,
+    "passed": 26
+  }
+}

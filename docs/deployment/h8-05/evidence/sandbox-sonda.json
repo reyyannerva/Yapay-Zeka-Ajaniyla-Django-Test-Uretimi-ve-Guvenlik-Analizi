@@ -1,0 +1,292 @@
+{
+  "probe": {
+    "mode": "probe",
+    "exit_code": 0,
+    "wall_s": 1.0,
+    "probe": {
+      "uid": 10001,
+      "gid": 10001,
+      "groups": [
+        10001
+      ],
+      "cap_eff": "0000000000000000",
+      "cap_bnd": "0000000000000000",
+      "no_new_privs": "1",
+      "seccomp": "2",
+      "setuid_root": "EPERM",
+      "interfaces": [
+        "lo"
+      ],
+      "net": {
+        "postgres:5432": "NO_DNS",
+        "redis:6379": "NO_DNS",
+        "backend:8000": "NO_DNS",
+        "frontend:8080": "NO_DNS",
+        "ollama:11434": "NO_DNS",
+        "worker:2375": "NO_DNS",
+        "sandbox-gate:2375": "NO_DNS",
+        "socket-proxy:2375": "NO_DNS",
+        "mailpit:1025": "NO_DNS",
+        "host.docker.internal:2375": "NO_DNS",
+        "172.17.0.1:2375": "ENETUNREACH",
+        "1.1.1.1:443": "ENETUNREACH",
+        "8.8.8.8:53": "ENETUNREACH",
+        "169.254.169.254:80": "ENETUNREACH"
+      },
+      "dns_public": "NO_DNS",
+      "env_keys": [
+        "DJANGO_SETTINGS_MODULE",
+        "GPG_KEY",
+        "HOME",
+        "HOSTNAME",
+        "LC_CTYPE",
+        "PATH",
+        "PIP_DISABLE_PIP_VERSION_CHECK",
+        "PIP_NO_CACHE_DIR",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONHASHSEED",
+        "PYTHONPATH",
+        "PYTHONUNBUFFERED",
+        "PYTHON_SHA256",
+        "PYTHON_VERSION",
+        "TMPDIR"
+      ],
+      "paths": {
+        "/var/run/docker.sock": false,
+        "/run/docker.sock": false,
+        "/var/lib/testkalkan/archives": false,
+        "/var/lib/testkalkan/reports": false,
+        "/srv/testkalkan/work": false,
+        "/app/backend": false,
+        "/run/secrets": false,
+        "/root/.ollama": false
+      },
+      "workspace_entries": [
+        "probe.py"
+      ],
+      "mounts": [
+        {
+          "target": "/",
+          "fstype": "overlay",
+          "ro": true
+        },
+        {
+          "target": "/proc",
+          "fstype": "proc",
+          "ro": false
+        },
+        {
+          "target": "/dev",
+          "fstype": "tmpfs",
+          "ro": false
+        },
+        {
+          "target": "/sys",
+          "fstype": "sysfs",
+          "ro": true
+        },
+        {
+          "target": "/tmp",
+          "fstype": "tmpfs",
+          "ro": false
+        },
+        {
+          "target": "/sandbox/home",
+          "fstype": "tmpfs",
+          "ro": false
+        },
+        {
+          "target": "/sandbox/work",
+          "fstype": "overlay",
+          "ro": true
+        },
+        {
+          "target": "/etc/resolv.conf",
+          "fstype": "ext4",
+          "ro": true
+        },
+        {
+          "target": "/etc/hostname",
+          "fstype": "ext4",
+          "ro": true
+        },
+        {
+          "target": "/etc/hosts",
+          "fstype": "ext4",
+          "ro": true
+        }
+      ],
+      "write": {
+        "/probe.txt": "EROFS",
+        "/etc/probe.txt": "EROFS",
+        "/usr/local/lib/probe.txt": "EROFS",
+        "/sandbox/work/probe.txt": "EROFS",
+        "/tmp/probe.txt": "WRITABLE",
+        "/sandbox/home/probe.txt": "WRITABLE"
+      },
+      "tmp_exec": "EACCES",
+      "cgroup": {
+        "memory.max": "805306368",
+        "memory.swap.max": "0",
+        "pids.max": "256",
+        "cpu.max": "100000 100000"
+      },
+      "rlimit": {
+        "nofile": [
+          1024,
+          1024
+        ],
+        "core": [
+          0,
+          0
+        ]
+      },
+      "proc_1_cmdline": "python /sandbox/work/probe.py probe ",
+      "kmsg": "ERR:ENOENT",
+      "pid_flood": {
+        "forked": 255,
+        "stopped_by": "EAGAIN"
+      }
+    },
+    "evidence": {
+      "available": true,
+      "user": "10001:10001",
+      "network_mode": "none",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "pid_mode": "private",
+      "ipc_mode": "private",
+      "pids_limit": 256,
+      "memory_bytes": 805306368,
+      "memory_swap_bytes": 805306368,
+      "nano_cpus": 1000000000,
+      "tmpfs": [
+        "/sandbox/home",
+        "/tmp"
+      ],
+      "mounts": [
+        {
+          "destination": "/sandbox/work",
+          "rw": false,
+          "type": "bind"
+        }
+      ],
+      "docker_socket_mounted": false,
+      "oom_killed": false,
+      "exit_code": 0,
+      "executor": "docker",
+      "container_removed": true,
+      "host_killed": false,
+      "oom_reported_by_docker": false,
+      "oom_inferred_from_exit_137": false
+    },
+    "container_leftovers": [],
+    "workspace_left": false,
+    "work_root_entries": 0
+  },
+  "memory": {
+    "mode": "memory",
+    "exit_code": 137,
+    "wall_s": 1.4,
+    "probe": null,
+    "evidence": {
+      "available": true,
+      "user": "10001:10001",
+      "network_mode": "none",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "pid_mode": "private",
+      "ipc_mode": "private",
+      "pids_limit": 256,
+      "memory_bytes": 805306368,
+      "memory_swap_bytes": 805306368,
+      "nano_cpus": 1000000000,
+      "tmpfs": [
+        "/sandbox/home",
+        "/tmp"
+      ],
+      "mounts": [
+        {
+          "destination": "/sandbox/work",
+          "rw": false,
+          "type": "bind"
+        }
+      ],
+      "docker_socket_mounted": false,
+      "oom_killed": true,
+      "exit_code": 137,
+      "executor": "docker",
+      "container_removed": true,
+      "host_killed": false,
+      "oom_reported_by_docker": true,
+      "oom_inferred_from_exit_137": false
+    },
+    "container_leftovers": [],
+    "workspace_left": false,
+    "work_root_entries": 0
+  },
+  "timeout": {
+    "mode": "sleep",
+    "exit_code": 137,
+    "wall_s": 10.3,
+    "probe": {
+      "sleeping": true
+    },
+    "evidence": {
+      "available": true,
+      "user": "10001:10001",
+      "network_mode": "none",
+      "privileged": false,
+      "readonly_rootfs": true,
+      "cap_drop": [
+        "ALL"
+      ],
+      "cap_add": null,
+      "security_opt": [
+        "no-new-privileges"
+      ],
+      "pid_mode": "private",
+      "ipc_mode": "private",
+      "pids_limit": 256,
+      "memory_bytes": 805306368,
+      "memory_swap_bytes": 805306368,
+      "nano_cpus": 1000000000,
+      "tmpfs": [
+        "/sandbox/home",
+        "/tmp"
+      ],
+      "mounts": [
+        {
+          "destination": "/sandbox/work",
+          "rw": false,
+          "type": "bind"
+        }
+      ],
+      "docker_socket_mounted": false,
+      "oom_killed": false,
+      "exit_code": 137,
+      "executor": "docker",
+      "container_removed": true,
+      "host_killed": true,
+      "oom_reported_by_docker": false,
+      "oom_inferred_from_exit_137": false
+    },
+    "container_leftovers": [],
+    "workspace_left": false,
+    "work_root_entries": 0
+  }
+}
