@@ -412,6 +412,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
       - name: Disk alanı (imajlar ve Ollama modeli için)
         run: |
           echo "OUT=$RUNNER_TEMP/compose-evidence" >> "$GITHUB_ENV"
@@ -427,14 +430,32 @@ jobs:
           git switch -c ci-under-test
           CLEAN_REPO_URL="file://$GITHUB_WORKSPACE" bash e2e/h8-06/clean_install.sh \
             "$RUNNER_TEMP/clean" ci-under-test "$OUT"
-      - name: Uçtan uca analiz (H8-01) ve sonuç kategorileri (H8-06, arayüzsüz)
+      # H9-02 / #65: tarayıcı adımları dağıtılan arayüze (nginx + production build) karşı gerçek Chromium ile koşar.
+      - name: Playwright Chromium ve PDF okuyucu (tarayıcı E2E ve rapor içeriği doğrulaması)
+        run: |
+          set -euo pipefail
+          python -m pip install "pypdf>=5,<8"
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Uçtan uca analiz (H8-01), sonuç kategorileri ve arayüz (H8-06)
         working-directory: ${{ runner.temp }}/clean
         run: |
           set -euo pipefail
           unset DJANGO_DEBUG DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS GROQ_API_KEY GEMINI_API_KEY SANDBOX_IMAGE \
                 POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD POSTGRES_HOST POSTGRES_PORT
           TK_BASE_URL=http://127.0.0.1:28000 python e2e/h8-01/verify_compose.py analyze --out "$OUT/e2e-analyze.json"
-          python e2e/h8-06/run.py --base http://127.0.0.1:28080 --out "$OUT/h8-06" --skip-ui
+          python e2e/h8-06/run.py --base http://127.0.0.1:28080 --out "$OUT/h8-06"
+      - name: PDF/JSON raporlama tarayıcı E2E (PDQ-REPORT; H9-02)
+        working-directory: ${{ runner.temp }}/clean
+        run: |
+          set -euo pipefail
+          python e2e/pdq-report/run.py --base http://127.0.0.1:28080 --front http://127.0.0.1:28080 \
+            --out "$OUT/pdq-report"
+      - name: Arayüzden LLM tabanlı ve hibrit üretim, gerçek Ollama (H9-02; bulut LLM çağrısı yok)
+        working-directory: ${{ runner.temp }}/clean
+        run: python e2e/h9-02/run.py --base http://127.0.0.1:28080 --out "$OUT/h9-02"
       - name: Compose günlükleri
         if: failure()
         working-directory: ${{ runner.temp }}/clean
@@ -446,7 +467,8 @@ jobs:
           import json, os
           out = os.environ["OUT"]
           lines = ["### Docker Compose temiz kurulum (H8-06)", ""]
-          for name in ("clean-install.json", "e2e-analyze.json", "h8-06/h8-06-dogrulama.json"):
+          for name in ("clean-install.json", "e2e-analyze.json", "h8-06/h8-06-dogrulama.json",
+                       "pdq-report/e2e-report.json", "h9-02/h9-02-llm.json"):
               p = os.path.join(out, name)
               if not os.path.exists(p):
                   lines.append(f"- {name}: yok"); continue

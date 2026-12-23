@@ -68,6 +68,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:18100")
     ap.add_argument("--front-port", type=int, default=5174)
+    ap.add_argument("--front", default="",
+                    help="Hazır frontend adresi (ör. Compose nginx); verilirse Vite başlatılmaz (H9-02 / #65, CI)")
     ap.add_argument("--out", type=Path, default=ROOT / "docs/integration/pdq-report/evidence")
     ap.add_argument("--timeout", type=float, default=600)
     args = ap.parse_args()
@@ -105,14 +107,18 @@ def main() -> int:
              {"run": rid, "status": detail.get("status"), "api_counts": truth})
 
     # ------------------------------------------------------------------ 2. tarayıcı
-    env = {**os.environ, "VITE_API_BASE_URL": args.base}
-    npx = shutil.which("npx") or "npx"
-    vite = subprocess.Popen([npx, "vite", "--port", str(args.front_port), "--strictPort"], cwd=ROOT / "frontend", env=env,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    front = f"http://localhost:{args.front_port}"
+    vite = None
+    if args.front:
+        front = args.front.rstrip("/")
+    else:
+        env = {**os.environ, "VITE_API_BASE_URL": args.base}
+        npx = shutil.which("npx") or "npx"
+        vite = subprocess.Popen([npx, "vite", "--port", str(args.front_port), "--strictPort"], cwd=ROOT / "frontend",
+                                env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        front = f"http://localhost:{args.front_port}"
     try:
         if not wait_http(f"{front}/login"):
-            rep.step("R-02", "Vite geliştirme sunucusu açıldı", False, {"url": front})
+            rep.step("R-02", "Frontend erişilebilir", False, {"url": front})
             return rep.finish(out / "e2e-report.json")
         downloads_dir = out / "indirilenler"
         res = subprocess.run(["node", str(ROOT / "e2e/pdq-report/browser.cjs")], capture_output=True, text=True,
@@ -120,7 +126,9 @@ def main() -> int:
                              env={**os.environ, "E2E_FRONT": front, "E2E_RUN": str(rid), "E2E_OUT": str(downloads_dir),
                                   "E2E_USER": users["a"][0], "E2E_PASS": users["a"][1]})
     finally:
-        if os.name == "nt":  # npx.cmd → node alt süreci: ağacıyla birlikte kapatılır
+        if vite is None:
+            pass
+        elif os.name == "nt":  # npx.cmd → node alt süreci: ağacıyla birlikte kapatılır
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(vite.pid)], capture_output=True)
         else:
             vite.terminate()
