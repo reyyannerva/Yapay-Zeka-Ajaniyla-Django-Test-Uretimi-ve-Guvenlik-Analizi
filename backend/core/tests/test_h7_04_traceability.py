@@ -75,7 +75,11 @@ def test_supplementary_group_cannot_be_complete_with_incomplete_subcheck(m, data
 
 def test_requirement_cannot_be_complete_while_linked_supplementary_feature_is_open(m, data):
     bad = copy.deepcopy(data)
-    ist08 = next(r for r in bad["main"] if r["ister_id"] == "İST-08")  # EK-08 kısmen
+    # Kural güncel duruma bağlı kalmadan sınanır: EK-08 (Hafta 9'da tamamlandı) kopyada kısmen yapılır.
+    ek08 = next(r for r in bad["ek"] if r["ek_id"] == "EK-08")
+    ek08["gerceklesme_durumu"] = "KISMEN TAMAMLANDI"
+    ist08 = next(r for r in bad["main"] if r["ister_id"] == "İST-08")
+    assert "EK-08" in ist08["ilgili_ek_gereksinimler"].split("|")
     ist08["gerceklesme_durumu"] = "TAMAMLANDI"
     assert any("İST-08" in e and "bağlı ek özellik" in e for e in m.validate(bad))
 

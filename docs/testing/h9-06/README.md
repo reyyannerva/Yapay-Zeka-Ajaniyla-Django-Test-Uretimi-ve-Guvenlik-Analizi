@@ -414,12 +414,12 @@ kısmen).
 |---|---|---|---|
 | 1 | Bütün test türleri tek raporda | Karşılandı | §3–§8 |
 | 2 | Sayılar gerçek çıktılarla destekleniyor | Karşılandı | `ham/test-sayilari.json`, `ham/hafta9-ci-gecmisi.json` |
-| 3 | Üç yöntem aynı bağımsız senaryolarda karşılaştırıldı | **Karşılanmadı** (engelli) | §6. Aynı **geliştirme** senaryolarında karşılaştırma §7'de |
-| 4 | Bağımsız küme geliştirmede kullanılmadı | **Uygulanamadı:** bağımsız küme yok | §6. H3-03 kümesi bağımsız değil |
-| 5 | TP/FP/FN/P/R/F1 bağımsız ground truth üzerinden | **Karşılanmadı** | Değerler geliştirme ground truth'u üzerinden (§7.2) |
+| 3 | Üç yöntem aynı bağımsız senaryolarda karşılaştırıldı | **Karşılanmadı** (engelli) → H10-02 (#71) | §6. Aynı **geliştirme** senaryolarında karşılaştırma §7'de |
+| 4 | Bağımsız küme geliştirmede kullanılmadı | **Uygulanamadı:** bağımsız küme yok → H10-02 (#71) | §6. H3-03 kümesi bağımsız değil |
+| 5 | TP/FP/FN/P/R/F1 bağımsız ground truth üzerinden | **Karşılanmadı** → H10-02 (#71) | Değerler geliştirme ground truth'u üzerinden (§7.2) |
 | 6 | İlk geçiş ile düzeltme/fallback sonrası ayrı | Karşılandı | §7.3 |
 | 7 | Geçerli FAIL, teknik hata ve model servis hatası ayrı | Karşılandı | §5, §7.3 |
-| 8 | Hedefler gerçek sonuçlarla karşılaştırıldı | Kısmen | §9. Gerçek ama geliştirme verisi; bağımsız kısım karşılanmadı |
+| 8 | Hedefler gerçek sonuçlarla karşılaştırıldı | Kısmen; bağımsız kısım → H10-02 (#71) | §9. Gerçek ama geliştirme verisi; bağımsız kısım karşılanmadı |
 | 9 | Ölçülemeyen/ulaşılamayan açıkça belirtildi | Karşılandı | §6, §7.2 (mutasyon), §9, §12 |
 | 10 | Performans, dayanıklılık, güvenlik tablo ve grafiklerle | Karşılandı | §4, §5, §8; grafikler 01–02 ve H9-03 01–07 |
 | 11 | 16 ister tablosu güncellendi | Karşılandı | §11 |
@@ -428,8 +428,11 @@ kısmen).
 | 14 | Hafta 10 işleri ve öncelikler | Karşılandı | §13, §14 |
 | 15 | Rapor, ham veriler, betikler, bağlantılar repoda | Karşılandı | Bu klasör |
 
-**Ekip kontrolü:** Issue, raporun "Reyyan ile birlikte" kontrolünü istiyor. Bu kontrol PR üzerinde yapılır ve
-burada önceden yapılmış gibi gösterilmez.
+**Issue durumu:** #69, 3–5. kabul kriterleri karşılanmadığı ve 8. kriter kısmen karşılandığı için bu PR ile otomatik
+kapatılmaz. Bu kriterler H10-02 (#71) kapsamındaki bağımsız değerlendirmeye bağlanmıştır.
+
+**Ekip kontrolü:** Reyyan, PR #139'un CI kontrolleri başarılı olduğunda birleştirilmesine onay verdi. Bu onay,
+raporun ayrıntılı incelemesinin tamamlandığı veya bağımsız bilimsel değerlendirmenin yapıldığı anlamına gelmez.
 
 ## 16. Yeniden üretim
 
