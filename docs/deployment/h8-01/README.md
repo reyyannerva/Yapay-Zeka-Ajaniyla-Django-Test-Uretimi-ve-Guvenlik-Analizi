@@ -42,7 +42,7 @@ doğrulama kanıtlarını anlatır.
 |---|---|---|---|---|
 | `postgres` | `postgres:16.16-bookworm` | Veritabanı | data | `pgdata` |
 | `redis` | `redis:7.4.12-alpine` | Celery broker (db 0) ve sonuç deposu (db 1); parola zorunlu | data | `redisdata` (AOF) |
-| `migrate` | `testkalkan-backend` | Tek seferlik migration (`migrate_locked`) | data | — |
+| `migrate` | `testkalkan-backend` | Tek seferlik migration (`migrate_locked`) | data | `appcache` (ilk bağlama; H8-06) |
 | `backend` | `testkalkan-backend` (hedef `web`) | gunicorn + Django/DRF; Docker CLI **yok** | edge, data | `archives`, `appcache` |
 | `worker` | `testkalkan-worker` (hedef `worker`) | Celery: üretim, sandbox yürütmesi, güvenlik analizi | edge, data, sandbox-control | `archives`, `appcache`, çalışma alanı kökü |
 | `socket-proxy` | `wollomatic/socket-proxy:1` (digest sabit) | Docker API'sine izin listeli erişim | sandbox-control | — |
