@@ -1,0 +1,63 @@
+{
+ "arac": "bandit 1.8.6",
+ "kapsam": "backend/core/tests (yalnızca test kodu; ürün taramasından ayrı)",
+ "uretildi": "2026-12-23T17:12:28Z",
+ "loc": 12046,
+ "severity": {
+  "HIGH": 0,
+  "MEDIUM": 8,
+  "LOW": 2404
+ },
+ "kural_dagilimi": {
+  "B101/LOW": 2330,
+  "B106/LOW": 35,
+  "B105/LOW": 21,
+  "B404/LOW": 9,
+  "B603/LOW": 7,
+  "B108/MEDIUM": 7,
+  "B607/LOW": 2,
+  "B102/MEDIUM": 1
+ },
+ "medium_bulgular": [
+  {
+   "dosya": "backend/core/tests/test_h7_02_real_docker.py",
+   "satir": 209,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h7_02_workspace_runner.py",
+   "satir": 111,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h7_02_workspace_runner.py",
+   "satir": 187,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h7_05_regressions.py",
+   "satir": 257,
+   "kural": "B102"
+  },
+  {
+   "dosya": "backend/core/tests/test_h8_01_deploy.py",
+   "satir": 209,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h8_01_deploy.py",
+   "satir": 223,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h8_05_sandbox_gate.py",
+   "satir": 106,
+   "kural": "B108"
+  },
+  {
+   "dosya": "backend/core/tests/test_h9_03_sandbox_stdin.py",
+   "satir": 16,
+   "kural": "B108"
+  }
+ ]
+}
