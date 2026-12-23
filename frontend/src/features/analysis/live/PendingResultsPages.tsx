@@ -149,7 +149,8 @@ export function FindingsLivePage() {
                 {f.file_path ? (
                   <code className="font-mono text-xs">{f.file_path}{f.line_number ? `:${f.line_number}` : ''}</code>
                 ) : null}
-                {f.evidence_excerpt ? (
+                {/* check --deploy uyarılarında kanıt, açıklamanın aynısıdır; aynı metni iki kez göstermeyiz. */}
+                {f.evidence_excerpt && f.evidence_excerpt.trim() !== (f.description ?? '').trim() ? (
                   <pre tabIndex={0} aria-label="Kanıt" className="overflow-x-auto whitespace-pre-wrap font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
                     {f.evidence_excerpt}
                   </pre>
