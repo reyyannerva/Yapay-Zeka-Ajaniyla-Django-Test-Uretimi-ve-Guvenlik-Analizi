@@ -12,6 +12,9 @@ nonce'u almadan stdin EOF görüyor; eklenti boş nonce ile olay yazıyor, host 
 İki host davranışı karşılaştırılır:
 * ``close_now`` — mevcut ürün davranışı: nonce yazılır, stdin hemen kapatılır.
 * ``hold`` — nonce yazılır, stdin container'dan ilk çıktı satırı gelene (ya da süre dolana) kadar açık tutulur.
+* ``product`` — ürünün kendi ``SandboxRunner.run`` yolu (düzeltme sonrası: stdin çıktı bitene kadar açık). Container
+  nonce'u okur, uzunluk/biçim satırı yazar, 0,5 sn sonra ikinci satır yazar; teslim = iki satırın da gelmesi
+  (nonce'un kendisi yazdırılmaz, ürün ``run`` içinde üretir).
 
 Her tur ``k`` container'ı bir bariyerle aynı anda başlatır. Çıktıda gizli değer yoktur (nonce rastgele ve
 yalnızca bu sondaya özgüdür; karşılaştırma için yalnızca eşleşti/eşleşmedi yazılır).
@@ -44,6 +47,38 @@ READER = ("import os\n"
           "        break\n"
           "    buf += c\n"
           "print('H903-STDIN ' + buf.decode('ascii', 'ignore').strip(), flush=True)\n")
+
+
+PRODUCT_READER = ("import os, time\n"
+                  "buf = b''\n"
+                  "while len(buf) < 80 and not buf.endswith(b'\\n'):\n"
+                  "    c = os.read(0, 1)\n"
+                  "    if not c:\n"
+                  "        break\n"
+                  "    buf += c\n"
+                  "n = buf.decode('ascii', 'ignore').strip()\n"
+                  "ok = len(n) == 32 and all(ch in '0123456789abcdef' for ch in n)\n"
+                  "print('H903-STDIN len=%d hex=%s' % (len(n), ok), flush=True)\n"
+                  "time.sleep(0.5)\n"
+                  "print('H903-END', flush=True)\n")
+
+
+def one_product(r: runner.SandboxRunner, root: str, run_id: int, barrier: threading.Barrier, out: list) -> None:
+    barrier.wait()
+    t = time.monotonic()
+    try:
+        res = r.run(run_id=run_id, workspace_root=root, settings_module="probe", expected=set(),
+                    command=["-c", PRODUCT_READER])
+        tail = res.output_tail
+        first = next((ln for ln in tail if ln.startswith("H903-STDIN ")), None)
+        ok = first == "H903-STDIN len=32 hex=True" and "H903-END" in tail
+        out.append({"mode": "product", "delivered": ok,
+                    "received_len": None if first is None else int(first.split("len=")[1].split()[0]),
+                    "end_seen": "H903-END" in tail, "exit_code": res.exit_code,
+                    "ms": int((time.monotonic() - t) * 1000), "other_output": []})
+    except Exception as exc:  # noqa: BLE001
+        out.append({"mode": "product", "delivered": False, "received_len": None, "end_seen": False,
+                    "exit_code": None, "ms": int((time.monotonic() - t) * 1000), "other_output": [type(exc).__name__]})
 
 
 def one(r: runner.SandboxRunner, root: str, run_id: int, mode: str, barrier: threading.Barrier, out: list) -> None:
@@ -105,7 +140,12 @@ def main() -> None:
                     threads = []
                     for _ in range(k):
                         seq += 1
-                        threads.append(threading.Thread(target=one, args=(r, root, 903_000 + seq, mode, barrier, out)))
+                        if mode == "product":
+                            threads.append(threading.Thread(target=one_product,
+                                                            args=(r, root, 903_000 + seq, barrier, out)))
+                        else:
+                            threads.append(threading.Thread(target=one,
+                                                            args=(r, root, 903_000 + seq, mode, barrier, out)))
                     for th in threads:
                         th.start()
                     for th in threads:

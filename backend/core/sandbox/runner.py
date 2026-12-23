@@ -64,6 +64,19 @@ class Executor(Protocol):
     def remove(self, name: str) -> None: ...
 
 
+def _flush(stream) -> None:
+    flush = getattr(stream, "flush", None)
+    if flush:
+        flush()
+
+
+def _close_quietly(stream) -> None:
+    try:
+        stream.close()
+    except (OSError, ValueError):
+        pass
+
+
 def _redact(line: str) -> str:
     from ..security.redaction import redact
     return redact(line)[:300]
@@ -255,9 +268,15 @@ class SandboxRunner:
         try:
             try:
                 proc.stdin.write((nonce + "\n").encode())
-                proc.stdin.close()
+                _flush(proc.stdin)
             except (OSError, ValueError):
                 pass
+            # H9-03 / #66 (Q-10): stdin container çalışırken KAPATILMAZ (yarı kapatma yapılmaz). Attach akışı
+            # worker → sandbox-gate → socket-proxy zincirinden geçer; socket-proxy'nin (Go ReverseProxy) yükseltilmiş
+            # bağlantıda bir yön bitince iki yönü birden kapattığı ölçüldü: stdin EOF'u container'ın ilk çıktısından
+            # önce ulaşırsa stdout kaybolur (eşzamanlı başlangıçta olay akışı yok → EXECUTION_COLLECTION_FAILED).
+            # Eklenti nonce'u satır sonuna kadar okur ve fd 0'ı /dev/null'a çevirir; EOF'a ihtiyaç yoktur. stdin
+            # stdout bitince (aşağıdaki finally) kapatılır.
             collected_seen = False
             for raw in iter(proc.stdout.readline, b""):
                 read_bytes += len(raw)
@@ -287,6 +306,7 @@ class SandboxRunner:
                 exit_code = None
         finally:
             timer.cancel()
+            _close_quietly(proc.stdin)
             wall_ms = int((time.monotonic() - started) * 1000)
             timed_out = wall_ms >= limits.total_timeout_s * 1000
             info = self.executor.inspect(name)
@@ -318,10 +338,7 @@ class SandboxRunner:
         lines: list[str] = []
         read_bytes = 0
         try:
-            try:
-                proc.stdin.close()
-            except (OSError, ValueError):
-                pass
+            # H9-03 / #66 (Q-10): stdin yarı kapatılmaz (bkz. ``run``); komut bitince kapatılır.
             for raw in iter(proc.stdout.readline, b""):
                 read_bytes += len(raw)
                 if read_bytes > 256 * 1024:
@@ -337,6 +354,7 @@ class SandboxRunner:
                 code = None
         finally:
             timer.cancel()
+            _close_quietly(proc.stdin)
             info = self.executor.inspect(name)
             removed = self.executor.remove(name)
         evidence = isolation_evidence(info)
