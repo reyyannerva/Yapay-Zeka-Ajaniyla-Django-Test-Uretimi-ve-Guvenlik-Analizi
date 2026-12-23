@@ -1,6 +1,6 @@
 {
-  "commit": "af0ba62df9209938b897e76763464712f4005ac9",
-  "izlenen_dosyalarda_degisiklik_yok": false,
+  "commit": "180762c7e70d55d283180bd12014b1c9c842e7e0",
+  "izlenen_dosyalarda_degisiklik_yok": true,
   "yontem": "SHA-256, satır sonu LF'ye normalize; mühürlü dosyalar açılmadan/ayrıştırılmadan",
   "varsayilanlar": {
     "LLM_DEFAULT_PROVIDER": "groq",
