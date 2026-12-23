@@ -1,0 +1,1315 @@
+{
+  "report": "H9-03 kontrollü stres ve performans analizi",
+  "issue": "#66",
+  "profile": "full",
+  "plan_version": "h9-03-plan-v1",
+  "started_utc": "2026-12-23T16:25:24.472+00:00",
+  "steps": [
+    {
+      "id": "ENV-01",
+      "title": "Test ortamı, sürümler, Docker kaynak sınırları ve servis yapılandırması kaydedildi",
+      "result": "PASS",
+      "observed": {
+        "commit": "f8e06c8",
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cpus": 4,
+        "mem_total": 16760320000,
+        "compose": "2.38.2",
+        "backend": {
+          "python": "3.12.16",
+          "django": "5.2.20",
+          "celery": "5.7.0",
+          "gunicorn_workers": "4",
+          "gunicorn_threads": "1",
+          "gunicorn_timeout_s": "60",
+          "gunicorn_worker_class": "sync"
+        },
+        "worker": {
+          "celery_concurrency": "2",
+          "sandbox_limits": {
+            "cpus": 1.0,
+            "memory_mb": 768,
+            "pids": 256,
+            "total_timeout_s": 300,
+            "per_test_timeout_s": 30,
+            "tmpfs_mb": 128,
+            "home_tmpfs_mb": 16,
+            "output_bytes": 2097152,
+            "log_max_size_mb": 5,
+            "max_tests": 500
+          }
+        }
+      },
+      "utc": "2026-12-23T16:25:27.932+00:00"
+    },
+    {
+      "id": "ENV-02",
+      "title": "Harici kota koruması: Groq/Gemini anahtarı yığında tanımlı değil; hedef yalnızca yerel loopback",
+      "result": "PASS",
+      "observed": {
+        "groq_key": false,
+        "gemini_key": false,
+        "target_host": "127.0.0.1"
+      },
+      "utc": "2026-12-23T16:25:27.932+00:00"
+    },
+    {
+      "id": "SET-01",
+      "title": "Sentetik hesaplar (kullanılamaz parola, JWT yalnızca bellekte) ve kontrollü destek_api projeleri yüklendi (10 eşzamanlı yükleme)",
+      "result": "PASS",
+      "observed": {
+        "accounts": 59,
+        "projects": 56,
+        "refs_per_project": 13,
+        "upload_wall_s": 2.68,
+        "no_endpoint_project": 60
+      },
+      "utc": "2026-12-23T16:25:48.610+00:00"
+    },
+    {
+      "id": "PIPE-01",
+      "title": "Tek analiz taban çizgisi (yük yok): AST, üretim, doğrulama, kayıt, sandbox hazırlığı, yürütme ve güvenlik analizi süreleri ölçüldü",
+      "result": "PASS",
+      "observed": {
+        "runs": [
+          1,
+          2,
+          3
+        ],
+        "timings": {
+          "3": {
+            "ast_ms": 46,
+            "llm_ms": 0,
+            "persist_ms": 34,
+            "generation_ms": 103,
+            "validation_ms": 85,
+            "static_scan_ms": 715
+          },
+          "2": {
+            "ast_ms": 51,
+            "llm_ms": 0,
+            "persist_ms": 34,
+            "generation_ms": 117,
+            "validation_ms": 99,
+            "static_scan_ms": 716
+          },
+          "1": {
+            "ast_ms": 174,
+            "llm_ms": 0,
+            "persist_ms": 35,
+            "generation_ms": 113,
+            "validation_ms": 85,
+            "static_scan_ms": 892
+          }
+        },
+        "execution": {
+          "3": {
+            "prepare_ms": 40,
+            "wall_ms": 1733,
+            "security_ms": 1120
+          },
+          "2": {
+            "prepare_ms": 44,
+            "wall_ms": 1851,
+            "security_ms": 1097
+          },
+          "1": {
+            "prepare_ms": 56,
+            "wall_ms": 1798,
+            "security_ms": 1084
+          }
+        }
+      },
+      "utc": "2026-12-23T16:26:05.435+00:00"
+    },
+    {
+      "id": "Q-01",
+      "title": "1 farklı kullanıcının eşzamanlı RULE_BASED analizi (worker kapasitesini aşan kuyruk): hepsi kabul edildi, kayıp/yinelenen/eksik kayıt ve sahiplik karışması yok, sonuçlar tek koşuyla aynı",
+      "result": "PASS",
+      "observed": {
+        "accepted": 1,
+        "post_status": [
+          201
+        ],
+        "final_status": {
+          "COMPLETED": 1
+        },
+        "client_drain_s": 6.47,
+        "timed_out": [],
+        "tests_per_run": [
+          17
+        ],
+        "executions_by_status_variants": [
+          {
+            "FAIL": 1,
+            "PASS": 16
+          }
+        ],
+        "integrity": {
+          "runs_expected": 1,
+          "runs_found": 1,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 1
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        },
+        "failure_detail": {}
+      },
+      "utc": "2026-12-23T16:26:19.524+00:00"
+    },
+    {
+      "id": "Q-05",
+      "title": "5 farklı kullanıcının eşzamanlı RULE_BASED analizi (worker kapasitesini aşan kuyruk): hepsi kabul edildi, kayıp/yinelenen/eksik kayıt ve sahiplik karışması yok, sonuçlar tek koşuyla aynı",
+      "result": "PASS",
+      "observed": {
+        "accepted": 5,
+        "post_status": [
+          201
+        ],
+        "final_status": {
+          "COMPLETED": 5
+        },
+        "client_drain_s": 15.65,
+        "timed_out": [],
+        "tests_per_run": [
+          17
+        ],
+        "executions_by_status_variants": [
+          {
+            "FAIL": 1,
+            "PASS": 16
+          }
+        ],
+        "integrity": {
+          "runs_expected": 5,
+          "runs_found": 5,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 5
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        },
+        "failure_detail": {}
+      },
+      "utc": "2026-12-23T16:26:43.015+00:00"
+    },
+    {
+      "id": "Q-10",
+      "title": "10 farklı kullanıcının eşzamanlı RULE_BASED analizi (worker kapasitesini aşan kuyruk): hepsi kabul edildi, kayıp/yinelenen/eksik kayıt ve sahiplik karışması yok, sonuçlar tek koşuyla aynı",
+      "result": "PASS",
+      "observed": {
+        "accepted": 10,
+        "post_status": [
+          201
+        ],
+        "final_status": {
+          "COMPLETED": 10
+        },
+        "client_drain_s": 25.23,
+        "timed_out": [],
+        "tests_per_run": [
+          17
+        ],
+        "executions_by_status_variants": [
+          {
+            "FAIL": 1,
+            "PASS": 16
+          }
+        ],
+        "integrity": {
+          "runs_expected": 10,
+          "runs_found": 10,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 10
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        },
+        "failure_detail": {}
+      },
+      "utc": "2026-12-23T16:27:16.117+00:00"
+    },
+    {
+      "id": "Q-25",
+      "title": "25 farklı kullanıcının eşzamanlı RULE_BASED analizi (worker kapasitesini aşan kuyruk): hepsi kabul edildi, kayıp/yinelenen/eksik kayıt ve sahiplik karışması yok, sonuçlar tek koşuyla aynı",
+      "result": "PASS",
+      "observed": {
+        "accepted": 25,
+        "post_status": [
+          201
+        ],
+        "final_status": {
+          "COMPLETED": 25
+        },
+        "client_drain_s": 59.34,
+        "timed_out": [],
+        "tests_per_run": [
+          17
+        ],
+        "executions_by_status_variants": [
+          {
+            "FAIL": 1,
+            "PASS": 16
+          }
+        ],
+        "integrity": {
+          "runs_expected": 25,
+          "runs_found": 25,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 25
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        },
+        "failure_detail": {}
+      },
+      "utc": "2026-12-23T16:28:23.769+00:00"
+    },
+    {
+      "id": "Q-50",
+      "title": "50 farklı kullanıcının eşzamanlı RULE_BASED analizi (worker kapasitesini aşan kuyruk): hepsi kabul edildi, kayıp/yinelenen/eksik kayıt ve sahiplik karışması yok, sonuçlar tek koşuyla aynı",
+      "result": "PASS",
+      "observed": {
+        "accepted": 50,
+        "post_status": [
+          201
+        ],
+        "final_status": {
+          "COMPLETED": 50
+        },
+        "client_drain_s": 120.44,
+        "timed_out": [],
+        "tests_per_run": [
+          17
+        ],
+        "executions_by_status_variants": [
+          {
+            "FAIL": 1,
+            "PASS": 16
+          }
+        ],
+        "integrity": {
+          "runs_expected": 50,
+          "runs_found": 50,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 50
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        },
+        "failure_detail": {}
+      },
+      "utc": "2026-12-23T16:30:32.813+00:00"
+    },
+    {
+      "id": "Q-ISO",
+      "title": "Yük sonrası kullanıcı izolasyonu: başka kullanıcının analizine ve yürütmelerine erişim 404",
+      "result": "PASS",
+      "observed": {
+        "checks": 20,
+        "statuses": [
+          404
+        ]
+      },
+      "utc": "2026-12-23T16:30:32.906+00:00"
+    },
+    {
+      "id": "CON-01",
+      "title": "Aynı kullanıcının farklı projelerdeki eşzamanlı analizleri: hepsi kabul edildi ve tamamlandı",
+      "result": "PASS",
+      "observed": {
+        "post": [
+          201,
+          201,
+          201
+        ],
+        "final": {
+          "97": "COMPLETED",
+          "96": "COMPLETED",
+          "95": "COMPLETED"
+        },
+        "drain_s": 8.59
+      },
+      "utc": "2026-12-23T16:30:46.770+00:00"
+    },
+    {
+      "id": "CON-02",
+      "title": "Aynı projeye 10 eşzamanlı analiz isteği: tam olarak bir 201, diğerleri 409 (eşzamanlı çalışma kısıtı korunuyor); tek kayıt tamamlandı",
+      "result": "PASS",
+      "observed": {
+        "statuses": [
+          201,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "codes": [
+          "None",
+          "active_run_exists"
+        ],
+        "runs_for_project": 1,
+        "final": {
+          "98": "COMPLETED"
+        }
+      },
+      "utc": "2026-12-23T16:30:51.161+00:00"
+    },
+    {
+      "id": "CON-03",
+      "title": "Kontrollü görev hatası (endpoint içermeyen proje → AST_NO_ENDPOINTS) eşzamanlı analizler arasında: hatalı kayıt sınıflandırılmış koda sahip FAILED, diğerleri etkilenmeden COMPLETED",
+      "result": "PASS",
+      "observed": {
+        "failed_run": {
+          "id": 103,
+          "status": "FAILED",
+          "error_code": "AST_NO_ENDPOINTS"
+        },
+        "others": [
+          "COMPLETED",
+          "COMPLETED",
+          "COMPLETED",
+          "COMPLETED"
+        ],
+        "drain_s": 9.84
+      },
+      "utc": "2026-12-23T16:31:03.634+00:00"
+    },
+    {
+      "id": "SBX-01",
+      "title": "Yük altında sandbox sınırları: bellek aşımı OOM (137), süre aşımı host tarafından öldürüldü, PID/CPU/bellek cgroup sınırları uygulandı, container/çalışma alanı temizlendi; aynı anda koşan analizler etkilenmedi",
+      "result": "PASS",
+      "observed": {
+        "memory": {
+          "exit_code": 137,
+          "wall_s": 1.1,
+          "container_leftovers": [],
+          "workspace_left": false,
+          "oom_killed": true
+        },
+        "sleep": {
+          "exit_code": 137,
+          "wall_s": 10.2,
+          "container_leftovers": [],
+          "workspace_left": false,
+          "host_killed": true
+        },
+        "probe": {
+          "cgroup": {
+            "memory.max": "805306368",
+            "memory.swap.max": "0",
+            "pids.max": "256",
+            "cpu.max": "100000 100000"
+          },
+          "pid_flood": {
+            "forked": 255,
+            "stopped_by": "EAGAIN"
+          }
+        },
+        "analyses": {
+          "113": "COMPLETED",
+          "112": "COMPLETED",
+          "111": "COMPLETED",
+          "110": "COMPLETED",
+          "109": "COMPLETED",
+          "108": "COMPLETED",
+          "106": "COMPLETED",
+          "105": "COMPLETED",
+          "107": "COMPLETED",
+          "104": "COMPLETED"
+        },
+        "tests_per_run": [
+          17
+        ],
+        "drain_s": 28.18,
+        "timed_out": [],
+        "errors": {}
+      },
+      "utc": "2026-12-23T16:31:37.193+00:00"
+    },
+    {
+      "id": "SBX-02",
+      "title": "Eşzamanlı sandbox başlangıcında nonce'un stdin ile teslimi (ürün kipi: product): her container nonce'u almalı",
+      "result": "PASS",
+      "observed": {
+        "summary": {
+          "close_now|k=1": {
+            "containers": 25,
+            "delivered": 25,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "hold|k=1": {
+            "containers": 25,
+            "delivered": 25,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "product|k=1": {
+            "containers": 25,
+            "delivered": 25,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=2": {
+            "containers": 50,
+            "delivered": 50,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "hold|k=2": {
+            "containers": 50,
+            "delivered": 50,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "product|k=2": {
+            "containers": 50,
+            "delivered": 50,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=4": {
+            "containers": 100,
+            "delivered": 96,
+            "empty_stdin": 0,
+            "no_output": 4
+          },
+          "hold|k=4": {
+            "containers": 100,
+            "delivered": 100,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "product|k=4": {
+            "containers": 100,
+            "delivered": 100,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=8": {
+            "containers": 200,
+            "delivered": 104,
+            "empty_stdin": 0,
+            "no_output": 96
+          },
+          "hold|k=8": {
+            "containers": 200,
+            "delivered": 200,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "product|k=8": {
+            "containers": 200,
+            "delivered": 200,
+            "empty_stdin": 0,
+            "no_output": 0
+          }
+        },
+        "lost_in_product_mode": 0,
+        "container_leftovers": []
+      },
+      "utc": "2026-12-23T16:34:36.665+00:00"
+    },
+    {
+      "id": "RST-01",
+      "title": "Kuyrukta 10 analiz varken worker kontrollü yeniden başlatıldı (SIGTERM, sıcak kapanış): kabul edilen görev kaybolmadı, yinelenen/açık kayıt yok, her kayıt terminal durumda",
+      "result": "PASS",
+      "observed": {
+        "restart_rc": 0,
+        "restart_s": 3.29,
+        "healthy_after": true,
+        "final": {
+          "COMPLETED": 10
+        },
+        "max_attempt": 1,
+        "drain_s": 15.86,
+        "integrity": {
+          "runs_expected": 10,
+          "runs_found": 10,
+          "missing_runs": [],
+          "active_runs": [],
+          "status_counts": {
+            "COMPLETED": 10
+          },
+          "null_task_ids_started": [],
+          "duplicate_task_ids_in_set": 0,
+          "duplicate_task_ids_global": 0,
+          "duplicate_execution_rows": 0,
+          "open_execution_rows": 0,
+          "completed_with_missing_executions": [],
+          "wrong_owner": [],
+          "tests_linked_to_foreign_endpoint": 0,
+          "active_runs_global": 0
+        }
+      },
+      "utc": "2026-12-23T16:35:16.419+00:00"
+    },
+    {
+      "id": "R-01",
+      "title": "Okuma yükü 1 eşzamanlı kullanıcı × 3 tekrar (ısınma 10 sn, ölçüm 30 sn, bekleme [0.5, 1.5] sn): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 91,
+        "rps": 1.011,
+        "latency_ms": {
+          "n": 91,
+          "mean": 11.42,
+          "p50": 12.18,
+          "p95": 22.64,
+          "p99": null,
+          "min": 5.33,
+          "max": 26.07
+        },
+        "p95_reps": [
+          23.59,
+          22.83,
+          15.21
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.001,
+          0.001,
+          0.001
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:37:40.676+00:00"
+    },
+    {
+      "id": "R-05",
+      "title": "Okuma yükü 5 eşzamanlı kullanıcı × 3 tekrar (ısınma 10 sn, ölçüm 30 sn, bekleme [0.5, 1.5] sn): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 438,
+        "rps": 4.867,
+        "latency_ms": {
+          "n": 438,
+          "mean": 11.94,
+          "p50": 11.49,
+          "p95": 16.69,
+          "p99": 66.94,
+          "min": 3.85,
+          "max": 96.25
+        },
+        "p95_reps": [
+          16.33,
+          16.69,
+          17.75
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.003,
+          0.003,
+          0.004
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:40:04.767+00:00"
+    },
+    {
+      "id": "R-10",
+      "title": "Okuma yükü 10 eşzamanlı kullanıcı × 3 tekrar (ısınma 10 sn, ölçüm 30 sn, bekleme [0.5, 1.5] sn): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 884,
+        "rps": 9.822,
+        "latency_ms": {
+          "n": 884,
+          "mean": 11.36,
+          "p50": 11.93,
+          "p95": 17.42,
+          "p99": 20.77,
+          "min": 4.17,
+          "max": 29.16
+        },
+        "p95_reps": [
+          17.68,
+          16.8,
+          17.6
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.006,
+          0.007,
+          0.006
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:42:29.149+00:00"
+    },
+    {
+      "id": "R-25",
+      "title": "Okuma yükü 25 eşzamanlı kullanıcı × 3 tekrar (ısınma 10 sn, ölçüm 30 sn, bekleme [0.5, 1.5] sn): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 2220,
+        "rps": 24.667,
+        "latency_ms": {
+          "n": 2220,
+          "mean": 11.67,
+          "p50": 11.91,
+          "p95": 17.62,
+          "p99": 21.65,
+          "min": 4.02,
+          "max": 110.89
+        },
+        "p95_reps": [
+          17.93,
+          17.42,
+          17.54
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.014,
+          0.014,
+          0.014
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:44:53.412+00:00"
+    },
+    {
+      "id": "R-50",
+      "title": "Okuma yükü 50 eşzamanlı kullanıcı × 3 tekrar (ısınma 10 sn, ölçüm 30 sn, bekleme [0.5, 1.5] sn): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 4474,
+        "rps": 49.711,
+        "latency_ms": {
+          "n": 4474,
+          "mean": 12.09,
+          "p50": 12.26,
+          "p95": 19.12,
+          "p99": 25.01,
+          "min": 4.03,
+          "max": 104.78
+        },
+        "p95_reps": [
+          18.71,
+          19.08,
+          19.7
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.026,
+          0.028,
+          0.027
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:47:17.865+00:00"
+    },
+    {
+      "id": "S-10",
+      "title": "Bekleme süresiz stres 10 eşzamanlı kullanıcı (ölçüm 30 sn, tek tekrar): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 7115,
+        "rps": 237.167,
+        "latency_ms": {
+          "n": 7115,
+          "mean": 42.12,
+          "p50": 39.72,
+          "p95": 64.97,
+          "p99": 92.52,
+          "min": 16.14,
+          "max": 276.04
+        },
+        "p95_reps": [
+          64.97
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.097
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:48:01.020+00:00"
+    },
+    {
+      "id": "S-25",
+      "title": "Bekleme süresiz stres 25 eşzamanlı kullanıcı (ölçüm 30 sn, tek tekrar): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 7103,
+        "rps": 236.767,
+        "latency_ms": {
+          "n": 7103,
+          "mean": 105.56,
+          "p50": 99.39,
+          "p95": 143.93,
+          "p99": 210.96,
+          "min": 64.97,
+          "max": 454.89
+        },
+        "p95_reps": [
+          143.93
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.099
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:48:44.144+00:00"
+    },
+    {
+      "id": "S-50",
+      "title": "Bekleme süresiz stres 50 eşzamanlı kullanıcı (ölçüm 30 sn, tek tekrar): beklenmeyen hata yok",
+      "result": "PASS",
+      "observed": {
+        "requests": 7336,
+        "rps": 244.533,
+        "latency_ms": {
+          "n": 7336,
+          "mean": 204.31,
+          "p50": 195.32,
+          "p95": 263.67,
+          "p99": 316.85,
+          "min": 147.41,
+          "max": 430.89
+        },
+        "p95_reps": [
+          263.67
+        ],
+        "unexpected": 0,
+        "http_5xx": 0,
+        "timeouts": 0,
+        "http_429": 0,
+        "generator_cpu_cores": [
+          0.103
+        ],
+        "breach": []
+      },
+      "utc": "2026-12-23T16:49:27.620+00:00"
+    },
+    {
+      "id": "MIX-01",
+      "title": "Karma akış (20 okuyucu + 5 analiz başlatıp arayüz gibi 3 sn aralıkla izleyen kullanıcı, 90 sn): okuma ve izleme isteklerinde beklenmeyen hata yok, başlatılan analizler tamamlandı",
+      "result": "PASS",
+      "observed": {
+        "read": {
+          "requests": 1774,
+          "throughput_rps": 19.711,
+          "latency_ms": {
+            "n": 1774,
+            "mean": 20.35,
+            "p50": 18.7,
+            "p95": 37.77,
+            "p99": 81.22,
+            "min": 5.83,
+            "max": 201.79
+          },
+          "unexpected": 0
+        },
+        "analyses_completed": 39,
+        "analyses": 39,
+        "poll_latency_ms": {
+          "n": 193,
+          "mean": 24.17,
+          "p50": 20.99,
+          "p95": 44.85,
+          "p99": 83.51,
+          "min": 9.52,
+          "max": 83.7
+        }
+      },
+      "utc": "2026-12-23T16:51:13.125+00:00"
+    },
+    {
+      "id": "RL-01",
+      "title": "Giriş hız sınırı yük altında (ürün varsayılanı 10/dk, IP/kullanıcı/token rotasyonu yok): sınır aşımı 429 + Retry-After ile reddedildi (sistem hatası değil); arka plandaki okuyucular etkilenmedi",
+      "result": "PASS",
+      "observed": {
+        "codes": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          429,
+          429,
+          429,
+          429,
+          429
+        ],
+        "first_429_at": 10,
+        "retry_after": [
+          "57"
+        ],
+        "background": {
+          "requests": 195,
+          "unexpected": 0,
+          "latency_ms": {
+            "n": 195,
+            "mean": 13.57,
+            "p50": 12.34,
+            "p95": 28.25,
+            "p99": 61.18,
+            "min": 5.0,
+            "max": 95.05
+          }
+        }
+      },
+      "utc": "2026-12-23T16:51:36.204+00:00"
+    },
+    {
+      "id": "REP-01",
+      "title": "5 kullanıcı aynı anda PDF ve JSON rapor üretti: hepsi 201, indirmeler 200 ve boş değil",
+      "result": "PASS",
+      "observed": {
+        "latency_ms": {
+          "PDF": {
+            "n": 5,
+            "mean": 882.07,
+            "p50": 892.33,
+            "p95": 955.09,
+            "p99": null,
+            "min": 782.22,
+            "max": 955.09
+          },
+          "JSON": {
+            "n": 5,
+            "mean": 52.48,
+            "p50": 54.88,
+            "p95": 64.19,
+            "p99": null,
+            "min": 34.56,
+            "max": 64.19
+          }
+        },
+        "bytes": {
+          "PDF": [
+            53001
+          ],
+          "JSON": [
+            17442
+          ]
+        }
+      },
+      "utc": "2026-12-23T16:51:39.842+00:00"
+    },
+    {
+      "id": "LLM-01",
+      "title": "Gerçek Ollama ölçümü (soğuk yükleme ayrı, sıcak tekrarlar, eşzamanlı çift; fallback kapalı): her çağrı gerçek ve başarılı, istenen/kullanılan model aynı, fallback yok",
+      "result": "FAIL",
+      "observed": {
+        "model": "qwen2.5-coder:1.5b",
+        "options_ollama": {
+          "provider": "OLLAMA",
+          "label": "Ollama",
+          "models": [
+            "qwen2.5-coder:1.5b"
+          ],
+          "default_model": "qwen2.5-coder:1.5b",
+          "configured": true
+        },
+        "cold_unload_rc": 0,
+        "unloaded": true,
+        "runs": {
+          "169": {
+            "label": "concurrent",
+            "method": "HYBRID",
+            "status": "FAILED",
+            "timings": {},
+            "calls": 0,
+            "fallback": null
+          },
+          "168": {
+            "label": "concurrent",
+            "method": "HYBRID",
+            "status": "FAILED",
+            "timings": {},
+            "calls": 0,
+            "fallback": null
+          },
+          "167": {
+            "label": "warm",
+            "method": "HYBRID",
+            "status": "COMPLETED",
+            "timings": {
+              "ast_ms": 47,
+              "llm_ms": 336238,
+              "persist_ms": 40,
+              "generation_ms": 336310,
+              "validation_ms": 42,
+              "static_scan_ms": 678
+            },
+            "calls": 17,
+            "fallback": false
+          },
+          "166": {
+            "label": "warm",
+            "method": "HYBRID",
+            "status": "COMPLETED",
+            "timings": {
+              "ast_ms": 280,
+              "llm_ms": 336950,
+              "persist_ms": 42,
+              "generation_ms": 337021,
+              "validation_ms": 41,
+              "static_scan_ms": 725
+            },
+            "calls": 17,
+            "fallback": false
+          },
+          "165": {
+            "label": "warm",
+            "method": "DIRECT_LLM",
+            "status": "COMPLETED",
+            "timings": {
+              "ast_ms": 48,
+              "llm_ms": 334743,
+              "persist_ms": 40,
+              "generation_ms": 334775,
+              "validation_ms": 22,
+              "static_scan_ms": 705
+            },
+            "calls": 17,
+            "fallback": false
+          },
+          "164": {
+            "label": "warm",
+            "method": "DIRECT_LLM",
+            "status": "COMPLETED",
+            "timings": {
+              "ast_ms": 43,
+              "llm_ms": 334825,
+              "persist_ms": 35,
+              "generation_ms": 334857,
+              "validation_ms": 21,
+              "static_scan_ms": 701
+            },
+            "calls": 17,
+            "fallback": false
+          },
+          "163": {
+            "label": "cold",
+            "method": "DIRECT_LLM",
+            "status": "COMPLETED",
+            "timings": {
+              "ast_ms": 43,
+              "llm_ms": 344593,
+              "persist_ms": 40,
+              "generation_ms": 351489,
+              "validation_ms": 22,
+              "static_scan_ms": 716
+            },
+            "calls": 17,
+            "fallback": false
+          }
+        },
+        "llm_calls_total": 85,
+        "planned_runs": 7,
+        "started_runs": 7
+      },
+      "utc": "2026-12-23T17:29:41.830+00:00"
+    },
+    {
+      "id": "STUB-01",
+      "title": "Groq yerine container içi STUB istemci (gerçek çağrı değil) ile üç yöntemin üretim hattı süresi; aynı AST girdisi",
+      "result": "PASS",
+      "observed": {
+        "model_label": "STUB (groq/openai/gpt-oss-120b)",
+        "ast_ms": 153,
+        "rows": [
+          {
+            "method": "RULE_BASED",
+            "stub_latency_s": null,
+            "rep": 1,
+            "generation_ms": 109,
+            "validation_ms": 84,
+            "llm_calls": 0,
+            "generated": 17
+          },
+          {
+            "method": "RULE_BASED",
+            "stub_latency_s": null,
+            "rep": 2,
+            "generation_ms": 104,
+            "validation_ms": 86,
+            "llm_calls": 0,
+            "generated": 17
+          },
+          {
+            "method": "RULE_BASED",
+            "stub_latency_s": null,
+            "rep": 3,
+            "generation_ms": 114,
+            "validation_ms": 97,
+            "llm_calls": 0,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.0,
+            "rep": 1,
+            "generation_ms": 28,
+            "validation_ms": 23,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.0,
+            "rep": 2,
+            "generation_ms": 27,
+            "validation_ms": 25,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.0,
+            "rep": 3,
+            "generation_ms": 21,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.0,
+            "rep": 1,
+            "generation_ms": 39,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.0,
+            "rep": 2,
+            "generation_ms": 39,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.0,
+            "rep": 3,
+            "generation_ms": 39,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.5,
+            "rep": 1,
+            "generation_ms": 8524,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.5,
+            "rep": 2,
+            "generation_ms": 8524,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "DIRECT_LLM",
+            "stub_latency_s": 0.5,
+            "rep": 3,
+            "generation_ms": 8524,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.5,
+            "rep": 1,
+            "generation_ms": 8542,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.5,
+            "rep": 2,
+            "generation_ms": 8542,
+            "validation_ms": 19,
+            "llm_calls": 17,
+            "generated": 17
+          },
+          {
+            "method": "HYBRID",
+            "stub_latency_s": 0.5,
+            "rep": 3,
+            "generation_ms": 8543,
+            "validation_ms": 20,
+            "llm_calls": 17,
+            "generated": 17
+          }
+        ]
+      },
+      "utc": "2026-12-23T17:30:36.273+00:00"
+    },
+    {
+      "id": "REC-01",
+      "title": "Toparlanma: yük bittikten sonra Celery kuyruğu boş, aktif analiz yok, sandbox container'ı kalmadı, plansız yeniden başlatma/OOM yok, okuma yükü (5 kullanıcı) hatasız",
+      "result": "PASS",
+      "observed": {
+        "redis_llen": 0,
+        "active_runs": 0,
+        "sandbox_leftovers": [],
+        "unplanned_restart_or_oom": {},
+        "read_after": {
+          "throughput_rps": 4.9,
+          "latency_ms": {
+            "n": 147,
+            "mean": 11.17,
+            "p50": 11.4,
+            "p95": 17.5,
+            "p99": 21.84,
+            "min": 4.15,
+            "max": 25.45
+          },
+          "unexpected": 0
+        },
+        "read_before_pooled": {
+          "throughput_rps": 4.867,
+          "latency_ms": {
+            "n": 438,
+            "mean": 11.94,
+            "p50": 11.49,
+            "p95": 16.69,
+            "p99": 66.94,
+            "min": 3.85,
+            "max": 96.25
+          }
+        }
+      },
+      "utc": "2026-12-23T17:31:47.232+00:00"
+    },
+    {
+      "id": "INT-01",
+      "title": "Bütün deney analizlerinde (kuyruk, eşzamanlılık, sandbox, yeniden başlatma, karma, LLM) kayıt bütünlüğü: kayıp kayıt, yinelenen görev kimliği/yürütme satırı, açık satır, eksik yürütme ve sahiplik karışması yok",
+      "result": "PASS",
+      "observed": {
+        "runs_expected": 169,
+        "runs_found": 169,
+        "missing_runs": [],
+        "active_runs": [],
+        "status_counts": {
+          "FAILED": 3,
+          "COMPLETED": 166
+        },
+        "null_task_ids_started": [],
+        "duplicate_task_ids_in_set": 0,
+        "duplicate_task_ids_global": 0,
+        "duplicate_execution_rows": 0,
+        "open_execution_rows": 0,
+        "completed_with_missing_executions": [],
+        "wrong_owner": [],
+        "tests_linked_to_foreign_endpoint": 0,
+        "active_runs_global": 0
+      },
+      "utc": "2026-12-23T17:31:47.233+00:00"
+    },
+    {
+      "id": "INT-02",
+      "title": "AnalysisRun durum geçişleri (H8-04 logları): yalnızca izin verilen geçişler, zincir kopukluğu yok, son durum veritabanıyla aynı",
+      "result": "PASS",
+      "observed": {
+        "runs_with_logs": 169,
+        "runs_total": 169,
+        "invalid": {},
+        "chain_breaks": {},
+        "final_mismatch": {},
+        "coverage": "169/169"
+      },
+      "utc": "2026-12-23T17:32:03.775+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-23T17:32:05.648+00:00",
+  "summary": {
+    "total": 32,
+    "passed": 31
+  }
+}

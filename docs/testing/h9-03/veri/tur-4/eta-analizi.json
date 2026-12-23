@@ -1,0 +1,50 @@
+{
+ "samples": 665,
+ "runs_watched": 10,
+ "by_status": {
+  "QUEUED": {
+   "samples": 102,
+   "with_eta": 0
+  },
+  "ANALYZING": {
+   "samples": 12,
+   "with_eta": 0
+  },
+  "EXECUTING": {
+   "samples": 524,
+   "with_eta": 9
+  },
+  "SCANNING": {
+   "samples": 17,
+   "with_eta": 0
+  },
+  "COMPLETED": {
+   "samples": 10,
+   "with_eta": 0
+  }
+ },
+ "eta_error_s": {
+  "n": 9,
+  "median_abs": 1.358375072479248,
+  "p95_abs": 1.6652600765228271,
+  "max_abs": 1.6652600765228271,
+  "underestimates": 9,
+  "values": [
+   -1.176,
+   -1.665,
+   -1.358,
+   -0.77,
+   -1.48,
+   -1.296,
+   -1.648,
+   -1.547,
+   -0.711
+  ]
+ },
+ "percent_regressions": 0,
+ "poll_latency_ms": {
+  "n": 665,
+  "p50": 17.95,
+  "p95": 24.75
+ }
+}

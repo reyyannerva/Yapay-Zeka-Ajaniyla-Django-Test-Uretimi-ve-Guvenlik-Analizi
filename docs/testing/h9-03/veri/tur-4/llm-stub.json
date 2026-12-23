@@ -1,0 +1,247 @@
+{
+  "run_id": 170,
+  "ast_ms": 153,
+  "rows": [
+    {
+      "method": "RULE_BASED",
+      "stub_latency_s": null,
+      "rep": 1,
+      "generation_ms": 109,
+      "validation_ms": 84,
+      "llm_ms_reported": 0,
+      "llm_calls": 0,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "RULE_BASED",
+      "error_kind": ""
+    },
+    {
+      "method": "RULE_BASED",
+      "stub_latency_s": null,
+      "rep": 2,
+      "generation_ms": 104,
+      "validation_ms": 86,
+      "llm_ms_reported": 0,
+      "llm_calls": 0,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "RULE_BASED",
+      "error_kind": ""
+    },
+    {
+      "method": "RULE_BASED",
+      "stub_latency_s": null,
+      "rep": 3,
+      "generation_ms": 114,
+      "validation_ms": 97,
+      "llm_ms_reported": 0,
+      "llm_calls": 0,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "RULE_BASED",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.0,
+      "rep": 1,
+      "generation_ms": 28,
+      "validation_ms": 23,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.0,
+      "rep": 2,
+      "generation_ms": 27,
+      "validation_ms": 25,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.0,
+      "rep": 3,
+      "generation_ms": 21,
+      "validation_ms": 19,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.0,
+      "rep": 1,
+      "generation_ms": 39,
+      "validation_ms": 19,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.0,
+      "rep": 2,
+      "generation_ms": 39,
+      "validation_ms": 19,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.0,
+      "rep": 3,
+      "generation_ms": 39,
+      "validation_ms": 19,
+      "llm_ms_reported": 0,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.5,
+      "rep": 1,
+      "generation_ms": 8524,
+      "validation_ms": 19,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.5,
+      "rep": 2,
+      "generation_ms": 8524,
+      "validation_ms": 19,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "DIRECT_LLM",
+      "stub_latency_s": 0.5,
+      "rep": 3,
+      "generation_ms": 8524,
+      "validation_ms": 19,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "DIRECT_LLM",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.5,
+      "rep": 1,
+      "generation_ms": 8542,
+      "validation_ms": 19,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.5,
+      "rep": 2,
+      "generation_ms": 8542,
+      "validation_ms": 19,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    },
+    {
+      "method": "HYBRID",
+      "stub_latency_s": 0.5,
+      "rep": 3,
+      "generation_ms": 8543,
+      "validation_ms": 20,
+      "llm_ms_reported": 8500,
+      "llm_calls": 17,
+      "generated": 17,
+      "validation": {
+        "VALID": 17
+      },
+      "fallback_applied": false,
+      "method_used": "HYBRID",
+      "error_kind": ""
+    }
+  ],
+  "model_label": "STUB (groq/openai/gpt-oss-120b)"
+}
