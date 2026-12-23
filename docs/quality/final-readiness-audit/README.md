@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Denetlenen taban | `main` @ `9345db4` (H9-06 / PR #139 birleştirilmiş hâli) |
-| Denetim dalı / PR | `quality/final-readiness-audit` / __AUDIT_PR__ |
+| Denetim dalı / PR | `quality/final-readiness-audit` / #140 |
 | Kapsam | Hafta 1–9 issue'ları, kanonik 16 ister matrisi, öneri uyumu, ürün bileşenleri, bilimsel hesaplamalar, güvenlik, performans, test kalitesi, depo hijyeni, belgeler, temiz kurulum ve canlı demo |
 | Kapsam dışı | Hafta 10 görevleri (#70–#75) başlatılmadı; v1.0 sürümü/etiketi oluşturulmadı; bağımsız nihai değerlendirme yapılmadı (H10-02 / #71) |
 
@@ -22,7 +22,7 @@ sorunları kaydeder.
 | Milestone | Issue | Durum |
 |---|---|---|
 | Hafta 1–8 | #17–#63, #76 ve ara görevler | Bütün issue'lar kapalı. Milestone'lar GitHub'da hâlâ "open" (yalnızca kayıt düzeni; kapatma H10-05 / #74 kapsamındadır) |
-| Hafta 9 | #64–#68 kapalı; **#69 açık** | #69 bilerek açık: 3., 4., 5. kabul kriterleri ve 8. kriterin bağımsız kısmı H10-02 (#71) ile ilişkilendirildi. Milestone açık kalır |
+| Hafta 9 | #64–#69 kapalı (**6/6**); milestone kapalı | #69'un karşılanmayan 3., 4., 5. kabul kriterleri ve 8. kriterin bağımsız kısmı, Reyyan'ın onayıyla H10-02 (#71) görevine **resmen aktarıldı** (gerekçeleriyle iki issue'da kayıtlı). Aktarım, kriterlerin karşılandığı anlamına gelmez |
 | Hafta 10 | #70–#75 açık | Başlatılmadı |
 | Milestone'suz | #114 açık (süreç dışı gözlemci); #1–#16 ister kayıtları açık | #114 Hafta 10 güvenlik takibi; ister kayıtları kanonik matristen izlenir |
 
@@ -32,7 +32,8 @@ Kabul kriterleri her haftanın teslim raporunda kanıtla eşlenmiştir (H7-04 ka
 Bu denetimde bu eşlemeler örneklenerek yeniden kontrol edildi:
 
 - **Hafta 9:** #64–#68 kriterleri kendi raporlarında kanıtlı. #69'da 3/4/5 karşılanmadı (bağımsız değerlendirme
-  engelli), 8 kısmen — dürüstçe "karşılanmadı / H10-02" olarak kayıtlı.
+  engelli), 8 kısmen. Bu kriterler onaylı kapsam aktarımıyla H10-02 (#71) görevine taşındı ve hâlâ karşılanmamış
+  olarak kayıtlıdır.
 - **Hafta 1–7 denetim kaydı** ([`../../audit/week-01-07/bulgu-kaydi.csv`](../../audit/week-01-07/bulgu-kaydi.csv))
   34 bulgunun 22'sini "Açık" gösteriyordu. Tarihî kayıt değiştirilmedi; güncel durumları aşağıda kanıtla eşlendi.
 
@@ -106,8 +107,8 @@ Diğer pyflakes uyarıları (yan etkili import'lar, fixture import'ları, e2e `P
 
 | Bileşen | Durum | Kanıt | Not |
 |---|---|---|---|
-| Backend | Çalışıyor | H9-01; CI backend __BACKEND__ | Sahiplik, kilitleme, sıfırlama, hız sınırları test altında |
-| Frontend | Çalışıyor | H9-02; CI frontend __FRONTEND__ | Mobil kenar çubuğu, atlama bağlantısı, odak çerçeveleri, tablo taşması |
+| Backend | Çalışıyor | H9-01; CI backend 1628 test: 1616 PASS, 12 SKIPPED (gerekçeli; H9-06 §3), 0 FAIL, 0 ERROR | Sahiplik, kilitleme, sıfırlama, hız sınırları test altında |
+| Frontend | Çalışıyor | H9-02; CI frontend 431/431 PASS; typecheck ve production build başarılı | Mobil kenar çubuğu, atlama bağlantısı, odak çerçeveleri, tablo taşması |
 | Veritabanı | Çalışıyor | PostgreSQL 16; migration'lar CI'da sıfırdan; H9-01 kısıt testleri | Proje silme aktif analizde engelli (testli) |
 | AI | Çalışıyor (sınırlı) | H8-03 gerçek üretim; H9-04; her PR'da gerçek Ollama iş akışı | Eşzamanlı gerçek LLM analizi CPU'da kapasite sınırında (H9-03 LLM-01) |
 | Docker sandbox | Çalışıyor | Gerçek Docker CI işi; H9-05 izolasyon | #114 (protokol bütünlüğü) açık |
@@ -167,20 +168,22 @@ yapılandırmayla yapılmalıdır (H9-06 §7.1 yapılandırma kaydı → #71).
 
 ## E. Test sonuçları
 
-Kaynak: denetim PR'ı CI koşusu __AUDIT_RUN__ ve birleştirme sonrası main koşusu __MAIN_RUN__. Birimler farklıdır;
+Kaynak: denetim PR'ı CI koşusu `51422841546` (`ccb91bd`, 4/4 iş başarılı). Karşılaştırma tabanı: denetim öncesi main
+koşusu `51422684991` (`9345db4`, 4/4 başarılı; backend 1626, frontend 430). Fark, bu PR'daki 2 backend ve 1 frontend
+regression testidir. Birimler farklıdır;
 toplanmaz.
 
 | Tür | Sonuç | Kanıt türü |
 |---|---|---|
-| Backend (pytest, PostgreSQL) | __BACKEND__ | Gerçek DB |
-| Frontend (Vitest) | __FRONTEND__ | jsdom, sahte API |
+| Backend (pytest, PostgreSQL) | 1628 test: 1616 PASS, 12 SKIPPED (gerekçeli; H9-06 §3), 0 FAIL, 0 ERROR | Gerçek DB |
+| Frontend (Vitest) | 431/431 PASS; typecheck ve production build başarılı | jsdom, sahte API |
 | Veritabanı | Migration'lar sıfırdan; kısıt/sahiplik testleri backend paketinde | Gerçek PostgreSQL 16 |
 | API | Backend paketindeki DRF uç nokta testleri; Compose E2E'de gerçek HTTP | Gerçek |
 | Gerçek tarayıcı | Compose E2E Playwright adımları (PDQ-REPORT R-UI-01…06, H9-02) | Gerçek Chromium |
-| Gerçek Docker | __DOCKER__ | Gerçek Docker sandbox |
+| Gerçek Docker | 6/6 PASS; ayrıca gerçek Docker + tarayıcı E2E 78/78 adım | Gerçek Docker sandbox |
 | AI | H9-04 mock matrisi (24+9+12+5+8+3); gerçek Ollama üretimi Compose işinde; H8-03 üç sağlayıcı | Mock ve gerçek ayrı |
 | Güvenlik | H9-05 (sahiplik 19→404, JWT, sandbox izolasyonu, Bandit, pip-audit) | Gerçek, izole, sentetik veri |
-| Temiz kurulum | Compose işi: boş hacimlerle `docker compose up`, sağlık kontrolleri, H8-06 akışları — __COMPOSE__ | Gerçek |
+| Temiz kurulum | Compose işi: boş hacimlerle `docker compose up`, sağlık kontrolleri, H8-06 akışları — 37/37 adım PASS | Gerçek |
 | Canlı demo | Aynı işte kullanıcı senaryosu: giriş → proje yükleme → analiz → testler → bulgular → PDF rapor | Gerçek |
 
 ---
@@ -195,7 +198,7 @@ toplanmaz.
 | Kullanıcı kılavuzu | **Henüz yok** — H10-03 (#72) |
 | Bilimsel raporlar | H3-06, H5-04/05, H9-06 (geliştirme verisi); nihai rapor #70/#71 |
 | Demo dosyaları | Video #73, sunum #75 (Hafta 10) |
-| GitHub | Açık PR yok (bu PR hariç); #69 bilerek açık |
+| GitHub | Açık PR yok (bu PR hariç); Hafta 9 milestone'u 6/6 kapalı |
 | 16 ister | **13 tamamlandı / 3 kısmen** (İST-04, İST-11, İST-16) — kanonik matris [`../../integration/h7-04/`](../../integration/h7-04/README.md) |
 | Zorunlu ürün özellikleri | H9-06 §12: kilitleme, SMTP sıfırlama, üç model, canlı ilerleme, ETA, sınıflandırma, öneriler, PDF tamamlandı; beş HTTP metodu kısmen (G-14/G-19) |
 
@@ -215,7 +218,7 @@ toplanmaz.
 | 8 | Demo videosu, sunum | Orta | 7 | #73, #75 | Evet (teslim adımı) |
 
 **Bekleyen insan kararları:** K-1 bağımsız küme sorumlusu ve çapraz denetçi (#71); K-2 `GENERATION_ACTOR_CHECK_BLOCKING`
-(F-031); K-3 LLM kapasite seçeneği; K-4 #69'un ayrıntılı rapor incelemesi (onay yalnızca birleştirme içindi).
+(F-031); K-3 LLM kapasite seçeneği; K-4 H9-06 raporunun ayrıntılı incelemesi (PR #139 onayı yalnızca birleştirme içindi).
 
 ---
 
