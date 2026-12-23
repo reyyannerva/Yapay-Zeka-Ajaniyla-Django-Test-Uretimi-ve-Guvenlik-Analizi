@@ -1,7 +1,7 @@
 """Paylaşılan önbellek, rotasyon kilidi ve üretim sistem kontrolü — deploy öncesi kalite çalışması (PDQ-AUTH).
 
-Gerçek Redis gerektiren testler ``TK_TEST_REDIS_URL`` tanımlıysa çalışır (yerelde Docker Redis, CI'da integration
-işi); tanımlı değilse açıkça SKIP edilir (başarılı sayılmaz).
+Gerçek Redis gerektiren testler ``TK_TEST_REDIS_URL`` tanımlıysa çalışır (yerelde Docker Redis, CI'da backend işinin
+Redis servisi — H9-01 / #64); tanımlı değilse açıkça SKIP edilir (başarılı sayılmaz).
 """
 from __future__ import annotations
 

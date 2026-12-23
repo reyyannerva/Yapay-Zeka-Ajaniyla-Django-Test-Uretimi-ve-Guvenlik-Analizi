@@ -63,6 +63,13 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+      # H9-01 / #64: paylaşılan önbellek ve JWT rotasyon kilidi testleri (test_pdq_cache_and_locks) gerçek
+      # Redis'te koşar; TK_TEST_REDIS_URL tanımlı olmadığında bu testler SKIP kalıyordu.
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 20
     defaults:
       run:
         working-directory: backend
@@ -93,6 +100,8 @@ jobs:
         run: python manage.py spectacular --validate --fail-on-warn --file "$RUNNER_TEMP/openapi.yaml"
       - name: Backend test paketinin tamamı (satır + dal kapsamı, H9-01 / #64)
         # Kapsam ayarları backend/.coveragerc'tedir (kaynak: core + config; testler ve migration'lar hariç).
+        env:
+          TK_TEST_REDIS_URL: redis://127.0.0.1:6379/15
         run: >-
           python -m pytest -q -rfEs --junitxml="$RUNNER_TEMP/backend-junit.xml"
           --cov --cov-report=term --cov-report=xml:"$RUNNER_TEMP/coverage.xml"

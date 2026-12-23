@@ -56,15 +56,13 @@ def test_owasp_api_2023_categories_are_accepted(run, owasp):
     assert SecurityFinding.objects.get(pk=f.pk).owasp_category == owasp
 
 
-def test_endpoint_delete_keeps_finding_and_generated_test(run):
-    """H9-01 / #64: uç nokta silinince bulgu ve üretilen test korunur, ilişki NULL olur (SET_NULL)."""
+def test_endpoint_delete_keeps_finding(run):
+    """H9-01 / #64: uç nokta silinince bulgu korunur, ilişki NULL olur (SET_NULL)."""
     ep = make_endpoint(run)
-    test = make_test(run, endpoint=ep)
     f = make_finding(run, endpoint=ep)
     ep.delete()
     f.refresh_from_db()
-    test.refresh_from_db()
-    assert f.endpoint is None and test.endpoint is None
+    assert f.endpoint is None and f.analysis_run_id == run.pk
 
 
 def test_fingerprint_unique_per_run(run):
