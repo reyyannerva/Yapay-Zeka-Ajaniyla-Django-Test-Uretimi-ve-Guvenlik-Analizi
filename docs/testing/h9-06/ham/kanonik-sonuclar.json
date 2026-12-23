@@ -1,0 +1,61 @@
+{
+  "aciklama": "H9-06 metrik girdisi. Her satır depodaki kanonik bir kaynaktan, koşu kimliği ve commit ile aktarıldı; araclar/metrikler.py oranları sayımlardan yeniden hesaplar ve kaynaktaki yuvarlanmış değerle karşılaştırır. Bu sayılar GELİŞTİRME verisidir; bağımsız nihai değerlendirme yapılmadı (README §5).",
+  "veri_turu": "gelistirme",
+  "bagimsiz_nihai_degerlendirme": false,
+  "hedefler": {"senaryo_f1": 0.80, "ilk_gecis_calistirilabilirlik": 0.70},
+  "eslestirme_politikasi": {
+    "kaynak": "experiments/security_eval/score_security.py (scenario_score_v2)",
+    "tanim": "Senaryo düzeyi: özgün ve 64 eşdeğer olmayan mutant varyantında değişen senaryolar puanlanır. Etiket bağımsız HTTP yoklama kahininden; tür referans rol tablosundan. Yürütme kanıtı olmayan senaryo 'denenmemiş' sayılır, TN/FN sayılmaz ve ayrıca raporlanır. Etiketi belirsiz 24 senaryo (yoklama 400/500) ayrı tutulur.",
+    "not": "Kahin ürünün kendi yoklama düzeneğidir; bağımsız insan etiketi değildir (docs/audit/week-01-07/final-rapor.md §D)."
+  },
+  "guvenlik_senaryo": {
+    "kaynak": "docs/audit/week-01-07/MODEL_SELECTION_DECISION.md §2.2",
+    "model": "Ollama qwen2.5-coder:1.5b (CPU), sıcaklık 0",
+    "mutant_kumesi": "mutation_ops_v1, 64 mutant, genişletilmiş yoklama (aynı küme bütün satırlarda)",
+    "satirlar": [
+      {"yontem": "Kural tabanlı", "kosu": "mut5 49760319601", "commit": "b3d484c", "TP": 51, "FP": 2, "FN": 2, "TN": 45, "denenmemis": 0, "f1_kaynak": 0.962, "mutasyon_olduren": 59},
+      {"yontem": "İskelet destekli LLM (v5)", "kosu": "mut5 49760319601", "commit": "b3d484c", "TP": 51, "FP": 2, "FN": 2, "TN": 45, "denenmemis": 0, "f1_kaynak": 0.962, "mutasyon_olduren": 59},
+      {"yontem": "Doğrudan LLM (direct-v2)", "kosu": "mut6 49766345575", "commit": "1549f4c", "TP": 36, "FP": 4, "FN": 2, "TN": 37, "denenmemis": 23, "f1_kaynak": 0.923, "mutasyon_olduren": 57},
+      {"yontem": "Doğrudan LLM, bilimsel", "kosu": "mut6 49766345575", "commit": "1549f4c", "TP": 38, "FP": 2, "FN": 2, "TN": 40, "denenmemis": 18, "f1_kaynak": 0.950, "mutasyon_olduren": 56},
+      {"yontem": "Hibrit (hybrid-v2)", "kosu": "mut6 49766345575", "commit": "1549f4c", "TP": 51, "FP": 4, "FN": 2, "TN": 44, "denenmemis": 1, "f1_kaynak": 0.944, "mutasyon_olduren": 59}
+    ],
+    "mutant_sayisi": 64
+  },
+  "uretim_kalitesi": {
+    "kaynak": "docs/audit/week-01-07/MODEL_SELECTION_DECISION.md §2.1 (experiments/lifecycle/audit.py, kahin oracle.json)",
+    "payda_aciklama": "Tüm planlı senaryolar; üründe atlanan 4 senaryo paydada kalır",
+    "satirlar": [
+      {"yontem": "Kural tabanlı", "model": "—", "kosu": "49752394942", "commit": "d8c9f83", "planli": 99, "ilk_gecis": 0.949, "onarim_sonrasi": 0.949, "dogruluk": 0.949, "yanlis": 0},
+      {"yontem": "İskelet destekli LLM (v5)", "model": "qwen2.5-coder:1.5b", "kosu": "49752394942", "commit": "d8c9f83", "planli": 99, "ilk_gecis": 0.960, "onarim_sonrasi": 0.960, "dogruluk": 0.960, "yanlis": 0},
+      {"yontem": "Doğrudan LLM (direct-v2)", "model": "qwen2.5-coder:1.5b", "kosu": "49752394942", "commit": "d8c9f83", "planli": 99, "ilk_gecis": 0.838, "onarim_sonrasi": 0.838, "dogruluk": 0.768, "yanlis": 7},
+      {"yontem": "Doğrudan LLM, bilimsel", "model": "qwen2.5-coder:1.5b", "kosu": "49752394942", "commit": "d8c9f83", "planli": 99, "ilk_gecis": 0.859, "onarim_sonrasi": 0.859, "dogruluk": 0.788, "yanlis": 7},
+      {"yontem": "Hibrit (hybrid-v2)", "model": "qwen2.5-coder:1.5b", "kosu": "49752394942", "commit": "d8c9f83", "planli": 99, "ilk_gecis": 0.960, "onarim_sonrasi": 0.960, "dogruluk": 0.879, "yanlis": 8, "yedek": 13},
+      {"yontem": "Doğrudan LLM (direct-v2)", "model": "qwen2.5-coder:3b", "kosu": "49761211780", "commit": "a69f417", "planli": 102, "ilk_gecis": 0.961, "onarim_sonrasi": 0.961, "dogruluk": 0.961, "yanlis": 0},
+      {"yontem": "Hibrit (hybrid-v2)", "model": "qwen2.5-coder:3b", "kosu": "49761211780", "commit": "a69f417", "planli": 102, "ilk_gecis": 0.961, "onarim_sonrasi": 0.961, "dogruluk": 0.961, "yanlis": 0, "yedek": 0}
+    ]
+  },
+  "ilk_gecis_ayrintili": {
+    "aciklama": "Sözdizimi geçerliliği, doğrulama (pytest toplanabilirlik ve politika) ve çalıştırılabilirlik ayrı ölçülen gerçek koşular. Sayılar test düzeyindedir.",
+    "satirlar": [
+      {"kaynak": "H8-03 Koşu 1 (docs/deployment/h8-03/evidence/kosu-1)", "proje": "destek_api (17 senaryo)", "yontem": "Kural tabanlı", "saglayici": "—", "uretilen": 17, "ilk_gecis_gecerli": 17, "duzeltme_sonrasi_gecerli": 17, "ikame": 0, "yurutulen": 17, "pass": 16, "fail": 1, "error": 0},
+      {"kaynak": "H8-03 Koşu 1", "proje": "destek_api (17 senaryo)", "yontem": "Doğrudan LLM", "saglayici": "Ollama qwen2.5-coder:1.5b", "uretilen": 17, "ilk_gecis_gecerli": 13, "duzeltme_sonrasi_gecerli": 13, "ikame": 0, "yurutulen": 13, "pass": 12, "fail": 1, "error": 0},
+      {"kaynak": "H8-03 Koşu 1", "proje": "destek_api (17 senaryo)", "yontem": "Hibrit", "saglayici": "Ollama qwen2.5-coder:1.5b", "uretilen": 17, "ilk_gecis_gecerli": 13, "duzeltme_sonrasi_gecerli": 13, "ikame": 4, "yurutulen": 17, "pass": 16, "fail": 1, "error": 0},
+      {"kaynak": "H8-03 Koşu 1", "proje": "destek_api (17 senaryo)", "yontem": "Doğrudan LLM", "saglayici": "Groq openai/gpt-oss-120b", "uretilen": 17, "ilk_gecis_gecerli": 17, "duzeltme_sonrasi_gecerli": 17, "ikame": 0, "yurutulen": 17, "pass": 16, "fail": 1, "error": 0},
+      {"kaynak": "H8-03 Koşu 1", "proje": "destek_api (17 senaryo)", "yontem": "Doğrudan LLM", "saglayici": "Gemini gemini-3.1-flash-lite", "uretilen": 17, "ilk_gecis_gecerli": 17, "duzeltme_sonrasi_gecerli": 17, "ikame": 0, "yurutulen": 17, "pass": 16, "fail": 1, "error": 0},
+      {"kaynak": "H9-02 arayüz koşusu (CI 51322891617, 7463f63)", "proje": "destek_api (17 senaryo)", "yontem": "Doğrudan LLM", "saglayici": "Ollama qwen2.5-coder:1.5b", "uretilen": 17, "sozdizimi_gecerli": 14, "ilk_gecis_gecerli": 13, "duzeltme_sonrasi_gecerli": 13, "ikame": 0, "yurutulen": 13, "pass": 12, "fail": 1, "error": 0},
+      {"kaynak": "H9-02 arayüz koşusu (CI 51322891617, 7463f63)", "proje": "destek_api (17 senaryo)", "yontem": "Hibrit", "saglayici": "Ollama qwen2.5-coder:1.5b", "uretilen": 17, "ilk_gecis_gecerli": 13, "duzeltme_sonrasi_gecerli": 17, "ikame": 4, "yurutulen": 17, "pass": 16, "fail": 1, "error": 0}
+    ],
+    "not": "Her FAIL, kontrollü projedeki kasıtlı açığı (DST-04-USER) yakalayan geçerli assertion sonucudur; teknik üretim hatası sayılmaz. Hibritte 'duzeltme_sonrasi_gecerli', ikame edilen kural tabanlı testleri içerir ve LLM başarısı sayılmaz."
+  },
+  "tarihsel": {
+    "aciklama": "Haftalar farklı veri kümeleri ve koşullar kullanır; satırlar eşdeğer deney DEĞİLDİR.",
+    "satirlar": [
+      {"hafta": "Hafta 3 (H3-06)", "kume": "H3-03 mühürlü küme, 18 senaryo (üretici girdisi; bağımsız değil)", "kaynak": "experiments/h3_06_baseline_evaluation/results/metrics.csv", "yontemler": {"Kural tabanlı": {"f1": 0.80, "ilk_gecis": 1.0}, "LLM": {"f1": 0.80, "ilk_gecis": 1.0}}},
+      {"hafta": "Hafta 5 (H5-04)", "kume": "20 senaryo, katman A", "kaynak": "experiments/h5_04_generation_experiment/results/metrics.csv", "yontemler": {"Kural tabanlı": {"f1": null, "ilk_gecis": 1.0}, "LLM": {"f1": null, "ilk_gecis": 1.0}}},
+      {"hafta": "Hafta 5 (H5-05)", "kume": "Katman B, 17 senaryo (3 pozitif)", "kaynak": "experiments/h5_05_hybrid_experiment/results/comparison_table.csv", "yontemler": {"Kural tabanlı": {"f1": 1.0, "ilk_gecis": 1.0}, "LLM": {"f1": 1.0, "ilk_gecis": 1.0}, "Hibrit": {"f1": 1.0, "ilk_gecis": 1.0}}},
+      {"hafta": "Hafta 7 (H7-03/H7-05)", "kume": "Sürpriz girdiler, 34 eşleştirilmiş senaryo; geliştirme ve dayanıklılık kümesi", "kaynak": "docs/testing/h9-04/README.md §4.2 (experiments/h7_03_surprise_inputs/evaluation/metrics.json)", "yontemler": {"Kural tabanlı": {"f1": null, "ilk_gecis": 1.0, "dogru_sonuc": "32/34"}, "LLM": {"f1": null, "ilk_gecis": 0.6, "dogru_sonuc": "16/34"}, "Hibrit": {"f1": null, "ilk_gecis": 0.6, "dogru_sonuc": "16/34"}}},
+      {"hafta": "Hafta 8 (denetim PR #118, H8-03)", "kume": "5 geliştirme uygulaması, 99 planlı senaryo + 64 mutant", "kaynak": "docs/audit/week-01-07/MODEL_SELECTION_DECISION.md", "yontemler": {"Kural tabanlı": {"f1": 0.962, "ilk_gecis": 0.949}, "Doğrudan LLM": {"f1": 0.923, "ilk_gecis": 0.838}, "Hibrit": {"f1": 0.944, "ilk_gecis": 0.960}}},
+      {"hafta": "Hafta 9 (H9-02, H9-03)", "kume": "destek_api 17 senaryo (arayüz, gerçek Ollama); yük altında 85 gerçek çağrı", "kaynak": "docs/testing/h9-02/README.md §8, docs/testing/h9-03/README.md §4.5/§7.6", "yontemler": {"Kural tabanlı": {"f1": null, "ilk_gecis": 1.0}, "Doğrudan LLM": {"f1": null, "ilk_gecis": 0.765}, "Hibrit": {"f1": null, "ilk_gecis": 0.765}}}
+    ]
+  }
+}

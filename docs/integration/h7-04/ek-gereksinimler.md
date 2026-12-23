@@ -8,8 +8,8 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 | Durum | Sayı | Oran |
 |---|---|---|
-| Tamamlandı | 8 | %80,00 |
-| Kısmen tamamlandı | 2 | %20,00 |
+| Tamamlandı | 9 | %90,00 |
+| Kısmen tamamlandı | 1 | %10,00 |
 | Başlanmadı | 0 | %0,00 |
 | Doğrulanamadı | 0 | %0,00 |
 
@@ -26,7 +26,7 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 | EK-05 | Kontrollü kural tabanlı fallback | İST-05, İST-04 | ✔ Tamamlandı | E5 | K-11, K-31, K-04, K-05, K-33 | — | — / — |
 | EK-06 | Test bazında canlı yürütme takibi ve tahmini kalan süre (ETA) | İST-07, İST-09, İST-12 | ✔ Tamamlandı | E4 | K-32, K-16, K-33, K-05, K-49, K-53 | — | — / — |
 | EK-07 | Doğrulanmış, olası ve belirsiz güvenlik bulgularının ayrılması | İST-08, İST-16 | ✔ Tamamlandı | E4 | K-15, K-42, K-33, K-05 | — | — / — |
-| EK-08 | Güvenlik bulgularına özel düzeltme önerileri | İST-08 | ◐ Kısmen tamamlandı | E4 | K-42, K-15, K-05 | Genel geri dönüş metni alan bulgular için özel öneri (ör. H7-03'te B404, security.W004) | reyyannerva (H9-05, öneri) / Hafta 9 |
+| EK-08 | Güvenlik bulgularına özel düzeltme önerileri | İST-08 | ✔ Tamamlandı | E4 | K-42, K-15, K-05, K-60 | — | — / — |
 | EK-09 | Kullanıcı tarafından seçilebilir PDF rapor bölümleri | İST-09 | ✔ Tamamlandı | E4 | K-55, K-49 | — | — / — |
 | EK-10 | Docker Compose üzerinden bütünleşik sistem kurulumu | İST-14 | ✔ Tamamlandı | E4 | K-48, K-49, K-52, K-53 | — | — / — |
 
@@ -125,17 +125,17 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 ### EK-08 — Güvenlik bulgularına özel düzeltme önerileri
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-08 · **İlgili issue:** #68 (öneri)
+**Durum:** ✔ Tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-08 · **İlgili issue:** —
 
 - **Kabul koşulları:** Her bulguya özel (bulguyla ilişkili) öneri; doğru OWASP sınıfı; kayıt; API ve arayüzde gösterim. Yorum: öneri bulgunun kuralına/türüne özgü olmalı; aynı genel metin tamamlanmış sayılmaz
-- **Mevcut uygulama:** 24 kurala özgü öneri metni (davranışsal, AST, Django ayarları, başlıca Bandit kuralları); katalogda karşılığı olmayan Bandit kuralları için BANDIT_GENERIC, eşlenmemiş check --deploy uyarıları için CHECK_DEPLOY genel metni
-- **Eksik bileşenler:** Genel geri dönüş metni alan bulgular için özel öneri (ör. H7-03'te B404, security.W004)
+- **Mevcut uygulama:** Davranışsal, AST ve Django ayar bulguları ile Bandit 1.8.6'nın 75 kuralının ve Django'nun bütün security.* denetimlerinin her biri kurala özgü öneri alır (H9-05 G-17); genel metin yalnızca araçların ileride ekleyeceği bilinmeyen kimliklere yedek
+- **Eksik bileşenler:** —
 - **Bilinen sınırlılıklar:** Öneriler kural düzeyindedir; hedef koda özgü satır düzeyi yama üretilmez
 
 | Alt kontrol | Durum | Kanıt | Not |
 |---|---|---|---|
 | Davranışsal, AST ve Django ayar bulgularına özel öneri | ✔ Tamamlandı | K-42, K-15 | — |
-| Tüm Bandit ve check --deploy bulgularına özel öneri | ◐ Kısmen tamamlandı | K-42, K-05 | Katalog dışı kurallar genel metin alır |
+| Tüm Bandit ve check --deploy bulgularına özel öneri | ✔ Tamamlandı | K-42, K-05, K-60 | H9-05 G-17: katalog bütün bilinen kural kimliklerini kapsar |
 | OWASP API 2023 eşlemesi ve arayüzde gösterim | ✔ Tamamlandı | K-42, K-16 | — |
 
 ### EK-09 — Kullanıcı tarafından seçilebilir PDF rapor bölümleri

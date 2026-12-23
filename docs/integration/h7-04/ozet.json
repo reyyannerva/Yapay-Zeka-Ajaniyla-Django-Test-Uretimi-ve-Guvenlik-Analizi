@@ -1,16 +1,16 @@
 {
-  "degerlendirme_tabani": "150a7f5 (main, H8-05 birleştirmesi) + H8-06 PR'ı (#63); ilk H7-04 tabanı 04b235f — bkz. evidence/ozet-h7-04-taban-04b235f.json",
+  "degerlendirme_tabani": "af0ba62 (main, H9-01…H9-05 birleştirmeleri) + H9-06 PR'ı (#69); Hafta 8 tabanı 150a7f5 — bkz. evidence/ozet-hafta-8-150a7f5.json; ilk H7-04 tabanı 04b235f — bkz. evidence/ozet-h7-04-taban-04b235f.json",
   "ana_isterler": {
     "payda": 16,
     "sayilar": {
-      "TAMAMLANDI": 11,
-      "KISMEN TAMAMLANDI": 5,
+      "TAMAMLANDI": 13,
+      "KISMEN TAMAMLANDI": 3,
       "BAŞLANMADI": 0,
       "DOĞRULANAMADI": 0
     },
     "yuzdeler": {
-      "TAMAMLANDI": "68,75",
-      "KISMEN TAMAMLANDI": "31,25",
+      "TAMAMLANDI": "81,25",
+      "KISMEN TAMAMLANDI": "18,75",
       "BAŞLANMADI": "0,00",
       "DOĞRULANAMADI": "0,00"
     }
@@ -18,14 +18,14 @@
   "ek_ozellik_gruplari": {
     "payda": 10,
     "sayilar": {
-      "TAMAMLANDI": 8,
-      "KISMEN TAMAMLANDI": 2,
+      "TAMAMLANDI": 9,
+      "KISMEN TAMAMLANDI": 1,
       "BAŞLANMADI": 0,
       "DOĞRULANAMADI": 0
     },
     "yuzdeler": {
-      "TAMAMLANDI": "80,00",
-      "KISMEN TAMAMLANDI": "20,00",
+      "TAMAMLANDI": "90,00",
+      "KISMEN TAMAMLANDI": "10,00",
       "BAŞLANMADI": "0,00",
       "DOĞRULANAMADI": "0,00"
     }
@@ -33,8 +33,8 @@
   "ek_alt_kontroller": {
     "payda": 26,
     "sayilar": {
-      "TAMAMLANDI": 23,
-      "KISMEN TAMAMLANDI": 3,
+      "TAMAMLANDI": 24,
+      "KISMEN TAMAMLANDI": 2,
       "BAŞLANMADI": 0,
       "DOĞRULANAMADI": 0
     },
@@ -42,25 +42,27 @@
   },
   "kanit_seviyesi_dagilimi": {
     "E3": 1,
-    "E4": 8,
-    "E5": 7
+    "E4": 7,
+    "E5": 8
   },
-  "kanit_sayisi": 55,
+  "kanit_sayisi": 61,
   "eksiklik_sayisi": 19,
-  "acik_eksiklik_sayisi": 13,
+  "acik_eksiklik_sayisi": 11,
   "kapanan_eksiklikler": [
     "G-01",
     "G-02",
     "G-03",
     "G-04",
     "G-05",
-    "G-16"
+    "G-06",
+    "G-16",
+    "G-17"
   ],
   "eksiklik_oncelik": {
     "Kritik": 0,
     "Yüksek": 1,
-    "Orta": 4,
-    "Düşük": 8
+    "Orta": 3,
+    "Düşük": 7
   },
   "eksiklik_oncelik_not": "Yalnızca açık eksiklikler sayılır.",
   "ekip_incelemesi": "TAMAMLANDI"

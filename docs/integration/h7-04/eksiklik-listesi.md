@@ -4,7 +4,7 @@
 
 Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Yüksek > Orta > Düşük. Hiçbir eksiklik H7-06 MVP teslimini engellemez; ancak tamamlanmamış özellikler demoda tamamlanmış gibi gösterilmemelidir. Kapanan eksiklikler silinmez; kapanış kanıtıyla ayrı tabloda tutulur.
 
-Açık: **13** · Kapanan: **6** (toplam 19).
+Açık: **11** · Kapanan: **8** (toplam 19).
 
 ![Açık eksiklikler: hedef hafta ve öncelik](figures/eksiklikler-hafta-oncelik.svg)
 
@@ -12,18 +12,16 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 
 | ID | İster / EK | Tür | Eksik | Öncelik | Sorumlu | Hedef | Issue | Teslim engeli |
 |---|---|---|---|---|---|---|---|---|
-| G-09 | İST-04 | Planlı sonraki hafta teslimi | Nihai bağımsız değerlendirme (F1 ≥ 0,80; ilk geçiş ≥ %70) | Yüksek | mervecaloglu (H9-06, H10-02) | Hafta 9–10 | #69·#71 | Hayır |
-| G-06 | İST-12 | Eksik doğrulama | Bellek/CPU tüketiminin ölçülmesi ve deneylerde karşılaştırılması | Orta | reyyannerva (H9-03) | Hafta 9 | #66 | Hayır |
-| G-08 | İST-07 | Mimari sınırlılık | Sonuç protokolü güven sınırı (süreç dışı gözlemci) | Orta | Atanmamış (öneri: reyyannerva, H9-05) | Hafta 9 | #114·#68 | Hayır |
-| G-14 | İST-04 / EK-01 | Eksik işlev | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Orta | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
-| G-19 | İST-16 / EK-01 | Bağlı ek özellik | Beş metodun destek kapsamı: gövdeli başarılı (2xx) POST/PUT senaryoları yok (EK-01 kısmen) | Orta | H9-04 sorumlusu | Hafta 9 | #67 | Hayır |
-| G-07 | İST-11 | Belgeleme eksikliği | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Düşük | reyyannerva (öneri) | Hafta 9–10 | #68·#70 | Hayır |
-| G-10 | İST-04 | Bilinen ürün kusuru | Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06) | Düşük | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
-| G-11 | İST-08 / EK-07 | Bilinen ürün kusuru | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Düşük | reyyannerva (H9-05, öneri) | Hafta 9 | #68 (öneri) | Hayır |
-| G-12 | İST-04 / EK-05 | Bilinen ürün kusuru | Hibritte yürütme sonrası ERROR veren LLM testinin ikamesi | Düşük | mervecaloglu (H9-04, öneri) | Hafta 9 | #67 (öneri) | Hayır |
-| G-13 | İST-02 | Bilinen ürün kusuru | DRF DefaultRouter kökünün (/api/) AST işlem listesinde görünmesi (H7-03 AST-C) | Düşük | reyyannerva (H9-01, öneri) | Hafta 9 | #64 (öneri) | Hayır |
+| G-09 | İST-04 | Planlı sonraki hafta teslimi | Nihai bağımsız değerlendirme (F1 ≥ 0,80; ilk geçiş ≥ %70) | Yüksek | mervecaloglu (H10-02) | Hafta 10 | #71 | Hayır |
+| G-08 | İST-07 | Mimari sınırlılık | Sonuç protokolü güven sınırı (süreç dışı gözlemci) | Orta | Atanmamış (öneri: reyyannerva, H9-05) | Hafta 10 | #114 | Hayır |
+| G-14 | İST-04 / EK-01 | Eksik işlev | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Orta | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
+| G-19 | İST-16 / EK-01 | Bağlı ek özellik | Beş metodun destek kapsamı: gövdeli başarılı (2xx) POST/PUT senaryoları yok (EK-01 kısmen) | Orta | H9-04 sorumlusu | Hafta 10 | #70 (öneri) | Hayır |
+| G-07 | İST-11 | Belgeleme eksikliği | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Düşük | reyyannerva (öneri) | Hafta 10 | #70·#72 | Hayır |
+| G-10 | İST-04 | Bilinen ürün kusuru | Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06) | Düşük | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
+| G-11 | İST-08 / EK-07 | Bilinen ürün kusuru | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Düşük | Ekip kararı (öneri: reyyannerva) | Hafta 10 | #70 (öneri) | Hayır |
+| G-12 | İST-04 / EK-05 | Bilinen ürün kusuru | Hibritte yürütme sonrası ERROR veren LLM testinin ikamesi | Düşük | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
+| G-13 | İST-02 | Bilinen ürün kusuru | DRF DefaultRouter kökünün (/api/) AST işlem listesinde görünmesi (H7-03 AST-C) | Düşük | reyyannerva (H9-01, öneri) | Hafta 10 | #70 (öneri) | Hayır |
 | G-15 | — | Belgeleme eksikliği | Önceki izlenebilirlik belgelerinde İST başlıklarının orijinal issue'larla uyuşmaması | Düşük | reyyannerva | Hafta 10 | #70·#71 | Hayır |
-| G-17 | İST-08 / EK-08 | Eksik işlev | Katalog dışı Bandit kuralları ve check --deploy uyarıları için bulguya özel öneri | Düşük | reyyannerva (H9-05, öneri) | Hafta 9 | #68 (öneri) | Hayır |
 | G-18 | İST-13 | Sınırlılık | Uygulama sürümünün (commit/etiket) analiz kaydına yazılması | Düşük | H10-05 sorumlusu | Hafta 10 | #74 | Hayır |
 
 ## Kapanan eksiklikler
@@ -35,7 +33,9 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 | G-03 | İST-14 / EK-10 | Docker Compose ile bütünleşik kurulum ve belgesi | Kapandı (H8-01 #119, H8-02 #126, H8-05 #129, H8-06): Compose kurulumu, README kurulum/işletim bölümü, temiz klonda kurulum ve CI'da compose işi — K-48, K-49, K-52, K-53 |
 | G-04 | İST-05 / EK-04 | Gemini canlı doğrulaması; güncel commit'te Groq yeniden doğrulaması | Kapandı (H8-03 #127, e865653): Groq, Gemini ve Ollama ile güncel commit'te gerçek üretim, iki tam koşu — K-50 |
 | G-05 | İST-13 | İstem sürümü ve çağrı ayarlarının (temperature, max_tokens) çalışma bazında kaydı | Kapandı: istem sürümü ve çağrı ayarları AnalysisRun.processing_metadata'da saklanır (d1f2c46, 732b077); H8-06'da API'de generation.protocol ve llm_settings olarak sunulur — K-54 |
+| G-06 | İST-12 | Bellek/CPU tüketiminin ölçülmesi ve deneylerde karşılaştırılması | Kapandı (H9-03 #133/#136, 7520c09): 9 servisin CPU/bellek ölçümü, kuyruk ve aşama süreleri, yöntemler arası karşılaştırma ve tekrarlanabilir betik (K-58). Eşzamanlı gerçek LLM kapasite sınırı ölçüldü; Hafta 10 ekip kararı |
 | G-16 | İST-16 | Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması | Kapandı (PR #121): raporda kapsam (FULL/PARTIAL), sınırlılıklar (statik çözümlenebilen uçlar, bulgu sınıflarının anlamı, sandbox, P/R/F1 yokluğu) ve AST istatistikleri — K-55 |
+| G-17 | İST-08 / EK-08 | Katalog dışı Bandit kuralları ve check --deploy uyarıları için bulguya özel öneri | Kapandı (H9-05 #135, f3028b8): Bandit 1.8.6'nın 75 kuralı ve Django'nun bütün security.* denetimleri kurala özgü öneri alır; genel metin yalnızca bilinmeyen kimliklere yedek; regresyon testleri (K-60) |
 
 ## Ayrıntılar
 
@@ -103,7 +103,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (H9-03 #133/#136, 7520c09): 9 servisin CPU/bellek ölçümü, kuyruk ve aşama süreleri, yöntemler arası karşılaştırma ve tekrarlanabilir betik (K-58). Eşzamanlı gerçek LLM kapasite sınırı ölçüldü; Hafta 10 ekip kararı |
 | Mevcut davranış | Limitler uygulanıyor; gerçek tüketim kaydedilmiyor |
 | Gereken davranış | Kontrollü stres testi ve kaynak tüketimi raporu |
 | Teknik / güvenlik / akademik etki | Ölçüm altyapısı / — / Performans isteri için gerekli |
@@ -120,7 +120,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 | Gereken davranış | Sağlayıcıya giden veri türlerini listeleyen tek belge ve istem kanarya testi |
 | Teknik / güvenlik / akademik etki | — / Gizli değer sızıntısı riskinin belgelenmesi / — |
 | Bağımlılıklar | — |
-| Sonraki adım | Belge + tek test |
+| Sonraki adım | Veri paylaşım politikası belgesi; kaynak kanaryası testi H9-04'te eklendi (K-59) |
 | Gerekli doğrulama | Belge incelemesi + pytest |
 
 ### G-08 — Sonuç protokolü güven sınırı (süreç dışı gözlemci)
@@ -132,7 +132,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 | Gereken davranış | Hedef kodun sonuç kanalına erişemediği gözlemci |
 | Teknik / güvenlik / akademik etki | Sandbox mimarisi / Kötü niyetli hedef sahte PASS bildirebilir (yanlış negatif) / Güvenilirlik sınırı olarak raporlanır |
 | Bağımlılıklar | İST-07 |
-| Sonraki adım | #114 |
+| Sonraki adım | #114 süreç dışı gözlemci; H9-05 §7.5 orta önemde artık risk, teslim engeli değil |
 | Gerekli doğrulama | Saldırı senaryosu testi |
 
 ### G-09 — Nihai bağımsız değerlendirme (F1 ≥ 0,80; ilk geçiş ≥ %70)
@@ -144,7 +144,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 | Gereken davranış | Ekip kararıyla belirlenecek, daha önce ifşa edilmemiş ve geliştirmede kullanılmamış bir kümede yetkili tek nihai değerlendirme (H3-03 kümesi içeriği depoda açık olduğundan temiz bir saklanan küme değildir) |
 | Teknik / güvenlik / akademik etki | — / — / Bilimsel hedeflerin doğrulanması için zorunlu |
 | Bağımlılıklar | Ürün özelliklerinin dondurulması |
-| Sonraki adım | H9-06'da nihai küme kararı ve protokolün dondurulması; H10-02'de raporlama |
+| Sonraki adım | H9-06'da yapılamadı: geliştirmede kullanılmamış küme yok, H3-03 bağımsız değil ve protokol rol ayrımı gerektirir (docs/testing/h9-06 §6). H10-02'de protokole göre küme, mühür ve tek koşu |
 | Gerekli doğrulama | Dondurulmuş protokolle tek koşu |
 
 ### G-10 — Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06)
@@ -168,7 +168,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 | Gereken davranış | Referanstaki rol kümesine göre BFLA (API5) ayrımı |
 | Teknik / güvenlik / akademik etki | Sınıflandırıcı kuralı / Yanlış OWASP kategorisi / OWASP eşleme doğruluğu |
 | Bağımlılıklar | — |
-| Sonraki adım | H9-05 |
+| Sonraki adım | Ekip kararı: ayrım bilimsel etiketleme protokolünü ve önceki F1 değerlerini etkiler (H9-05 §9) |
 | Gerekli doğrulama | Regresyon testi |
 
 ### G-12 — Hibritte yürütme sonrası ERROR veren LLM testinin ikamesi
@@ -235,7 +235,7 @@ Açık: **13** · Kapanan: **6** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (H9-05 #135, f3028b8): Bandit 1.8.6'nın 75 kuralı ve Django'nun bütün security.* denetimleri kurala özgü öneri alır; genel metin yalnızca bilinmeyen kimliklere yedek; regresyon testleri (K-60) |
 | Mevcut davranış | BANDIT_GENERIC / CHECK_DEPLOY genel metni |
 | Gereken davranış | Her bulgu türü için özel, uygulanabilir öneri |
 | Teknik / güvenlik / akademik etki | Öneri kataloğu genişletmesi / Genel öneri düzeltmeyi yönlendirmez / EK-08 kabulü |
