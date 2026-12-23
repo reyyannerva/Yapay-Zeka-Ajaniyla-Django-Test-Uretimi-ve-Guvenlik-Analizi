@@ -92,31 +92,31 @@ altındadır.
 | 7 | HTTP durum kodları ve güvenli hata yanıtları | Karşılandı | `test_h6_02_error_format_leakage.py` (19 test: standart gövde, beklenmeyen hata 500 güvenli gövde + request_id, kanarya sırların yankılanmaması, ham istisna ifşası yok), `test_h6_02_request_validation.py` (hatalı JSON, 415, 413, bilinmeyen alan), `test_cache_outage_503.py`, `test_auth_api.py::test_sensitive_data_not_in_responses` |
 | 8 | Gerçek veriden bağımsız, harici servise zorunlu bağlantı yok | Karşılandı | Geçici test veritabanı (pytest-django); sahte LLM istemcileri; `mailoutbox`; canlı Groq testleri anahtar yoksa SKIP (başarılı sayılmaz) |
 | 9 | CI'da çalıştırılabilirlik | Karşılandı | `mvp-integration` → backend işi (PostgreSQL 16 + Redis 7 servisleri) |
-| 10 | Kritik testler başarılı; atlananlar gerekçeli | Karşılandı | §6.1: 1466 PASS, 0 FAIL, 0 ERROR; 12 SKIPPED'in tamamı gerekçeli ve başka bir işte zorunlu koşar ya da canlı servis gerektirir |
+| 10 | Kritik testler başarılı; atlananlar gerekçeli | Karşılandı | §6.1: 1484 PASS, 0 FAIL, 0 ERROR; 12 SKIPPED'in tamamı gerekçeli ve başka bir işte zorunlu koşar ya da canlı servis gerektirir |
 | 11 | Kapsam ve sonuçlar gerçek çıktılarla | Karşılandı | §6.2: CI'da ölçülen satır ve dal kapsamı; ham çıktılar `backend-junit` artefaktında |
 | 12 | Test dosyaları, regresyon testleri, yönergeler, commit/PR | Karşılandı | Bu belge, §6 komutları, PR #131 |
 
 ## 6. Sonuçlar
 
-Ölçüm koşusu: [51302365309](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51302365309)
-(commit `647baa6`; bu belgeyi ekleyen son commit test ve kod değiştirmez). Ortam: GitHub Actions `ubuntu-24.04`,
+Ölçüm koşusu: [51309618018](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51309618018)
+(commit `224103e`, ilk denemede dört işin dördü de başarılı; bu belgeyi güncelleyen son commit test ve kod değiştirmez). Ortam: GitHub Actions `ubuntu-24.04`,
 Python 3.12, `postgres:16` ve `redis:7-alpine` servis konteynerleri. Ham çıktılar `backend-junit`
 artefaktındadır (`backend-junit.xml`, `backend-pytest.txt`, `coverage.xml`, `coverage.json`).
 
 ### 6.1 Test sonuçları
 
-| | `main` @ `af2a337` (koşu 51226737665) | Bu PR @ `647baa6` (koşu 51302365309) |
+| | `main` @ `af2a337` (koşu 51226737665) | Bu PR @ `224103e` (koşu 51309618018) |
 |---|---|---|
-| Toplanan test | 1444 | 1478 (+34) |
-| PASS | 1430 | 1466 |
+| Toplanan test | 1444 | 1496 (+52) |
+| PASS | 1430 | 1484 |
 | FAIL | 0 | 0 |
 | ERROR | 0 | 0 |
 | SKIPPED | 14 | 12 |
 | XFAIL / XPASS | 0 / 0 | 0 / 0 |
-| Süre (pytest) | 245 sn | 297 sn (kapsam ölçümü dahil) |
+| Süre (pytest) | 245 sn | 313 sn (kapsam ölçümü dahil) |
 
-+34 test: `test_support_models.py` 16, `test_security_finding.py` 8, `test_h7_02_execution.py` 6 (5 yeni
-parametre + SCANNING testi), `test_project.py` 2, `test_auth_api.py` 2. İki gerçek Redis testi artık SKIP değil,
++52 test: `test_support_models.py` 16, `test_security_finding.py` 8, `test_h7_02_execution.py` 6 (5 yeni
+parametre + SCANNING testi), `test_project.py` 2, `test_auth_api.py` 2, `test_h9_01_e2e_eta_contract.py` 18 (§9). İki gerçek Redis testi artık SKIP değil,
 gerçek Redis üzerinde PASS.
 
 Atlanan 12 test ve gerekçesi:
@@ -255,6 +255,10 @@ koşusunun kanıt dosyalarından birebir alınan örnek dizileriyle ve sözleşm
 - pencerede ETA'sız örnek.
 
 `ETA_MIN_SAMPLES` değerinin ürünün `MIN_SAMPLES` değeriyle eşitliği de denetlenir. Test backend CI işinde çalışır.
+
+**Düzeltme sonrası doğrulama.** Son commit'in koşusunda (51309618018, ilk deneme) H8-06'nın 6 adımının 6'sı PASS
+verdi. FLOW-04 örnekleri `PENDING 17` → `null` ve `FAIL 1, PASS 12, PENDING 3` → `1` idi. Sözleşme özeti: 0 uydurma,
+0 geçersiz, 1 pencere örneği, gerçek ETA gözlendi. 18 regresyon testi backend işinde PASS verdi.
 
 ## 10. Sınırlılıklar ve bağlantılar
 
