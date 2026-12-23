@@ -453,12 +453,17 @@ const compose = (...args) => execFileSync('docker', ['compose', ...args], { cwd:
   await step('FE-15', 'Çıkış: korumalı sayfa açılmaz, eski refresh token sunucuda geçersizdir', async () => {
     const refresh = await page.evaluate(() => window.sessionStorage.getItem('testkalkan.refresh'));
     expect(refresh, 'refresh token yok');
+    // Arayüz yerel oturumu hemen kapatır, sunucudaki kara listeye alma isteği arkadan gider. Eski token, sunucu
+    // çıkışı işledikten SONRA denenir; aksi halde test kendi isteğiyle çıkışla yarışır (H8-06 temiz kurulum bulgusu).
+    const serverLogout = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/auth/logout/', { timeout: 15000 });
     await logout(page);
+    const logoutStatus = (await serverLogout).status();
+    expect(logoutStatus === 205, `sunucu çıkışı ${logoutStatus}`);
     await page.goto(`${FRONT}/analyses/${state.run2}/tests`);
     await page.waitForURL(/\/login$/, { timeout: 15000 });
     const reuse = await api(null, 'POST', '/api/auth/refresh/', { refresh });
     expect(reuse.status === 401, `çıkıştan sonra refresh ${reuse.status}`);
-    return { refresh_after_logout: reuse.status };
+    return { server_logout: logoutStatus, refresh_after_logout: reuse.status };
   });
 
   activePage = page;

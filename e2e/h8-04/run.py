@@ -237,6 +237,14 @@ def main() -> int:
         vc.create_user(u["username"], u["password"])
         secrets_seen += [u["username"], u["password"]]
     s, body, login_rid = call(api, "POST", "/api/auth/login/", body=user)
+    if s == 429:
+        # Önceki bir paket (ör. H8-02 RATE-01) IP başına giriş sınırını doldurmuş olabilir. Sınır penceresi tamamen
+        # boşalmadan devam edilirse aşağıdaki kilitleme denemeleri 401 yerine 429 alır ve AUTH adımı anlamsızlaşır.
+        print("Giriş sınırı dolu (429); sınır penceresinin boşalması için 61 sn bekleniyor", flush=True)
+        time.sleep(61)
+        s, body, login_rid = call(api, "POST", "/api/auth/login/", body=user)
+    if s != 200:
+        raise SystemExit(f"Hazırlık girişi başarısız: HTTP {s}")
     token = body["access"]
     secrets_seen += [body["access"], body["refresh"]]
     s, proj, _ = upload(api, token, f"H8-04 destek_api {stamp}", vc.zip_fixture())

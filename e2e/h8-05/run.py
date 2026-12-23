@@ -672,8 +672,10 @@ def main() -> int:  # noqa: C901 — adımlar sırayla ve okunur kalsın diye te
             extra.append(r["Service"])
     rep.step("SEC-01", "Gizli değerler yalnızca ihtiyaç duyan servislerde (frontend, kapı, proxy, ollama, mailpit'te "
              "hiçbiri yok); değerler Compose'a .env'den gelir, compose dosyasında sır yok",
-             not extra and not any(v for v in dotenv.values() if len(v) >= 12 and v in
-                                   (ROOT / "docker-compose.yml").read_text(encoding="utf-8")),
+             # Yalnızca sır değerleri aranır: model adı, izinli host gibi sır olmayan .env değerleri Compose
+             # varsayılanlarıyla aynı olabilir (.env.docker.example'dan kopyalanan .env'de hepsi aynıdır).
+             not extra and not any(v in (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+                                   for v in secrets_seen),
              {"secrets_by_service": distribution, "unexpected": extra})
     images = sorted({inspect(r["ID"])["Config"]["Image"] for r in ps if "testkalkan" in r["Image"]})
     image_hits = {}
