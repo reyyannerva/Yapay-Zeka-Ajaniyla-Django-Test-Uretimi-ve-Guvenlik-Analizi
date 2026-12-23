@@ -1,0 +1,92 @@
+# H9-03 (#66) — kontrollü stres testi ve performans analizi.
+#
+# Uzun süren deney her push'ta koşmaz: yalnızca deney betikleri veya bu iş akışı değiştiğinde (pull_request) ya da
+# elle (workflow_dispatch) çalışır. Hedef, runner'da README adımlarıyla temiz kurulan yerel Docker Compose yığınıdır
+# (127.0.0.1); dış sistemlere yük gönderilmez. Bulut LLM anahtarı tanımlanmaz (Groq/Gemini çağrısı yapılamaz);
+# yüksek yük RULE_BASED, LLM ölçümü runner'daki gerçek Ollama ve container içi stub ile yapılır.
+# Güvenlik: yalnızca pull_request/workflow_dispatch, izinler salt okunur, depo sırrı yok.
+name: h9-03-stress
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/h9-03-stress.yml"
+      - "e2e/h9-03/**"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "full (plan.json) veya smoke (kısa duman testi)"
+        default: "full"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h9-03-stress-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  stress:
+    name: Kontrollü stres ve performans ölçümü (H9-03)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Metrik hesaplarının regresyon testleri
+        run: |
+          python -m pip install "pytest>=8,<9"
+          python -m pytest -q e2e/h9-03/test_metrics.py
+      - name: Disk alanı (imajlar ve Ollama modeli için)
+        run: |
+          echo "OUT=$RUNNER_TEMP/h9-03-evidence" >> "$GITHUB_ENV"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - name: README kurulumu temiz klonda (clean_install.sh)
+        run: |
+          set -euo pipefail
+          unset GROQ_API_KEY GEMINI_API_KEY
+          git switch -c ci-under-test
+          CLEAN_NO_CACHE=0 CLEAN_REPO_URL="file://$GITHUB_WORKSPACE" bash e2e/h8-06/clean_install.sh \
+            "$RUNNER_TEMP/clean" ci-under-test "$OUT/kurulum"
+      - name: Stres ve performans deneyi
+        working-directory: ${{ runner.temp }}/clean
+        run: |
+          set -euo pipefail
+          unset GROQ_API_KEY GEMINI_API_KEY
+          python e2e/h9-03/run.py --base http://127.0.0.1:28080 --out "$OUT/h9-03" \
+            --profile "${{ inputs.profile || 'full' }}"
+      - name: Compose günlükleri
+        if: failure()
+        working-directory: ${{ runner.temp }}/clean
+        run: docker compose logs --no-color --tail 200 || true
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import json, os
+          p = os.path.join(os.environ["OUT"], "h9-03", "h9-03-ozet.json")
+          lines = ["### H9-03 kontrollü stres ve performans", ""]
+          if os.path.exists(p):
+              d = json.load(open(p, encoding="utf-8"))
+              lines.append(f"{d['summary']['passed']}/{d['summary']['total']} PASS")
+              lines += [f"- {s['result']} {s['id']} {s['title']}" for s in d["steps"]]
+          else:
+              lines.append("özet dosyası yok")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: h9-03-evidence
+          path: ${{ env.OUT }}
+          retention-days: 30
+          if-no-files-found: warn
