@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.db import transaction
 from django.db.models import Max
@@ -181,6 +181,8 @@ class _Recorder:
     attempt: int
     ids: dict[str, int]          # node id → GeneratedTest id
     results: int = 0
+    # H9-04 / #67: "start" satırının host'a ulaştığı monotonic an (okuyucu iş parçacığı damgası).
+    started_mono: dict[str, float] = field(default_factory=dict)
 
     def _row(self, nodeid: str) -> TestExecution | None:
         gt = self.ids.get(nodeid)
@@ -212,13 +214,20 @@ class _Recorder:
                 row.started_at = now
                 row.result_details = {"nodeid": ev.nodeid}
                 row.save(update_fields=["status", "started_at", "result_details"])
+            if getattr(ev, "received_at", None) is not None:
+                self.started_mono.setdefault(ev.nodeid, ev.received_at)
             return
         d = ev.data
         if row.started_at is None:
             row.started_at = now
         row.status = d["status"]
         row.finished_at = max(now, row.started_at)
-        observed_ms = int((row.finished_at - row.started_at).total_seconds() * 1000)
+        start_mono = self.started_mono.get(ev.nodeid)
+        if start_mono is not None and getattr(ev, "received_at", None) is not None:
+            # Üst sınır, satırların akışa geliş anlarından hesaplanır (olay işleme gecikmesinden bağımsız).
+            observed_ms = int((ev.received_at - start_mono) * 1000)
+        else:
+            observed_ms = int((row.finished_at - row.started_at).total_seconds() * 1000)
         row.duration_ms = min(d["duration_ms"], observed_ms) if observed_ms > 0 else d["duration_ms"]
         row.error_type = d["error_type"]
         row.error_origin = d["error_origin"]

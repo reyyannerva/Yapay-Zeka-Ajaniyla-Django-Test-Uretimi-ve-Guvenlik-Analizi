@@ -45,6 +45,7 @@ class TestEvent:
     kind: str                 # "start" | "result"
     nodeid: str
     data: dict = field(default_factory=dict)
+    received_at: float | None = None  # host: satırın akıştan okunduğu monotonic an (süre üst sınırı için)
 
 
 @dataclass
