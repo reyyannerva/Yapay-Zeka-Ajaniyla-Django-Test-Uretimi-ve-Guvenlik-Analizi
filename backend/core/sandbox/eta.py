@@ -16,5 +16,9 @@ def estimate_remaining_seconds(durations_ms: list[int], remaining: int, *, runni
     if len(samples) < MIN_SAMPLES:
         return None
     per_test = max(median(samples), sum(samples) / len(samples))  # iyimser olmamak için büyük olanı
+    if running_elapsed_ms > per_test:
+        # H8-06 / #63: çalışan test gözlenen süreleri aştı; ne zaman biteceği (ör. zaman aşımına kadar) bilinmez.
+        # Sabit "~1 sn" göstermek yerine belirsiz döner.
+        return None
     total_ms = per_test * remaining - min(running_elapsed_ms, per_test)
     return max(1, int(round(total_ms / 1000)))

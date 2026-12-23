@@ -268,6 +268,17 @@ def test_eta_uses_real_durations_and_is_null_when_uncertain(durations, remaining
     assert estimate_remaining_seconds(durations, remaining) == expected
 
 
+def test_eta_counts_running_test_elapsed_time():
+    assert estimate_remaining_seconds([1000] * 3, 2, running_elapsed_ms=500) == 2   # 2×1000 − 500 ms
+
+
+def test_eta_is_null_when_running_test_overruns_observed_durations():
+    """H8-06 / #63: çalışan test gözlenen test süresini aştıysa kalan süresi bilinmez; eski "~1 sn" sabit
+    kalıyordu (gerçek dağıtımda 30 sn'lik TIMEOUT testi boyunca). Uydurma süre yerine belirsiz gösterilir."""
+    assert estimate_remaining_seconds([1000] * 3, 1, running_elapsed_ms=5000) is None
+    assert estimate_remaining_seconds([1000] * 3, 3, running_elapsed_ms=1500) is None
+
+
 def test_conflicting_events_make_result_untrusted_and_downgrade_behavioural_finding(project):
     """Nonce sızıntısı belirtisi: çelişkili olay alan test ERROR/PROTOCOL olur, PASS/FAIL uydurulmaz;
     davranışsal bulgu VERIFIED değil POSSIBLE kaydedilir (mock yürütücü; gerçek Docker değildir)."""
