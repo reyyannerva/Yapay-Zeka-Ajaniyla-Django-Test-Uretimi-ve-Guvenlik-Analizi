@@ -8,8 +8,8 @@ Kanonik veri: [ister-gerceklesme-matrisi.csv](ister-gerceklesme-matrisi.csv). Du
 
 | Durum | Sayı | Oran |
 |---|---|---|
-| Tamamlandı | 7 | %43,75 |
-| Kısmen tamamlandı | 9 | %56,25 |
+| Tamamlandı | 11 | %68,75 |
+| Kısmen tamamlandı | 5 | %31,25 |
 | Başlanmadı | 0 | %0,00 |
 | Doğrulanamadı | 0 | %0,00 |
 
@@ -21,22 +21,22 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 | İster | Ad | Durum | Kanıt | Ek gereksinim | Ana kanıt | Kalan eksiklik | Öncelik | Hedef hafta |
 |---|---|---|---|---|---|---|---|---|
-| İST-01 | Proje Yükleme | ✔ Tamamlandı | E4 | — | K-01, K-02, K-04 | — | — | — |
+| İST-01 | Proje Yükleme | ✔ Tamamlandı | E4 | — | K-01, K-02, K-04, K-49, K-53 | — | — | — |
 | İST-02 | Kaynak Kod Analizi | ✔ Tamamlandı | E5 | — | K-03, K-04, K-05, K-06, K-33 | G-13 | — | — |
 | İST-03 | Referans Gereksinimler | ✔ Tamamlandı | E5 | — | K-07, K-08, K-43, K-04, K-05 | — | — | — |
-| İST-04 | Otomatik Test Üretimi | ◐ Kısmen tamamlandı | E5 | EK-01, EK-05 | K-02, K-04, K-05, K-09, K-10, K-11, K-45 | G-14, G-10, G-12 | Orta | Hafta 9 |
-| İST-05 | Model Sağlayıcı Yönetimi | ◐ Kısmen tamamlandı | E4 | EK-04, EK-05 | K-27, K-28, K-29, K-30, K-31, K-37, K-44 | G-04, G-05 | Orta | Hafta 8 |
+| İST-04 | Otomatik Test Üretimi | ◐ Kısmen tamamlandı | E5 | EK-01, EK-05 | K-02, K-04, K-05, K-09, K-10, K-11, K-45, K-50, K-53 | G-14, G-10, G-12 | Orta | Hafta 9 |
+| İST-05 | Model Sağlayıcı Yönetimi | ✔ Tamamlandı | E4 | EK-04, EK-05 | K-27, K-28, K-29, K-30, K-31, K-37, K-44, K-50, K-54 | — | — | — |
 | İST-06 | Test Doğrulama | ✔ Tamamlandı | E5 | — | K-12, K-04, K-05, K-09, K-45 | — | — | — |
-| İST-07 | İzole Yürütme | ✔ Tamamlandı | E5 | EK-06 | K-13, K-14, K-16, K-32, K-04, K-05, K-47 | G-08 | — | — |
-| İST-08 | Güvenlik Analizi | ◐ Kısmen tamamlandı | E5 | EK-07, EK-08 | K-15, K-16, K-42, K-04, K-05, K-33 | G-17, G-11 | Orta | Hafta 9 |
-| İST-09 | Raporlama | ◐ Kısmen tamamlandı | E4 | EK-09, EK-06 | K-16, K-17, K-18, K-19, K-02 | G-01, G-02 | Yüksek | Hafta 8–9 |
-| İST-10 | Sistem Güvenliği ve İzolasyon | ✔ Tamamlandı | E4 | EK-02, EK-03 | K-01, K-13, K-20, K-21, K-23, K-24, K-25 | G-08 | — | — |
+| İST-07 | İzole Yürütme | ✔ Tamamlandı | E5 | EK-06 | K-13, K-14, K-16, K-32, K-04, K-05, K-47, K-52, K-53 | G-08 | — | — |
+| İST-08 | Güvenlik Analizi | ◐ Kısmen tamamlandı | E5 | EK-07, EK-08 | K-15, K-16, K-42, K-04, K-05, K-33, K-53 | G-17, G-11 | Orta | Hafta 9 |
+| İST-09 | Raporlama | ✔ Tamamlandı | E4 | EK-09, EK-06 | K-16, K-49, K-53, K-55, K-02 | — | — | — |
+| İST-10 | Sistem Güvenliği ve İzolasyon | ✔ Tamamlandı | E4 | EK-02, EK-03 | K-01, K-13, K-20, K-21, K-23, K-24, K-25, K-49, K-52 | G-08 | — | — |
 | İST-11 | Veri Gizliliği | ◐ Kısmen tamamlandı | E3 | EK-04 | K-08, K-26, K-25, K-28 | G-07 | Düşük | Hafta 9–10 |
 | İST-12 | Performans | ◐ Kısmen tamamlandı | E4 | EK-06 | K-13, K-29, K-31, K-32, K-38 | G-06 | Orta | Hafta 9 |
-| İST-13 | İzlenebilirlik | ◐ Kısmen tamamlandı | E4 | EK-04 | K-02, K-23, K-25, K-26, K-37, K-44 | G-05 | Orta | Hafta 8 |
-| İST-14 | Sürdürülebilirlik ve Taşınabilirlik | ◐ Kısmen tamamlandı | E3 | EK-10, EK-04 | K-30, K-35, K-36, K-24 | G-03 | Yüksek | Hafta 8 |
-| İST-15 | Test Edilebilirlik | ✔ Tamamlandı | E4 | — | K-39, K-38, K-33, K-04, K-43, K-46 | — | — | — |
-| İST-16 | Kapsam ve Güvenilirlik | ◐ Kısmen tamamlandı | E5 | EK-01, EK-07 | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47 | G-16, G-11, G-13 | Orta | Hafta 8–9 |
+| İST-13 | İzlenebilirlik | ✔ Tamamlandı | E4 | EK-04 | K-02, K-23, K-25, K-26, K-37, K-44, K-50, K-51, K-53, K-54 | G-18 | — | — |
+| İST-14 | Sürdürülebilirlik ve Taşınabilirlik | ✔ Tamamlandı | E4 | EK-10, EK-04 | K-30, K-35, K-24, K-48, K-49, K-52, K-53 | — | — | — |
+| İST-15 | Test Edilebilirlik | ✔ Tamamlandı | E4 | — | K-39, K-38, K-33, K-04, K-43, K-46, K-51, K-53 | — | — | — |
+| İST-16 | Kapsam ve Güvenilirlik | ◐ Kısmen tamamlandı | E5 | EK-01, EK-07 | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47, K-55 | G-19, G-11, G-13 | Orta | Hafta 9 |
 
 ![İster × kanıt seviyesi](figures/ister-kanit-seviyesi.svg)
 
@@ -60,9 +60,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | — |
-| Haftalık issue'lar | #35, #39, #41, #46, #52 |
-| PR | #88, #93, #95, #102, #109 |
-| Doğrulama kanıtı | K-01, K-02, K-04 |
+| Haftalık issue'lar | #35, #39, #41, #46, #52, #59, #63 |
+| PR | #88, #93, #95, #102, #109, #126 |
+| Doğrulama kanıtı | K-01, K-02, K-04, K-49, K-53 |
 | H7-03 bulguları | INV-01…INV-11 geçersiz/eksik arşiv senaryoları başarılı |
 | H7-05 düzeltmeleri | — |
 | Kalan eksiklikler | — |
@@ -147,9 +147,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-01, EK-05 |
-| Haftalık issue'lar | #30, #31, #42, #43, #45, #52, #56 |
-| PR | #80, #83, #96, #97, #101, #109, #113 |
-| Doğrulama kanıtı | K-02, K-04, K-05, K-09, K-10, K-11, K-45 |
+| Haftalık issue'lar | #30, #31, #42, #43, #45, #52, #56, #60, #63 |
+| PR | #80, #83, #96, #97, #101, #109, #113, #127 |
+| Doğrulama kanıtı | K-02, K-04, K-05, K-09, K-10, K-11, K-45, K-50, K-53 |
 | H7-03 bulguları | D01 (fonksiyon view projesinde üretim yok); yöntem karşılaştırması RB 32 / LLM 16 / HYBRID 16 (34) |
 | H7-05 düzeltmeleri | D01, D04, D08, R1-a; RB 34 / LLM 16 / HYBRID 27 |
 | Kalan eksiklikler | G-14, G-10, G-12 |
@@ -160,7 +160,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-05 — Model Sağlayıcı Yönetimi
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel + tarihsel
+**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Sistem birincil dil modeliyle çalışmalı; olanak bulunursa alternatif modeller denenebilmelidir. API erişimi veya kota sorunu yaşanırsa temel testler kural tabanlı üretilebilmelidir.
 
@@ -171,20 +171,20 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Temel testler için kural tabanlı fallback çalışır
 - Model ve çağrı ayarları tekrarlanabilirlik amacıyla kaydedilebilir
 
-**Durum gerekçesi:** Groq (birincil) ile gerçek üretim tarihsel olarak doğrulandı (H6-06); Ollama güncel CI'da gerçek; sağlayıcı hataları kontrollü; fallback çalışıyor. Eksik: (1) zorunlu ek özellik EK-04'teki Gemini hiç canlı doğrulanmadı; (2) çağrı ayarları (temperature, max_tokens) ve istem sürümü MVP çalışmasında kaydedilmiyor; yalnızca sağlayıcı/model/token/gecikme saklanıyor; (3) güncel commit'te canlı Groq doğrulaması yok.
+**Durum gerekçesi:** H8-03'te güncel commit'te (e865653) birincil Groq ve alternatif Gemini/Ollama ile gerçek üretim iki tam koşuda doğrulandı; gerçek sağlayıcı hataları (geçersiz anahtar, olmayan model, gerçek kota) sistemi çökertmedi; fallback açık/kapalı davranışı gerçek hatalarla doğrulandı. Model ve çağrı ayarları (istem sürümü, temperature, max_tokens) çalışma kaydında saklanır ve H8-06'dan itibaren API'de sunulur (G-04, G-05 kapandı).
 
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-04, EK-05 |
-| Haftalık issue'lar | #31, #45, #46, #52, #56 |
-| PR | #83, #101, #102, #111, #113 |
-| Doğrulama kanıtı | K-27, K-28, K-29, K-30, K-31, K-37, K-44 |
+| Haftalık issue'lar | #31, #45, #46, #52, #56, #60, #63 |
+| PR | #83, #101, #102, #111, #113, #127 |
+| Doğrulama kanıtı | K-27, K-28, K-29, K-30, K-31, K-37, K-44, K-50, K-54 |
 | H7-03 bulguları | Gemini/Groq yalnızca anahtarsız fallback senaryolarında (LLM-xx) ölçüldü |
 | H7-05 düzeltmeleri | D08 hibrit politika |
-| Kalan eksiklikler | G-04, G-05 |
-| Öncelik / hedef hafta | Orta / Hafta 8 |
-| Sorumlu | mervecaloglu (H8-03) · reyyannerva (G-05 önerisi) |
-| İlgili gelecek issue | #60·#61 |
+| Kalan eksiklikler | — |
+| Öncelik / hedef hafta | — / — |
+| Sorumlu | mervecaloglu (H8-03, H8-06) |
+| İlgili gelecek issue | — |
 | Bağımlılıklar | Yetkili ücretsiz Gemini/Groq anahtarı (kullanıcı sağlar) |
 
 ### İST-06 — Test Doğrulama
@@ -234,9 +234,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-06 |
-| Haftalık issue'lar | #19, #53, #54, #56 |
-| PR | #110, #112, #113 |
-| Doğrulama kanıtı | K-13, K-14, K-16, K-32, K-04, K-05, K-47 |
+| Haftalık issue'lar | #19, #53, #54, #56, #62, #63 |
+| PR | #110, #112, #113, #129 |
+| Doğrulama kanıtı | K-13, K-14, K-16, K-32, K-04, K-05, K-47, K-52, K-53 |
 | H7-03 bulguları | D03 (HTTPS yönlendirme → sahte FAIL), D06 (köken); v1.2 9/9 |
 | H7-05 düzeltmeleri | D03, D06, çıkış kodu ↔ sonuç tutarlılığı |
 | Kalan eksiklikler | G-08 |
@@ -263,9 +263,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-07, EK-08 |
-| Haftalık issue'lar | #19, #53, #54, #56 |
+| Haftalık issue'lar | #19, #53, #54, #56, #63 |
 | PR | #110, #112, #113 |
-| Doğrulama kanıtı | K-15, K-16, K-42, K-04, K-05, K-33 |
+| Doğrulama kanıtı | K-15, K-16, K-42, K-04, K-05, K-33, K-53 |
 | H7-03 bulguları | D02: proje referansından davranışsal bulgu yok; güvenlik P=1,00 R=0,50 F1=0,667 |
 | H7-05 düzeltmeleri | D02 ve R1-a (sahte VERIFIED önlendi); P=R=F1=1,00 |
 | Kalan eksiklikler | G-17, G-11 |
@@ -276,7 +276,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-09 — Raporlama
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
+**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Kullanıcı test sonuçlarını, güvenlik bulgularını ve başarı ölçümlerini görebilmeli; raporları PDF veya JSON olarak indirebilmelidir.
 
@@ -287,20 +287,20 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - PDF veya JSON rapor indirme desteklenir
 - Raporlar ilgili analiz çalışmasıyla eşleştirilir
 
-**Durum gerekçesi:** Test sonuçları ve bulgular gerçek veriyle arayüzde görüntüleniyor (E4). Eksik: gerçek analiz için rapor üretimi yok (rapor sekmesi 'henüz oluşturulamıyor'); PDF/JSON indirme yalnızca DEMO ekranında örnek veriyle; başarı metrikleri (precision/recall/F1, çalıştırılabilirlik) gerçek analizde gösterilmiyor; Report modeli yalnızca şema.
+**Durum gerekçesi:** Test sonuçları, canlı ilerleme/ETA ve güvenlik bulguları gerçek veriyle arayüzde (H8-02, H8-06). Seçilebilir bölümlü PDF/JSON rapor gerçek analizle eşleşir, indirilir ve sahiplik denetimlidir (PR #121; H8-02 FE-10). Raporda ürün metrikleri (ilk geçiş çalıştırılabilirliği, uç nokta kapsamı) doğru paydalarla hesaplanır; P/R/F1 ürün analizinde altın etiket olmadığından gösterilmez ve bu açıkça belirtilir (G-01, G-02 kapandı).
 
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-09, EK-06 |
-| Haftalık issue'lar | #25, #40, #41, #52, #53 |
-| PR | #94, #95, #109, #110 |
-| Doğrulama kanıtı | K-16, K-17, K-18, K-19, K-02 |
+| Haftalık issue'lar | #25, #40, #41, #52, #53, #59, #63 |
+| PR | #94, #95, #109, #110, #121, #126 |
+| Doğrulama kanıtı | K-16, K-49, K-53, K-55, K-02 |
 | H7-03 bulguları | — |
 | H7-05 düzeltmeleri | İlerleme/özet anlık görüntü senkronu |
-| Kalan eksiklikler | G-01, G-02 |
-| Öncelik / hedef hafta | Yüksek / Hafta 8–9 |
-| Sorumlu | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) |
-| İlgili gelecek issue | Öneri: yeni görev (mevcut H8–H10 issue'larında rapor üretimi geliştirme görevi yok) |
+| Kalan eksiklikler | — |
+| Öncelik / hedef hafta | — / — |
+| Sorumlu | mervecaloglu (PR #121, H8-02, H8-06) |
+| İlgili gelecek issue | — |
 | Bağımlılıklar | İST-07, İST-08, İST-13 |
 
 ### İST-10 — Sistem Güvenliği ve İzolasyon
@@ -321,9 +321,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-02, EK-03 |
-| Haftalık issue'lar | #34, #38, #41, #46, #53, #56 |
-| PR | #87, #92, #95, #102, #110, #113 |
-| Doğrulama kanıtı | K-01, K-13, K-20, K-21, K-23, K-24, K-25 |
+| Haftalık issue'lar | #34, #38, #41, #46, #53, #56, #59, #62, #63 |
+| PR | #87, #92, #95, #102, #110, #113, #126, #129 |
+| Doğrulama kanıtı | K-01, K-13, K-20, K-21, K-23, K-24, K-25, K-49, K-52 |
 | H7-03 bulguları | OWN-01 (yabancı filtre 200 + boş liste) |
 | H7-05 düzeltmeleri | JWT refresh yarışı; OWN-01 → 404 |
 | Kalan eksiklikler | G-08 |
@@ -392,7 +392,7 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 
 ### İST-13 — İzlenebilirlik
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
+**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Analizlerin, model çağrılarının, test sonuçlarının ve hataların kayıtları tutulmalı; önceki işlemler bu kayıtlar üzerinden incelenebilmelidir.
 
@@ -403,25 +403,25 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Model/istem/sürüm bilgileri tekrar deney için erişilebilir
 - Gizli bilgiler loglara açık biçimde yazılmaz
 
-**Durum gerekçesi:** AnalysisRun, GeneratedTest, LlmCall, TestExecution ve SecurityFinding kayıtları proje/çalışmaya bağlı ve geçmiş ekranlarda görüntülenebilir; gizli değerler maskelenir. Eksik: istem sürümü ve çağrı ayarları MVP çalışmasında saklanmıyor (yalnızca deney betiklerinde); test edilen commit/sürüm çalışmaya yazılmıyor.
+**Durum gerekçesi:** Analiz, model çağrısı, yürütme ve bulgu kayıtları proje/çalışmaya bağlı ve yeniden başlatmada korunur (H8-01). H8-04 JSON loglarında request_id/task_id/analysis_run_id eşleşir, sırlar maskelenir. Model, istem sürümü, çağrı ayarları, yöntem protokolü ve güvenlik politikası sürümü çalışma kaydında ve API'de (G-05 kapandı). Uygulama commit'inin kayda yazılmaması kabul koşulunu bozmayan sınırlılık olarak G-18'de.
 
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-04 |
-| Haftalık issue'lar | #33, #47, #46, #52, #56 |
-| PR | #85, #104, #102, #109, #113 |
-| Doğrulama kanıtı | K-02, K-23, K-25, K-26, K-37, K-44 |
+| Haftalık issue'lar | #33, #47, #46, #52, #56, #61, #63 |
+| PR | #85, #104, #102, #109, #113, #128 |
+| Doğrulama kanıtı | K-02, K-23, K-25, K-26, K-37, K-44, K-50, K-51, K-53, K-54 |
 | H7-03 bulguları | — |
 | H7-05 düzeltmeleri | D08 hybrid_replaced izi; D09 filtre |
-| Kalan eksiklikler | G-05 |
-| Öncelik / hedef hafta | Orta / Hafta 8 |
-| Sorumlu | reyyannerva (H8-04 kapsamında öneri) |
-| İlgili gelecek issue | #61 |
+| Kalan eksiklikler | G-18 |
+| Öncelik / hedef hafta | — / — |
+| Sorumlu | mervecaloglu (H8-04, H8-06) |
+| İlgili gelecek issue | — |
 | Bağımlılıklar | İST-05 |
 
 ### İST-14 — Sürdürülebilirlik ve Taşınabilirlik
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt seviyesi:** E3 · **Kanıt güncelliği:** Güncel
+**Durum:** ✔ Tamamlandı · **Kanıt seviyesi:** E4 · **Kanıt güncelliği:** Güncel
 
 **Açıklama (orijinal issue):** Sistem modüler geliştirilmeli, model sağlayıcısı gerektiğinde değiştirilebilmeli; Docker kurulumu ve API kullanımı belgelenmelidir.
 
@@ -432,20 +432,20 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Docker ile kurulum belgelenmiştir
 - API kullanım örnekleri mevcuttur
 
-**Durum gerekçesi:** Modüler yapı (frontend/backend/agent/sandbox) ve LiteLLM sağlayıcı soyutlaması mevcut; OpenAPI + Postman örnekleri mevcut. Eksik: bütünleşik Docker/Docker Compose kurulumu ve belgesi yok (yalnızca sandbox image'ı); Hafta 8 dağıtım görevlerinde planlı.
+**Durum gerekçesi:** Modüler yapı ve LiteLLM sağlayıcı soyutlaması (sağlayıcı değişimi yapılandırma ile; H8-03'te üç sağlayıcı). Docker Compose ile bütünleşik kurulum README'de belgelendi ve temiz bir klonda belgelenen adımlarla doğrulandı; CI'da aynı kurulum compose işiyle sınanır (H8-06). OpenAPI + Postman örnekleri mevcut (G-03 kapandı).
 
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-10, EK-04 |
-| Haftalık issue'lar | #18, #37, #45, #53 |
-| PR | #91, #101, #110 |
-| Doğrulama kanıtı | K-30, K-35, K-36, K-24 |
+| Haftalık issue'lar | #18, #37, #45, #53, #58, #59, #62, #63 |
+| PR | #91, #101, #110, #119, #126, #129 |
+| Doğrulama kanıtı | K-30, K-35, K-24, K-48, K-49, K-52, K-53 |
 | H7-03 bulguları | — |
 | H7-05 düzeltmeleri | — |
-| Kalan eksiklikler | G-03 |
-| Öncelik / hedef hafta | Yüksek / Hafta 8 |
-| Sorumlu | reyyannerva (H8-01, H8-05) · mervecaloglu (H8-02, H8-06) |
-| İlgili gelecek issue | #58·#59·#62·#63 |
+| Kalan eksiklikler | — |
+| Öncelik / hedef hafta | — / — |
+| Sorumlu | reyyannerva (H8-01) · mervecaloglu (H8-02…H8-06) |
+| İlgili gelecek issue | — |
 | Bağımlılıklar | İST-10 |
 
 ### İST-15 — Test Edilebilirlik
@@ -466,9 +466,9 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | — |
-| Haftalık issue'lar | #32, #50, #53, #54, #56 |
-| PR | #84, #107, #110, #112, #113 |
-| Doğrulama kanıtı | K-39, K-38, K-33, K-04, K-43, K-46 |
+| Haftalık issue'lar | #32, #50, #53, #54, #56, #61, #63 |
+| PR | #84, #107, #110, #112, #113, #128 |
+| Doğrulama kanıtı | K-39, K-38, K-33, K-04, K-43, K-46, K-51, K-53 |
 | H7-03 bulguları | Değerlendirme düzeneği hataları düzeltildi (H7-03) |
 | H7-05 düzeltmeleri | H6 betikleri CI'da |
 | Kalan eksiklikler | — |
@@ -492,19 +492,19 @@ Kısmen tamamlanan isterler tamamlanmış sayılmaz; kesirli ağırlık kullanı
 - Test yürütme sonuçları ile güvenlik bulgularının doğrulanma durumları birbirinden ayrılmıştır.
 - Deneysel değerlendirmede yanlış pozitifler ve analiz sınırlılıkları ele alınmakta; raporlarda kapsam ve güvenilirlik bilgileri sunulmaktadır.
 
-**Durum gerekçesi:** Destek kapsamı ve sınırlılıklar H6-07 belgesinde; beş metot AST'de desteklenir; çözülemeyen yapılar belirsizlik koduyla raporlanır; VERIFIED/POSSIBLE/UNCERTAIN ayrımı ve gerekçe; yürütme sonucu ile bulgu ayrı; H7-05'te modelsiz uçta aktör tahmini kaldırıldı (R1-a). Deney raporları FP ve sınırlılıkları içerir. Eksik: altıncı kabul koşulundaki ve kapsamdaki 'güvenlik ve test raporlarında kapsam ve güvenilirlik bilgileri' — ürün raporu henüz yok (G-16, G-01'e bağlı).
+**Durum gerekçesi:** Destek kapsamı ve sınırlılıklar H6-07 belgesinde; beş metot AST'de desteklenir; çözülemeyen yapılar belirsizlik koduyla raporlanır; VERIFIED/POSSIBLE/UNCERTAIN ayrımı ve gerekçe; yürütme sonucu ile bulgu ayrı; H7-05'te modelsiz uçta aktör tahmini kaldırıldı (R1-a). Deney raporları FP ve sınırlılıkları içerir. Ürün raporu kapsam, sınırlılık ve bulgu güvenilirliği bilgisini sunar (PR #121; G-16 kapandı). Eksik: bağlı EK-01 kısmen — gövdeli başarılı POST/PUT senaryoları desteklenmediğinden 'beş metot destek kapsamı' koşulu tam karşılanmaz (G-19, G-14'e bağlı); G-11 ve G-13 ilgili sınırlılıklar.
 
 | Alan | Değer |
 |---|---|
 | İlgili ek gereksinimler | EK-01, EK-07 |
 | Haftalık issue'lar | #76, #53, #54, #56 |
 | PR | #106, #110, #112, #113 |
-| Doğrulama kanıtı | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47 |
+| Doğrulama kanıtı | K-06, K-03, K-15, K-04, K-05, K-33, K-34, K-47, K-55 |
 | H7-03 bulguları | INV-15 beklenti sınırlılığı; AST-C router kökü; BOLA/BFLA ayrımı |
 | H7-05 düzeltmeleri | R1-a; D04/D05 belirsizlik kodları |
-| Kalan eksiklikler | G-16, G-11, G-13 |
-| Öncelik / hedef hafta | Orta / Hafta 8–9 |
-| Sorumlu | reyyannerva · mervecaloglu (G-01 rapor görevine dahil, öneri) |
-| İlgili gelecek issue | Öneri: G-01 görevi |
+| Kalan eksiklikler | G-19, G-11, G-13 |
+| Öncelik / hedef hafta | Orta / Hafta 9 |
+| Sorumlu | H9-04 / H9-05 sorumluları |
+| İlgili gelecek issue | #67·#68 |
 | Bağımlılıklar | İST-02, İST-08, İST-09 |
 

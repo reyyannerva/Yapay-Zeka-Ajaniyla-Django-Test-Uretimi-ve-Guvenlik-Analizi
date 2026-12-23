@@ -48,7 +48,8 @@ def test_main_distribution_uses_denominator_sixteen_and_sums_to_hundred(m, data)
 
 def test_partial_requirement_is_never_counted_as_completed(m, data):
     bad = copy.deepcopy(data)
-    bad["main"][4]["kalan_eksiklikler"] = "—"  # İST-05 KISMEN TAMAMLANDI, eksiklik kaydı kaldırıldı
+    partial = next(r for r in bad["main"] if r["gerceklesme_durumu"] == "KISMEN TAMAMLANDI")
+    partial["kalan_eksiklikler"] = "—"  # kısmen tamamlanan isterin eksiklik kaydı kaldırıldı
     assert any("eksiklik kaydı yok" in e for e in m.validate(bad))
 
 
@@ -66,9 +67,10 @@ def test_unknown_evidence_reference_is_rejected(m, data):
 
 def test_supplementary_group_cannot_be_complete_with_incomplete_subcheck(m, data):
     bad = copy.deepcopy(data)
-    ek04 = next(r for r in bad["ek"] if r["ek_id"] == "EK-04")
-    ek04["gerceklesme_durumu"] = "TAMAMLANDI"
-    assert any("EK-04" in e for e in m.validate(bad))
+    open_sub = next(s for s in bad["sub"] if s["durum"] != "TAMAMLANDI")
+    group = next(r for r in bad["ek"] if r["ek_id"] == open_sub["ek_id"])
+    group["gerceklesme_durumu"] = "TAMAMLANDI"
+    assert any(group["ek_id"] in e and "alt kontrol" in e for e in m.validate(bad))
 
 
 def test_requirement_cannot_be_complete_while_linked_supplementary_feature_is_open(m, data):
@@ -76,3 +78,29 @@ def test_requirement_cannot_be_complete_while_linked_supplementary_feature_is_op
     ist08 = next(r for r in bad["main"] if r["ister_id"] == "İST-08")  # EK-08 kısmen
     ist08["gerceklesme_durumu"] = "TAMAMLANDI"
     assert any("İST-08" in e and "bağlı ek özellik" in e for e in m.validate(bad))
+
+
+# ------------------------------------------------------------------ H8-06 / #63: kapanan eksiklikler tarihçede kalır
+def test_closed_gap_cannot_be_listed_as_remaining(m, data):
+    bad = copy.deepcopy(data)
+    closed = next(g for g in bad["gaps"] if g["durum"] == "KAPANDI")
+    row = next(r for r in bad["main"] if r["ister_id"] == closed["ister_id"])
+    row["kalan_eksiklikler"] = closed["eksiklik_id"]
+    assert any("kapanmış eksiklik" in e for e in m.validate(bad))
+
+
+def test_closed_gap_requires_registered_closing_evidence(m, data):
+    bad = copy.deepcopy(data)
+    closed = next(g for g in bad["gaps"] if g["durum"] == "KAPANDI")
+    closed["kapanis"] = "Kapandı (kanıt belirtilmedi)"
+    assert any("kapanış kanıtı" in e for e in m.validate(bad))
+    closed["kapanis"] = "Kapandı — K-999"
+    assert any("K-999" in e for e in m.validate(bad))
+
+
+def test_week8_update_keeps_history_and_counts_only_open_gaps(m, data):
+    s = m.summary(data)
+    assert s["eksiklik_sayisi"] == len(data["gaps"])  # kapanan eksiklik silinmez
+    assert s["acik_eksiklik_sayisi"] + len(s["kapanan_eksiklikler"]) == len(data["gaps"])
+    assert sum(s["eksiklik_oncelik"].values()) == s["acik_eksiklik_sayisi"]
+    assert (m.HERE / "evidence/ozet-h7-04-taban-04b235f.json").exists()  # ilk H7-04 tabanı saklı

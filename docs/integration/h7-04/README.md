@@ -5,11 +5,12 @@
 | | |
 |---|---|
 | Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
-| Değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
-| Ana isterler (payda 16) | **7 tamamlandı (%43,75)** · **9 kısmen tamamlandı (%56,25)** · 0 başlanmadı (%0,00) · 0 doğrulanamadı (%0,00) |
-| Ek özellik grupları (payda 10, ayrı) | 5 tamamlandı (%50,00) · 3 kısmen (%30,00) · 2 başlanmadı (%20,00) · 0 doğrulanamadı |
+| Güncel durum | **Hafta 8 güncellemesi (H8-06 / #63)**: `150a7f5` + H8-06 PR'ı; ayrıntı ve H7-04'e göre değişim §9'da |
+| İlk değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
+| Ana isterler (payda 16) | Güncel: **11 tamamlandı (%68,75)** · **5 kısmen tamamlandı (%31,25)** · 0 başlanmadı · 0 doğrulanamadı — H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
+| Ek özellik grupları (payda 10, ayrı) | Güncel: 8 tamamlandı (%80,00) · 2 kısmen (%20,00) · 0 başlanmadı · 0 doğrulanamadı — H7-04 tabanında 5 / 3 / 2 |
 | Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
-| Ekip incelemesi | **Tamamlandı** — mervecaloglu, 2026-12-04 ([PR #115 incelemesi](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); kararlar: [ekip-kontrolu.md](ekip-kontrolu.md) |
+| Ekip incelemesi | H7-04 tabanı için **tamamlandı** — mervecaloglu, 2026-12-04 ([PR #115 incelemesi](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); kararlar: [ekip-kontrolu.md](ekip-kontrolu.md) |
 
 Eksik bir isterin doğru belgelenmesi bu denetimin başarısızlığı değildir. H7-04 gerçekleşme durumunu ölçer;
 gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez.
@@ -18,9 +19,9 @@ gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez
 |---|---|
 | [ister-gerceklesme-tablosu.md](ister-gerceklesme-tablosu.md) · [CSV](ister-gerceklesme-matrisi.csv) | 16 ister: genel görünüm ve ayrıntılı kartlar |
 | [ek-gereksinimler.md](ek-gereksinimler.md) · [CSV](ek-gereksinimler.csv) · [alt kontroller](ek-alt-kontroller.csv) | EK-01…EK-10 |
-| [kanit-kaydi.csv](kanit-kaydi.csv) | 47 kanıt kaydı (K-01…K-47) |
+| [kanit-kaydi.csv](kanit-kaydi.csv) | 55 kanıt kaydı (K-01…K-47 H7-04; K-48…K-55 Hafta 8) |
 | [metrik-hedefleri.md](metrik-hedefleri.md) | F1, ilk geçiş çalıştırılabilirliği ve mutasyon skoru |
-| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-17 |
+| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-19: 13 açık, 6 kapanan (kapanış kanıtıyla tarihçede) |
 | [hafta-8-10-tamamlama-plani.md](hafta-8-10-tamamlama-plani.md) | Görev eşlemesi ve iş yükü |
 | [ekip-kontrolu.md](ekip-kontrolu.md) · [ekip-incelemesi.json](ekip-incelemesi.json) | İnceleme paketi ve durumu |
 | [izlenebilirlik.md](izlenebilirlik.md) | 15 görev ve 11 kabul kriteri |
@@ -82,7 +83,7 @@ Ana ister oranı = durum sayısı / **16** × 100. Kısmen tamamlanan ister tama
 kullanılmaz. Ek gruplar (payda 10) ve 25 alt kontrol ayrı raporlanır. Kapanmış issue oranı ve deney başarı
 oranı gerçekleşme oranı yerine kullanılmaz.
 
-## 4. Sonuç
+## 4. Sonuç (H7-04 tabanı, `04b235f`; güncel durum §9)
 
 | İster | Durum | Kanıt | Kalan eksiklik |
 |---|---|---|---|
@@ -137,7 +138,7 @@ tutulur (K-47). Tüm H7-03/H7-05 ölçümleri geliştirme/kontrollü kümelerdir
 kusurları giderildi. İST-02, İST-06 ve İST-07 güncel kanıtla tamamlandı sayıldı; İST-04, İST-08 ve İST-16 ise
 H7-03/H7-05 dışındaki zorunlu koşullar (girdi doğrulama, EK-08, ürün raporu) nedeniyle kısmen kaldı.
 
-## 7. Akademik özet
+## 7. Akademik özet (H7-04 tabanı; Hafta 8 sonrası için §9)
 
 TestKalkan MVP'si, ana akışın tamamını (yükleme → gerçek AST → bağımsız referans → üç yöntemle üretim →
 doğrulama/düzeltme → gerçek Docker yürütmesi → güvenlik analizi → canlı izleme) gerçek bileşenlerle ve her PR'da
@@ -158,3 +159,43 @@ python docs/integration/h7-04/scripts/h7_04_matrix.py render   # CSV değiştiys
 cd backend && python -m pytest -q core/tests/test_h7_04_traceability.py
 python experiments/h7_03_surprise_inputs/scripts/freeze.py sealed   # mühürlü küme bütünlüğü (içerik açılmaz)
 ```
+
+## 9. Hafta 8 güncellemesi (H8-06 / #63)
+
+**Taban:** `150a7f5` (main, H8-05 birleştirmesi) + H8-06 PR'ı. **Yöntem:** §3'teki durum karar kuralları ve kanıt
+seviyeleri değişmedi; yalnızca Hafta 8'de üretilen kanıtlar (H8-01…H8-06 ve H8 öncesi kalite PR'ı #121) eklendi.
+İlk H7-04 özeti [`evidence/ozet-h7-04-taban-04b235f.json`](evidence/ozet-h7-04-taban-04b235f.json) olarak saklanır.
+Kapanan eksiklikler silinmez: `eksiklik-listesi.csv` içinde `durum=KAPANDI` ve kapanış kanıtıyla (`kapanis`) kalır;
+doğrulama betiği kapanmış bir eksikliğin "kalan eksiklik" olarak listelenmesini ve kanıtsız kapanışı reddeder.
+
+### 9.1 Durumu değişen isterler
+
+| İster | H7-04 | Hafta 8 | Gerekçe (kanıt) |
+|---|---|---|---|
+| İST-05 Model Sağlayıcı Yönetimi | Kısmen (E4) | **Tamamlandı (E4)** | Groq, Gemini ve Ollama güncel commit'te gerçek üretimle doğrulandı (H8-03, K-50); istem sürümü ve çağrı ayarları kayıtta ve API'de (K-54). G-04, G-05 kapandı. |
+| İST-09 Raporlama | Kısmen (E4) | **Tamamlandı (E4)** | Seçilebilir bölümlü PDF/JSON rapor, ürün metrikleri, indirme ve sahiplik denetimi (PR #121, K-55); gerçek yığında oluşturma/indirme (H8-02 FE-10, K-49). G-01, G-02 kapandı. |
+| İST-13 İzlenebilirlik | Kısmen (E4) | **Tamamlandı (E4)** | Model/istem/çağrı ayarları/protokol sürümleri kayıtta ve API'de (K-54); JSON loglarda istek/görev/analiz kimliği eşleşmesi ve sır maskeleme (H8-04, K-51). G-05 kapandı; uygulama commit'inin kayda yazılmaması düşük öncelikli sınırlılık (G-18). |
+| İST-14 Sürdürülebilirlik ve Taşınabilirlik | Kısmen (E3) | **Tamamlandı (E4)** | Docker Compose kurulumu ve README belgesi (H8-01, H8-02, H8-05); belgelenen adımlarla temiz klonda kurulum ve CI'da compose işi (H8-06, K-53). G-03 kapandı. |
+
+Ek özellik grupları: **EK-04** (Gemini/Groq canlı, K-50), **EK-09** (seçilebilir PDF rapor, K-55) ve **EK-10**
+(Docker Compose kurulumu, K-48/K-49/K-53) tamamlandı. Ayrıca **G-16** (raporda kapsam ve güvenilirlik bilgisi)
+kapandı.
+
+### 9.2 Kısmen kalan isterler ve hedefleri
+
+| İster | Kalan eksiklik | Hedef |
+|---|---|---|
+| İST-04 Otomatik Test Üretimi | Nihai bağımsız değerlendirme (G-09, yüksek); gövdeli girdi doğrulama senaryoları (G-14); G-10, G-12 | Hafta 9–10 (#67, #69, #71) |
+| İST-08 Güvenlik Analizi | Bağlı EK-08: katalog dışı bulgulara genel öneri (G-17); BOLA/BFLA ayrımı (G-11) | Hafta 9 (#68) |
+| İST-11 Veri Gizliliği | Bütünleşik veri paylaşım politikası, istem düzeyinde kanarya testi (G-07) | Hafta 9–10 (#68, #70) |
+| İST-12 Performans | Bellek/CPU ölçümü ve karşılaştırması (G-06) | Hafta 9 (#66) |
+| İST-16 Kapsam ve Güvenilirlik | Bağlı EK-01: gövdeli başarılı POST/PUT kapsamı (G-19, G-14'e bağlı); G-11, G-13 | Hafta 9 (#67, #68) |
+
+**Yeni eksiklikler:** G-18 (İST-13, düşük: uygulama sürümünün analiz kaydına yazılması, #74) ve G-19 (İST-16, orta:
+EK-01 bağımlılığının istere ait kaydı). Hiçbir açık eksiklik dağıtım teslim engeli değildir; kritik öncelikli açık
+eksiklik yoktur.
+
+### 9.3 İnceleme durumu
+
+§1'deki ekip incelemesi H7-04 tabanına aittir. Hafta 8 güncellemesi H8-06 PR'ında incelenir; ayrı bir ekip
+incelemesi kaydı **uydurulmamıştır**. Hafta 8 kanıtlarının ayrıntısı: [`docs/deployment/h8-06/README.md`](../../deployment/h8-06/README.md).
