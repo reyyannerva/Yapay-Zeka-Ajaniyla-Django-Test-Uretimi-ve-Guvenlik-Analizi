@@ -1,0 +1,233 @@
+{
+ "aciklama": "Her aşamada test edilen PR başının mvp-integration koşusundan ci_test_sayilari.py ile çıkarıldı. Artışlar ardışık satırların farkıdır; bir test yalnızca eklendiği aşamada sayılır.",
+ "asamalar": [
+  {
+   "asama": "Hafta 8 sonu (taban)",
+   "commit": "af2a337",
+   "kosu": "51226737665",
+   "sonuc": "success",
+   "kategoriler": {
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 17,
+     "passed": 17,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1444,
+     "passed": 1430,
+     "failed": 0,
+     "skipped": 14
+    },
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 419,
+     "passed": 419,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "asama": "H9-01 #64 (PR #131 başı)",
+   "commit": "c967ee2",
+   "kosu": "51311540459",
+   "sonuc": "success",
+   "kategoriler": {
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 419,
+     "passed": 419,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 17,
+     "passed": 17,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1496,
+     "passed": 1484,
+     "failed": 0,
+     "skipped": 12
+    }
+   }
+  },
+  {
+   "asama": "H9-02 #65 (PR #132 başı)",
+   "commit": "b92b75a",
+   "kosu": "51325707649",
+   "sonuc": "success",
+   "kategoriler": {
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 429,
+     "passed": 429,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1523,
+     "passed": 1511,
+     "failed": 0,
+     "skipped": 12
+    },
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 37,
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "asama": "H9-03 #66 (PR #133 başı)",
+   "commit": "7520c09",
+   "kosu": "51380291798",
+   "sonuc": "success",
+   "kategoriler": {
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 429,
+     "passed": 429,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1532,
+     "passed": 1520,
+     "failed": 0,
+     "skipped": 12
+    },
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 37,
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  },
+  {
+   "asama": "H9-04 #67 (PR #134 başı)",
+   "commit": "8d495be",
+   "kosu": "51389317438",
+   "sonuc": "success",
+   "kategoriler": {
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 429,
+     "passed": 429,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 37,
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1600,
+     "passed": 1588,
+     "failed": 0,
+     "skipped": 12
+    }
+   }
+  },
+  {
+   "asama": "H9-05 #68 (PR #135 başı)",
+   "commit": "f3028b8",
+   "kosu": "51395999000",
+   "sonuc": "success",
+   "kategoriler": {
+    "Backend birim/entegrasyon (pytest)": {
+     "toplam": 1626,
+     "passed": 1614,
+     "failed": 0,
+     "skipped": 12
+    },
+    "Uçtan uca adımlar: Docker Compose temiz kurulum işi": {
+     "toplam": 37,
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Frontend birim/bileşen (Vitest)": {
+     "toplam": 429,
+     "passed": 429,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Gerçek Docker sandbox (pytest)": {
+     "toplam": 6,
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0
+    },
+    "Uçtan uca adımlar: gerçek Docker + tarayıcı işi": {
+     "toplam": 78,
+     "passed": 78,
+     "failed": 0,
+     "skipped": 0
+    }
+   }
+  }
+ ]
+}

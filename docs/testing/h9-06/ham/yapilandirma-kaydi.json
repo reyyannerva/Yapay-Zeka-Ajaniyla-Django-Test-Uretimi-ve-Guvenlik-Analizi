@@ -1,0 +1,85 @@
+{
+  "commit": "180762c7e70d55d283180bd12014b1c9c842e7e0",
+  "izlenen_dosyalarda_degisiklik_yok": true,
+  "yontem": "SHA-256, satır sonu LF'ye normalize; mühürlü dosyalar açılmadan/ayrıştırılmadan",
+  "varsayilanlar": {
+    "LLM_DEFAULT_PROVIDER": "groq",
+    "LLM_PROMPT_VERSION": "",
+    "LLM_REQUEST_TIMEOUT": "60",
+    "GROQ_MODEL": "openai/gpt-oss-120b",
+    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "OLLAMA_MODEL (compose)": "qwen2.5-coder:1.5b"
+  },
+  "dosya_ozetleri": {
+    "istem_ve_llm_uretimi": {
+      "agent/test_generation/llm/__init__.py": "25e0b0e7c3d33d47acc4c81837cd43e6326967d3d2e42befd519eac82e4082ed",
+      "agent/test_generation/llm/__main__.py": "52c963a23d33027edeeb28802eb218bfb31fd46fdd3d73d4e4884f93b0e48a35",
+      "agent/test_generation/llm/client.py": "1be290db71753ad64fbb5ddce696b0a438333d6ac6b27d7f793049ee21e8c0bc",
+      "agent/test_generation/llm/contracts.py": "ab6748eb7e329b76ffcf94411f38b2e752b8fcd7a1a362f48fb1c47d478fe5b4",
+      "agent/test_generation/llm/extract.py": "7864844f732043b7aa61e7e603f1232cab285152915461d1075e4bbc12dced6e",
+      "agent/test_generation/llm/generator.py": "78b09c6f02d2da20897561786579a5b331b10118bfd16bf1aed5a6d7d2d0c170",
+      "agent/test_generation/llm/loaders.py": "dc988a9c289b59890ed66a4f4378fb1f13f6471dbe4fc6ec1ab592a3d2d06ae4",
+      "agent/test_generation/llm/prompt.py": "84987f2982fcbbf8a4e6f436e7335660e88ec6fa63f9e462c7f161bc30b57ebc",
+      "agent/test_generation/llm/prompt_v1.py": "23ad0ada846abef15da2d1c9b845e33c962b4433da3d860de9d23d97cc1f3d25",
+      "agent/test_generation/llm/reporting.py": "0344bc25345c3b7a81c002f41eb9fbeda187b8098b50c12b439694b48659777a",
+      "agent/test_generation/llm/runner.py": "fae7187176df9bf7636f2bd5a84d80b38676237881d59f073dceeaac45689c7a",
+      "agent/test_generation/llm/scaffold.py": "6594b64bbe89c7670ec6ce9b8fb3262c951db7e6716ae53280f7983b032f825d",
+      "agent/test_generation/llm/validation.py": "fcd3bfdf391d0db8a687b115a77ce9945ebfadb4131c81d09b4cf864d1ee4247"
+    },
+    "kural_tabanli_uretim": {
+      "agent/test_generation/rule_based/__init__.py": "ca379210c4804b0e166f049c18c243a479e6ccacb4248b3986792497beeecdb2",
+      "agent/test_generation/rule_based/__main__.py": "02d363655d35888bd7a9c288d92dc6c083242d5fc3370a2f3e13f038535b5bb9",
+      "agent/test_generation/rule_based/codegen.py": "f4fff25d331795efd007a152447591ce812c6b7b93ad8a1549813fa002ff07fa",
+      "agent/test_generation/rule_based/contracts.py": "4b0ad2e45db462419cf683a3b94eb09e2b8d710d95e7da6748f83f51a1f4bc34",
+      "agent/test_generation/rule_based/examples.py": "0945bcf74265b27f43688d03419a63a70cd10653339e7315af932a234f280063",
+      "agent/test_generation/rule_based/generator.py": "a98bb7d9efae3792faa742782711ba9b82561eadc9a4e5eafbb60d8fd0a70bbd",
+      "agent/test_generation/rule_based/loaders.py": "4b04bde9256f5f7cab1b0aa1ba0dd3beb32c92c676276f3f958d45febe86948d",
+      "agent/test_generation/rule_based/planner.py": "4a1e46765d0fc7aac8eca30ba437d7c6605e23042668d84482ac455b8681445f",
+      "agent/test_generation/rule_based/reporting.py": "e09101330a92806cef3c660febc8d007e335cf03ebc065cd4ca2d0cfd8b51299",
+      "agent/test_generation/rule_based/runner.py": "2dd3005bb407f99a1290aa76f17115349e61868eddf650a7458783e6d2455746",
+      "agent/test_generation/rule_based/runtime_support.py": "0ad749a5207ad47f4d9f228b09582b1ec52a82cf49db2e64e5dfe14d8da181c4",
+      "agent/test_generation/rule_based/validation.py": "96d16c7281ae13f73da178865f319fd09f9be4dfc4837da7d4f501f5b179d4e5"
+    },
+    "urun_uretim_hatti": {
+      "backend/core/generation/__init__.py": "fa5ee84dc26d4eda8c1f5f5a4e625b483d1cf8e527c97bff233b98b4089b8ba0",
+      "backend/core/generation/_agentpath.py": "29ee28f791fcc1ce2d8e462eece099fc819087fef706ac1efea3ae24209326a4",
+      "backend/core/generation/ast_input.py": "159e50993ac66d72f297f8f6ef5147701389013d202839af3c67b3204a9a48bb",
+      "backend/core/generation/contracts.py": "01883b685839150d6846c8f3d067e25602eba54a940217c0a6b1407f44dc2a94",
+      "backend/core/generation/engines.py": "ae995db04e7dbfac3e649c0eaaac1aab60c43587bdb07e7ae824549d2e4acc7c",
+      "backend/core/generation/failures.py": "6bd7d9c26b9206e019bdaf1ff7e6ada28d7643338be52f88512e44826c813dbf",
+      "backend/core/generation/fixtures.py": "4cd0848af9aa6356f7a7f6f7bf78de824ccc4bdd604b4b2e254a9b94bff01af9",
+      "backend/core/generation/inputs.py": "acb334d47c7fa04660b7f7e436ac9518d7b23b5a7a16fe6a3c6ec6610fa09f8e",
+      "backend/core/generation/policy.py": "b33546679625bdfd10cabf94aa4a38136667625f6f2b9325ceffd2fb75278944",
+      "backend/core/generation/project_reference.py": "56e58d816e077992819970bad45ac7ec627e79ebd2f46fe18088868fc68f3ffe",
+      "backend/core/generation/providers.py": "b52d82d6b983d108a68779c2c705882d84ccd3b04d7a1bf2664f11da091e5e52",
+      "backend/core/generation/service.py": "1fcc36e763b72d461372b5a0b6356096be5d95aebb6d0420218206605215d24e",
+      "backend/core/tasks.py": "23e6eb477799acc822331bdd6b1a0d96f908bc01f73c0782859df2dd33a0859c"
+    },
+    "dogrulama_ve_yurutme": {
+      "backend/core/test_execution.py": "ed6dbdda23d594a98fbd1ac2c34fc73e2b7149f88ab6780cd11dae7e5ce5d4ab"
+    },
+    "guvenlik_analizi": {
+      "backend/core/security_analysis.py": "0d12e53516948fcb3028dfd7406fb9a72e2bddf1039240ccb2128626f9a426a7"
+    },
+    "sistem_yapilandirmasi": {
+      "backend/config/settings.py": "97c53519366e302a0a446ab27afb01f7bcb09a97b453cc1148ef59d5df0b4d6b",
+      "docker-compose.yml": "96cf227b8ae5416ce29b7c61a3ad2272ebef19fd23eb5ff1fae8f686dfbfe963",
+      "backend/requirements.txt": "4f32e831b2a5eb609e8cd0483d46f19907bf487a18a6bcbca3b5362346d8f732"
+    }
+  },
+  "muhurlu_h3_03_butunlugu": {
+    "dosyalar": {
+      "benchmarks/reference_cases/test_set.json": {
+        "kayitli": "6e69549e388ed26762e09851d4e61c3c6b8db15a910966ef223ab103eed151b1",
+        "guncel": "6e69549e388ed26762e09851d4e61c3c6b8db15a910966ef223ab103eed151b1",
+        "ok": true
+      },
+      "benchmarks/reference_cases/ground_truth.json": {
+        "kayitli": "b5114e74c63d9a60f335bd4984d9896da98d423c41ea87d618f2cca268fd737c",
+        "guncel": "b5114e74c63d9a60f335bd4984d9896da98d423c41ea87d618f2cca268fd737c",
+        "ok": true
+      }
+    },
+    "ok": true
+  }
+}

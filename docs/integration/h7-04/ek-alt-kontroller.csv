@@ -23,5 +23,5 @@ EK-10,"Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery)"
 EK-10,Kurulum belgesi ve bütünleşik başlatma,TAMAMLANDI,K-48|K-49|K-53,H8-01/H8-02/H8-06
 EK-10,Temiz ortamda kurulum (yerel temiz klon ve CI compose işi),TAMAMLANDI,K-53,H8-06
 EK-08,"Davranışsal, AST ve Django ayar bulgularına özel öneri",TAMAMLANDI,K-42|K-15,
-EK-08,Tüm Bandit ve check --deploy bulgularına özel öneri,KISMEN TAMAMLANDI,K-42|K-05,Katalog dışı kurallar genel metin alır
+EK-08,Tüm Bandit ve check --deploy bulgularına özel öneri,TAMAMLANDI,K-42|K-05|K-60,H9-05 G-17: katalog bütün bilinen kural kimliklerini kapsar
 EK-08,OWASP API 2023 eşlemesi ve arayüzde gösterim,TAMAMLANDI,K-42|K-16,

@@ -1,0 +1,66 @@
+{
+ "kosu": "51411733378",
+ "commit": "6167576",
+ "dal": "main",
+ "sonuc": "success",
+ "isler": {
+  "Backend (check, migration, OpenAPI, testler, sÄ±r taramasÄ±)": "success",
+  "Docker Compose temiz kurulum + uÃ§tan uca (H8-06)": "success",
+  "GerÃ§ek Docker sandbox + E2E (H7-02, H7-01, H5-03)": "success",
+  "Frontend (test, typecheck, build)": "success"
+ },
+ "kategoriler": [
+  {
+   "kategori": "Backend birim/entegrasyon (pytest)",
+   "kaynak": "Backend (check, migration, OpenAPI, testler, sır taraması)",
+   "passed": 1614,
+   "failed": 0,
+   "skipped": 12,
+   "errors": 0,
+   "toplam": 1626,
+   "kosu": "51411733378"
+  },
+  {
+   "kategori": "Uçtan uca adımlar: Docker Compose temiz kurulum işi",
+   "kaynak": "Docker Compose temiz kurulum + uçtan uca (H8-06)",
+   "toplam": 37,
+   "passed": 37,
+   "failed": 0,
+   "skipped": 0,
+   "errors": 0,
+   "adimlar_fail": [],
+   "kosu": "51411733378"
+  },
+  {
+   "kategori": "Gerçek Docker sandbox (pytest)",
+   "kaynak": "Gerçek Docker sandbox + E2E (H7-02, H7-01, H5-03)",
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0,
+   "errors": 0,
+   "toplam": 6,
+   "kosu": "51411733378"
+  },
+  {
+   "kategori": "Uçtan uca adımlar: gerçek Docker + tarayıcı işi",
+   "kaynak": "Gerçek Docker sandbox + E2E (H7-02, H7-01, H5-03)",
+   "toplam": 78,
+   "passed": 78,
+   "failed": 0,
+   "skipped": 0,
+   "errors": 0,
+   "adimlar_fail": [],
+   "kosu": "51411733378"
+  },
+  {
+   "kategori": "Frontend birim/bileşen (Vitest)",
+   "kaynak": "Frontend (test, typecheck, build)",
+   "toplam": 430,
+   "passed": 430,
+   "failed": 0,
+   "skipped": 0,
+   "errors": 0,
+   "kosu": "51411733378"
+  }
+ ]
+}

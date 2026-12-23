@@ -1,0 +1,67 @@
+{
+  "degerlendirme_tabani": "150a7f5 (main, H8-05 birleştirmesi) + H8-06 PR'ı (#63); ilk H7-04 tabanı 04b235f — bkz. evidence/ozet-h7-04-taban-04b235f.json",
+  "ana_isterler": {
+    "payda": 16,
+    "sayilar": {
+      "TAMAMLANDI": 11,
+      "KISMEN TAMAMLANDI": 5,
+      "BAŞLANMADI": 0,
+      "DOĞRULANAMADI": 0
+    },
+    "yuzdeler": {
+      "TAMAMLANDI": "68,75",
+      "KISMEN TAMAMLANDI": "31,25",
+      "BAŞLANMADI": "0,00",
+      "DOĞRULANAMADI": "0,00"
+    }
+  },
+  "ek_ozellik_gruplari": {
+    "payda": 10,
+    "sayilar": {
+      "TAMAMLANDI": 8,
+      "KISMEN TAMAMLANDI": 2,
+      "BAŞLANMADI": 0,
+      "DOĞRULANAMADI": 0
+    },
+    "yuzdeler": {
+      "TAMAMLANDI": "80,00",
+      "KISMEN TAMAMLANDI": "20,00",
+      "BAŞLANMADI": "0,00",
+      "DOĞRULANAMADI": "0,00"
+    }
+  },
+  "ek_alt_kontroller": {
+    "payda": 26,
+    "sayilar": {
+      "TAMAMLANDI": 23,
+      "KISMEN TAMAMLANDI": 3,
+      "BAŞLANMADI": 0,
+      "DOĞRULANAMADI": 0
+    },
+    "not": "Yalnızca bilgi amaçlı; ana ister oranına katılmaz."
+  },
+  "kanit_seviyesi_dagilimi": {
+    "E3": 1,
+    "E4": 8,
+    "E5": 7
+  },
+  "kanit_sayisi": 55,
+  "eksiklik_sayisi": 19,
+  "acik_eksiklik_sayisi": 13,
+  "kapanan_eksiklikler": [
+    "G-01",
+    "G-02",
+    "G-03",
+    "G-04",
+    "G-05",
+    "G-16"
+  ],
+  "eksiklik_oncelik": {
+    "Kritik": 0,
+    "Yüksek": 1,
+    "Orta": 4,
+    "Düşük": 8
+  },
+  "eksiklik_oncelik_not": "Yalnızca açık eksiklikler sayılır.",
+  "ekip_incelemesi": "TAMAMLANDI"
+}

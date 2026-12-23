@@ -5,11 +5,11 @@
 | | |
 |---|---|
 | Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
-| Güncel durum | **Hafta 8 güncellemesi (H8-06 / #63)**: `150a7f5` + H8-06 PR'ı; ayrıntı ve H7-04'e göre değişim §9'da |
+| Güncel durum | **Hafta 9 güncellemesi (H9-06 / #69)**: `6167576` + H9-06 PR'ı; ayrıntı §10'da (Hafta 8 güncellemesi §9) |
 | İlk değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
-| Ana isterler (payda 16) | Güncel: **11 tamamlandı (%68,75)** · **5 kısmen tamamlandı (%31,25)** · 0 başlanmadı · 0 doğrulanamadı — H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
-| Ek özellik grupları (payda 10, ayrı) | Güncel: 8 tamamlandı (%80,00) · 2 kısmen (%20,00) · 0 başlanmadı · 0 doğrulanamadı — H7-04 tabanında 5 / 3 / 2 |
-| Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** |
+| Ana isterler (payda 16) | Güncel: **13 tamamlandı (%81,25)** · **3 kısmen tamamlandı (%18,75)** · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 11 / 5; H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
+| Ek özellik grupları (payda 10, ayrı) | Güncel: 9 tamamlandı (%90,00) · 1 kısmen (%10,00) · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 8 / 2; H7-04 tabanında 5 / 3 / 2 |
+| Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** (H9-06'da geliştirmede kullanılmamış küme bulunmadığından engellendi, §10; H10-02 / #71) |
 | Ekip incelemesi | H7-04 tabanı için **tamamlandı** — mervecaloglu, 2026-12-04 ([PR #115 incelemesi](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); kararlar: [ekip-kontrolu.md](ekip-kontrolu.md) |
 
 Eksik bir isterin doğru belgelenmesi bu denetimin başarısızlığı değildir. H7-04 gerçekleşme durumunu ölçer;
@@ -83,7 +83,7 @@ Ana ister oranı = durum sayısı / **16** × 100. Kısmen tamamlanan ister tama
 kullanılmaz. Ek gruplar (payda 10) ve 25 alt kontrol ayrı raporlanır. Kapanmış issue oranı ve deney başarı
 oranı gerçekleşme oranı yerine kullanılmaz.
 
-## 4. Sonuç (H7-04 tabanı, `04b235f`; güncel durum §9)
+## 4. Sonuç (H7-04 tabanı, `04b235f`; güncel durum §10)
 
 | İster | Durum | Kanıt | Kalan eksiklik |
 |---|---|---|---|
@@ -138,7 +138,7 @@ tutulur (K-47). Tüm H7-03/H7-05 ölçümleri geliştirme/kontrollü kümelerdir
 kusurları giderildi. İST-02, İST-06 ve İST-07 güncel kanıtla tamamlandı sayıldı; İST-04, İST-08 ve İST-16 ise
 H7-03/H7-05 dışındaki zorunlu koşullar (girdi doğrulama, EK-08, ürün raporu) nedeniyle kısmen kaldı.
 
-## 7. Akademik özet (H7-04 tabanı; Hafta 8 sonrası için §9)
+## 7. Akademik özet (H7-04 tabanı; Hafta 8 için §9, Hafta 9 için §10)
 
 TestKalkan MVP'si, ana akışın tamamını (yükleme → gerçek AST → bağımsız referans → üç yöntemle üretim →
 doğrulama/düzeltme → gerçek Docker yürütmesi → güvenlik analizi → canlı izleme) gerçek bileşenlerle ve her PR'da
@@ -199,3 +199,41 @@ eksiklik yoktur.
 
 §1'deki ekip incelemesi H7-04 tabanına aittir. Hafta 8 güncellemesi H8-06 PR'ında incelenir; ayrı bir ekip
 incelemesi kaydı **uydurulmamıştır**. Hafta 8 kanıtlarının ayrıntısı: [`docs/deployment/h8-06/README.md`](../../deployment/h8-06/README.md).
+
+## 10. Hafta 9 güncellemesi (H9-06 / #69)
+
+**Taban:** `main` @ `6167576` (H9-01…H9-05 birleştirmeleri ve düzeltmeler, #131–#138) + H9-06 PR'ı.
+**Yöntem:**
+- §3'teki karar kuralları ve kanıt seviyeleri değişmedi.
+- Yalnızca Hafta 9 kanıtları eklendi (K-56…K-61).
+- Hafta 8 özeti [`evidence/ozet-hafta-8-150a7f5.json`](evidence/ozet-hafta-8-150a7f5.json) olarak saklanır.
+- Bütünleşik değerlendirme raporu: [`docs/testing/h9-06/README.md`](../../testing/h9-06/README.md).
+
+### 10.1 Durumu değişen isterler
+
+| İster | Hafta 8 | Hafta 9 | Gerekçe (kanıt) |
+|---|---|---|---|
+| İST-12 Performans | Kısmen (E4) | **Tamamlandı (E5)** | H9-03 kontrollü stres testi (K-58) şunları ölçtü: 9 servisin CPU/bellek tüketimi, kuyruk bekleme ve hat aşama süreleri. Üç üretim yönteminin süreleri aynı koşullarda karşılaştırıldı; betik tekrarlanabilir. G-06 kapandı. Eşzamanlı gerçek LLM kapasite sınırı kontrollü TASK_TIMEOUT ile ele alınır. |
+| İST-08 Güvenlik Analizi | Kısmen (E5) | **Tamamlandı (E5)** | H9-05 üç katmanlı güvenlik doğrulaması (K-60). Bağlı EK-08 tamamlandı: G-17 kapandı ve bütün bilinen Bandit/`check --deploy` kimlikleri kurala özgü öneri alır. G-11 düşük öncelikli ekip kararı olarak açık. |
+
+Ek özellik grubu **EK-08** tamamlandı (alt kontrol "Tüm Bandit ve check --deploy bulgularına özel öneri", K-60).
+
+### 10.2 Kısmen kalan isterler
+
+| İster | Hafta 9 kanıtı | Kalan eksiklik | Hedef |
+|---|---|---|---|
+| İST-04 Otomatik Test Üretimi | H9-04 dayanıklılık (K-59); H9-06 geliştirme verisi metrikleri (K-61) | **G-09 nihai bağımsız değerlendirme: H9-06'da yapılamadı.** Geliştirmede kullanılmamış küme yok; H3-03 bağımsız değil; protokol rol ayrımı gerektirir. Ayrıca G-14, G-10, G-12 | Hafta 10 (#71, #70) |
+| İST-11 Veri Gizliliği | Kaynak kanaryasının isteme girmediği doğrudan test edildi (K-59) | Bütünleşik veri paylaşım politikası belgesi (G-07) | Hafta 10 (#70, #72) |
+| İST-16 Kapsam ve Güvenilirlik | K-60, K-61 | G-19 (G-14'e bağlı), G-11, G-13 | Hafta 10 (#70) |
+
+**Dağılım:**
+- Ana isterler: **13 tamamlandı / 3 kısmen** (Hafta 8: 11 / 5).
+- Ek özellik grupları: **9 / 1** (Hafta 8: 8 / 2).
+- Kapanan eksiklikler: G-06, G-17.
+- Hiçbir açık eksiklik yazılım teslim engeli değildir.
+- G-09, #69'un bağımsız değerlendirme kabul kriterlerini karşılanmamış bırakır.
+
+### 10.3 İnceleme durumu
+
+Hafta 9 güncellemesi H9-06 PR'ında incelenir. #69'un istediği ortak kontrol PR üzerinde yapılır. Ayrı bir ekip
+incelemesi kaydı **uydurulmamıştır**. `ekip-incelemesi.json` H7-04 tabanına aittir ve değiştirilmedi.
