@@ -76,13 +76,18 @@ def safe_target(base: str) -> tuple[str, int]:
 class Conn:
     """Sanal kullanıcı başına kalıcı HTTP/1.1 bağlantısı (tarayıcı gibi keep-alive). Yalnızca GET, yeniden
     kullanılan bağlantı sunucu tarafından kapatılmışsa BİR kez yeniden denenir (RFC 9110 idempotent yeniden deneme);
-    bu durum ``keepalive_retries`` ile sayılır. Gecikme ilk denemenin başlangıcından ölçülür."""
+    bu durum ``keepalive_retries`` ile sayılır. Gecikme ilk denemenin başlangıcından ölçülür. İdempotent olmayan
+    istekler (POST...) yeniden denenmez; bunun yerine bağlantı ``POST_IDLE_REOPEN_S``'den uzun boşta kaldıysa istekten
+    önce yeni bağlantı açılır (sunucunun kapattığı keep-alive bağlantısına POST gönderilmez)."""
+
+    POST_IDLE_REOPEN_S = 1.0
 
     def __init__(self, host: str, port: int, timeout: float):
         self.host, self.port, self.timeout = host, port, timeout
         self.c: http.client.HTTPConnection | None = None
         self.used = False
         self.keepalive_retries = 0
+        self.last_used = 0.0
 
     def _open(self):
         self.c = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
@@ -103,6 +108,8 @@ class Conn:
             headers["Authorization"] = f"Bearer {token}"
         if ctype:
             headers["Content-Type"] = ctype
+        if method != "GET" and self.c is not None and time.monotonic() - self.last_used > self.POST_IDLE_REOPEN_S:
+            self.close()
         for attempt in (0, 1):
             if self.c is None:
                 self._open()
@@ -112,6 +119,7 @@ class Conn:
                 r = self.c.getresponse()
                 data = r.read()
                 self.used = True
+                self.last_used = time.monotonic()
                 hdr = {k.lower(): v for k, v in r.getheaders()}
                 if hdr.get("connection", "").lower() == "close":
                     self.close()
@@ -448,6 +456,11 @@ class Experiment:
                 self.record(phase=phase, level=level, rep=None, vu=it["account"], endpoint="run_poll", method="GET",
                             t_rel_s=round(t - self.t0, 3), latency_ms=round(lat, 2), status=status, error=None,
                             outcome=M.classify(status), in_window=True)
+                if status == 401:
+                    # Erişim token'ı 15 dk yaşar; uzun süren (gerçek LLM) bekleyişlerde sahibi için yeniden üretilir.
+                    # Bu bir hız sınırı atlatma değildir: aynı kullanıcı, aynı kayıt (arayüzün token yenilemesi gibi).
+                    self.mint([it["account"]])
+                    continue
                 if status != 200 or not isinstance(body, dict):
                     continue
                 st = body.get("status")
@@ -1121,6 +1134,7 @@ class Experiment:
         for kind, method, reps in plan_items:
             for _ in range(reps):
                 self.phase(f"LLM-{kind}-{method}")
+                self.mint([accts[0]["username"]])
                 r = self.start_run(c, accts[0], accts[0]["project"], method, phase=f"LLM-{kind}", provider="OLLAMA",
                                    model=model, fallback=cfg["fallback_enabled"])
                 self.wait_runs([r], phase=f"LLM-{kind}", poll_s=2.0, timeout=900)
@@ -1131,6 +1145,7 @@ class Experiment:
         if pair:
             self.phase("LLM-pair")
             group = accts[1:1 + pair]
+            self.mint([a["username"] for a in group])
             starts = self.burst(group, phase="LLM-pair", level=pair, method=cfg["concurrent_pair"]["method"],
                                 provider="OLLAMA", model=model, fallback=cfg["fallback_enabled"])
             self.wait_runs(starts, phase="LLM-pair", poll_s=2.0, timeout=1200)
@@ -1144,7 +1159,9 @@ class Experiment:
             if rid in self.run_rows:
                 self.run_rows[rid]["llm_label"] = kind
         calls = [cl for v in rows.values() for cl in v["llm_calls"]]
-        real = (all(v["status"] == "COMPLETED" for v in rows.values()) and len(rows) == len(ids) and calls
+        planned = sum(n for _, _, n in plan_items) + pair
+        real = (len(ids) == planned and all(v["status"] == "COMPLETED" for v in rows.values()) and len(rows) == len(ids)
+                and calls
                 and all(cl["provider"] == "OLLAMA" and cl["model"] == model and cl["status"] == "SUCCESS" for cl in calls)
                 and all(v["generation"]["fallback_applied"] is False and v["generation"]["method_used"] == v["method"]
                         and v["generation"]["model_used"] == model for v in rows.values()))
@@ -1155,7 +1172,7 @@ class Experiment:
                        "runs": {k: {"label": labels.get(k), "method": v["method"], "status": v["status"],
                                     "timings": v["timings"], "calls": len(v["llm_calls"]),
                                     "fallback": v["generation"]["fallback_applied"]} for k, v in rows.items()},
-                       "llm_calls_total": len(calls)})
+                       "llm_calls_total": len(calls), "planned_runs": planned, "started_runs": len(ids)})
 
     def stub(self):
         cfg = self.plan["llm_stub"]
