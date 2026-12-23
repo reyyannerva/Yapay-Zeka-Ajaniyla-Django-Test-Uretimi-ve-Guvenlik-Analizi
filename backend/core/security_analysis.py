@@ -147,11 +147,105 @@ RECOMMENDATIONS: dict[str, str] = {
     "BANDIT_TLS": "TLS sertifika doğrulamasını kapatmayın (verify=True).",
     "BANDIT_GENERIC": "Bandit kuralının açıklamasındaki riskli kullanımı gözden geçirip güvenli alternatifle değiştirin.",
 }
+
+#: G-17 (H9-05): katalogdaki genel metinler yerine Bandit kuralına ve check --deploy kimliğine özgü öneriler.
+#: Bilinen her Bandit kuralı (1.8) ve Django güvenlik denetimi özel bir anahtar alır; BANDIT_GENERIC ve CHECK_DEPLOY
+#: yalnızca araçların gelecekte ekleyeceği bilinmeyen kimlikler için yedektir.
+_BANDIT_SPECIFIC: dict[str, str] = {
+    "B101": "Güvenlik denetimini assert ile yapmayın (python -O ile kaldırılır); açık if + istisna kullanın.",
+    "B103": "Dosya izinlerini en az yetkiyle verin (ör. 0o600/0o640); başkalarına yazma/çalıştırma izni vermeyin.",
+    "B104": "Sunucuyu 0.0.0.0 yerine gereken arayüze bağlayın veya erişimi güvenlik duvarı/ters vekille sınırlayın.",
+    "B108": "Sabit /tmp yolu yerine tempfile.mkstemp/TemporaryDirectory kullanın (öngörülebilir dosya adı saldırısı).",
+    "B110": "İstisnayı sessizce yutmayın (try/except: pass); beklenen istisnayı daraltın ve loglayın.",
+    "B112": "Döngüde istisnayı sessizce atlamayın (except: continue); istisnayı daraltın ve loglayın.",
+    "B113": "requests çağrılarına timeout verin (ör. timeout=10); zaman aşımsız istek kaynak tüketimine açıktır.",
+    "B201": "Flask'ı debug=True ile çalıştırmayın; Werkzeug hata ayıklayıcısı uzaktan kod çalıştırmaya izin verir.",
+    "B202": "tarfile.extractall'ı üyeleri doğrulamadan çağırmayın; filter='data' kullanın veya yol aşımını denetleyin.",
+    "B302": "marshal ile güvenilmeyen veri açmayın; json gibi güvenli bir biçim kullanın.",
+    "B303": "MD5/SHA1'i güvenlik amacıyla kullanmayın; SHA-256 veya parolalar için Django parola hasher'ı kullanın.",
+    "B304": "Zayıf veya modsuz şifreleme kullanmayın; cryptography kütüphanesinin AES-GCM/Fernet API'sini kullanın.",
+    "B305": "ECB gibi güvensiz şifreleme modlarını kullanmayın; AES-GCM gibi kimlik doğrulamalı mod kullanın.",
+    "B306": "tempfile.mktemp yarış durumuna açıktır; tempfile.mkstemp veya NamedTemporaryFile kullanın.",
+    "B308": "mark_safe'i kullanıcı girdisiyle çağırmayın; format_html veya şablon otomatik kaçışını kullanın.",
+    "B310": "urlopen'a kullanıcı URL'si vermeyin; şemayı (yalnızca https) ve hedef alan adını izinli listeyle denetleyin.",
+    "B311": "Güvenlik amaçlı rastgelelikte random yerine secrets modülünü kullanın.",
+    "B312": "Telnet şifresizdir; SSH gibi şifreli bir protokol kullanın.",
+    "B313": "Güvenilmeyen XML'i standart ayrıştırıcıyla açmayın; defusedxml kullanın (XXE ve billion laughs).",
+    "B320": "lxml ile güvenilmeyen XML ayrıştırırken defusedxml.lxml veya resolve_entities=False kullanın.",
+    "B321": "FTP şifresizdir; SFTP/FTPS kullanın.",
+    "B323": "ssl._create_unverified_context kullanmayın; sertifika doğrulaması açık varsayılan bağlamı kullanın.",
+    "B324": "hashlib'de MD5/SHA1'i güvenlik amacıyla kullanmayın; gerekirse usedforsecurity=False belirtin veya SHA-256 kullanın.",
+    "B401": "telnetlib yerine şifreli bir protokol kütüphanesi (ör. paramiko) kullanın.",
+    "B402": "ftplib yerine şifreli aktarım (SFTP/FTPS) kullanın.",
+    "B403": "pickle ile güvenilmeyen veri açmayın; json kullanın.",
+    "B404": "subprocess kullanırken komutu sabit argüman listesiyle verin, shell=False tutun ve girdiyi doğrulayın.",
+    "B405": "Güvenilmeyen XML için xml.etree yerine defusedxml kullanın.",
+    "B406": "Güvenilmeyen XML için xml.sax yerine defusedxml.sax kullanın.",
+    "B407": "Güvenilmeyen XML için xml.dom.expatbuilder yerine defusedxml kullanın.",
+    "B408": "Güvenilmeyen XML için xml.dom.minidom yerine defusedxml.minidom kullanın.",
+    "B409": "Güvenilmeyen XML için xml.dom.pulldom yerine defusedxml.pulldom kullanın.",
+    "B410": "Güvenilmeyen XML için lxml yerine defusedxml.lxml kullanın veya varlık çözümlemesini kapatın.",
+    "B411": "xmlrpc'yi defusedxml.xmlrpc.monkey_patch() ile koruyun.",
+    "B412": "httpoxy açığına karşı CGI'da Proxy başlığını yok sayın; wsgiref.handlers.CGIHandler kullanmayın.",
+    "B413": "Bakımı bırakılmış pycrypto yerine cryptography kütüphanesini kullanın.",
+    "B415": "IPMI protokolünü güvenilmeyen ağlarda kullanmayın.",
+    "B502": "SSLv2/SSLv3/TLS 1.0 kullanmayın; ssl.PROTOCOL_TLS_CLIENT ve en az TLS 1.2 kullanın.",
+    "B503": "Varsayılan olarak zayıf protokol seçen SSL ayarlarını kullanmayın; en az TLS 1.2 belirtin.",
+    "B504": "SSL bağlantısında protokol sürümünü açıkça en az TLS 1.2 olarak belirtin.",
+    "B505": "Zayıf anahtar boyutu kullanmayın: RSA/DSA en az 2048 bit, EC en az 224 bit.",
+    "B507": "SSH'de AutoAddPolicy/WarningPolicy kullanmayın; bilinen anahtarlarla RejectPolicy kullanın.",
+    "B508": "SNMPv1/v2c yerine kimlik doğrulamalı SNMPv3 kullanın.",
+    "B509": "SNMPv3'te authPriv düzeyi ve güçlü şifreleme kullanın.",
+    "B601": "paramiko exec_command'a kullanıcı girdisi vermeyin; komutu sabit tutun ve shlex.quote ile kaçışlayın.",
+    "B606": "Kabuksuz süreç başlatmada da yürütülebilir dosyanın yolunu sabit ve doğrulanmış tutun.",
+    "B607": "Süreci kısmi yol yerine tam yürütülebilir yoluyla başlatın (PATH ele geçirmesine karşı).",
+    "B609": "Kabuk komutunda joker karakter (*) kullanmayın; dosya listesini Python'da (glob) üretin.",
+    "B612": "logging.config.listen ağdan yapılandırma ve kod yükler; kullanmayın veya yalnızca yerel arayüzde, doğrulamayla açın.",
+    "B613": "Kaynak koddaki çift yönlü Unicode kontrol karakterlerini (Trojan Source) kaldırın.",
+    "B614": "torch.load'u güvenilmeyen dosyayla çağırmayın; weights_only=True veya safetensors kullanın.",
+    "B615": "Hugging Face modelini sabit revizyonla (revision=<commit>) indirin.",
+    "B701": "Jinja2 Environment'ı autoescape=True (veya select_autoescape) ile oluşturun.",
+    "B702": "Mako şablonlarında varsayılan kaçışı açın (default_filters=['h']).",
+    "B703": "Django mark_safe/SafeString'i kullanıcı girdisiyle kullanmayın; format_html kullanın.",
+    "B704": "markupsafe.Markup'a kullanıcı girdisi vermeyin; Markup.format/escape kullanın.",
+}
+#: Mevcut genel anahtarlara giden Bandit kuralları (metinleri zaten kurala özgüdür).
 _BANDIT_REC = {"B105": "BANDIT_HARDCODED_PASSWORD", "B106": "BANDIT_HARDCODED_PASSWORD",
                "B107": "BANDIT_HARDCODED_PASSWORD", "B602": "BANDIT_SUBPROCESS", "B603": "BANDIT_SUBPROCESS",
                "B604": "BANDIT_SUBPROCESS", "B605": "BANDIT_SUBPROCESS", "B307": "BANDIT_EVAL", "B102": "BANDIT_EVAL",
                "B608": "BANDIT_SQL", "B610": "BANDIT_SQL", "B611": "BANDIT_SQL", "B301": "BANDIT_DESERIALIZE",
-               "B506": "BANDIT_DESERIALIZE", "B501": "BANDIT_TLS"}
+               "B506": "BANDIT_DESERIALIZE", "B501": "BANDIT_TLS",
+               # Aynı riskin farklı API'leri (blacklist çağrıları): kuralın içe aktarma karşılığıyla aynı öneri.
+               "B314": "BANDIT_B313", "B315": "BANDIT_B313", "B316": "BANDIT_B313", "B317": "BANDIT_B313",
+               "B318": "BANDIT_B313", "B319": "BANDIT_B313", "B414": "BANDIT_B413"}
+for _rule, _text in _BANDIT_SPECIFIC.items():
+    RECOMMENDATIONS[f"BANDIT_{_rule}"] = _text
+    _BANDIT_REC.setdefault(_rule, f"BANDIT_{_rule}")
+
+#: check --deploy kimliği → öneri. Checklist ile aynı sorunlar (_CHECK_TO_SETTING) o anahtarı kullanmaya devam eder.
+_CHECK_SPECIFIC: dict[str, str] = {
+    "security.W004": "SECURE_HSTS_SECONDS'ı (ör. 31536000) ayarlayın; önce kısa süreyle deneyip tüm alt alanların "
+                     "HTTPS sunduğunu doğrulayın.",
+    "security.W005": "Tüm alt alanlar HTTPS ise SECURE_HSTS_INCLUDE_SUBDOMAINS = True ayarlayın.",
+    "security.W006": "SECURE_CONTENT_TYPE_NOSNIFF = True ayarlayın (X-Content-Type-Options: nosniff).",
+    "security.W010": "SESSION_COOKIE_SECURE = True ayarlayın (oturum çerezi yalnızca HTTPS).",
+    "security.W011": "SessionMiddleware kullanılıyorsa SESSION_COOKIE_SECURE = True ayarlayın.",
+    "security.W013": "SESSION_COOKIE_HTTPONLY = True ayarlayın (JavaScript oturum çerezini okuyamasın).",
+    "security.W014": "SessionMiddleware kullanılıyorsa SESSION_COOKIE_HTTPONLY = True ayarlayın.",
+    "security.W015": "SESSION_COOKIE_HTTPONLY = True ayarlayın.",
+    "security.W019": "X_FRAME_OPTIONS = 'DENY' ayarlayın (sayfa çerçevelenmeyecekse; clickjacking).",
+    "security.W020": "ALLOWED_HOSTS'a sunulan gerçek alan adlarını yazın; boş bırakmayın.",
+    "security.W021": "HSTS preload listesine girmek için SECURE_HSTS_PRELOAD = True ayarlayın (alt alanlar dahil HTTPS şart).",
+    "security.W022": "SECURE_REFERRER_POLICY'yi 'same-origin' veya 'strict-origin-when-cross-origin' yapın.",
+    "security.E023": "SECURE_REFERRER_POLICY değerini geçerli bir Referrer-Policy değeriyle değiştirin.",
+    "security.W025": "SECRET_KEY_FALLBACKS içindeki zayıf anahtarları kaldırın veya güçlü rastgele anahtarlarla değiştirin.",
+    "security.E024": "SECURE_CROSS_ORIGIN_OPENER_POLICY'yi geçerli bir değerle ('same-origin' gibi) ayarlayın.",
+    "security.E101": "CSRF_FAILURE_VIEW'i (request, reason=\"\") imzasını kabul eden bir görünüm yapın.",
+    "security.E102": "CSRF_FAILURE_VIEW yolunu içe aktarılabilir gerçek bir görünüme yönlendirin.",
+}
+_CHECK_REC = {cid: "CHECK_" + cid.split(".", 1)[1] for cid in _CHECK_SPECIFIC}
+for _cid, _text in _CHECK_SPECIFIC.items():
+    RECOMMENDATIONS[_CHECK_REC[_cid]] = _text
 _SEVERITY = {"HIGH": "HIGH", "MEDIUM": "MEDIUM", "LOW": "LOW"}
 #: Kanıt kesitinde string literal'leri maskelenen (gizli değer içerebilecek) Bandit kuralları.
 _SECRET_RULES = {"B105", "B106", "B107"}
@@ -583,7 +677,7 @@ def check_deploy_candidates(pairs: list[tuple[str, str]]) -> list[Candidate]:
             source="CHECK_DEPLOY", rule_id=cid, severity=_CHECK_SEVERITY.get(cid, "LOW"), classification="VERIFIED",
             title=f"check --deploy {cid}", description=msg, evidence=msg[:600], confidence="HIGH",
             owasp=owasp_for(cid), recommendation_key=key[2] if len(key) > 2 and key[2] in RECOMMENDATIONS
-            else "CHECK_DEPLOY", key=key, details={"check_id": cid}))
+            else _CHECK_REC.get(cid, "CHECK_DEPLOY"), key=key, details={"check_id": cid}))
     return out
 
 

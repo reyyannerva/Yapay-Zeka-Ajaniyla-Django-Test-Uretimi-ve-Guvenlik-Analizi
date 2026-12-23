@@ -8,6 +8,8 @@ Mevcut kapsam yeniden yazılmaz (eşleme: docs/testing/h9-05/README.md). Bu dosy
 3. Hesap kilidinin alternatif giriş yolu (Django admin) ile atlatılamaması.
 4. Şifre sıfırlamada istek sınırı ve token/parolanın loglara yazılmaması.
 5. ``manage.py check --deploy``: üretim varsayılanları temiz, geliştirme ve yerel HTTP profilleri ayrı.
+6. G-17: hedef projedeki her Bandit kuralı ve her Django güvenlik denetimi için bulguya özgü öneri (genel metin
+   yalnızca araçların ileride ekleyeceği bilinmeyen kimlikler için).
 
 Bütün kullanıcılar, parolalar ve anahtarlar sentetiktir.
 """
@@ -287,3 +289,63 @@ def test_production_without_shared_cache_or_secret_key_refuses_to_start():
 def test_debug_profile_is_flagged_by_check_deploy():
     out = _check_deploy(DJANGO_DEBUG="true")
     assert "security.W018" in out.stdout + out.stderr
+
+
+# ------------------------------------------------- 6. G-17: bulguya özgü öneriler (hedef proje analizi)
+
+#: Bandit 1.8.6 eklenti ve kara liste kimlikleri (extension_loader.MANAGER; sürüm requirements-runtime.txt).
+BANDIT_1_8_RULES = (
+    "B101 B102 B103 B104 B105 B106 B107 B108 B110 B112 B113 B201 B202 B301 B302 B303 B304 B305 B306 B307 B308 B310 "
+    "B311 B312 B313 B314 B315 B316 B317 B318 B319 B321 B323 B324 B401 B402 B403 B404 B405 B406 B407 B408 B409 B411 "
+    "B412 B413 B415 B501 B502 B503 B504 B505 B506 B507 B508 B509 B601 B602 B603 B604 B605 B606 B607 B608 B609 B610 "
+    "B611 B612 B613 B614 B615 B701 B702 B703 B704").split()
+
+
+def _installed_bandit_rules() -> set[str]:
+    try:
+        from bandit.core import extension_loader
+    except ImportError:  # yerel ortamda bandit kurulu olmayabilir; CI imajında kuruludur
+        return set()
+    m = extension_loader.MANAGER
+    return set(m.plugins_by_id) | set(m.blacklist_by_id)
+
+
+def _django_security_check_ids() -> set[str]:
+    import re
+
+    import django
+    root = Path(django.__file__).parent / "core" / "checks" / "security"
+    ids: set[str] = set()
+    for f in root.glob("*.py"):
+        ids |= set(re.findall(r"""["'](security\.[EW]\d{3})["']""", f.read_text(encoding="utf-8")))
+    return ids
+
+
+@pytest.mark.django_db(transaction=False)
+def test_every_bandit_rule_gets_a_rule_specific_recommendation():
+    from core.security_analysis import _BANDIT_REC, RECOMMENDATIONS
+
+    rules = set(BANDIT_1_8_RULES) | _installed_bandit_rules()
+    assert len(rules) >= 75
+    for rule in sorted(rules):
+        key = _BANDIT_REC.get(rule)
+        assert key and key != "BANDIT_GENERIC", rule
+        assert key in RECOMMENDATIONS and len(key) <= 50 and len(RECOMMENDATIONS[key]) > 30, rule
+    # Bilinmeyen (gelecek) kural için yedek korunur ve yine de boş kalmaz.
+    assert _BANDIT_REC.get("B999", "BANDIT_GENERIC") == "BANDIT_GENERIC"
+
+
+@pytest.mark.django_db(transaction=False)
+def test_every_django_security_check_gets_a_specific_recommendation():
+    from core.security_analysis import RECOMMENDATIONS, check_deploy_candidates
+
+    ids = _django_security_check_ids()
+    assert {"security.W004", "security.W018", "security.W020"} <= ids
+    for cid in sorted(ids):
+        cand = check_deploy_candidates([(cid, "sentetik mesaj")])[0]
+        assert cand.recommendation_key != "CHECK_DEPLOY", cid
+        assert cand.recommendation_key in RECOMMENDATIONS and len(cand.recommendation_key) <= 50, cid
+        assert cand.owasp == "API8:2023"
+    assert check_deploy_candidates([("security.W999", "x")])[0].recommendation_key == "CHECK_DEPLOY"
+    # Aynı ayarın checklist bulgusuyla birleşen kimlikler o anahtarı korur (ör. W018 → DEBUG_ENABLED).
+    assert check_deploy_candidates([("security.W018", "x")])[0].recommendation_key == "DEBUG_ENABLED"

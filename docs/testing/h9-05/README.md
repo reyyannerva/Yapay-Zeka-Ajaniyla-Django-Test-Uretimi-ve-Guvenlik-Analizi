@@ -4,8 +4,8 @@
 projelerindeki zafiyetlerin tespiti. Bu rapor önceki haftaların kanıtlarını yeniden kullanır, kanıtı eksik olan
 noktaları yeni testlerle kapatır ve kalan riskleri açıkça yazar.
 
-**Temel commit:** H9-04 birleşmesi sonrası `main`. Taramalar `8d495be` çalışma ağacında yapıldı (H9-05 dalı bu
-kodu ürün tarafında değiştirmez). Python 3.12, Django 5.2.20.
+**Temel commit:** H9-04 birleşmesi sonrası `main`. Taramalar `8d495be` çalışma ağacında yapıldı. H9-05 dalı ürün
+kodunda yalnızca hedef proje bulgularının öneri kataloğunu genişletir (G-17, §8.3). Python 3.12, Django 5.2.20.
 
 ## 1. Üç ayrı güvenlik katmanı
 
@@ -34,7 +34,7 @@ issue'da eklenen kanıtı gösterir. Test sayıları fonksiyon sayısıdır (par
 | 8 | Yetkisiz kaynak erişimi engelli, başarısız yürütmede temizlik | GATE-01 (15 politika dışı istek reddi), SBX-07, `cleanup.json` | Yok | §7.3 | ✅ |
 | 9 | Hedef proje analizi kontrollü senaryolarda doğrulanmış | `test_h7_02_security` (21), `test_h7_05_regressions` (17), H7-03 sürpriz değerlendirme, PyGoat dev bölümü | Yok | §8 | ✅ |
 | 10 | Bulgular doğrulanmış / olası / belirsiz sınıflandırılıyor | `core/security_analysis.py` kuralları, `test_h7_05_regressions` (d02), `test_security_finding` (7) | Yok | §8.2 | ✅ |
-| 11 | OWASP eşleştirmeleri ve bulguya özel öneriler | `test_owasp_mapping_is_2023_only_and_null_without_match`, `test_recommendation_catalogue_covers_every_mapped_rule` | Yok | §8.3 | ✅ |
+| 11 | OWASP eşleştirmeleri ve bulguya özel öneriler | `test_owasp_mapping_is_2023_only_and_null_without_match`, `test_recommendation_catalogue_covers_every_mapped_rule` | **G-17:** Katalog dışındaki Bandit kuralları (`BANDIT_GENERIC`) ve çoğu `check --deploy` uyarısı (`CHECK_DEPLOY`) genel öneri alıyordu | 75 Bandit kuralı ve Django'nun bütün `security.*` denetimleri için kurala özgü öneri; 2 test (§8.3) | ✅ |
 | 12 | Sorunlar belgelenmiş, giderilenler regresyon testli | H8-05 B1–B11 | — | §9 hata kaydı | ✅ |
 | 13 | Çözülemeyen kritik sorunlar teslim engeli olarak belirtilmiş | H8-05 §7 | H8-05'in #68'e devrettiği R1, R2, R5 yeniden değerlendirilmeliydi | §10 | ✅ |
 | 14 | Testler, çıktılar, kontrol listesi, rapor ve bağlantılar repoda | — | — | Bu klasör ve PR | ✅ |
@@ -42,7 +42,7 @@ issue'da eklenen kanıtı gösterir. Test sayıları fonksiyon sayısıdır (par
 ## 3. Yeni testler
 
 [`backend/core/tests/test_h9_05_security_gaps.py`](../../../backend/core/tests/test_h9_05_security_gaps.py):
-14 test fonksiyonu, 24 test vakası. Yerelde PostgreSQL 16 ile 24/24 PASS. CI'da `mvp-integration` backend işinde
+16 test fonksiyonu, 26 test vakası. Yerelde PostgreSQL 16 ile 26/26 PASS. CI'da `mvp-integration` backend işinde
 çalışır.
 
 | Bölüm | Test | Ne doğrular |
@@ -61,6 +61,8 @@ issue'da eklenen kanıtı gösterir. Test sayıları fonksiyon sayısıdır (par
 | Dağıtım | `test_local_http_profile_only_relaxes_transport_settings` | Yerel HTTP profili yalnızca W004, W008, W012, W016 verir |
 | Dağıtım | `test_production_without_shared_cache_or_secret_key_refuses_to_start` | Paylaşılan önbellek yoksa `core.E001`; boş `DJANGO_SECRET_KEY` ile başlamaz |
 | Dağıtım | `test_debug_profile_is_flagged_by_check_deploy` | `DEBUG=true` → W018 |
+| Öneri (G-17) | `test_every_bandit_rule_gets_a_rule_specific_recommendation` | Bandit 1.8.6'nın 75 kuralının her biri kurala özgü öneri anahtarı alır. Kural listesi CI'da kurulu Bandit'in kendi listesiyle de karşılaştırılır. Genel metin yalnızca bilinmeyen kimlik için kalır |
+| Öneri (G-17) | `test_every_django_security_check_gets_a_specific_recommendation` | Kurulu Django kaynağındaki her `security.*` denetimi özel öneri alır. Checklist ile birleşenler o anahtarı korur (ör. W018 → `DEBUG_ENABLED`) |
 
 `check --deploy` testleri ayrı süreçte çalışır. Ortamdaki `DJANGO_`, `SECURE_`, `SESSION_`, `CSRF_` ve `CACHE_URL`
 değişkenlerini temizler ve her seferinde sentetik bir anahtar üretir. Gerçek gizli değer kullanılmaz ve yazılmaz.
@@ -375,6 +377,21 @@ kanıt `details.evidence` içinde korunur.
 - **Öneriler:** Kurala özgü ve uygulanabilir metinlerdir (ör. "get_queryset'i request.user'a göre filtreleyin").
   "Güvenliği artırın" gibi genel metin yoktur. Eşlenen her kuralın bir önerisi vardır
   (`test_recommendation_catalogue_covers_every_mapped_rule`).
+- **G-17 (bu PR):** Önceden katalog yalnızca 15 Bandit kuralını ve 8 `check --deploy` kimliğini kapsıyordu.
+  Diğerleri genel metin alıyordu: "Bandit kuralının açıklamasındaki riskli kullanımı gözden geçirin" veya
+  "dağıtım denetimi uyarısını giderin". Şimdi:
+  - Bandit 1.8.6'nın 75 kuralının hepsi kurala özgü öneri alır. Örnekler:
+    - B113: `timeout` verin;
+    - B324: SHA-256 veya `usedforsecurity=False` kullanın;
+    - B202: `filter='data'` kullanın;
+    - B701: `autoescape=True` verin.
+  - Django'nun bütün `security.*` denetimleri ayara özgü öneri alır. Örnekler:
+    - W004: HSTS süresi;
+    - W020: gerçek `ALLOWED_HOSTS` değerleri;
+    - W022: `Referrer-Policy`.
+  - Genel metin yalnızca araçların ileride ekleyeceği bilinmeyen kimlikler için yedektir.
+  - Değişiklik `core/security_analysis.py` içinde yalnızca öneri kataloğunu kapsar. Sınıflandırma, önem ve OWASP
+    eşlemesi değişmedi.
 
 ## 9. Hata kaydı
 
@@ -385,9 +402,11 @@ kanıt `details.evidence` içinde korunur.
 | H905-3 | `react-router` v6 / `zod` v3 npm bulguları (§4.4) | Orta (erişilemez) | Kabul; büyük sürüm geçişi Hafta 10 | `returnPath.test.ts` |
 | H905-4 | npm geliştirme bağımlılıkları CRITICAL/HIGH (`vitest`, `tinypool`, `jsdom`) | Düşük (üretime gitmez) | Hafta 10 | — |
 | H905-5 | Sahiplik, JWT, kilit, sıfırlama ve `check --deploy` için eksik regresyon kanıtı | Kanıt boşluğu | Giderildi | `test_h9_05_security_gaps.py` |
+| G-17 | Hedef proje bulgularında katalog dışı Bandit ve `check --deploy` kimliklerine genel öneri veriliyordu (H7-04 eksiklik listesinde #68'e atanmış) | Düşük | Giderildi | `test_every_bandit_rule_*`, `test_every_django_security_check_*` |
+| G-11 | BOLA/BFLA ayrımı: sahip olmayan kullanıcı her zaman BOLA sayılıyor (ör. yalnızca yönetici kuralında) | Düşük | **Açık.** Değişiklik bilimsel etiketleme protokolünü ve önceki F1 değerlerini etkiler. Denetim raporu (§N.3) bunu ekip kararına bağladı; H9-05'te tek taraflı değiştirilmedi | Hafta 10, ekip kararı |
 | H904-D | Canlı yürütmede test süresinin olay işleme gecikmesiyle kısa ölçülmesi (H9-04'te bulundu ve giderildi, `ba7b289`) | Orta (ölçüm doğruluğu) | Giderildi | `test_h9_04_event_arrival_time.py` |
 
-Bu çalışmada yeni bir ürün güvenlik açığı bulunmadı. Bulunsaydı düzeltme ve regresyon testiyle kapatılacaktı.
+Bu çalışmada yeni bir ürün güvenlik açığı bulunmadı. Ürün kodundaki tek değişiklik G-17 öneri kataloğudur.
 
 ## 10. Artık riskler ve teslim engeli değerlendirmesi
 
