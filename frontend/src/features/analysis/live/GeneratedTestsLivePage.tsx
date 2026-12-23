@@ -133,7 +133,13 @@ function TestDetailBody({ test }: { test: ApiGeneratedTestDetail }) {
             : 'Bilinmiyor'}
         </Fact>
         <Fact label="Yürütmeye hazır">
-          {meta.execution_ready === undefined ? 'Bilinmiyor' : meta.execution_ready ? 'Evet (henüz çalıştırılmadı)' : 'Hayır'}
+          {meta.execution_ready === undefined
+            ? 'Bilinmiyor'
+            : !meta.execution_ready
+              ? 'Hayır'
+              : test.executions.length > 0
+                ? 'Evet (yürütüldü; denemeler aşağıda)'
+                : 'Evet (henüz çalıştırılmadı)'}
         </Fact>
         <Fact label="İlk geçiş">{meta.first_pass_outcome ? OUTCOME_LABEL[meta.first_pass_outcome] ?? meta.first_pass_outcome : '—'}</Fact>
       </dl>

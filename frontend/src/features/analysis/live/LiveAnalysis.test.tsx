@@ -139,6 +139,23 @@ describe('üretilen testler', () => {
     expect(within(panel).getByText('Referansla tutarlı')).toBeInTheDocument();
   });
 
+  // H9-02 / #65 regresyonu: gerçek CI ekran görüntüsünde yürütülmüş (Geçti) testin ayrıntısı "henüz çalıştırılmadı"
+  // diyordu. Yürütme denemesi varsa bu ifade gösterilmez.
+  test('yürütülmüş testte "henüz çalıştırılmadı" yazmaz; deneme sonucu ile çelişmez', async () => {
+    const [first, ...rest] = tests();
+    seedTests(4, [{
+      ...first!,
+      latest_execution_status: 'PASS',
+      executions: [{ id: 1, attempt_number: 1, status: 'PASS', observed_status: 403, started_at: '2026-12-03T10:01:00Z',
+        finished_at: '2026-12-03T10:01:01Z', duration_ms: 2, error_type: null, error_origin: null, error_summary: '' }],
+    }, ...rest]);
+    renderAt('/analyses/4/tests');
+    const panel = await screen.findByRole('region', { name: 'Test ayrıntısı' });
+    expect(await within(panel).findByText('Evet (yürütüldü; denemeler aşağıda)')).toBeInTheDocument();
+    expect(within(panel).queryByText('Evet (henüz çalıştırılmadı)')).not.toBeInTheDocument();
+    expect(within(panel).queryByText('Çalıştırılmadı')).not.toBeInTheDocument();
+  });
+
   test('düzeltilen testte ilk üretim ve nihai kod ayrı gösterilir', async () => {
     seedTests(4, tests());
     renderAt('/analyses/4/tests');
