@@ -6,7 +6,7 @@ Yeni uzun deney koşturulmadı. Sayılar ham dosyalardan betikle üretildi: `ham
 
 ## 0. Kısa sonuç
 
-- **Test yürütme:** Hafta 9 sonunda `main` CI'da ⟨TOPLAM_SATIRI⟩. Başarısızlıkların tamamı açıklanmıştır (§3.3).
+- **Test yürütme:** Hafta 9 sonunda `main` CI'da backend 1626 test (1614 PASS, 12 gerekçeli SKIPPED), frontend 430 test, gerçek Docker 6 test ve 115 uçtan uca adım; FAIL 0, ERROR 0 (koşu 51411733378). Başarısızlıkların tamamı açıklanmıştır (§3.3).
 - **Performans (H9-03):**
   - 32 adımın 31'i PASS.
   - 50 VU'da okuma P95 18–19 ms; bekleme süresiz streste 244–251 istek/sn ve sıfır hata.
@@ -48,7 +48,7 @@ Yeni uzun deney koşturulmadı. Sayılar ham dosyalardan betikle üretildi: `ham
 | H9-04 AI uç durum dayanıklılığı | #67 (kapalı) | #134 | `8d495be` | `edc587f` | PR 51389317438 ✓; main 51393634440 ✗ (aşağıda) | [`h9-04`](../h9-04/README.md) |
 | H9-05 Güvenlik testleri | #68 | #135 | `f3028b8` | `9555043` | PR 51395999000 ✓ (dört iş) | [`h9-05`](../h9-05/README.md) |
 | PDQ-REPORT bekleme düzeltmesi | — (Refs #65) | #137 | `e0c4925` | `af0ba62` | PR 51397746294 ✓ (dört iş) | §3.3 |
-| Rapor listesi tutarlılık düzeltmesi | — (Refs #65) | #138 | ⟨PR138_HEAD⟩ | ⟨PR138_MERGE⟩ | PR ⟨PR138_RUN⟩ | §2 |
+| Rapor listesi tutarlılık düzeltmesi | — (Refs #65) | #138 | `e89b44a` | `6167576` | PR 51407496563 ✓ (dört iş; R-UI-04/05 tam 2 satır) | §2 |
 
 **Üç kırmızı `main` koşusu gizlenmedi:**
 
@@ -75,11 +75,20 @@ Yeni uzun deney koşturulmadı. Sayılar ham dosyalardan betikle üretildi: `ham
 
 ### 3.1 Kategori bazında son durum
 
-Kaynak: ⟨FINAL_RUN_DESC⟩. Ham çıktı: [`ham/test-sayilari.json`](ham/test-sayilari.json)
+Kaynak: `main` @ `6167576` (Hafta 9'un bütün birleştirmeleri), `mvp-integration` koşusu [51411733378](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51411733378), dört işin dördü başarılı. Ham çıktı: [`ham/test-sayilari.json`](ham/test-sayilari.json)
 (`araclar/ci_test_sayilari.py`). Her test yalnızca bir kategoride sayılır. Uçtan uca "adım", betiklerin kimlikli
 `PASS/FAIL` satırıdır. Kimliksiz duman kontrolleri sayılmaz.
 
-⟨TEST_TABLOSU⟩
+| Kategori | Birim | Toplam | PASS | FAIL | ERROR | SKIPPED |
+|---|---|---:|---:|---:|---:|---:|
+| Backend birim/entegrasyon (pytest, PostgreSQL 16 + Redis) | test | 1626 | 1614 | 0 | 0 | 12 |
+| Frontend birim/bileşen (Vitest) | test | 430 | 430 | 0 | 0 | 0 |
+| Gerçek Docker sandbox (pytest) | test | 6 | 6 | 0 | 0 | 0 |
+| Gerçek Docker + tarayıcı işi (H7-02, H7-01, H5-03) | uçtan uca adım | 78 | 78 | 0 | 0 | 0 |
+| Docker Compose temiz kurulum işi (H8-06, H9-02 PDQ-REPORT) | uçtan uca adım | 37 | 37 | 0 | 0 | 0 |
+
+Test sayıları ile uçtan uca adım sayıları toplanmaz; birimleri farklıdır. HTTP istek sayıları (H9-03: 29 871 okuma/stres
+isteği) ve model çağrı sayıları (H9-02: 49, H9-03: 85 gerçek Ollama çağrısı) ayrı ölçümlerdir ve bu tabloya girmez.
 
 TIMEOUT sonucu yalnızca ürünün yürüttüğü hedef testlerde vardır; Hafta 9 CI test paketlerinde TIMEOUT veya ERROR
 yoktur. Ürünün PASS/FAIL/ERROR/TIMEOUT/SKIPPED sonuçlarını üretip gösterdiği, H8-06 OUT-01 ve H9-02 uçtan uca
@@ -367,7 +376,7 @@ kısmen).
 | ETA | Tamamlandı | H8-06 FLOW-04 (deterministik sözleşme), H9-03 ETA yoklaması |
 | Güvenlik bulgusu sınıflandırması (VERIFIED/POSSIBLE/UNCERTAIN) | Tamamlandı | H9-05 §8.2, K-15 |
 | Bulguya özel düzeltme önerisi (EK-08) | Tamamlandı (Hafta 9) | H9-05 G-17 |
-| Seçilebilir bölümlü PDF rapor | Tamamlandı | K-55, H9-02 PDQ-REPORT (PR #137 ile kararlı) |
+| Seçilebilir bölümlü PDF rapor | Tamamlandı | K-55, H9-02 PDQ-REPORT; oluşturma sonrası liste tutarlılığı PR #138 |
 | Beş HTTP metodu (EK-01) | **Kısmen** | Gövdeli başarılı POST/PUT yok (G-14/G-19) |
 | Bağımsız nihai değerlendirme | **Engelli** | §6 |
 | Eşzamanlı gerçek LLM analizi (CPU) | **Sınırlı** (kapasite) | H9-03 LLM-01 |

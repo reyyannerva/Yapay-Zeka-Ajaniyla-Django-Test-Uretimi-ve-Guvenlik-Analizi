@@ -57,6 +57,16 @@
 | Hafta 9 (H9-02, H9-03) | destek_api 17 senaryo (arayüz, gerçek Ollama); yük altında 85 gerçek çağrı | Doğrudan LLM | — | 0,765 | `docs/testing/h9-02/README.md §8, docs/testing/h9-03/README.md §4.5/§7.6` |
 | Hafta 9 (H9-02, H9-03) | destek_api 17 senaryo (arayüz, gerçek Ollama); yük altında 85 gerçek çağrı | Hibrit | — | 0,765 | `docs/testing/h9-02/README.md §8, docs/testing/h9-03/README.md §4.5/§7.6` |
 
+## 5. Test sayıları (CI günlükleri; her test tek kategoride)
+
+| Kategori | Kaynak | Toplanan | PASS | FAIL | ERROR | SKIPPED | Koşu |
+|---|---|---:|---:|---:|---:|---:|---|
+| Backend birim/entegrasyon (pytest) | Backend (check, migration, OpenAPI, testler, sır taraması) | 1626 | 1614 | 0 | 0 | 12 | 51411733378 |
+| Uçtan uca adımlar: Docker Compose temiz kurulum işi | Docker Compose temiz kurulum + uçtan uca (H8-06) | 37 | 37 | 0 | 0 | 0 | 51411733378 |
+| Gerçek Docker sandbox (pytest) | Gerçek Docker sandbox + E2E (H7-02, H7-01, H5-03) | 6 | 6 | 0 | 0 | 0 | 51411733378 |
+| Uçtan uca adımlar: gerçek Docker + tarayıcı işi | Gerçek Docker sandbox + E2E (H7-02, H7-01, H5-03) | 78 | 78 | 0 | 0 | 0 | 51411733378 |
+| Frontend birim/bileşen (Vitest) | Frontend (test, typecheck, build) | 430 | 430 | 0 | 0 | 0 | 51411733378 |
+
 ## 6. Hafta 9 boyunca test sayıları (PR başı koşuları; artış = önceki aşamaya göre fark)
 
 | Aşama | Commit | Koşu | Uçtan uca adımlar: Docker Compose temiz kurulum işi | Backend birim/entegrasyon (pytest) | Frontend birim/bileşen (Vitest) | Gerçek Docker sandbox (pytest) | Uçtan uca adımlar: gerçek Docker + tarayıcı işi |

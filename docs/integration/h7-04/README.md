@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
-| Güncel durum | **Hafta 9 güncellemesi (H9-06 / #69)**: `af0ba62` + H9-06 PR'ı; ayrıntı §10'da (Hafta 8 güncellemesi §9) |
+| Güncel durum | **Hafta 9 güncellemesi (H9-06 / #69)**: `6167576` + H9-06 PR'ı; ayrıntı §10'da (Hafta 8 güncellemesi §9) |
 | İlk değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
 | Ana isterler (payda 16) | Güncel: **13 tamamlandı (%81,25)** · **3 kısmen tamamlandı (%18,75)** · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 11 / 5; H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
 | Ek özellik grupları (payda 10, ayrı) | Güncel: 9 tamamlandı (%90,00) · 1 kısmen (%10,00) · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 8 / 2; H7-04 tabanında 5 / 3 / 2 |
@@ -202,7 +202,7 @@ incelemesi kaydı **uydurulmamıştır**. Hafta 8 kanıtlarının ayrıntısı: 
 
 ## 10. Hafta 9 güncellemesi (H9-06 / #69)
 
-**Taban:** `main` @ `af0ba62` (H9-01…H9-05 birleştirmeleri, #131–#137) + H9-06 PR'ı.
+**Taban:** `main` @ `6167576` (H9-01…H9-05 birleştirmeleri ve düzeltmeler, #131–#138) + H9-06 PR'ı.
 **Yöntem:**
 - §3'teki karar kuralları ve kanıt seviyeleri değişmedi.
 - Yalnızca Hafta 9 kanıtları eklendi (K-56…K-61).

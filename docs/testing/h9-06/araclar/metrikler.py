@@ -149,7 +149,7 @@ def charts(data: dict, sec: list[dict], counts: dict | None) -> list[str]:
 
     if counts:
         cats = [c for c in counts["kategoriler"] if isinstance(c.get("passed"), int)]
-        fig, ax = plt.subplots(figsize=(9, 0.45 * len(cats) + 1.2), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=(11, 0.5 * len(cats) + 1.6), constrained_layout=True)
         y = list(range(len(cats)))
         passed = [c["passed"] for c in cats]
         skipped = [c.get("skipped", 0) for c in cats]
@@ -158,14 +158,16 @@ def charts(data: dict, sec: list[dict], counts: dict | None) -> list[str]:
         ax.barh(y, skipped, left=passed, color=GRAY, height=0.55, label="SKIPPED")
         ax.barh(y, failed, left=[a + b for a, b in zip(passed, skipped)], color=ORANGE, height=0.55, label="FAIL/ERROR")
         for i, c in enumerate(cats):
-            ax.text(passed[i] + skipped[i] + failed[i] + 8, i,
+            ax.text((passed[i] + skipped[i] + failed[i]) * 1.12, i,
                     f"{c['passed']} PASS" + (f" · {c['skipped']} SKIP" if c.get("skipped") else ""), va="center",
                     color=INK, fontsize=8)
-        ax.set_yticks(y, [c["kategori"] for c in cats])
+        unit = lambda c: " — adım" if c["kategori"].startswith("Uçtan uca") else " — test"
+        ax.set_yticks(y, [c["kategori"] + unit(c) for c in cats])
         ax.invert_yaxis()
-        ax.set_xscale("symlog", linthresh=10)
-        ax.set_title("Son main CI: kategoriye göre test sonuçları", loc="left", color=INK, fontsize=11)
-        ax.legend(loc="lower right", frameon=False, fontsize=8)
+        ax.set_xscale("log")
+        ax.set_xlim(1, max(passed) * 12)
+        ax.set_title("Son main CI sonuçları (log eksen; test ve adım ayrı birim)", loc="left", color=INK, fontsize=11)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False, fontsize=8)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         p = out_dir / "02-test-sonuclari.png"

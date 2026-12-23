@@ -51,7 +51,7 @@ GAP_COLS = ["eksiklik_id", "ister_id", "ek_id", "tur", "eksik", "mevcut_davranis
             "sorumlu_kisi", "hedef_hafta", "ilgili_issue", "mvp_teslim_engeli", "durum", "kapanis"]
 GAP_STATUSES = ("AÇIK", "KAPANDI")
 #: Son değerlendirmenin tabanı. H7-04'ün ilk tabanı (04b235f) ve o andaki özet evidence/ altında saklanır.
-EVAL_BASE = ("af0ba62 (main, H9-01…H9-05 birleştirmeleri) + H9-06 PR'ı (#69); Hafta 8 tabanı 150a7f5 — "
+EVAL_BASE = ("6167576 (main, H9-01…H9-05 birleştirmeleri ve düzeltmeler) + H9-06 PR'ı (#69); Hafta 8 tabanı 150a7f5 — "
              "bkz. evidence/ozet-hafta-8-150a7f5.json; ilk H7-04 tabanı 04b235f — "
              "bkz. evidence/ozet-h7-04-taban-04b235f.json")
 STATUS_LABEL = {"TAMAMLANDI": "Tamamlandı", "KISMEN TAMAMLANDI": "Kısmen tamamlandı",
