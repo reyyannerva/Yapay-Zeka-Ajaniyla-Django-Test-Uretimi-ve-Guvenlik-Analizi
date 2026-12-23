@@ -1,0 +1,122 @@
+{
+  "report": "H9-03 kontrollü stres ve performans analizi",
+  "issue": "#66",
+  "profile": "probe",
+  "plan_version": "h9-03-plan-v1",
+  "started_utc": "2026-12-23T14:42:36.061+00:00",
+  "steps": [
+    {
+      "id": "ENV-01",
+      "title": "Test ortamı, sürümler, Docker kaynak sınırları ve servis yapılandırması kaydedildi",
+      "result": "PASS",
+      "observed": {
+        "commit": "922f168",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "cpus": 4,
+        "mem_total": 16760320000,
+        "compose": "2.38.2",
+        "backend": {
+          "python": "3.12.16",
+          "django": "5.2.20",
+          "celery": "5.7.0",
+          "gunicorn_workers": "4",
+          "gunicorn_threads": "1",
+          "gunicorn_timeout_s": "60",
+          "gunicorn_worker_class": "sync"
+        },
+        "worker": {
+          "celery_concurrency": "2",
+          "sandbox_limits": {
+            "cpus": 1.0,
+            "memory_mb": 768,
+            "pids": 256,
+            "total_timeout_s": 300,
+            "per_test_timeout_s": 30,
+            "tmpfs_mb": 128,
+            "home_tmpfs_mb": 16,
+            "output_bytes": 2097152,
+            "log_max_size_mb": 5,
+            "max_tests": 500
+          }
+        }
+      },
+      "utc": "2026-12-23T14:42:39.295+00:00"
+    },
+    {
+      "id": "ENV-02",
+      "title": "Harici kota koruması: Groq/Gemini anahtarı yığında tanımlı değil; hedef yalnızca yerel loopback",
+      "result": "PASS",
+      "observed": {
+        "groq_key": false,
+        "gemini_key": false,
+        "target_host": "127.0.0.1"
+      },
+      "utc": "2026-12-23T14:42:39.295+00:00"
+    },
+    {
+      "id": "SBX-02",
+      "title": "Eşzamanlı sandbox başlangıcında nonce'un stdin ile teslimi (ürün kipi: close_now): her container nonce'u almalı",
+      "result": "FAIL",
+      "observed": {
+        "summary": {
+          "close_now|k=1": {
+            "containers": 25,
+            "delivered": 25,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "hold|k=1": {
+            "containers": 25,
+            "delivered": 25,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=2": {
+            "containers": 50,
+            "delivered": 50,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "hold|k=2": {
+            "containers": 50,
+            "delivered": 50,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=4": {
+            "containers": 100,
+            "delivered": 92,
+            "empty_stdin": 0,
+            "no_output": 8
+          },
+          "hold|k=4": {
+            "containers": 100,
+            "delivered": 100,
+            "empty_stdin": 0,
+            "no_output": 0
+          },
+          "close_now|k=8": {
+            "containers": 200,
+            "delivered": 91,
+            "empty_stdin": 0,
+            "no_output": 109
+          },
+          "hold|k=8": {
+            "containers": 200,
+            "delivered": 200,
+            "empty_stdin": 0,
+            "no_output": 0
+          }
+        },
+        "lost_in_product_mode": 117,
+        "container_leftovers": []
+      },
+      "utc": "2026-12-23T14:44:13.313+00:00"
+    }
+  ],
+  "finished_utc": "2026-12-23T14:44:13.313+00:00",
+  "summary": {
+    "total": 3,
+    "passed": 2
+  }
+}

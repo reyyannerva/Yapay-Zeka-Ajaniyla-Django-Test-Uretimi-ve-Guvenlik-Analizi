@@ -1,0 +1,154 @@
+{
+  "plan_version": "h9-03-plan-v1",
+  "note": "Deney planı ölçümlerden ÖNCE sabitlenmiştir. Eşikler deney güvenliği içindir; ürün SLA'sı veya üretim kapasitesi garantisi değildir.",
+  "seed": 903,
+  "accounts": 50,
+  "read_load": {
+    "levels": [
+      1,
+      5,
+      10,
+      25,
+      50
+    ],
+    "repetitions": 3,
+    "warmup_s": 10,
+    "measure_s": 30,
+    "cooldown_s": 5,
+    "think_time_s": [
+      0.5,
+      1.5
+    ],
+    "request_timeout_s": 30,
+    "endpoints": {
+      "project_list": {
+        "path": "/api/projects/",
+        "weight": 2
+      },
+      "project_detail": {
+        "path": "/api/projects/{project}/",
+        "weight": 1
+      },
+      "run_list": {
+        "path": "/api/analysis-runs/?project={project}",
+        "weight": 1
+      },
+      "run_detail": {
+        "path": "/api/analysis-runs/{run}/",
+        "weight": 3
+      },
+      "generated_tests": {
+        "path": "/api/generated-tests/?analysis_run={run}",
+        "weight": 2
+      },
+      "executions": {
+        "path": "/api/analysis-runs/{run}/executions/",
+        "weight": 2
+      },
+      "findings": {
+        "path": "/api/analysis-runs/{run}/findings/",
+        "weight": 1
+      }
+    }
+  },
+  "stress": {
+    "levels": [
+      10,
+      25,
+      50
+    ],
+    "repetitions": 1,
+    "warmup_s": 5,
+    "measure_s": 30,
+    "cooldown_s": 5,
+    "think_time_s": [
+      0,
+      0
+    ],
+    "note": "Bekleme süresiz kapalı döngü (her sanal kullanıcı yanıtı alır almaz yeni istek). Tek tekrar: istatistiksel kesinlik iddiası yoktur."
+  },
+  "analysis_queue": {
+    "levels": [
+      1,
+      5,
+      10,
+      25,
+      50
+    ],
+    "method": "RULE_BASED",
+    "drain_timeout_s": 900,
+    "poll_interval_s": 1.0,
+    "eta_poll_interval_s": 0.5,
+    "eta_watch_runs": 5
+  },
+  "baseline_pipeline_repetitions": 3,
+  "same_project_concurrent_requests": 10,
+  "same_user_projects": 3,
+  "worker_restart_level": 10,
+  "worker_restart_after_s": 4,
+  "sandbox_under_load": {
+    "analyses": 10,
+    "probes": [
+      "memory",
+      "sleep",
+      "probe"
+    ],
+    "sleep_timeout_s": 10
+  },
+  "rate_limit": {
+    "login_attempts": 15,
+    "background_readers": 10,
+    "duration_note": "LOGIN_THROTTLE_RATE=10/min (ürün varsayılanı, değiştirilmedi)"
+  },
+  "reports": {
+    "users": 5,
+    "formats": [
+      "PDF",
+      "JSON"
+    ]
+  },
+  "llm_real": {
+    "provider": "OLLAMA",
+    "cold": [
+      {
+        "method": "DIRECT_LLM"
+      }
+    ],
+    "warm": [
+      {
+        "method": "DIRECT_LLM",
+        "repetitions": 2
+      },
+      {
+        "method": "HYBRID",
+        "repetitions": 2
+      }
+    ],
+    "concurrent_pair": {
+      "method": "HYBRID",
+      "analyses": 2
+    },
+    "fallback_enabled": false
+  },
+  "llm_stub": {
+    "latencies_s": [
+      0.0,
+      0.5
+    ],
+    "repetitions": 3
+  },
+  "mixed": {
+    "readers": 20,
+    "analysts": 5,
+    "duration_s": 90,
+    "analyst_poll_s": 3
+  },
+  "stop_conditions": {
+    "unexpected_error_rate_max": 0.05,
+    "host_mem_available_min_fraction": 0.1,
+    "container_mem_limit_max_fraction": 0.9,
+    "unplanned_restart_or_oom": true,
+    "queue_drain_timeout_s": 900,
+    "integrity_violation": true
+  }
+}

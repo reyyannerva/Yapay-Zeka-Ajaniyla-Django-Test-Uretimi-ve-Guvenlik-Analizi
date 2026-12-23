@@ -1,0 +1,19 @@
+{
+ "samples": 0,
+ "runs_watched": 0,
+ "by_status": {},
+ "eta_error_s": {
+  "n": 0,
+  "median_abs": null,
+  "p95_abs": null,
+  "max_abs": null,
+  "underestimates": 0,
+  "values": []
+ },
+ "percent_regressions": 0,
+ "poll_latency_ms": {
+  "n": 0,
+  "p50": null,
+  "p95": null
+ }
+}

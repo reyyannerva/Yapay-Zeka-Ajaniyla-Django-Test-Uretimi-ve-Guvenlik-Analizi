@@ -1,0 +1,188 @@
+{
+  "host": {
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "cpu_count": 4,
+    "cpu_affinity": 4,
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "mem_total_bytes": 16760320000
+  },
+  "docker": "{\"Client\":{\"Platform\":{\"Name\":\"Docker Engine - Community\"},\"Version\":\"28.0.4\",\"ApiVersion\":\"1.48\",\"DefaultAPIVersion\":\"1.48\",\"GitCommit\":\"b8034c0\",\"GoVersion\":\"go1.23.7\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"BuildTime\":\"Tue Mar 25 15:07:16 2025\",\"Context\":\"default\"},\"Server\":{\"Platform\":{\"Name\":\"Docker Engine - Community\"},\"Components\":[{\"Name\":\"Engine\",\"Version\":\"28.0.4\",\"Details\":{\"ApiVersion\":\"1.48\",\"Arch\":\"amd64\",\"BuildTime\":\"Tue Mar 25 15:07:16 2025\",\"Experimental\":\"false\",\"GitCommit\":\"6430e49\",\"GoVersion\":\"go1.23.7\",\"KernelVersion\":\"7.0.0-1020-azure\",\"MinAPIVersion\":\"1.24\",\"Os\":\"linux\"}},{\"Name\":\"containerd\",\"Version\":\"v2.4.2\",\"Details\":{\"GitCommit\":\"b7a25261e029d68978bbf290df0a62fc819b3c51\"}},{\"Name\":\"runc\",\"Version\":\"1.5.3\",\"Details\":{\"GitCommit\":\"v1.5.3-0-g46365c62\"}},{\"Name\":\"docker-init\",\"Version\":\"0.19.0\",\"Details\":{\"GitCommit\":\"de40ad0\"}}],\"Version\":\"28.0.4\",\"ApiVersion\":\"1.48\",\"MinAPIVersion\":\"1.24\",\"GitCommit\":\"6430e49\",\"GoVersion\":\"go1.23.7\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"KernelVersion\":\"7.0.0-1020-azure\",\"BuildTime\":\"2025-03-25T15:07:16.000000000+00:00\"}}",
+  "docker_compose": "2.38.2",
+  "git_commit": "744d9c7f261e6d01044b0e47daa1139b279d39b6",
+  "git_commit_short": "744d9c7",
+  "ci": {
+    "GITHUB_RUN_ID": "51360904131",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_SHA": "744d9c7f261e6d01044b0e47daa1139b279d39b6",
+    "GITHUB_HEAD_REF": "feature/h9-03-stress-performance",
+    "RUNNER_OS": "Linux",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_NAME": "GitHub Actions 1000000748",
+    "pr_head_sha": "611294406fa851862678e9d0820c19a4c5840955"
+  },
+  "started_utc": "2026-12-23T14:54:57.276+00:00",
+  "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "redis": "Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00",
+  "backend": {
+    "python": "3.12.16",
+    "django": "5.2.20",
+    "celery": "5.7.0",
+    "gunicorn_workers": "4",
+    "gunicorn_threads": "1",
+    "gunicorn_timeout_s": "60",
+    "gunicorn_worker_class": "sync"
+  },
+  "worker": {
+    "celery_concurrency": "2",
+    "prefetch_multiplier": 4,
+    "acks_late": true,
+    "soft_time_limit_s": 540,
+    "time_limit_s": 600,
+    "sandbox_limits": {
+      "cpus": 1.0,
+      "memory_mb": 768,
+      "pids": 256,
+      "total_timeout_s": 300,
+      "per_test_timeout_s": 30,
+      "tmpfs_mb": 128,
+      "home_tmpfs_mb": 16,
+      "output_bytes": 2097152,
+      "log_max_size_mb": 5,
+      "max_tests": 500
+    },
+    "sandbox_total_timeout_s": "300",
+    "sandbox_per_test_timeout_s": "30",
+    "llm_request_timeout_s": 120,
+    "ollama_model": "qwen2.5-coder:1.5b",
+    "throttle_rates": {
+      "login": "10/min",
+      "project_upload": "30/hour",
+      "analysis_create": "60/hour",
+      "report_create": "30/hour"
+    },
+    "groq_key_configured": false,
+    "gemini_key_configured": false
+  },
+  "ollama": "ollama version is 0.9.0",
+  "containers": {
+    "tkclean-backend-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:33.989851233Z",
+      "status": "running",
+      "mem_limit_bytes": 1073741824,
+      "nano_cpus": null,
+      "pids_limit": 256
+    },
+    "tkclean-frontend-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:39.66306954Z",
+      "status": "running",
+      "mem_limit_bytes": 268435456,
+      "nano_cpus": null,
+      "pids_limit": 128
+    },
+    "tkclean-mailpit-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.025434415Z",
+      "status": "running",
+      "mem_limit_bytes": 268435456,
+      "nano_cpus": null,
+      "pids_limit": 64
+    },
+    "tkclean-migrate-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:28.879391447Z",
+      "status": "exited",
+      "mem_limit_bytes": 1073741824,
+      "nano_cpus": null,
+      "pids_limit": 128
+    },
+    "tkclean-ollama-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.023952998Z",
+      "status": "running",
+      "mem_limit_bytes": 4294967296,
+      "nano_cpus": null,
+      "pids_limit": 256
+    },
+    "tkclean-postgres-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.023959786Z",
+      "status": "running",
+      "mem_limit_bytes": 1073741824,
+      "nano_cpus": null,
+      "pids_limit": 256
+    },
+    "tkclean-redis-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.025433799Z",
+      "status": "running",
+      "mem_limit_bytes": 536870912,
+      "nano_cpus": null,
+      "pids_limit": 64
+    },
+    "tkclean-sandbox-gate-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:33.869653934Z",
+      "status": "running",
+      "mem_limit_bytes": 134217728,
+      "nano_cpus": null,
+      "pids_limit": 32
+    },
+    "tkclean-sandbox-image-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.020441476Z",
+      "status": "exited",
+      "mem_limit_bytes": 134217728,
+      "nano_cpus": null,
+      "pids_limit": 16
+    },
+    "tkclean-sandbox-workdir-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.019309969Z",
+      "status": "running",
+      "mem_limit_bytes": 33554432,
+      "nano_cpus": null,
+      "pids_limit": 16
+    },
+    "tkclean-socket-proxy-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:23.019036519Z",
+      "status": "running",
+      "mem_limit_bytes": 67108864,
+      "nano_cpus": null,
+      "pids_limit": 64
+    },
+    "tkclean-worker-1": {
+      "restart_count": 0,
+      "oom_killed": false,
+      "started_at": "2026-12-23T14:54:35.490410276Z",
+      "status": "running",
+      "mem_limit_bytes": 2147483648,
+      "nano_cpus": null,
+      "pids_limit": 512
+    }
+  },
+  "load_generator": {
+    "tool": "e2e/h9-03/run.py (standart kütüphane, iş parçacığı başına kalıcı HTTP/1.1)",
+    "python": "3.12.16",
+    "same_host_as_target": true
+  },
+  "target": {
+    "base": "http://127.0.0.1:28080",
+    "path": "nginx (frontend) → gunicorn (backend)"
+  }
+}
