@@ -79,6 +79,10 @@ async function createAndDownload(page, format, uncheck) {
 
   await step('R-UI-04', 'JSON raporu (2 bölüm: özet + bulgular) oluşturuldu ve indirildi', page, async () => {
     downloads.json = await createAndDownload(page, 'JSON', [/Üretilen testler/, /Test yürütme sonuçları/]);
+    // Sayfa createAndDownload'da yeniden yüklenir; rapor listesi ilk isteği yavaş kalırsa liste hâlâ
+    // "Raporlar yükleniyor" durumundadır ve count() beklemeden 0 döner (main 51393634440, hata-R-UI-04.png).
+    // Listenin yüklenmesi beklenir; beklenen satır sayısı (tam 2) değişmez.
+    await page.getByRole('status').filter({ hasText: 'Raporlar yükleniyor' }).waitFor({ state: 'detached', timeout: 30_000 });
     const rows = await page.getByRole('table').locator('tbody tr').count();
     expect(rows === 2, `analiz rapor listesinde ${rows} satır`);
     await page.screenshot({ path: path.join(SHOTS, '03-json-hazir-liste.png'), fullPage: true });
