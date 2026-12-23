@@ -1,0 +1,13 @@
+SERVICE           IMAGE                                                                                                    STATE     STATUS                      PORTS
+backend           testkalkan-backend:h806-clean                                                                            running   Up 42 seconds (healthy)     127.0.0.1:28000->8000/tcp
+frontend          testkalkan-frontend:h806-clean                                                                           running   Up 36 seconds (healthy)     127.0.0.1:28080->8080/tcp
+mailpit           axllent/mailpit:v1.35.1                                                                                  running   Up 54 seconds (healthy)     127.0.0.1:28025->8025/tcp
+migrate           testkalkan-backend:h806-clean                                                                            exited    Exited (0) 43 seconds ago   
+ollama            ollama/ollama:0.9.0                                                                                      running   Up 54 seconds (healthy)     11434/tcp
+postgres          postgres:16.16-bookworm                                                                                  running   Up 54 seconds (healthy)     5432/tcp
+redis             redis:7.4.12-alpine                                                                                      running   Up 54 seconds (healthy)     6379/tcp
+sandbox-gate      testkalkan-backend:h806-clean                                                                            running   Up 43 seconds (healthy)     8000/tcp
+sandbox-image     testkalkan-sandbox:h806-clean                                                                            exited    Exited (0) 54 seconds ago   
+sandbox-workdir   testkalkan-backend:h806-clean                                                                            running   Up 54 seconds (healthy)     
+socket-proxy      wollomatic/socket-proxy:1.14.0@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045   running   Up 54 seconds (healthy)     2375/tcp
+worker            testkalkan-worker:h806-clean                                                                             running   Up 41 seconds (healthy)     

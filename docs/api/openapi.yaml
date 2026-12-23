@@ -4127,6 +4127,31 @@ components:
       - default_provider
       - methods
       - providers
+    GenerationProtocol:
+      type: object
+      properties:
+        protocol_version:
+          type: string
+          nullable: true
+        prompt_version:
+          type: string
+          nullable: true
+          description: Kural tabanlı üretimde null.
+        llm_attribution:
+          type: string
+          nullable: true
+        reference_filtering:
+          type: boolean
+          nullable: true
+        security_policy:
+          type: string
+          nullable: true
+      required:
+      - llm_attribution
+      - prompt_version
+      - protocol_version
+      - reference_filtering
+      - security_policy
     GenerationSummary:
       type: object
       description: 'H7-01 / #52 — ``processing_metadata["generation"]`` güvenli özeti
@@ -4176,6 +4201,17 @@ components:
           allOf:
           - $ref: '#/components/schemas/GenerationAstStats'
           nullable: true
+        protocol:
+          allOf:
+          - $ref: '#/components/schemas/GenerationProtocol'
+          nullable: true
+          description: 'H8-06: yöntem protokolü (tekrar deney).'
+        llm_settings:
+          type: array
+          items:
+            $ref: '#/components/schemas/LlmCallSettings'
+          description: LLM çağrılarında kullanılan farklı ayar kümeleri; LLM çağrısı
+            yoksa boş.
       required:
       - ast
       - fallback_applied
@@ -4183,10 +4219,12 @@ components:
       - input_source
       - llm_error_code
       - llm_error_message
+      - llm_settings
       - method_requested
       - method_used
       - model_requested
       - model_used
+      - protocol
       - provider_requested
       - provider_used
       - scenario_count
@@ -4205,6 +4243,23 @@ components:
         * `PUT` - PUT
         * `PATCH` - PATCH
         * `DELETE` - DELETE
+    LlmCallSettings:
+      type: object
+      properties:
+        prompt_version:
+          type: string
+          nullable: true
+        temperature:
+          type: number
+          format: double
+          nullable: true
+        max_tokens:
+          type: integer
+          nullable: true
+      required:
+      - max_tokens
+      - prompt_version
+      - temperature
     LlmProviderEnum:
       enum:
       - GROQ

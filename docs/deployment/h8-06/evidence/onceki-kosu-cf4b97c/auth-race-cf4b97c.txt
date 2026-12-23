@@ -1,0 +1,12 @@
+# Çıkış/yenileme eşzamanlılık ölçümü, düzeltme öncesi kod (cf4b97c), tkclean yığını, 2026-12-23.
+# Her turda: giriş → çıkış (POST /api/auth/logout/) ile aynı refresh token'la yenileme (POST /api/auth/refresh/,
+# 5 ms sonra) eşzamanlı → ardından aynı token'la bir yenileme daha ("later"). Betik: race.py (H8-06 README §3.1).
+1 {'logout': 205, 'reuse': 401} later 401
+2 {'logout': 205, 'reuse': 401} later 401
+3 {'logout': 205, 'reuse': 200} later 200
+4 {'logout': 205, 'reuse': 401} later 401
+5 {'logout': 205, 'reuse': 401} later 401
+6 {'logout': 205, 'reuse': 401} later 401
+7 {'logout': 400, 'reuse': 200} later 200
+8 {'logout': 205, 'reuse': 401} later 401
+reuse 200 sayısı: 2 / 8 | sonradan 200: 2

@@ -1,0 +1,4 @@
+testkalkan-worker:h806-clean  846MB
+testkalkan-backend:h806-clean  800MB
+testkalkan-frontend:h806-clean  115MB
+testkalkan-sandbox:h806-clean  269MB

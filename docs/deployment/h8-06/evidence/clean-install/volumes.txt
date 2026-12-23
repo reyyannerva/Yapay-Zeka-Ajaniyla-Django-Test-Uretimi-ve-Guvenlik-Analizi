@@ -1,0 +1,6 @@
+tkclean_appcache
+tkclean_archives
+tkclean_ollama_models
+tkclean_pgdata
+tkclean_redisdata
+tkclean_reports

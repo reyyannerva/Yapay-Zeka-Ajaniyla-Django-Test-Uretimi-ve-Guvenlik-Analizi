@@ -6,6 +6,9 @@
 #   integration  GERÇEK Docker daemon + sandbox image + PostgreSQL + Redis + Celery + Chromium:
 #                zorunlu gerçek Docker izolasyon/yürütme testleri (SKIP = FAIL), H7-02 gerçek sandbox E2E,
 #                H7-02 sandbox-kapalı E2E, H7-01 E2E ve H5-03 E2E regresyonu
+#   compose      H8-06 (#63): README'deki Docker Compose kurulumu temiz bir klonda birebir uygulanır
+#                (e2e/h8-06/clean_install.sh; imajlar önbelleksiz derlenir, Ollama modeli indirilir), ardından
+#                H8-01 uçtan uca analiz ve H8-06 sonuç kategorileri (arayüzsüz) dağıtılmış yığına karşı koşar
 #
 # Güvenlik: yalnızca `pull_request` (pull_request_target YOK), izinler salt okunur, depo sırrı kullanılmaz.
 # CI kimlik bilgileri iş başına üretilen geçici test değerleridir. Sandbox container'larına hiçbir ortam
@@ -365,5 +368,69 @@ jobs:
         with:
           name: integration-evidence
           path: ${{ env.EVID }}
+          retention-days: 7
+          if-no-files-found: warn
+
+  compose:
+    name: Docker Compose temiz kurulum + uçtan uca (H8-06)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Disk alanı (imajlar ve Ollama modeli için)
+        run: |
+          echo "OUT=$RUNNER_TEMP/compose-evidence" >> "$GITHUB_ENV"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - name: README kurulumu temiz klonda (clean_install.sh)
+        run: |
+          set -euo pipefail
+          # İş akışı düzeyindeki test değişkenleri Compose'un .env değerlerini ezmesin (Compose kabuk ortamını önceler).
+          unset DJANGO_DEBUG DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS GROQ_API_KEY GEMINI_API_KEY SANDBOX_IMAGE \
+                POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD POSTGRES_HOST POSTGRES_PORT
+          # Klon bu iş akışının test ettiği commit'ten alınır (PR'da birleştirme commit'i).
+          git switch -c ci-under-test
+          CLEAN_REPO_URL="file://$GITHUB_WORKSPACE" bash e2e/h8-06/clean_install.sh \
+            "$RUNNER_TEMP/clean" ci-under-test "$OUT"
+      - name: Uçtan uca analiz (H8-01) ve sonuç kategorileri (H8-06, arayüzsüz)
+        working-directory: ${{ runner.temp }}/clean
+        run: |
+          set -euo pipefail
+          unset DJANGO_DEBUG DJANGO_ALLOWED_HOSTS CORS_ALLOWED_ORIGINS GROQ_API_KEY GEMINI_API_KEY SANDBOX_IMAGE \
+                POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD POSTGRES_HOST POSTGRES_PORT
+          TK_BASE_URL=http://127.0.0.1:28000 python e2e/h8-01/verify_compose.py analyze --out "$OUT/e2e-analyze.json"
+          python e2e/h8-06/run.py --base http://127.0.0.1:28080 --out "$OUT/h8-06" --skip-ui
+      - name: Compose günlükleri
+        if: failure()
+        working-directory: ${{ runner.temp }}/clean
+        run: docker compose --profile mail logs --no-color --tail 200 || true
+      - name: Özet
+        if: always()
+        shell: python
+        run: |
+          import json, os
+          out = os.environ["OUT"]
+          lines = ["### Docker Compose temiz kurulum (H8-06)", ""]
+          for name in ("clean-install.json", "e2e-analyze.json", "h8-06/h8-06-dogrulama.json"):
+              p = os.path.join(out, name)
+              if not os.path.exists(p):
+                  lines.append(f"- {name}: yok"); continue
+              d = json.load(open(p, encoding="utf-8"))
+              if "summary" in d:
+                  lines.append(f"- {name}: {d['summary']['passed']}/{d['summary']['total']} PASS")
+              else:
+                  lines.append(f"- {name}: ok={d.get('ok')} toplam {d.get('total_seconds')} sn")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: compose-evidence
+          path: ${{ env.OUT }}
           retention-days: 7
           if-no-files-found: warn

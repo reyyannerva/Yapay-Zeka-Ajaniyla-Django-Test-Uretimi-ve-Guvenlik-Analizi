@@ -1,0 +1,27 @@
+[PASS] NET-01 Host'a yalnızca frontend, backend ve (profil) mailpit portları 127.0.0.1 üzerinden açık
+[PASS] NET-02 Servisler arası erişim matrisi: izinli yollar açık, gereksiz yollar kapalı (ağ ayrımı)
+[PASS] CNT-01 Container'lar ayrıcalıksız: cap-drop ALL, no-new-privileges, salt okunur kök, bellek/PID sınırı; socket yalnızca proxy'de (ro); uygulama süreçleri root değil (ollama hariç, belgeli)
+[PASS] GATE-01 Ele geçirilmiş worker senaryosu: politika dışı container oluşturma istekleri kapıda reddedilir
+[PASS] GATE-02 Başka container'lar listelenemez, incelenemez, durdurulamaz, silinemez; image/volume/ağ/exec/sistem uçları kapalı; postgres çalışmaya devam eder
+[PASS] GATE-03 Worker socket proxy'ye ve Docker socket'ine doğrudan ulaşamaz; tek yol politika kapısıdır
+[PASS] SBX-01 Sandbox ağı yok: uygulama servisleri, kapı/proxy, host ağ geçidi, metadata ve internet erişilemez; DNS yok; yalnızca loopback arayüzü
+[PASS] SBX-02 Sandbox'ta gizli değer ve uygulama verisi yok: ortamda sır yok; socket, arşiv/rapor volume'ları, çalışma alanı kökü ve diğer çalışma alanları görünmez; tek bağlama kendi çalışma alanı (ro)
+[PASS] SBX-03 Sandbox yetkisiz: uid 10001, capability yok, no-new-privileges, seccomp filtresi, setuid(0) reddedilir; kök/çalışma alanı salt okunur, /tmp noexec
+[PASS] SBX-04 Kaynak sınırları içeriden görünür ve uygulanır: bellek 768 MiB (takas yok), 1 CPU, PID 256 (çatallanma taşması durdurulur), nofile 1024, core 0
+[PASS] SBX-05 Bellek sınırını aşan süreç container içinde öldürülür (OOM, çıkış 137); container ve çalışma alanı temizlenir
+[PASS] SBX-06 Süre sınırını aşan sandbox host tarafından öldürülür (10 sn); container ve çalışma alanı temizlenir
+[PASS] HOST-01 Kötü niyetli hedef proje: içe aktarma anında çalışan kod backend/worker'da çalışmaz (iz dosyası yok), sandbox'ta hiçbir servise/internete bağlanamaz ve testler normal sonuçlanır
+[PASS] SBX-07 Başarısız sandbox işlemi (hedef ayarları içe aktarılamaz) sonrasında da container ve çalışma alanı kalmaz
+[PASS] AUTH-01 Kimlik doğrulaması olmadan, imzasız (alg=none) veya imzası bozuk JWT ile erişim 401
+[PASS] AUTH-02 Kullanıcı sahipliği: B, A'nın projesini/analizini/testlerini göremez, silemez, analiz başlatamaz; listesinde A'nın kaydı yok
+[PASS] AUTH-03 Üç başarısız girişten sonra doğru parola da reddedilir (429, kilit süresi 15 dk); JWT ömürleri ve rotasyon dağıtım ayarlarında
+[PASS] AUTH-04 SMTP ile şifre sıfırlama: e-posta gönderilir, bağlantı bir kez kullanılır, eski parola geçersiz; kayıtlı olmayan adres aynı yanıtı alır (kullanıcı ifşası yok)
+[PASS] AUTH-05 Kimlik uçlarında istemci IP'si başına istek sınırı (10/dk): sınır aşılınca 429
+[PASS] UPL-01 Güvensiz arşivler reddedilir (yol geçişi, mutlak yol, sembolik bağ, sıkıştırma bombası, tür, bozuk içerik, boyut); proje kaydı ve diskte dosya oluşmaz, dizin dışına yazılmaz
+[PASS] DEP-01 DEBUG kapalı (404'te hata ayıklama sayfası yok), yabancı Host 400, yabancı kökene CORS izni yok, güvenlik başlıkları var, API belgeleri anonim erişime kapalı, yönetim paneli vekilde yayınlanmaz
+[PASS] DEP-02 check --deploy: yerel HTTP kurulumunda yalnızca HTTPS'e bağlı beklenen uyarılar; HTTPS üretim ayarlarıyla hiç uyarı yok
+[PASS] SEC-01 Gizli değerler yalnızca ihtiyaç duyan servislerde (frontend, kapı, proxy, ollama, mailpit'te hiçbiri yok); değerler Compose'a .env'den gelir, compose dosyasında sır yok
+[PASS] SEC-02 İmajlarda gizli değer yok: ortam/katman geçmişinde .env değerleri yok, .env/anahtar dosyası yok; frontend derleme çıktısında anahtar kalıbı ve .env değeri yok
+[PASS] SEC-03 Bu koşunun bütün servis loglarında gizli değer, parola, JWT ve sıfırlama token'ı yok; kapı reddettiği her isteği WARNING olarak kaydeder
+[PASS] DEP-03 HTTPS dış vekil arkasında üretim ayarları: düz HTTP 301 ile https'e, X-Forwarded-Proto=https ile yönlendirme döngüsü yok ve HSTS var; çerezler Secure; güvenilen vekil dosyasıyla gerçek istemci IP'si
+{"total": 26, "passed": 26}

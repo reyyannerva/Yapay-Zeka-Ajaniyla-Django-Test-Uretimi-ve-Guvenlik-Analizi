@@ -1,0 +1,14 @@
+Giriş sınırı dolu (429); sınır penceresinin boşalması için 61 sn bekleniyor
+[PASS] AUTH-01 Başarılı giriş istek kimliğiyle; başarısız denemeler, kilit ve şifre sıfırlama isteği loglanır
+[PASS] SCN-01 Başarılı analiz: istek → görev → durum geçişleri → üretim → sandbox → güvenlik zinciri
+[PASS] SCN-02 Geçersiz girdi: bozuk arşiv, izinli olmayan model, referanssız proje (400) ve uç noktası olmayan proje (worker'da endpoint çıkarımı hatası)
+[PASS] SCN-03 Model hatası (Ollama erişilemez, fallback kapalı): kategori, yeniden denemeler, ERROR
+[PASS] SCN-04 Kontrollü fallback: neden kategorisi ve son üretim yöntemi loglanır; analiz tamamlanır
+[PASS] SCN-05 Sandbox zaman aşımı: timeout, kaynak temizliği ve sınıflandırılmış başarısızlık loglanır
+[PASS] LOG-02 Log seviyesi ortam değişkeniyle yönetilir (CORE_LOG_LEVEL=DEBUG: DEBUG olaylar görünür; varsayılan INFO'da görünmez)
+[PASS] SCN-06 Başarısız Celery görevi görev kimliğiyle ERROR olarak loglanır
+[PASS] LOG-01 backend ve worker uygulama logları ortak JSON şemasında; servis adları doğru
+[PASS] LOG-04 ERROR kayıtları yalnızca gerçek hatalardan gelir (beklenmeyen/sahte ERROR yok)
+[PASS] LOG-03 Docker log sürücüsü json-file; boyut ve dosya sayısı sınırlı (rotasyon)
+[PASS] SEC-01 Toplanan loglarda .env sırları, parolalar, kullanıcı adları, JWT ve sıfırlama token'ı yok
+{"total": 12, "passed": 12}

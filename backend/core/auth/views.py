@@ -12,11 +12,10 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .exceptions import AccountLocked
+from .refresh import revoke_session_chain
 from .serializers import (
     LockoutTokenObtainPairSerializer,
     PasswordResetConfirmSerializer,
@@ -53,9 +52,9 @@ class LogoutView(APIView):
         token_str = request.data.get("refresh")
         if not token_str:
             return Response({"detail": "refresh alanı zorunludur."}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            RefreshToken(token_str).blacklist()
-        except TokenError:
+        # Token ve grace süresi içinde rotasyonla verilmiş ardılları kapatılır (core/auth/refresh.py); istemcide
+        # yanıtı kaybolmuş bir rotasyonun eski token'ı kalmış olsa da çıkıştan sonra geçerli refresh token kalmaz.
+        if not revoke_session_chain(str(token_str)):
             return Response({"detail": "Geçersiz veya süresi dolmuş token."}, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_205_RESET_CONTENT)
 

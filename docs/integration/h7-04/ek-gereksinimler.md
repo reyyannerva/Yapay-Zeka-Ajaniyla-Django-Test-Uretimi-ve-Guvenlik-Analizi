@@ -8,9 +8,9 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 | Durum | Sayı | Oran |
 |---|---|---|
-| Tamamlandı | 5 | %50,00 |
-| Kısmen tamamlandı | 3 | %30,00 |
-| Başlanmadı | 2 | %20,00 |
+| Tamamlandı | 8 | %80,00 |
+| Kısmen tamamlandı | 2 | %20,00 |
+| Başlanmadı | 0 | %0,00 |
 | Doğrulanamadı | 0 | %0,00 |
 
 ![Ek özellik durum dağılımı](figures/ek-ozellik-durumu.svg)
@@ -22,13 +22,13 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 | EK-01 | GET, POST, PUT, PATCH ve DELETE metotlarının tamamının desteklenmesi | İST-04, İST-16 | ◐ Kısmen tamamlandı | E5 | K-03, K-04, K-05, K-16 | Kullanıcı projelerinde gövde gerektiren başarılı POST (201) ve PUT (200) isteklerinin üretimi ve yürütülmesi (G-14) | mervecaloglu (H9-04, öneri) / Hafta 9 |
 | EK-02 | Üç başarısız giriş sonrasında 15 dakika hesap kilitleme | İST-10 | ✔ Tamamlandı | E4 | K-20, K-21 | — | — / — |
 | EK-03 | SMTP üzerinden e-posta ile şifre sıfırlama | İST-10 | ✔ Tamamlandı | E4 | K-21, K-22 | — | — / — |
-| EK-04 | Groq ana model desteği ve LiteLLM üzerinden Gemini/Ollama entegrasyonu | İST-05, İST-11, İST-13, İST-14 | ◐ Kısmen tamamlandı | E4 | K-27, K-28, K-29, K-30, K-31, K-44 | Gemini ile gerçek üretim hiç doğrulanmadı; güncel commit'te canlı Groq doğrulaması yok | mervecaloglu (H8-03) / Hafta 8 |
+| EK-04 | Groq ana model desteği ve LiteLLM üzerinden Gemini/Ollama entegrasyonu | İST-05, İST-11, İST-13, İST-14 | ✔ Tamamlandı | E4 | K-27, K-28, K-29, K-30, K-31, K-44, K-50, K-54 | — | — / — |
 | EK-05 | Kontrollü kural tabanlı fallback | İST-05, İST-04 | ✔ Tamamlandı | E5 | K-11, K-31, K-04, K-05, K-33 | — | — / — |
-| EK-06 | Test bazında canlı yürütme takibi ve tahmini kalan süre (ETA) | İST-07, İST-09, İST-12 | ✔ Tamamlandı | E4 | K-32, K-16, K-33, K-05 | — | — / — |
+| EK-06 | Test bazında canlı yürütme takibi ve tahmini kalan süre (ETA) | İST-07, İST-09, İST-12 | ✔ Tamamlandı | E4 | K-32, K-16, K-33, K-05, K-49, K-53 | — | — / — |
 | EK-07 | Doğrulanmış, olası ve belirsiz güvenlik bulgularının ayrılması | İST-08, İST-16 | ✔ Tamamlandı | E4 | K-15, K-42, K-33, K-05 | — | — / — |
 | EK-08 | Güvenlik bulgularına özel düzeltme önerileri | İST-08 | ◐ Kısmen tamamlandı | E4 | K-42, K-15, K-05 | Genel geri dönüş metni alan bulgular için özel öneri (ör. H7-03'te B404, security.W004) | reyyannerva (H9-05, öneri) / Hafta 9 |
-| EK-09 | Kullanıcı tarafından seçilebilir PDF rapor bölümleri | İST-09 | ○ Başlanmadı | E2 | K-17, K-18, K-19 | Rapor üretim servisi; PDF motoru; bölüm seçimi arayüzü ve API'si; indirme; erişim denetimi; testler | İlgili haftanın sorumlusu (ekip kararı S2; yeni issue açılacak) / Hafta 8–9 |
-| EK-10 | Docker Compose üzerinden bütünleşik sistem kurulumu | İST-14 | ○ Başlanmadı | E0 | K-36 | Tüm Compose yapılandırması ve kurulum belgesi | reyyannerva (H8-01, H8-05) · mervecaloglu (H8-02, H8-06) / Hafta 8 |
+| EK-09 | Kullanıcı tarafından seçilebilir PDF rapor bölümleri | İST-09 | ✔ Tamamlandı | E4 | K-55, K-49 | — | — / — |
+| EK-10 | Docker Compose üzerinden bütünleşik sistem kurulumu | İST-14 | ✔ Tamamlandı | E4 | K-48, K-49, K-52, K-53 | — | — / — |
 
 ## 3. Ayrıntılar ve alt kontroller
 
@@ -81,19 +81,19 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 ### EK-04 — Groq ana model desteği ve LiteLLM üzerinden Gemini/Ollama entegrasyonu
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-05, İST-11, İST-13, İST-14 · **İlgili issue:** #60
+**Durum:** ✔ Tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-05, İST-11, İST-13, İST-14 · **İlgili issue:** —
 
 - **Kabul koşulları:** Groq birincil; LiteLLM katmanı; Gemini ve Ollama yapılandırması ve model seçimi; izin listesi; istenen/kullanılan sağlayıcı-model kaydı ve gösterimi; hata yönetimi
-- **Mevcut uygulama:** LiteLLM ortak çağrı katmanı; üç sağlayıcı yapılandırması; izin listesi; istenen/kullanılan bilgisi API ve arayüzde
-- **Eksik bileşenler:** Gemini ile gerçek üretim hiç doğrulanmadı; güncel commit'te canlı Groq doğrulaması yok
-- **Bilinen sınırlılıklar:** Ollama qwen2.5-coder:1.5b küçük model: DIRECT_LLM 16/34 doğru
+- **Mevcut uygulama:** LiteLLM ortak çağrı katmanı; Groq, Gemini ve Ollama ile güncel commit'te gerçek üretim (H8-03); izin listesi; istenen/kullanılan bilgisi API ve arayüzde; çağrı ayarları API'de (H8-06)
+- **Eksik bileşenler:** —
+- **Bilinen sınırlılıklar:** Ollama qwen2.5-coder:1.5b küçük model (H8-03'te ilk geçiş %76,5); ücretsiz katman kotaları (H8-03 Koşu 2'de Groq günlük kotası doldu)
 
 | Alt kontrol | Durum | Kanıt | Not |
 |---|---|---|---|
-| Groq (birincil) canlı üretim | ✔ Tamamlandı | K-27 | Tarihsel (H6-06, 88cb0b7); güncel commit'te yinelenmedi |
+| Groq (birincil) canlı üretim | ✔ Tamamlandı | K-27, K-50 | H8-03'te güncel commit'te (e865653) iki tam koşu |
 | LiteLLM ortak çağrı katmanı | ✔ Tamamlandı | K-30 | — |
 | Ollama canlı üretim | ✔ Tamamlandı | K-28, K-29 | Güncel CI (qwen2.5-coder:1.5b) |
-| Gemini canlı üretim | ? Doğrulanamadı | K-30, K-04 | Yalnızca yapılandırma ve anahtarsız fallback senaryosu; yetkili anahtar yok |
+| Gemini canlı üretim | ✔ Tamamlandı | K-50 | H8-03: gemini-3.1-flash-lite ile DIRECT_LLM ve HYBRID gerçek üretim |
 | Model izin listesi; istenen/kullanılan kayıt ve gösterim | ✔ Tamamlandı | K-30, K-44, K-29 | — |
 
 ### EK-05 — Kontrollü kural tabanlı fallback
@@ -112,7 +112,7 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 - **Kabul koşulları:** Test bazında durum; tamamlanan/toplam; süreler; güvenli log; canlı ilerleme; ETA; veri yetersizse bilinmiyor; doğru son durumlar; yenilemede kalıcılık; liste-başlık tutarlılığı
 - **Mevcut uygulama:** Gerçek Docker yürütmede test bazında ilerleme ve ETA; H7-05'te özet sayılar başlıkla aynı anlık görüntüden
 - **Eksik bileşenler:** —
-- **Bilinen sınırlılıklar:** H7-03 v1.0'da ilerleme ölçümü başarısızdı (gözcü projesi: yürütme anlık görüntüsü 0, ETA yok, son durum FAILED; D01 nedeniyle); H7-05 sonrası aynı ölçümde 117 anlık görüntü ve pozitif ETA (K-05)
+- **Bilinen sınırlılıklar:** H7-03 v1.0'da ilerleme ölçümü başarısızdı (gözcü projesi: yürütme anlık görüntüsü 0, ETA yok, son durum FAILED; D01 nedeniyle); H7-05 sonrası aynı ölçümde 117 anlık görüntü ve pozitif ETA (K-05); H8-06: çalışan test gözlenen süreleri aştığında ETA artık sabit '~1 sn' yerine belirsiz gösterilir
 
 ### EK-07 — Doğrulanmış, olası ve belirsiz güvenlik bulgularının ayrılması
 
@@ -140,31 +140,32 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 ### EK-09 — Kullanıcı tarafından seçilebilir PDF rapor bölümleri
 
-**Durum:** ○ Başlanmadı · **Kanıt:** E2 · **Üst ister:** İST-09 · **İlgili issue:** Öneri: yeni görev
+**Durum:** ✔ Tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-09 · **İlgili issue:** —
 
 - **Kabul koşulları:** Rapor üretimi; PDF üretimi; seçilebilir bölümler; seçilenin dahil, seçilmeyenin hariç tutulması; gerçek veri; dosya indirme; erişim denetimi
-- **Mevcut uygulama:** Yalnızca Figma tasarımı, DEMO ekranında devre dışı PDF düğmesi ve Report veritabanı şeması
-- **Eksik bileşenler:** Rapor üretim servisi; PDF motoru; bölüm seçimi arayüzü ve API'si; indirme; erişim denetimi; testler
-- **Bilinen sınırlılıklar:** Mevcut H8–H10 issue'larında bu özelliği GELİŞTİREN bir görev yok; #65/#69/#70/#72/#73/#75 yalnızca test, doğrulama, belgeleme veya gösterim ister
+- **Mevcut uygulama:** Rapor servisi ve API'si (core/reporting): seçilebilir bölümler, PDF (reportlab) ve JSON, indirme, sahiplik denetimi; arayüzde bölüm seçimi (PR #121)
+- **Eksik bileşenler:** —
+- **Bilinen sınırlılıklar:** Değerlendirme metrikleri bölümü ürün analizlerinde seçilemez (altın etiket yok)
 
 | Alt kontrol | Durum | Kanıt | Not |
 |---|---|---|---|
-| Rapor üretimi (gerçek analiz) | ○ Başlanmadı | K-17 | — |
-| PDF üretimi | ○ Başlanmadı | K-18 | DEMO'da düğme devre dışı |
-| Seçilebilir bölümler (dahil/hariç) | ○ Başlanmadı | K-18 | Yalnızca tasarım |
-| İndirme ve erişim denetimi | ○ Başlanmadı | K-18 | DEMO JSON indirme örnek veridir |
+| Rapor üretimi (gerçek analiz) | ✔ Tamamlandı | K-55, K-49 | PR #121; H8-02 FE-10 |
+| PDF üretimi | ✔ Tamamlandı | K-55, K-49 | PR #121; H8-02 FE-10 |
+| Seçilebilir bölümler (dahil/hariç) | ✔ Tamamlandı | K-55, K-49 | PR #121; H8-02 FE-10 |
+| İndirme ve erişim denetimi | ✔ Tamamlandı | K-55, K-49 | PR #121; H8-02 FE-10 |
 
 ### EK-10 — Docker Compose üzerinden bütünleşik sistem kurulumu
 
-**Durum:** ○ Başlanmadı · **Kanıt:** E0 · **Üst ister:** İST-14 · **İlgili issue:** #58·#59·#62·#63
+**Durum:** ✔ Tamamlandı · **Kanıt:** E4 · **Üst ister:** İST-14 · **İlgili issue:** —
 
 - **Kabul koşulları:** Compose yapılandırması; backend; frontend; PostgreSQL; Redis; Celery worker; ortam yapılandırması; bağımlılık sırası; migration; sağlık kontrolleri; kurulum belgesi; erişilebilir uygulama
-- **Mevcut uygulama:** Depoda docker-compose dosyası yok; yalnızca sandbox Dockerfile'ı (sandbox, Compose kurulumunu kanıtlamaz)
-- **Eksik bileşenler:** Tüm Compose yapılandırması ve kurulum belgesi
-- **Bilinen sınırlılıklar:** Hafta 8 dağıtım görevlerinde planlı
+- **Mevcut uygulama:** docker-compose.yml: frontend (nginx), backend, migrate, worker, PostgreSQL, Redis, Ollama, sandbox-gate, socket-proxy, Mailpit; sağlık kontrolleri ve bağımlılık sırası; README kurulum ve işletim bölümü
+- **Eksik bileşenler:** —
+- **Bilinen sınırlılıklar:** Ollama CPU'da çalışır; Windows'ta OneDrive altındaki klon BuildKit hatası verebilir (README sorun giderme)
 
 | Alt kontrol | Durum | Kanıt | Not |
 |---|---|---|---|
-| Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery) | ○ Başlanmadı | K-36 | — |
-| Kurulum belgesi ve bütünleşik başlatma | ○ Başlanmadı | K-36 | — |
+| Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery) | ✔ Tamamlandı | K-48, K-49, K-53 | H8-01/H8-02/H8-06 |
+| Kurulum belgesi ve bütünleşik başlatma | ✔ Tamamlandı | K-48, K-49, K-53 | H8-01/H8-02/H8-06 |
+| Temiz ortamda kurulum (yerel temiz klon ve CI compose işi) | ✔ Tamamlandı | K-53 | H8-06 |
 

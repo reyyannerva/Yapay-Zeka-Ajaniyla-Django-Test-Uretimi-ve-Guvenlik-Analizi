@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import sys
 import time
@@ -207,8 +208,10 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--base", default="http://127.0.0.1:8000")
-    ap.add_argument("--mailpit", default="http://127.0.0.1:8025")
+    # H8-06 / #63: run.sh bu betiğe port geçirmez; ikinci kurulumda (farklı portlar) yoklamalar başka bir yığına
+    # gitmesin diye adresler verify_compose.py ile aynı ortam değişkenlerinden okunur.
+    ap.add_argument("--base", default=os.environ.get("TK_BASE_URL", "http://127.0.0.1:8000"))
+    ap.add_argument("--mailpit", default=os.environ.get("TK_MAILPIT_URL", "http://127.0.0.1:8025"))
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--health-outage", action="store_true")
     g.add_argument("--smtp", action="store_true")

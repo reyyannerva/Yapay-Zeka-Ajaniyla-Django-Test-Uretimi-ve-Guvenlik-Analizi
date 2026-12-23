@@ -26,6 +26,12 @@ ise iki ayrı geçerli zincir üretebiliyordu. Artık rotasyon ``jti`` başına 
   kabul edilmez (fail-closed).
 * Çok süreçli dağıtımda önbellek paylaşılmalıdır (Redis); üretimde süreç içi önbellek sistem kontrolüyle engellenir
   (``core/checks.py``).
+
+Çıkış (H8-06 / #63, temiz kurulumda H8-02 FE-15 ile bulundu): İstemcide grace nedeniyle eski token (R1) kalmışsa
+çıkış yalnızca R1'i kara listeye alıyordu. R1 rotasyonla zaten kara listede olduğundan çıkış 400 dönüyor, R2 geçerli
+kalıyor ve R1 grace süresi içinde R2'yi döndürmeye devam ediyordu. ``revoke_session_chain`` sunulan token'ı ve grace
+süresi içinde rotasyonla verilmiş ardıllarını kapatır. Çıkış, aynı token'ın rotasyonuyla aynı kilitle sıralanır; kilit
+alınamazsa çıkış reddedilmez, kilitsiz en iyi çabayla yapılır (kara liste veritabanındadır).
 """
 from __future__ import annotations
 
@@ -138,3 +144,54 @@ class GraceTokenRefreshSerializer(TokenRefreshSerializer):
             if time.monotonic() >= deadline:
                 raise RefreshTemporarilyUnavailable()
             time.sleep(_POLL_SECONDS)
+
+
+_MAX_CHAIN = 8
+
+
+def _successors(raw_refresh: str) -> list[str]:
+    """Grace süresi içinde ``raw_refresh``'ten başlayarak rotasyonla verilmiş ardıl refresh token'lar (sırasıyla)."""
+    out: list[str] = []
+    payload = _payload(raw_refresh)
+    while payload is not None and len(out) < _MAX_CHAIN:
+        cached = cache.get(grace_key(payload.get(api_settings.JTI_CLAIM)))
+        if not cached or cached.get("refresh") in out:
+            break
+        out.append(cached["refresh"])
+        payload = _payload(cached["refresh"])
+    return out
+
+
+def revoke_session_chain(raw_refresh: str) -> bool:
+    """Çıkış: ``raw_refresh``'i ve grace süresi içindeki ardıllarını kara listeye alır. İmzası, süresi ya da türü
+    geçersiz token için ``False`` (hiçbir şey yapılmaz); aksi halde ``True`` (token zaten kara listede olsa da)."""
+    from rest_framework_simplejwt.tokens import RefreshToken
+
+    payload = _payload(raw_refresh)
+    if payload is None:
+        return False
+    held = None
+    try:
+        deadline = time.monotonic() + _lock_wait()
+        while True:
+            held = locks.acquire(_LOCK_KEY.format(payload.get(api_settings.JTI_CLAIM)), ttl=_lock_ttl())
+            if held is not None or time.monotonic() >= deadline:
+                break
+            time.sleep(_POLL_SECONDS)
+    except (locks.LockBackendUnavailable, _RedisError):
+        held = None
+    try:
+        # İmza, süre ve tür _payload ile doğrulandı; verify=False yalnızca kara liste denetimini atlar (token
+        # rotasyonla zaten kara listede olabilir, çıkış yine de tamamlanmalıdır).
+        RefreshToken(raw_refresh, verify=False).blacklist()
+        try:
+            successors = _successors(raw_refresh)
+        except _RedisError:
+            successors = []
+        for raw in successors:
+            if _payload(raw) is not None:
+                RefreshToken(raw, verify=False).blacklist()
+    finally:
+        if held is not None:
+            locks.release(held)
+    return True

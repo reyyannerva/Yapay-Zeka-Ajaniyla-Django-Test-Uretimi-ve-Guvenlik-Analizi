@@ -5,7 +5,8 @@ Kanonik veri yalnızca bu klasördeki CSV dosyalarıdır:
 * ``ister-gerceklesme-matrisi.csv`` — 16 ana ister (İST-01…İST-16)
 * ``ek-gereksinimler.csv`` / ``ek-alt-kontroller.csv`` — 10 zorunlu ek özellik grubu (EK-01…EK-10)
 * ``kanit-kaydi.csv`` — kanıt kaydı (K-xx)
-* ``eksiklik-listesi.csv`` — önceliklendirilmiş eksiklikler (G-xx)
+* ``eksiklik-listesi.csv`` — önceliklendirilmiş eksiklikler (G-xx); ``durum`` AÇIK/KAPANDI. Kapanan eksiklik silinmez,
+  ``kapanis`` sütununda kapanış kanıtıyla (K-xx) tarihçede kalır (H8-06 / #63 güncellemesi).
 * ``ekip-incelemesi.json`` — gerçek ekip incelemesinin durumu
 
 Markdown tabloları, ``ozet.json`` ve ``figures/*.svg`` bu CSV'lerden ÜRETİLİR; elle düzenlenmez.
@@ -47,7 +48,11 @@ EVIDENCE_COLS = ["kanit_id", "ister_idler", "ek_idler", "tur", "aciklama", "yol"
                  "test_commit", "workflow_url", "gozlenen_sonuc", "ortam", "tarih", "guncellik", "sinirlilik"]
 GAP_COLS = ["eksiklik_id", "ister_id", "ek_id", "tur", "eksik", "mevcut_davranis", "gereken_davranis", "oncelik",
             "teknik_etki", "guvenlik_etkisi", "akademik_etki", "bagimliliklar", "sonraki_adim", "gerekli_dogrulama",
-            "sorumlu_kisi", "hedef_hafta", "ilgili_issue", "mvp_teslim_engeli"]
+            "sorumlu_kisi", "hedef_hafta", "ilgili_issue", "mvp_teslim_engeli", "durum", "kapanis"]
+GAP_STATUSES = ("AÇIK", "KAPANDI")
+#: Son değerlendirmenin tabanı. H7-04'ün ilk tabanı (04b235f) ve o andaki özet evidence/ altında saklanır.
+EVAL_BASE = ("150a7f5 (main, H8-05 birleştirmesi) + H8-06 PR'ı (#63); ilk H7-04 tabanı 04b235f — "
+             "bkz. evidence/ozet-h7-04-taban-04b235f.json")
 STATUS_LABEL = {"TAMAMLANDI": "Tamamlandı", "KISMEN TAMAMLANDI": "Kısmen tamamlandı",
                 "BAŞLANMADI": "Başlanmadı", "DOĞRULANAMADI": "Doğrulanamadı"}
 STATUS_COLOR = {"TAMAMLANDI": "#0f766e", "KISMEN TAMAMLANDI": "#b45309", "BAŞLANMADI": "#6b7280",
@@ -91,10 +96,15 @@ def distribution(rows: list[dict]) -> dict:
             "yuzdeler": {s: pct(c.get(s, 0), n) for s in STATUSES}}
 
 
+def open_gaps(data: dict) -> list[dict]:
+    return [g for g in data["gaps"] if g["durum"] == "AÇIK"]
+
+
 def summary(data: dict) -> dict:
     sub = Counter(r["durum"] for r in data["sub"])
+    opened = open_gaps(data)
     return {
-        "degerlendirme_tabani": "04b235f (main, H7-05 birleştirme commit'i)",
+        "degerlendirme_tabani": EVAL_BASE,
         "ana_isterler": distribution(data["main"]),
         "ek_ozellik_gruplari": distribution(data["ek"]),
         "ek_alt_kontroller": {"payda": len(data["sub"]), "sayilar": {s: sub.get(s, 0) for s in STATUSES},
@@ -102,7 +112,10 @@ def summary(data: dict) -> dict:
         "kanit_seviyesi_dagilimi": dict(sorted(Counter(r["kanit_seviyesi"] for r in data["main"]).items())),
         "kanit_sayisi": len(data["evidence"]),
         "eksiklik_sayisi": len(data["gaps"]),
-        "eksiklik_oncelik": {p: sum(1 for g in data["gaps"] if g["oncelik"] == p) for p in PRIORITIES},
+        "acik_eksiklik_sayisi": len(opened),
+        "kapanan_eksiklikler": [g["eksiklik_id"] for g in data["gaps"] if g["durum"] == "KAPANDI"],
+        "eksiklik_oncelik": {p: sum(1 for g in opened if g["oncelik"] == p) for p in PRIORITIES},
+        "eksiklik_oncelik_not": "Yalnızca açık eksiklikler sayılır.",
         "ekip_incelemesi": data["review"]["durum"],
     }
 
@@ -154,6 +167,8 @@ def validate(data: dict) -> list[str]:
         for g in gap_ids:
             if g not in gaps:
                 e.append(f"{i}: eksiklik listesinde olmayan kimlik {g}")
+            elif gaps[g]["durum"] != "AÇIK":
+                e.append(f"{i}: kapanmış eksiklik {g} kalan eksiklik olarak listelenemez")
         for x in split(r["ilgili_ek_gereksinimler"]):
             if x not in EK_IDS:
                 e.append(f"{i}: geçersiz ek kimliği {x}")
@@ -166,7 +181,7 @@ def validate(data: dict) -> list[str]:
                 e.append(f"{i}: tamamlanmamış isterin hedef haftası yok")
             if r["sorumlu_kisi"] in ("", "—"):
                 e.append(f"{i}: tamamlanmamış isterin sorumlusu yok")
-            own = [g for g in gap_ids if g in gaps and gaps[g]["ister_id"] == i]
+            own = [g for g in gap_ids if g in gaps and gaps[g]["ister_id"] == i and gaps[g]["durum"] == "AÇIK"]
             if not own:
                 e.append(f"{i}: bu istere ait (ister_id={i}) en az bir eksiklik kaydı olmalı")
 
@@ -189,7 +204,7 @@ def validate(data: dict) -> list[str]:
         if r["gerceklesme_durumu"] != "TAMAMLANDI":
             if r["hedef_hafta"] in ("", "—") or r["sorumlu_kisi"] in ("", "—"):
                 e.append(f"{i}: tamamlanmamış ek grubun hedef haftası/sorumlusu yok")
-            if not any(i == g["ek_id"] for g in data["gaps"]):
+            if not any(i == g["ek_id"] and g["durum"] == "AÇIK" for g in data["gaps"]):
                 e.append(f"{i}: tamamlanmamış ek grubun eksiklik kaydı yok")
 
     # Zorunlu ek özellik tamamlanmamışken ona bağlı ana ister TAMAMLANDI olamaz (README §3 karar kuralı).
@@ -240,6 +255,16 @@ def validate(data: dict) -> list[str]:
         for col in ("sorumlu_kisi", "hedef_hafta", "sonraki_adim", "gerekli_dogrulama"):
             if not g[col].strip():
                 e.append(f"{g['eksiklik_id']}: boş {col}")
+        if g["durum"] not in GAP_STATUSES:
+            e.append(f"{g['eksiklik_id']}: geçersiz durum {g['durum']!r}")
+        closing = re.findall(r"K-\d+", g["kapanis"])
+        if g["durum"] == "KAPANDI" and not closing:
+            e.append(f"{g['eksiklik_id']}: kapanan eksiklik kapanış kanıtı (K-xx) göstermeli")
+        if g["durum"] == "AÇIK" and g["kapanis"] not in ("", "—"):
+            e.append(f"{g['eksiklik_id']}: açık eksikliğin kapanış kaydı olamaz")
+        for k in closing:
+            if k not in ev:
+                e.append(f"{g['eksiklik_id']}: kanıt kaydında olmayan kapanış kanıtı {k}")
 
     # Dağılım ve yüzdeler: dört sayı 16'ya, dört yüzde (yuvarlama payıyla) 100'e eşit.
     d = distribution(data["main"])
@@ -355,21 +380,33 @@ def render_ek(data: dict) -> str:
 
 
 def render_gaps(data: dict) -> str:
+    opened = open_gaps(data)
+    closed = [g for g in data["gaps"] if g["durum"] == "KAPANDI"]
     out = [GENERATED, "", "# H7-04 — Önceliklendirilmiş Eksiklik Listesi", "",
            "Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Yüksek > Orta > Düşük. "
            "Hiçbir eksiklik H7-06 MVP teslimini engellemez; ancak tamamlanmamış özellikler demoda tamamlanmış gibi "
-           "gösterilmemelidir.", "", "![Eksiklikler: hedef hafta ve öncelik](figures/eksiklikler-hafta-oncelik.svg)", "",
+           "gösterilmemelidir. Kapanan eksiklikler silinmez; kapanış kanıtıyla ayrı tabloda tutulur.", "",
+           f"Açık: **{len(opened)}** · Kapanan: **{len(closed)}** (toplam {len(data['gaps'])}).", "",
+           "![Açık eksiklikler: hedef hafta ve öncelik](figures/eksiklikler-hafta-oncelik.svg)", "",
+           "## Açık eksiklikler", "",
            "| ID | İster / EK | Tür | Eksik | Öncelik | Sorumlu | Hedef | Issue | Teslim engeli |",
            "|---|---|---|---|---|---|---|---|---|"]
     order = {p: i for i, p in enumerate(PRIORITIES)}
-    for g in sorted(data["gaps"], key=lambda g: (order[g["oncelik"]], g["eksiklik_id"])):
+    for g in sorted(opened, key=lambda g: (order[g["oncelik"]], g["eksiklik_id"])):
         out.append(f"| {g['eksiklik_id']} | {g['ister_id']}{' / ' + g['ek_id'] if g['ek_id'] else ''} | {g['tur']} | "
                    f"{md_cell(g['eksik'])} | {g['oncelik']} | {md_cell(g['sorumlu_kisi'])} | {g['hedef_hafta']} | "
                    f"{md_cell(g['ilgili_issue'])} | {md_cell(g['mvp_teslim_engeli'])} |")
+    out += ["", "## Kapanan eksiklikler", "", "| ID | İster / EK | Eksik | Kapanış (kanıt) |", "|---|---|---|---|"]
+    for g in closed:
+        out.append(f"| {g['eksiklik_id']} | {g['ister_id']}{' / ' + g['ek_id'] if g['ek_id'] else ''} | "
+                   f"{md_cell(g['eksik'])} | {md_cell(g['kapanis'])} |")
+    if not closed:
+        out.append("| — | — | — | — |")
     out += ["", "## Ayrıntılar", ""]
     for g in data["gaps"]:
         out += [f"### {g['eksiklik_id']} — {g['eksik']}", "",
                 "| Alan | Değer |", "|---|---|",
+                f"| Durum | {'Kapandı — ' + md_cell(g['kapanis']) if g['durum'] == 'KAPANDI' else 'Açık'} |",
                 f"| Mevcut davranış | {md_cell(g['mevcut_davranis'])} |",
                 f"| Gereken davranış | {md_cell(g['gereken_davranis'])} |",
                 f"| Teknik / güvenlik / akademik etki | {md_cell(g['teknik_etki'])} / {md_cell(g['guvenlik_etkisi'])} / "
@@ -445,7 +482,7 @@ def svg_gaps(gaps: list[dict]) -> str:
     legend = " · ".join(f"{p}: {sum(1 for g in gaps if g['oncelik'] == p)}" for p in PRIORITIES)
     body.append(f'<text x="16" y="{y}" font-size="12" fill="{NAVY}">Renk = öncelik (Kritik koyu kırmızı, Yüksek amber, '
                 f'Orta teal, Düşük gri) · {legend}</text>')
-    return _svg(w, y + 14, body, "Eksiklikler — hedef hafta ve öncelik")
+    return _svg(w, y + 14, body, "Açık eksiklikler — hedef hafta ve öncelik")
 
 
 def outputs(data: dict) -> dict[Path, str]:
@@ -458,7 +495,7 @@ def outputs(data: dict) -> dict[Path, str]:
         HERE / "figures/ana-ister-durumu.svg": svg_distribution(s["ana_isterler"], "Ana isterler — gerçekleşme durumu (payda 16)"),
         HERE / "figures/ek-ozellik-durumu.svg": svg_distribution(s["ek_ozellik_gruplari"], "Zorunlu ek özellikler — durum (payda 10)"),
         HERE / "figures/ister-kanit-seviyesi.svg": svg_levels(data["main"]),
-        HERE / "figures/eksiklikler-hafta-oncelik.svg": svg_gaps(data["gaps"]),
+        HERE / "figures/eksiklikler-hafta-oncelik.svg": svg_gaps(open_gaps(data)),
     }
 
 

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\calog\tk-wt\h806-clean\e2e\h8-04\run.py", line 463, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\calog\tk-wt\h806-clean\e2e\h8-04\run.py", line 240, in main
+    token = body["access"]
+            ~~~~^^^^^^^^^^
+KeyError: 'access'

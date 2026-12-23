@@ -50,6 +50,7 @@ def generation_summary(run) -> dict | None:
                for e in reference.get("entries", []) if isinstance(e, dict) and e.get("status") == "SKIPPED"]
     ast = inputs.get("ast") if isinstance(inputs.get("ast"), dict) else {}
     method_used = gen.get("method_used") or None
+    protocol = gen.get("protocol") if isinstance(gen.get("protocol"), dict) else {}
     # Servis sağlayıcıyı çağrıdan ÖNCE kaydeder; "kullanılan" yalnızca LLM yolu hatasız tamamlandıysa gösterilir
     # (fallback veya başarısız çağrı, başarılı LLM üretimi gibi sunulmaz).
     llm_succeeded = method_used in ("DIRECT_LLM", "HYBRID") and not kind and not gen.get("fallback_applied")
@@ -70,7 +71,26 @@ def generation_summary(run) -> dict | None:
         "skipped_scenarios": skipped,
         "ast": {k: ast.get(k) for k in ("status", "endpoints", "operations", "unresolved", "excluded")} if ast
         else None,
+        # H8-06 / #63 (H7-04 G-05, İST-13): tekrar deney için yöntem protokolü (istem sürümü, güvenlik politikası)
+        # ve LLM çağrılarında gerçekten kullanılan ayarlar (farklı değer kümeleri; kural tabanlıda boş).
+        "protocol": {k: protocol.get(k) for k in _PROTOCOL_KEYS} if protocol else None,
+        "llm_settings": _distinct_llm_settings(gen.get("llm_calls")),
     }
+
+
+_PROTOCOL_KEYS = ("protocol_version", "prompt_version", "llm_attribution", "reference_filtering", "security_policy")
+_LLM_SETTING_KEYS = ("prompt_version", "temperature", "max_tokens")
+
+
+def _distinct_llm_settings(calls) -> list[dict]:
+    seen: list[dict] = []
+    for call in calls if isinstance(calls, list) else []:
+        raw = call.get("settings") if isinstance(call, dict) else None
+        if isinstance(raw, dict):
+            item = {k: raw.get(k) for k in _LLM_SETTING_KEYS}
+            if item not in seen:
+                seen.append(item)
+    return seen
 
 
 # ------------------------------------------------------------------------------------------ AST sunumu

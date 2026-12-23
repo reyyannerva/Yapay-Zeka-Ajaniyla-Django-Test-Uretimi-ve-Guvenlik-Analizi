@@ -10,17 +10,18 @@ EK-03,Talep ve genel yanıt (hesap varlığı sızmaz),TAMAMLANDI,K-21,RESET-1
 EK-03,SMTP ile gönderim (kontrollü sunucu),TAMAMLANDI,K-21|K-22,RESET-2
 EK-03,Parola değişimi ve eski parolanın reddi,TAMAMLANDI,K-21,RESET-3/RESET-4
 EK-03,Kullanılmış/geçersiz token reddi,TAMAMLANDI,K-21,RESET-5
-EK-04,Groq (birincil) canlı üretim,TAMAMLANDI,K-27,"Tarihsel (H6-06, 88cb0b7); güncel commit'te yinelenmedi"
+EK-04,Groq (birincil) canlı üretim,TAMAMLANDI,K-27|K-50,H8-03'te güncel commit'te (e865653) iki tam koşu
 EK-04,LiteLLM ortak çağrı katmanı,TAMAMLANDI,K-30,
 EK-04,Ollama canlı üretim,TAMAMLANDI,K-28|K-29,Güncel CI (qwen2.5-coder:1.5b)
-EK-04,Gemini canlı üretim,DOĞRULANAMADI,K-30|K-04,Yalnızca yapılandırma ve anahtarsız fallback senaryosu; yetkili anahtar yok
+EK-04,Gemini canlı üretim,TAMAMLANDI,K-50,H8-03: gemini-3.1-flash-lite ile DIRECT_LLM ve HYBRID gerçek üretim
 EK-04,Model izin listesi; istenen/kullanılan kayıt ve gösterim,TAMAMLANDI,K-30|K-44|K-29,
-EK-09,Rapor üretimi (gerçek analiz),BAŞLANMADI,K-17,
-EK-09,PDF üretimi,BAŞLANMADI,K-18,DEMO'da düğme devre dışı
-EK-09,Seçilebilir bölümler (dahil/hariç),BAŞLANMADI,K-18,Yalnızca tasarım
-EK-09,İndirme ve erişim denetimi,BAŞLANMADI,K-18,DEMO JSON indirme örnek veridir
-EK-10,"Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery)",BAŞLANMADI,K-36,
-EK-10,Kurulum belgesi ve bütünleşik başlatma,BAŞLANMADI,K-36,
+EK-09,Rapor üretimi (gerçek analiz),TAMAMLANDI,K-55|K-49,PR #121; H8-02 FE-10
+EK-09,PDF üretimi,TAMAMLANDI,K-55|K-49,PR #121; H8-02 FE-10
+EK-09,Seçilebilir bölümler (dahil/hariç),TAMAMLANDI,K-55|K-49,PR #121; H8-02 FE-10
+EK-09,İndirme ve erişim denetimi,TAMAMLANDI,K-55|K-49,PR #121; H8-02 FE-10
+EK-10,"Compose yapılandırması (backend, frontend, PostgreSQL, Redis, Celery)",TAMAMLANDI,K-48|K-49|K-53,H8-01/H8-02/H8-06
+EK-10,Kurulum belgesi ve bütünleşik başlatma,TAMAMLANDI,K-48|K-49|K-53,H8-01/H8-02/H8-06
+EK-10,Temiz ortamda kurulum (yerel temiz klon ve CI compose işi),TAMAMLANDI,K-53,H8-06
 EK-08,"Davranışsal, AST ve Django ayar bulgularına özel öneri",TAMAMLANDI,K-42|K-15,
 EK-08,Tüm Bandit ve check --deploy bulgularına özel öneri,KISMEN TAMAMLANDI,K-42|K-05,Katalog dışı kurallar genel metin alır
 EK-08,OWASP API 2023 eşlemesi ve arayüzde gösterim,TAMAMLANDI,K-42|K-16,
