@@ -119,6 +119,25 @@ def test_password_reset_request_registered_sends_email(account, api, mailoutbox)
     assert len(mailoutbox) == 1 and "merve@example.test" in mailoutbox[0].to
 
 
+def test_password_reset_link_from_email_resets_password_once(account, api, mailoutbox, settings):
+    """H9-01 / #64: test e-posta backend'ine düşen mesajdaki bağlantı yapılandırılmış ön yüz adresini ve
+    çalışan uid/token'ı taşır; parola mesajda yer almaz; bağlantı yalnızca bir kez kullanılabilir."""
+    from urllib.parse import parse_qs, urlsplit
+    settings.FRONTEND_PASSWORD_RESET_URL = "https://app.example.test/reset-password"
+    assert api.post(reverse("auth:password-reset"), {"email": "merve@example.test"},
+                    format="json").status_code == 200
+    body = mailoutbox[0].body
+    assert PASSWORD not in body
+    link = next(w for w in body.split() if w.startswith("https://app.example.test/reset-password?"))
+    query = {k: v[0] for k, v in parse_qs(urlsplit(link).query).items()}
+    confirm = {"uid": query["uid"], "token": query["token"], "new_password": "Yeni-Gizli-456"}
+    assert api.post(reverse("auth:password-reset-confirm"), confirm, format="json").status_code == 200
+    assert login(api, password="Yeni-Gizli-456").status_code == 200
+    again = api.post(reverse("auth:password-reset-confirm"), {**confirm, "new_password": "Baska-Gizli-789"},
+                     format="json")
+    assert again.status_code == 400
+
+
 def test_password_reset_request_unknown_email_generic_no_email(api, mailoutbox):
     resp = api.post(reverse("auth:password-reset"), {"email": "yok@example.test"}, format="json")
     assert resp.status_code == 200  # hesap varlığı ifşa edilmez
@@ -132,6 +151,17 @@ def test_password_reset_confirm_valid_changes_password(account, api):
     assert resp.status_code == 200
     account.refresh_from_db()
     assert account.check_password("Yeni-Gizli-456")
+
+
+def test_after_password_reset_old_password_fails_and_new_password_logs_in(account, api):
+    """H9-01 / #64: sıfırlamadan sonra eski parola reddedilir, yeni parolayla JWT oturumu açılır."""
+    uid, token = make_reset_uid_token(account)
+    assert api.post(reverse("auth:password-reset-confirm"),
+                    {"uid": uid, "token": token, "new_password": "Yeni-Gizli-456"}, format="json").status_code == 200
+    old = api.post(reverse("auth:login"), {"username": "merve", "password": PASSWORD}, format="json")
+    assert old.status_code == 401 and "access" not in old.json()
+    new = api.post(reverse("auth:login"), {"username": "merve", "password": "Yeni-Gizli-456"}, format="json")
+    assert new.status_code == 200 and {"access", "refresh"} <= set(new.json())
 
 
 def test_password_reset_confirm_expired_token_400(account, api):

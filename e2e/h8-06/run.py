@@ -41,6 +41,69 @@ METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 OUTCOMES = {"PASS", "FAIL", "ERROR", "TIMEOUT", "SKIPPED"}
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED"}
 
+#: backend/core/sandbox/eta.py ``MIN_SAMPLES`` ile aynı olmalıdır (eşitliği H9-01 regresyon testi denetler).
+ETA_MIN_SAMPLES = 3
+#: Süresi ölçülen sonuçlar (backend/core/api/presenters.py ``execution_summary`` ile aynı küme).
+_MEASURED = ("PASS", "FAIL", "ERROR", "SKIPPED", "TIMEOUT")
+
+
+def eta_contract(samples: list[dict]) -> dict:
+    """Canlı ilerleme örneklerinin ETA sözleşmesine uygunluğu — H9-01 / #64 (H9-02 / #65 ile ilişkili).
+
+    Ürünün sözleşmesi (backend/core/sandbox/eta.py, api/presenters.py): kalan test yoksa ETA ``0`` (veya yürütme
+    durumu kapanmışsa ``None``); kalan test varken ölçülmüş süre ``ETA_MIN_SAMPLES``'tan azsa ``None`` (uydurma
+    tahmin yok); aksi halde ``>= 1`` saniye ya da çalışan test gözlenen süreyi belirgin aştıysa ``None``.
+
+    Hızlı bir yürütmede (ör. 17 testin ~1,3 sn'de bittiği ``destek_api``) ETA'nın hesaplanabildiği pencere ~0,5
+    sn'lik örnekleme aralığından kısa olabilir; o pencereden örnek gelmemesi kusur değildir. Karar bu nedenle
+    örneklemenin şansına değil, gözlenen her örneğin sözleşmeye uyup uymadığına dayanır:
+
+    * ``fabricated``: kalan test varken ölçülmüş süre ``ETA_MIN_SAMPLES``'tan azken ya da yürütme henüz
+      ``RUNNING`` değilken gösterilen ETA;
+    * ``invalid``: tam sayı olmayan ETA, kalan test varken ``< 1`` ya da kalan test yokken ``0`` dışı ETA;
+    * ``window``: ETA'nın hesaplanabildiği pencereden (ölçülmüş ≥ ``ETA_MIN_SAMPLES``, kalan > 0) örnekler;
+    * ``eta_observed``: kalan test varken en az bir gerçek (``>= 1``) ETA gözlendi mi. Kalan test yokken
+      gösterilen ``0`` ileriye dönük tahmin değildir ve burada sayılmaz.
+    """
+    fabricated, invalid, window, observed = [], [], [], False
+    for sample in samples:
+        if sample.get("state") != "RUNNING":
+            if sample.get("eta_seconds") is not None:  # ürün ETA'yı yalnızca RUNNING'de hesaplar
+                fabricated.append(sample)
+            continue
+        counts = sample.get("counts") or {}
+        measured = sum(counts.get(k, 0) for k in _MEASURED)
+        remaining = counts.get("PENDING", 0) + counts.get("RUNNING", 0)
+        eta = sample.get("eta_seconds")
+        if eta is not None and (isinstance(eta, bool) or not isinstance(eta, int)):
+            invalid.append(sample)
+            continue
+        if remaining == 0:
+            if eta not in (None, 0):
+                invalid.append(sample)
+        elif measured < ETA_MIN_SAMPLES:
+            if eta is not None:
+                fabricated.append(sample)
+        else:
+            window.append(sample)
+            if eta is not None and eta < 1:
+                invalid.append(sample)
+            elif eta is not None:
+                observed = True
+    return {"fabricated": fabricated, "invalid": invalid, "window": window, "eta_observed": observed}
+
+
+def flow_eta_ok(samples: list[dict]) -> bool:
+    """FLOW-04 kararı: uydurma veya geçersiz ETA yok; hesaplanabilir pencereden gözlenen her örnekte ETA var.
+
+    ``destek_api`` testleri milisaniyeler sürdüğünden bu fikstürde çalışan bir testin gözlenen süreyi
+    ``OVERRUN_GRACE_MS`` (5 sn) kadar aşıp ETA'yı belirsizleştirmesi beklenmez; pencerede ETA'sız örnek kusurdur.
+    Gerçek ETA'nın gözlendiğinin pozitif kanıtı OUT-01'dedir: oradaki kontrollü modülde zaman aşımına giden test
+    ETA penceresini en az 5 sn açık tutar ve örnekleme bu pencereyi kaçıramaz."""
+    c = eta_contract(samples)
+    return not c["fabricated"] and not c["invalid"] and all(s.get("eta_seconds") is not None for s in c["window"])
+
+
 # PASS, FAIL, ERROR (çağrı ve kurulum), TIMEOUT ve SKIPPED'ı kesin üreten kontrollü modül. H7-02 gerçek Docker
 # testlerindeki kategori modülünden (backend/core/tests/test_h7_02_real_docker.py) uyarlanmıştır.
 OUTCOME_MODULE = '''\
@@ -281,13 +344,16 @@ def main() -> int:
               "generated_test_methods": test_methods,
               "validation": sorted({t.get("validation_status") for t in tests})})
     ex = detail.get("execution") or {}
+    contract = eta_contract(samples)
     rep.step("FLOW-04", "Üretilen geçerli testler Docker sandbox'ta yürütüldü; sonuçlar ana uygulamaya aktarıldı; "
-             "test bazında canlı ilerleme ve ETA örnekleri gözlendi",
-             ex.get("outcome") == "COMPLETED" and bool(ex.get("counts")) and bool(samples)
-             and any(x.get("eta_seconds") is not None for x in samples),
+             "test bazında canlı ilerleme örneklendi ve her örnek ETA sözleşmesine uydu (uydurma ETA yok; "
+             "hesaplanabilir pencerede ETA var)",
+             ex.get("outcome") == "COMPLETED" and bool(ex.get("counts")) and bool(samples) and flow_eta_ok(samples),
              {"execution": {k: ex.get(k) for k in ("state", "outcome", "counts", "percent", "eta_seconds")},
               "isolation": {k: (ex.get("isolation") or {}).get(k) for k in ("network_mode", "user", "readonly_rootfs",
                                                                           "docker_socket_mounted")},
+              "eta_contract": {"fabricated": len(contract["fabricated"]), "invalid": len(contract["invalid"]),
+                               "window_samples": len(contract["window"]), "eta_observed": contract["eta_observed"]},
               "live_samples": samples[:40], "live_sample_count": len(samples)})
 
     # ------------------------------------------------------------------ SECF
@@ -343,10 +409,11 @@ def main() -> int:
     o_tests = all_pages(api, token, f"/api/generated-tests/?analysis_run={orid}") if orid else []
     observed = {t["test_name"]: t.get("latest_execution_status") for t in o_tests}
     o_ex = o_detail.get("execution") or {}
+    o_contract = eta_contract(o_samples)
     rep.step("OUT-01", "Kontrollü modül normal yürütme yolundan geçti: PASS, FAIL, ERROR, TIMEOUT ve SKIPPED gerçek "
              "sandbox sonuçları olarak kaydedildi; yürütme sırasında canlı ilerleme ve ETA örnekleri gözlendi",
              created.get("start") == "queued" and observed == EXPECTED and bool(o_samples)
-             and any(x.get("eta_seconds") is not None for x in o_samples),
+             and o_contract["eta_observed"] and not o_contract["fabricated"] and not o_contract["invalid"],
              {"created": created, "expected": EXPECTED, "observed": observed, "transitions": o_trans,
               "execution": {k: o_ex.get(k) for k in ("state", "outcome", "counts", "wall_ms")},
               "live_samples": o_samples[:40]})

@@ -1,0 +1,15 @@
+# H9-01 / #64: backend kapsam ölçümü. Ölçülen kaynak uygulama kodudur (core + config); test dosyaları ve
+# otomatik üretilmiş migration'lar ölçüme dahil edilmez. Kullanım: python -m pytest --cov
+[run]
+branch = True
+source =
+    core
+    config
+omit =
+    core/tests/*
+    core/migrations/*
+
+[report]
+precision = 2
+show_missing = False
+skip_empty = True

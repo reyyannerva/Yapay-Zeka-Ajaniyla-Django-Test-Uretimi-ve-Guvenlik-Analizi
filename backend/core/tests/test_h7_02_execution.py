@@ -46,16 +46,49 @@ def test_prepare_moves_generated_to_executing_with_pending_rows(project):
     assert run.processing_metadata["execution"]["state"] == "QUEUED"
 
 
-@pytest.mark.parametrize("status", ["QUEUED", "ANALYZING", "COMPLETED", "FAILED"])
+# H9-01 / #64: yürütme yalnızca GENERATED'ten başlar; güncel durum makinesindeki diğer her durum (VALIDATING,
+# SCANNING ve CANCELLED dahil) reddedilir ve hiçbir yürütme satırı oluşturulmaz.
+@pytest.mark.parametrize("status", [s for s in AnalysisRun.Status.values if s != "GENERATED"])
 def test_prepare_rejects_non_generated_runs(project, status):
     run, _ = generated_run(project)
-    AnalysisRun.objects.filter(pk=run.pk).update(status=status, **({"finished_at": None} if status in ("QUEUED", "ANALYZING") else {}),
-                                                 **({"started_at": None} if status == "QUEUED" else {}),
-                                                 **({"error_code": "X"} if status == "FAILED" else {}))
+    AnalysisRun.objects.filter(pk=run.pk).update(
+        status=status,
+        started_at=None if status == "QUEUED" else run.started_at,
+        finished_at=run.finished_at if status in AnalysisRun.TERMINAL_STATUSES else None,
+        **({"error_code": "X"} if status == "FAILED" else {}))
     with pytest.raises(ExecutionNotAllowed) as exc:
         start(run)
     assert exc.value.code == "execution_not_allowed"
     assert not TestExecution.objects.filter(generated_test__analysis_run=run).exists()
+    run.refresh_from_db()
+    assert run.status == status
+
+
+def test_failure_during_scanning_closes_open_rows_and_terminal_state_is_kept(project):
+    """H9-01 / #64: SCANNING aşamasında düşen çalıştırma FAILED olur; açık satırlar sonuç uydurulmadan kapanır
+    (RUNNING → altyapı ERROR, PENDING → NOT_RUN) ve terminal durum sonraki hata çağrısıyla değişmez."""
+    from core.tasks import mark_run_failed
+
+    run, tests = generated_run(project)
+    attempt = start(run)
+    TestExecution.objects.filter(generated_test=tests[0], attempt_number=attempt).update(
+        status="RUNNING", started_at=timezone.now() - timedelta(seconds=2))
+    TestExecution.objects.filter(generated_test=tests[1], attempt_number=attempt).update(
+        status="PASS", started_at=timezone.now() - timedelta(seconds=2), finished_at=timezone.now(), duration_ms=5)
+    AnalysisRun.objects.filter(pk=run.pk).update(status="SCANNING")
+
+    mark_run_failed(run.pk, "TASK_LOST")
+    run.refresh_from_db()
+    assert run.status == "FAILED" and run.error_code == "TASK_LOST" and run.finished_at is not None
+    got = rows(run, attempt)
+    assert got["test_case_0"].status == "ERROR" and got["test_case_0"].error_origin == "INFRASTRUCTURE"
+    assert got["test_case_0"].finished_at is not None and got["test_case_0"].duration_ms >= 0
+    assert got["test_case_1"].status == "PASS"  # tamamlanmış gerçek sonuç korunur
+    assert got["test_case_2"].status == "NOT_RUN" and got["test_case_2"].started_at is None
+
+    mark_run_failed(run.pk, "TASK_ERROR")
+    run.refresh_from_db()
+    assert run.status == "FAILED" and run.error_code == "TASK_LOST"
 
 
 def test_prepare_requires_eligible_tests_and_enabled_sandbox(project):

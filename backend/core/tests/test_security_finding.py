@@ -39,10 +39,30 @@ def test_default_classification_is_possible(run):
     ({"file_path": "/etc/passwd"}, "ck_security_findings_file_path_relative"),
     ({"file_path": "a/../../b"}, "ck_security_findings_file_path_relative"),
     ({"line_number": 0}, "ck_security_findings_line_number_positive"),
+    ({"confidence": "CERTAIN"}, "ck_security_findings_confidence_valid"),
+    ({"owasp_category": "A01:2021"}, "ck_security_findings_owasp_format"),
+    ({"owasp_category": "API11:2023"}, "ck_security_findings_owasp_format"),
+    ({"owasp_category": "API1:2019"}, "ck_security_findings_owasp_format"),
     ({"fingerprint": "abc"}, "ck_security_findings_fingerprint_format"),
 ])
 def test_db_constraints(run, kw, constraint):
     assert_integrity(lambda: make_finding(run, **kw), constraint)
+
+
+@pytest.mark.parametrize("owasp", ["API1:2023", "API10:2023", None])
+def test_owasp_api_2023_categories_are_accepted(run, owasp):
+    """H9-01 / #64: OWASP API Top 10 (2023) aralığının iki ucu ve boş değer saklanabilir."""
+    f = make_finding(run, owasp_category=owasp, confidence="HIGH")
+    assert SecurityFinding.objects.get(pk=f.pk).owasp_category == owasp
+
+
+def test_endpoint_delete_keeps_finding(run):
+    """H9-01 / #64: uç nokta silinince bulgu korunur, ilişki NULL olur (SET_NULL)."""
+    ep = make_endpoint(run)
+    f = make_finding(run, endpoint=ep)
+    ep.delete()
+    f.refresh_from_db()
+    assert f.endpoint is None and f.analysis_run_id == run.pk
 
 
 def test_fingerprint_unique_per_run(run):
