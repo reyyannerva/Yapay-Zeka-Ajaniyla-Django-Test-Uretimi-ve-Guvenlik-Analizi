@@ -17,7 +17,7 @@ import { ReportPage } from '../ReportPage';
 import { ResultsPage } from '../ResultsPage';
 import { RunSummaryPage } from '../RunSummaryPage';
 import { RUN_POLL_INTERVAL_MS } from '../useAnalysisData';
-import type { ApiTestExecutionRow, TestExecutionStatus } from '../../../types';
+import type { ApiSecurityFinding, ApiTestExecutionRow, TestExecutionStatus } from '../../../types';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -408,6 +408,27 @@ describe('H7-02 yürütme ve bulgu ekranları gerçek API verisi gösterir', () 
     expect(screen.getByText(/Güven: HIGH/)).toBeInTheDocument();
     expect(screen.getByText('config/settings.py:21')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(/“bulgu yok” sonucu çıkarılamaz/);
+  });
+
+  test('açıklamayla aynı olan kanıt metni ikinci kez gösterilmez; farklı kanıt gösterilir', async () => {
+    patchRun(4, { security: { tools: { check_deploy: { status: 'OK', findings: 2 } },
+      total: 2, by_classification: { POSSIBLE: 2 }, by_severity: { LOW: 2 }, by_source: { CHECK_DEPLOY: 2 } } });
+    const base: Omit<ApiSecurityFinding, 'id' | 'rule_id' | 'title' | 'description' | 'evidence_excerpt'> = { analysis_run: 4, test_execution: null, endpoint: null, source: 'CHECK_DEPLOY',
+      sources: ['CHECK_DEPLOY'], severity: 'LOW', confidence: 'MEDIUM', classification: 'POSSIBLE',
+      owasp_category: 'API8:2023', file_path: '', line_number: null, recommendation_key: '', recommendation: '',
+      evidence: [], created_at: '2026-12-03T10:00:00Z' };
+    seedFindings(4, [
+      { ...base, id: 1, rule_id: 'security.W004', title: 'HSTS ayarı yok', description: 'SECURE_HSTS_SECONDS ayarlanmamış.',
+        evidence_excerpt: 'SECURE_HSTS_SECONDS ayarlanmamış.\n' },
+      { ...base, id: 2, rule_id: 'security.W008', title: 'SSL yönlendirmesi kapalı', description: 'SECURE_SSL_REDIRECT False.',
+        evidence_excerpt: 'SECURE_SSL_REDIRECT = False' },
+    ]);
+    renderAt('/analyses/4/findings');
+    expect(await screen.findByText('HSTS ayarı yok')).toBeInTheDocument();
+    expect(screen.getByText('SECURE_HSTS_SECONDS ayarlanmamış.')).toBeInTheDocument();
+    const evidence = screen.getAllByLabelText('Kanıt');
+    expect(evidence).toHaveLength(1);
+    expect(evidence[0]).toHaveTextContent('SECURE_SSL_REDIRECT = False');
   });
 
   test('tarama yapılmadıysa örnek bulgu gösterilmez', async () => {

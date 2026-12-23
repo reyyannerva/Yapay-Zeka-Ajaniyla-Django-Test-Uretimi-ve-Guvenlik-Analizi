@@ -428,8 +428,9 @@ kısmen).
 | 14 | Hafta 10 işleri ve öncelikler | Karşılandı | §13, §14 |
 | 15 | Rapor, ham veriler, betikler, bağlantılar repoda | Karşılandı | Bu klasör |
 
-**Issue durumu:** #69, 3–5. kabul kriterleri karşılanmadığı ve 8. kriter kısmen karşılandığı için bu PR ile otomatik
-kapatılmaz. Bu kriterler H10-02 (#71) kapsamındaki bağımsız değerlendirmeye bağlanmıştır.
+**Issue durumu:** #69, 3–5. kabul kriterleri karşılanmadığı ve 8. kriter kısmen karşılandığı için PR #139 ile otomatik
+kapatılmadı. Daha sonra Reyyan'ın onayıyla bu kriterler H10-02 (#71) görevine resmen aktarıldı (gerekçeler iki
+issue'da kayıtlı) ve #69 kapatıldı. Aktarılan kriterler **karşılanmamış** olarak kalır.
 
 **Ekip kontrolü:** Reyyan, PR #139'un CI kontrolleri başarılı olduğunda birleştirilmesine onay verdi. Bu onay,
 raporun ayrıntılı incelemesinin tamamlandığı veya bağımsız bilimsel değerlendirmenin yapıldığı anlamına gelmez.
