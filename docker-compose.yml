@@ -163,11 +163,11 @@ services:
     logging: *default-logging
 
   migrate:
-    build: &backend-build
-      context: .
-      dockerfile: backend/Dockerfile
-      target: web
+    # H8-06: backend imajını yalnızca "backend" servisi derler; aynı etiketi paylaşan servisler (migrate, sandbox-gate,
+    # sandbox-workdir) build tanımlamaz. Aksi hâlde Compose aynı etiketi paralel derleyip dışa aktarırken temiz bir
+    # makinede "image ... already exists" ile başarısız olur. pull_policy: never → imaj Docker Hub'da aranmaz.
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    pull_policy: never
     command: ["migrate"]
     environment:
       <<: *app-env
@@ -185,7 +185,10 @@ services:
     logging: *default-logging
 
   backend:
-    build: *backend-build
+    build: &backend-build
+      context: .
+      dockerfile: backend/Dockerfile
+      target: web
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
     command: ["web"]
     environment:
@@ -309,8 +312,8 @@ services:
     # Proxy uç noktayı denetler; kapı ayrıca create gövdesini denetler: privileged, capability, host ağı/PID/IPC,
     # aygıt, adlandırılmış volume, çalışma alanı dışı bağlama, maskesiz /proc, sınırsız kaynak → 403. Kimliğe dayalı
     # işlemler yalnızca kapıdan oluşturulan container'lar için geçerlidir; container listesi sandbox'larla sınırlıdır.
-    build: *backend-build
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    pull_policy: never
     command: ["sandbox-gate"]
     environment:
       SERVICE_NAME: sandbox-gate
@@ -390,8 +393,8 @@ services:
     logging: *default-logging
 
   sandbox-workdir:
-    build: *backend-build
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
+    pull_policy: never
     user: "0:0"
     # Tek seferlik DEĞİL: Docker Desktop'ta bind kaynağı VM'in geçici kök dosya sisteminde durur; daemon yeniden
     # başlayınca silinir ve worker Compose'a bakılmadan başlatılırken root:root 0755 olarak yeniden oluşur. Bu servis
