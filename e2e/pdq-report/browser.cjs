@@ -107,7 +107,8 @@ async function createAndDownload(page, format, uncheck) {
     await page.getByRole('link', { name: 'Raporlar' }).click();
     await page.waitForURL(/\/reports$/);
     await page.getByRole('heading', { name: 'Raporlar' }).waitFor();
-    await page.getByRole('table').locator('tbody tr').first().waitFor();
+    const rows = page.getByRole('table').locator('tbody tr');
+    await rows.first().waitFor();
     const n = await settledRowCount(page, 2);
     expect(n === 2, `Raporlar sayfasında ${n} satır`);
     await page.screenshot({ path: path.join(SHOTS, '04-raporlar-sayfasi.png'), fullPage: true });
