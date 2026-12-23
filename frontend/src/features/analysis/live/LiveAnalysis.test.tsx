@@ -139,6 +139,23 @@ describe('üretilen testler', () => {
     expect(within(panel).getByText('Referansla tutarlı')).toBeInTheDocument();
   });
 
+  // H9-02 / #65 regresyonu: gerçek CI ekran görüntüsünde yürütülmüş (Geçti) testin ayrıntısı "henüz çalıştırılmadı"
+  // diyordu. Yürütme denemesi varsa bu ifade gösterilmez.
+  test('yürütülmüş testte "henüz çalıştırılmadı" yazmaz; deneme sonucu ile çelişmez', async () => {
+    const [first, ...rest] = tests();
+    seedTests(4, [{
+      ...first!,
+      latest_execution_status: 'PASS',
+      executions: [{ id: 1, attempt_number: 1, status: 'PASS', observed_status: 403, started_at: '2026-12-03T10:01:00Z',
+        finished_at: '2026-12-03T10:01:01Z', duration_ms: 2, error_type: null, error_origin: null, error_summary: '' }],
+    }, ...rest]);
+    renderAt('/analyses/4/tests');
+    const panel = await screen.findByRole('region', { name: 'Test ayrıntısı' });
+    expect(await within(panel).findByText('Evet (yürütüldü; denemeler aşağıda)')).toBeInTheDocument();
+    expect(within(panel).queryByText('Evet (henüz çalıştırılmadı)')).not.toBeInTheDocument();
+    expect(within(panel).queryByText('Çalıştırılmadı')).not.toBeInTheDocument();
+  });
+
   test('düzeltilen testte ilk üretim ve nihai kod ayrı gösterilir', async () => {
     seedTests(4, tests());
     renderAt('/analyses/4/tests');
@@ -252,6 +269,60 @@ describe('özet: üretim, doğrulama ve yürütme ayrımı', () => {
     renderAt('/analyses/4/summary');
     const card = await screen.findByLabelText('Üretim yöntemi ve model');
     expect(within(card).getByRole('alert')).toHaveTextContent('Fallback kapalı olduğu için test üretilmedi.');
+  });
+
+  // H9-02 / #65: backend'in her LLM hata sınıfı için döndürdüğü güvenli katalog mesajı (core/generation/failures.py)
+  // fallback notunda aynen gösterilir; hiçbir sınıfta kural tabanlı testler LLM çıktısı gibi sunulmaz.
+  test.each([
+    ['LLM_QUOTA', 'LLM sağlayıcısının kullanım kotası aşıldı.'],
+    ['LLM_RATE_LIMIT', 'LLM sağlayıcısının istek hızı sınırına ulaşıldı.'],
+    ['LLM_TIMEOUT', 'LLM sağlayıcısı zamanında yanıt vermedi.'],
+    ['LLM_CONNECTION', 'LLM sağlayıcısına bağlanılamadı.'],
+    ['LLM_UNAVAILABLE', 'LLM sağlayıcısı geçici olarak kullanılamıyor.'],
+    ['LLM_MODEL_NOT_FOUND', 'Seçilen model sağlayıcıda bulunamadı.'],
+    ['LLM_INVALID_OUTPUT', 'Model geçerli bir Pytest çıktısı üretmedi.'],
+  ])('fallback nedeni %s: güvenli mesaj gösterilir, model kullanılmış gibi sunulmaz', async (code, message) => {
+    patchRun(4, {
+      method: 'DIRECT_LLM', llm_provider: 'GROQ', llm_model: 'openai/gpt-oss-120b',
+      generation: generation({ method_requested: 'DIRECT_LLM', method_used: 'RULE_BASED', provider_used: null, model_used: null, fallback_applied: true, llm_error_code: code, llm_error_message: message }),
+    });
+    renderAt('/analyses/4/summary');
+    const card = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(card).getByText('Fallback').nextSibling).toHaveTextContent('Uygulandı');
+    expect(within(card).getByText('Kullanılan sağlayıcı / model').nextSibling).toHaveTextContent('Dil modeli kullanılmadı');
+    expect(within(card).getByRole('note')).toHaveTextContent(`${message} Test üretimi kural tabanlı yöntemle tamamlandı; bu testler LLM çıktısı değildir.`);
+    expect(card).not.toHaveTextContent(code);
+  });
+
+  test('istem sürümü ve güvenlik politikası backend protokol kaydından gösterilir (H9-02 regresyonu)', async () => {
+    patchRun(4, {
+      method: 'HYBRID', llm_provider: 'OLLAMA', llm_model: 'qwen2.5-coder:1.5b',
+      generation: generation({
+        provider_requested: 'OLLAMA', model_requested: 'qwen2.5-coder:1.5b', provider_used: 'OLLAMA', model_used: 'qwen2.5-coder:1.5b',
+        protocol: { protocol_version: 'generation_protocol_v1', prompt_version: 'pytest_v3', llm_attribution: 'structured_context_llm', reference_filtering: true, security_policy: 'policy_v2' },
+        llm_settings: [{ prompt_version: 'pytest_v3', temperature: 0, max_tokens: 1500 }],
+      }),
+    });
+    renderAt('/analyses/4/summary');
+    const card = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(card).getByText('İstem sürümü / güvenlik politikası').nextSibling).toHaveTextContent('pytest_v3 · policy_v2');
+    expect(within(card).getByText('Kullanılan sağlayıcı / model').nextSibling).toHaveTextContent('Ollama · qwen2.5-coder:1.5b');
+  });
+
+  test('kural tabanlıda istem sürümü yok; eski kayıtta protokol yoksa uydurulmaz', async () => {
+    patchRun(4, {
+      method: 'RULE_BASED', llm_provider: null, llm_model: null,
+      generation: generation({ method_requested: 'RULE_BASED', method_used: 'RULE_BASED', provider_requested: null, model_requested: null, provider_used: null, model_used: null,
+        protocol: { protocol_version: 'generation_protocol_v1', prompt_version: null, llm_attribution: null, reference_filtering: true, security_policy: 'policy_v2' }, llm_settings: [] }),
+    });
+    const { unmount } = renderAt('/analyses/4/summary');
+    const card = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(card).getByText('İstem sürümü / güvenlik politikası').nextSibling).toHaveTextContent('İstem yok (kural tabanlı) · policy_v2');
+    unmount();
+    patchRun(4, { generation: generation({ protocol: undefined }) });
+    renderAt('/analyses/4/summary');
+    const legacy = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(legacy).getByText('İstem sürümü / güvenlik politikası').nextSibling).toHaveTextContent('Kayıtta yok');
   });
 
   test('atlanan senaryolar listelenir (eksik test verisi uydurulmaz)', async () => {

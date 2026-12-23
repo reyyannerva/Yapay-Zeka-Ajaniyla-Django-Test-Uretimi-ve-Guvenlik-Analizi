@@ -426,8 +426,9 @@ def main() -> int:
         return rep.finish(args.out / "h8-06-dogrulama.json")
     ui = finish_ui(*ui_proc, args.out)
     checks = ui.get("checks") or {}
-    rep.step("UI-01", "Arayüz gerçek verilerle: sonuç kategorileri (Geçti/Kaldı/Hata/Zaman aşımı/Atlandı), canlı "
-             "ilerleme ve ETA, güvenlik bulguları (sınıf, OWASP, öneri), üretilen testler; ekran görüntüleri",
+    rep.step("UI-01", "Arayüz gerçek verilerle: sonuç kategorileri (Geçti/Kaldı/Hata/Zaman aşımı/Atlandı) ve test "
+             "bazında yürütme satırları API ile aynı; canlı ilerleme ve ETA sözleşmesi (uydurma ETA yok, gerçek ETA "
+             "görüldü); güvenlik bulguları (sınıf, OWASP, öneri); üretilen testler; ekran görüntüleri",
              bool(checks) and all(v.get("ok") for v in checks.values()), ui)
 
     rep.data["note"] = ("OUT-01'deki test modülü elle yazılmış kontrollü bir fixture'dır (AI üretimi değildir); "
