@@ -16,7 +16,9 @@
 # sabitlenmiş kilit dosyasından, gizli değer imaja girmez (yalnızca çalışma zamanında ortamdan gelir).
 
 ARG PYTHON_IMAGE=python:3.12.16-slim-bookworm
-ARG DOCKER_CLI_IMAGE=docker:28.5.2-cli
+# H8-05 / #62: 29.10.2 (Go stdlib güvenlik düzeltmeleri; daemon 29.x ile aynı ana sürüm). Değiştirilirse sandbox
+# kapısının create gövdesi fixture'ı yeniden yakalanmalıdır (core/tests/fixtures/h8_05).
+ARG DOCKER_CLI_IMAGE=docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439
 
 # ---------------------------------------------------------------- Docker CLI (yalnızca worker hedefine kopyalanır)
 FROM ${DOCKER_CLI_IMAGE} AS dockercli

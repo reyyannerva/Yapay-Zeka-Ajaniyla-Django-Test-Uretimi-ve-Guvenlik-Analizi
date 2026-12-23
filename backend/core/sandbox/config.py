@@ -85,7 +85,8 @@ class SandboxSettings:
     docker_binary: str
     limits: SandboxLimits
     #: Boşsa Docker CLI varsayılan daemon'u kullanır (geliştirme makinesi). Compose dağıtımında worker'ın daemon'a
-    #: tek erişim yolu socket proxy'sidir (tcp://socket-proxy:2375); container'a socket bağlanmaz (H8-01 / #58).
+    #: tek erişim yolu sandbox-gate → socket proxy zinciridir (tcp://sandbox-gate:2375); container'a socket
+    #: bağlanmaz (H8-01 / #58, H8-05 / #62).
     docker_host: str = ""
 
     @classmethod

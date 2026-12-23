@@ -33,9 +33,13 @@ RUN npm run build
 # ---------------------------------------------------------------- çalışma zamanı
 FROM ${NGINX_IMAGE} AS runtime
 USER 0
+# H8-05 / #62: taban imaj etiketi yayımlanmadan önce çıkan güvenlik düzeltmeleri (ör. nginx 1.30.7, brotli) alınır.
+# Paket depolarındaki yalnızca güncellemeler uygulanır; yeni paket eklenmez (Trivy taraması: docs/deployment/h8-05).
+RUN apk upgrade --no-cache
 # Varsayılan site ve imajın giriş betikleri (yapılandırmayı çalışma anında değiştirir) kullanılmaz.
 RUN rm -f /etc/nginx/conf.d/default.conf \
-    && rm -rf /usr/share/nginx/html/* /docker-entrypoint.d/*
+    && rm -rf /usr/share/nginx/html/* /docker-entrypoint.d/* \
+    && install -d -o root -g root -m 0755 /etc/nginx/testkalkan.d
 COPY nginx/testkalkan.conf /etc/nginx/conf.d/testkalkan.conf
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /src/dist/ /usr/share/nginx/html/

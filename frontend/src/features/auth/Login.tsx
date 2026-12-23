@@ -8,6 +8,7 @@ import { isApiError } from '../../lib/api/client';
 import { useAuth } from '../../lib/auth-context';
 import { AuthShell } from './AuthShell';
 import { formatRemaining, lockInfoFrom } from './lockout';
+import { safeReturnPath } from './returnPath';
 import { useLoginForm } from './useLoginForm';
 import type { LoginFormValues } from './useLoginForm';
 
@@ -23,11 +24,6 @@ const LOCK_MESSAGE =
 const LOCK_POLICY = '3 başarısız denemede hesap 15 dk kilitlenir. Kilit kararı sunucu tarafından verilir.';
 
 const ALERT_CLASSES = 'rounded-md border border-error bg-error-bg p-3 text-sm';
-
-function readFrom(state: unknown): string {
-  const from = (state as { from?: { pathname?: string } } | null)?.from?.pathname;
-  return from && from !== '/login' ? from : '/dashboard';
-}
 
 /** Sunucunun bildirdiği kalan süreden türetilen gösterim amaçlı geri sayım. */
 function LockCountdown({ deadline }: { deadline: number }) {
@@ -65,7 +61,7 @@ export function Login() {
     );
   }
   if (isAuthenticated) {
-    return <Navigate to={readFrom(location.state)} replace />;
+    return <Navigate to={safeReturnPath(location.state)} replace />;
   }
 
   async function onSubmit(values: LoginFormValues) {

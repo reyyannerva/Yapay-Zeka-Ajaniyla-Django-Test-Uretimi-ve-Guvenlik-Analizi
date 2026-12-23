@@ -417,7 +417,7 @@ def main() -> int:
              {"error_records": [(r["event"], r["logger"]) for r in errs],
               "unexpected": [(r["event"], r["logger"], r["message"][:120]) for r in unexpected]})
     rot = {}
-    for svc in ("backend", "worker", "frontend", "postgres", "redis", "ollama", "socket-proxy", "mailpit"):
+    for svc in ("backend", "worker", "frontend", "postgres", "redis", "ollama", "socket-proxy", "sandbox-gate", "mailpit"):
         cid = vc.compose("ps", "-q", svc).stdout.strip()
         cfg = json.loads(subprocess.run(["docker", "inspect", "--format", "{{json .HostConfig.LogConfig}}", cid],
                                         capture_output=True, text=True).stdout or "{}") if cid else {}

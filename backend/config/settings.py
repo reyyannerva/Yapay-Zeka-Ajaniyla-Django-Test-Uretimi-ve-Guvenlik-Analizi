@@ -301,8 +301,8 @@ SANDBOX = {
     "AUTO_EXECUTE": env_bool("SANDBOX_AUTO_EXECUTE", True),
     "IMAGE": env_str("SANDBOX_IMAGE", "testkalkan-sandbox:h7-02"),
     "DOCKER_BINARY": env_str("SANDBOX_DOCKER_BINARY", "docker"),
-    # H8-01 / #58: Compose dağıtımında worker daemon'a yalnızca erişimi kısıtlı socket proxy üzerinden ulaşır
-    # (ör. tcp://socket-proxy:2375). Boşsa Docker CLI varsayılanı kullanılır (geliştirme makinesi).
+    # H8-01 / #58, H8-05 / #62: Compose dağıtımında worker daemon'a yalnızca sandbox-gate (istek gövdesi politika
+    # kapısı) → socket proxy zinciriyle ulaşır (tcp://sandbox-gate:2375). Boşsa Docker CLI varsayılanı kullanılır (geliştirme makinesi).
     "DOCKER_HOST": env_str("SANDBOX_DOCKER_HOST", ""),
     "WORK_ROOT": env_str("SANDBOX_WORK_ROOT", ""),
     "LIMITS": {

@@ -1,0 +1,6 @@
+# Backend test takımı — H8-05 dalının son durumu, Linux koşucu (python:3.12, PostgreSQL 16, gerçek Docker), 2026-12-22 UTC
+# Komutlar: manage.py check; manage.py makemigrations --check --dry-run; pytest -q
+# Atlanan 16 testin biri test_repository_tracks_no_real_env_file: koşucuya bağlanan worktree'de git okunamaz; CI'da çalışır.
+System check identified no issues (1 silenced).
+No changes detected
+1413 passed, 16 skipped, 6 warnings in 599.84s (0:09:59)
