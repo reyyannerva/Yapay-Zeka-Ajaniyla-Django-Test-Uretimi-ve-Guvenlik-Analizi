@@ -1,0 +1,12 @@
+ok
+1 {'reuse': 200, 'logout': 205} later 401
+2 {'reuse': 200, 'logout': 205} later 401
+3 {'reuse': 200, 'logout': 205} later 401
+4 {'logout': 205, 'reuse': 401} later 401
+5 {'logout': 205, 'reuse': 401} later 401
+6 {'logout': 205, 'reuse': 401} later 401
+7 {'reuse': 200, 'logout': 205} later 401
+8 {'reuse': 200, 'logout': 205} later 401
+9 {'logout': 205, 'reuse': 401} later 401
+10 {'logout': 205, 'reuse': 401} later 401
+reuse 200 sayısı: 5 / 10 | sonradan 200: 0

@@ -1,0 +1,15 @@
+{
+  "files": 54,
+  "bytes": 1669228,
+  "source_maps": [],
+  "env_secret_names_checked": [
+    "DJANGO_SECRET_KEY",
+    "FRONTEND_PASSWORD_RESET_URL",
+    "POSTGRES_PASSWORD",
+    "REDIS_PASSWORD"
+  ],
+  "hits": [],
+  "dev_server_client": false,
+  "index_html_references_hashed_assets": true,
+  "ok": true
+}

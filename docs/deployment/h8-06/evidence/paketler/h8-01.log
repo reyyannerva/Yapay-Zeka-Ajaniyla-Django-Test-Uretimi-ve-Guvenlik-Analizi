@@ -1,0 +1,287 @@
+
+=== 1) İmajlar oluşturuluyor ve yığın başlatılıyor
+ Image testkalkan-worker:h806-clean Building 
+ Image testkalkan-backend:h806-clean Building 
+ Image testkalkan-frontend:h806-clean Building 
+ Image testkalkan-sandbox:h806-clean Building 
+ Image testkalkan-backend:h806-clean Built 
+ Image testkalkan-frontend:h806-clean Built 
+ Image testkalkan-sandbox:h806-clean Built 
+ Image testkalkan-worker:h806-clean Built 
+time="2026-12-23T05:00:37+03:00" level=warning msg="No services to build"
+ Container tkclean-ollama-1 Running 
+ Container tkclean-postgres-1 Running 
+ Container tkclean-redis-1 Running 
+ Container tkclean-sandbox-workdir-1 Recreate 
+ Container tkclean-sandbox-image-1 Recreate 
+ Container tkclean-migrate-1 Recreate 
+ Container tkclean-socket-proxy-1 Running 
+ Container tkclean-sandbox-gate-1 Recreate 
+ Container tkclean-sandbox-image-1 Recreated 
+ Container tkclean-migrate-1 Recreated 
+ Container tkclean-backend-1 Recreate 
+ Container tkclean-sandbox-workdir-1 Recreated 
+ Container tkclean-sandbox-gate-1 Recreated 
+ Container tkclean-worker-1 Recreate 
+ Container tkclean-backend-1 Recreated 
+ Container tkclean-frontend-1 Recreate 
+ Container tkclean-frontend-1 Recreated 
+ Container tkclean-worker-1 Recreated 
+ Container tkclean-postgres-1 Waiting 
+ Container tkclean-socket-proxy-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Starting 
+ Container tkclean-sandbox-image-1 Starting 
+ Container tkclean-sandbox-workdir-1 Started 
+ Container tkclean-sandbox-image-1 Started 
+ Container tkclean-socket-proxy-1 Healthy 
+ Container tkclean-sandbox-gate-1 Starting 
+ Container tkclean-postgres-1 Healthy 
+ Container tkclean-migrate-1 Starting 
+ Container tkclean-migrate-1 Started 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-sandbox-gate-1 Started 
+ Container tkclean-sandbox-image-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Waiting 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-sandbox-gate-1 Waiting 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-sandbox-image-1 Exited 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-sandbox-workdir-1 Healthy 
+ Container tkclean-sandbox-gate-1 Healthy 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-backend-1 Starting 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-worker-1 Starting 
+ Container tkclean-backend-1 Started 
+ Container tkclean-backend-1 Waiting 
+ Container tkclean-worker-1 Started 
+ Container tkclean-backend-1 Healthy 
+ Container tkclean-frontend-1 Starting 
+ Container tkclean-frontend-1 Started 
+ Container tkclean-sandbox-gate-1 Waiting 
+ Container tkclean-frontend-1 Waiting 
+ Container tkclean-postgres-1 Waiting 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-worker-1 Waiting 
+ Container tkclean-socket-proxy-1 Waiting 
+ Container tkclean-ollama-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Waiting 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-sandbox-image-1 Waiting 
+ Container tkclean-backend-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Healthy 
+ Container tkclean-socket-proxy-1 Healthy 
+ Container tkclean-sandbox-gate-1 Healthy 
+ Container tkclean-postgres-1 Healthy 
+ Container tkclean-sandbox-image-1 Exited 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-ollama-1 Healthy 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-backend-1 Healthy 
+ Container tkclean-worker-1 Healthy 
+ Container tkclean-frontend-1 Healthy 
+up --wait: 23 sn
+success 
+
+=== 2) Uçtan uca analiz (gerçek API, Celery, socket proxy üzerinden Docker sandbox)
+[PASS] H8-E2E-01 Sağlık uçları (live/ready): {"live": [200, {"status": "ok"}], "ready": [200, {"status": "ok", "checks": {"database": "ok", "broker": "ok", "cache": "ok"}}]}
+[PASS] H8-E2E-02 İki kullanıcı oluşturuldu ve JWT ile giriş yaptı (parolalar kaydedilmez): {"users": ["h801_a_afcb5a", "h801_b_afcb5a"]}
+[PASS] H8-E2E-03 Kontrollü destek_api arşivi yüklendi (backend → archives volume): {"http": 201, "project_id": 3, "validation_status": "VALID", "archive_bytes": 4028}
+[PASS] H8-E2E-04 Bağımsız referans JSON kuralları kaydedildi: {"posted": 13, "http_201": 13}
+[PASS] H8-E2E-05 RULE_BASED analiz kuyruğa alındı (API → Redis): {"http": 201, "run": {"id": 4, "project": 3, "status": "QUEUED", "method": "RULE_BASED", "llm_provider": null, "llm_model": null, "fallback_enabled": true, "celery_task_id": "98457d2c-185d-433a-903a-d6fed1a9974c", "coverage_percent": null, "error_code": "", "error_message": "", "created_at": "2026-1
+[PASS] H8-E2E-06 Celery worker görevi Redis'ten aldı; durum geçişleri gözlendi: {"transitions": [{"status": "ANALYZING", "utc": "2026-12-23T02:01:15+00:00"}, {"status": "EXECUTING", "utc": "2026-12-23T02:01:17+00:00"}, {"status": "SCANNING", "utc": "2026-12-23T02:01:18+00:00"}, {"status": "COMPLETED", "utc": "2026-12-23T02:01:20+00:00"}], "final": "COMPLETED", "security_tools":
+[PASS] H8-E2E-07 Testler gerçek Docker sandbox'ta (socket proxy üzerinden) yürütüldü: {"generation": {"method_requested": "RULE_BASED", "method_used": "RULE_BASED", "fallback_applied": false}, "execution": {"state": "COMPLETED", "outcome": "COMPLETED", "counts": {"FAIL": 1, "PASS": 16}, "percent": 100.0, "eta_seconds": null}, "isolation": {"executor": "docker", "user": "10001:10001",
+[PASS] H8-E2E-08 Üretilen testler, yürütme kayıtları ve güvenlik bulguları PostgreSQL'de: {"generated_tests": 17, "executions": 17, "findings": 7, "reference_requirements": 13, "finding_kinds": [["API1:2023", "VERIFIED"], ["API8:2023", "UNCERTAIN"], ["API8:2023", "VERIFIED"]]}
+[PASS] H8-E2E-09 Sahiplik dağıtımda korunuyor (B: 404, anonim: 401): {"user_b": {"/api/projects/3/": 404, "/api/analysis-runs/4/": 404, "/api/analysis-runs/4/findings/": 404}, "anonymous": 401}
+[PASS] H8-E2E-10 Ollama servisine worker'dan erişiliyor (qwen2.5-coder:1.5b indirilmiş); backend'den erişilemiyor: {"worker": {"models": ["qwen2.5-coder:1.5b"]}, "backend": {"error": "    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.erro
+[PASS] H8-E2E-11 Arşiv dosyası volume'da; içerik özeti veritabanı kaydıyla aynı: {"file_sha256": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc", "db_archive_sha256": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc", "storage_name": "project_archives/2026/12/c8498555f13b4ae7b644319476b3d83b.zip"}
+11/11 PASS -> docs\deployment\h8-01\evidence\e2e-analyze.json
+
+=== 3) Mevcut veritabanında migration (tekrar çalıştırma güvenli mi?)
+
+=== 4) Eş zamanlı iki migration (boş bir veritabanında; advisory lock)
+NOTICE:  database "testkalkan_migration_race" does not exist, skipping
+
+=== 5) Yeniden başlatma sonrası kalıcılık (down + up; volume'lar silinmez)
+ Container tkclean-frontend-1 Stopping 
+ Container tkclean-ollama-1 Stopping 
+ Container tkclean-worker-1 Stopping 
+ Container tkclean-ollama-1 Stopped 
+ Container tkclean-ollama-1 Removing 
+ Container tkclean-ollama-1 Removed 
+ Container tkclean-frontend-1 Stopped 
+ Container tkclean-frontend-1 Removing 
+ Container tkclean-frontend-1 Removed 
+ Container tkclean-backend-1 Stopping 
+ Container tkclean-backend-1 Stopped 
+ Container tkclean-backend-1 Removing 
+ Container tkclean-backend-1 Removed 
+ Container tkclean-worker-1 Stopped 
+ Container tkclean-worker-1 Removing 
+ Container tkclean-worker-1 Removed 
+ Container tkclean-redis-1 Stopping 
+ Container tkclean-migrate-1 Stopping 
+ Container tkclean-sandbox-gate-1 Stopping 
+ Container tkclean-sandbox-image-1 Stopping 
+ Container tkclean-sandbox-workdir-1 Stopping 
+ Container tkclean-sandbox-image-1 Stopped 
+ Container tkclean-sandbox-image-1 Removing 
+ Container tkclean-migrate-1 Stopped 
+ Container tkclean-migrate-1 Removing 
+ Container tkclean-sandbox-image-1 Removed 
+ Container tkclean-sandbox-workdir-1 Stopped 
+ Container tkclean-sandbox-workdir-1 Removing 
+ Container tkclean-migrate-1 Removed 
+ Container tkclean-postgres-1 Stopping 
+ Container tkclean-sandbox-workdir-1 Removed 
+ Container tkclean-redis-1 Stopped 
+ Container tkclean-redis-1 Removing 
+ Container tkclean-redis-1 Removed 
+ Container tkclean-sandbox-gate-1 Stopped 
+ Container tkclean-sandbox-gate-1 Removing 
+ Container tkclean-postgres-1 Stopped 
+ Container tkclean-postgres-1 Removing 
+ Container tkclean-sandbox-gate-1 Removed 
+ Container tkclean-socket-proxy-1 Stopping 
+ Container tkclean-postgres-1 Removed 
+ Container tkclean-socket-proxy-1 Stopped 
+ Container tkclean-socket-proxy-1 Removing 
+ Container tkclean-socket-proxy-1 Removed 
+ Network tkclean_llm Removing 
+ Network tkclean_edge Removing 
+ Network tkclean_data Removing 
+ Network tkclean_docker-api Removing 
+ Network tkclean_sandbox-control Removing 
+ Network tkclean_edge Resource is still in use 
+ Network tkclean_llm Removed 
+ Network tkclean_data Removed 
+ Network tkclean_docker-api Removed 
+ Network tkclean_sandbox-control Removed 
+time="2026-12-23T05:01:52+03:00" level=warning msg="No services to build"
+ Network tkclean_data Creating 
+ Network tkclean_data Created 
+ Network tkclean_docker-api Creating 
+ Network tkclean_docker-api Created 
+ Network tkclean_sandbox-control Creating 
+ Network tkclean_sandbox-control Created 
+ Network tkclean_llm Creating 
+ Network tkclean_llm Created 
+ Container tkclean-socket-proxy-1 Creating 
+ Container tkclean-ollama-1 Creating 
+ Container tkclean-postgres-1 Creating 
+ Container tkclean-sandbox-image-1 Creating 
+ Container tkclean-sandbox-workdir-1 Creating 
+ Container tkclean-redis-1 Creating 
+ Container tkclean-socket-proxy-1 Created 
+ Container tkclean-sandbox-gate-1 Creating 
+ Container tkclean-ollama-1 Created 
+ Container tkclean-postgres-1 Created 
+ Container tkclean-migrate-1 Creating 
+ Container tkclean-sandbox-image-1 Created 
+ Container tkclean-sandbox-workdir-1 Created 
+ Container tkclean-redis-1 Created 
+ Container tkclean-sandbox-gate-1 Created 
+ Container tkclean-migrate-1 Created 
+ Container tkclean-worker-1 Creating 
+ Container tkclean-backend-1 Creating 
+ Container tkclean-worker-1 Created 
+ Container tkclean-backend-1 Created 
+ Container tkclean-frontend-1 Creating 
+ Container tkclean-frontend-1 Created 
+ Container tkclean-ollama-1 Starting 
+ Container tkclean-sandbox-workdir-1 Starting 
+ Container tkclean-redis-1 Starting 
+ Container tkclean-postgres-1 Starting 
+ Container tkclean-sandbox-image-1 Starting 
+ Container tkclean-socket-proxy-1 Starting 
+ Container tkclean-sandbox-workdir-1 Started 
+ Container tkclean-ollama-1 Started 
+ Container tkclean-sandbox-image-1 Started 
+ Container tkclean-socket-proxy-1 Started 
+ Container tkclean-socket-proxy-1 Waiting 
+ Container tkclean-postgres-1 Started 
+ Container tkclean-postgres-1 Waiting 
+ Container tkclean-redis-1 Started 
+ Container tkclean-postgres-1 Healthy 
+ Container tkclean-migrate-1 Starting 
+ Container tkclean-migrate-1 Started 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-backend-1 Starting 
+ Container tkclean-backend-1 Started 
+ Container tkclean-backend-1 Waiting 
+ Container tkclean-socket-proxy-1 Healthy 
+ Container tkclean-sandbox-gate-1 Starting 
+ Container tkclean-sandbox-gate-1 Started 
+ Container tkclean-sandbox-gate-1 Waiting 
+ Container tkclean-sandbox-image-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Waiting 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-sandbox-workdir-1 Healthy 
+ Container tkclean-sandbox-image-1 Exited 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-sandbox-gate-1 Healthy 
+ Container tkclean-worker-1 Starting 
+ Container tkclean-worker-1 Started 
+ Container tkclean-backend-1 Healthy 
+ Container tkclean-frontend-1 Starting 
+ Container tkclean-frontend-1 Started 
+ Container tkclean-socket-proxy-1 Waiting 
+ Container tkclean-redis-1 Waiting 
+ Container tkclean-frontend-1 Waiting 
+ Container tkclean-migrate-1 Waiting 
+ Container tkclean-sandbox-gate-1 Waiting 
+ Container tkclean-sandbox-image-1 Waiting 
+ Container tkclean-ollama-1 Waiting 
+ Container tkclean-postgres-1 Waiting 
+ Container tkclean-backend-1 Waiting 
+ Container tkclean-sandbox-workdir-1 Waiting 
+ Container tkclean-worker-1 Waiting 
+ Container tkclean-postgres-1 Healthy 
+ Container tkclean-migrate-1 Exited 
+ Container tkclean-redis-1 Healthy 
+ Container tkclean-sandbox-gate-1 Healthy 
+ Container tkclean-sandbox-workdir-1 Healthy 
+ Container tkclean-socket-proxy-1 Healthy 
+ Container tkclean-ollama-1 Healthy 
+ Container tkclean-backend-1 Healthy 
+ Container tkclean-sandbox-image-1 Exited 
+ Container tkclean-frontend-1 Healthy 
+ Container tkclean-worker-1 Healthy 
+[PASS] H8-P-01 Yeniden başlatma sonrası backend hazır: {"ready": [200, {"status": "ok", "checks": {"database": "ok", "broker": "ok", "cache": "ok"}}]}
+[PASS] H8-P-02 Aynı kullanıcı yeniden giriş yaptı (kullanıcı kaydı korundu): {"user": "h801_a_afcb5a"}
+[PASS] H8-P-03 Analiz kaydı ve durumu korundu: {"http": 200, "status": "COMPLETED", "expected": "COMPLETED"}
+[PASS] H8-P-04 Test, yürütme, bulgu ve referans sayıları aynı: {"before": {"generated_tests": 17, "executions": 17, "findings": 7, "reference_requirements": 13}, "after": {"generated_tests": 17, "executions": 17, "findings": 7, "reference_requirements": 13}}
+[PASS] H8-P-05 Arşiv dosyası volume'da korunmuş (aynı SHA-256): {"before": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc", "after": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc"}
+5/5 PASS -> docs\deployment\h8-01\evidence\e2e-persist.json
+[PASS] H8-E2E-01 Sağlık uçları (live/ready): {"live": [200, {"status": "ok"}], "ready": [200, {"status": "ok", "checks": {"database": "ok", "broker": "ok", "cache": "ok"}}]}
+[PASS] H8-E2E-02 İki kullanıcı oluşturuldu ve JWT ile giriş yaptı (parolalar kaydedilmez): {"users": ["h801_a_c55522", "h801_b_c55522"]}
+[PASS] H8-E2E-03 Kontrollü destek_api arşivi yüklendi (backend → archives volume): {"http": 201, "project_id": 4, "validation_status": "VALID", "archive_bytes": 4028}
+[PASS] H8-E2E-04 Bağımsız referans JSON kuralları kaydedildi: {"posted": 13, "http_201": 13}
+[PASS] H8-E2E-05 RULE_BASED analiz kuyruğa alındı (API → Redis): {"http": 201, "run": {"id": 5, "project": 4, "status": "QUEUED", "method": "RULE_BASED", "llm_provider": null, "llm_model": null, "fallback_enabled": true, "celery_task_id": "cce2172a-d8c1-4395-a6bb-c64a43689034", "coverage_percent": null, "error_code": "", "error_message": "", "created_at": "2026-1
+[PASS] H8-E2E-06 Celery worker görevi Redis'ten aldı; durum geçişleri gözlendi: {"transitions": [{"status": "ANALYZING", "utc": "2026-12-23T02:02:22+00:00"}, {"status": "EXECUTING", "utc": "2026-12-23T02:02:24+00:00"}, {"status": "SCANNING", "utc": "2026-12-23T02:02:26+00:00"}, {"status": "COMPLETED", "utc": "2026-12-23T02:02:27+00:00"}], "final": "COMPLETED", "security_tools":
+[PASS] H8-E2E-07 Testler gerçek Docker sandbox'ta (socket proxy üzerinden) yürütüldü: {"generation": {"method_requested": "RULE_BASED", "method_used": "RULE_BASED", "fallback_applied": false}, "execution": {"state": "COMPLETED", "outcome": "COMPLETED", "counts": {"FAIL": 1, "PASS": 16}, "percent": 100.0, "eta_seconds": null}, "isolation": {"executor": "docker", "user": "10001:10001",
+[PASS] H8-E2E-08 Üretilen testler, yürütme kayıtları ve güvenlik bulguları PostgreSQL'de: {"generated_tests": 17, "executions": 17, "findings": 7, "reference_requirements": 13, "finding_kinds": [["API1:2023", "VERIFIED"], ["API8:2023", "UNCERTAIN"], ["API8:2023", "VERIFIED"]]}
+[PASS] H8-E2E-09 Sahiplik dağıtımda korunuyor (B: 404, anonim: 401): {"user_b": {"/api/projects/4/": 404, "/api/analysis-runs/5/": 404, "/api/analysis-runs/5/findings/": 404}, "anonymous": 401}
+[PASS] H8-E2E-10 Ollama servisine worker'dan erişiliyor (qwen2.5-coder:1.5b indirilmiş); backend'den erişilemiyor: {"worker": {"models": ["qwen2.5-coder:1.5b"]}, "backend": {"error": "    return self.do_open(http.client.HTTPConnection, req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.erro
+[PASS] H8-E2E-11 Arşiv dosyası volume'da; içerik özeti veritabanı kaydıyla aynı: {"file_sha256": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc", "db_archive_sha256": "4da16e1bac200f14db7d48f6c3ef84a1944a304624ad6d8ced7bc970cc0b07fc", "storage_name": "project_archives/2026/12/2b8c7244bc8d4e97b670859e312419d8.zip"}
+11/11 PASS -> docs\deployment\h8-01\evidence\e2e-analyze-after-restart.json
+
+=== 6) Güvenlik ve izolasyon probları
+[PASS] SEC-01 Host'a yalnızca frontend/backend 127.0.0.1 üzerinden açık (PostgreSQL/Redis/Ollama/proxy kapalı): {"backend": ["127.0.0.1:28000"], "frontend": ["127.0.0.1:28080"], "mailpit": ["127.0.0.1:28025"]}
+[PASS] SEC-02 Worker, kapı ve proxy üzerinden yalnızca izinli uçları kullanabiliyor (sürüm, sandbox listesi): {"version": {"exit": 0, "output": "29.1.3"}, "ps (sandbox etiketi)": {"exit": 0, "output": "testkalkan-run-950021-c460566a6a36"}}
+[PASS] SEC-03 İzin listesi dışındaki Docker işlemleri reddediliyor (kapı veya proxy: 403): {"image listesi": {"exit": 1, "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"}, "image çekme": {"exit": 1, "output": "Error response from daemon: sandbox-gate: politika ihlali (endpoint)"}, "ağ listesi": {"exit": 1, "output": "Error response from daemon: sandbox-gate
+[PASS] SEC-04 Backend (web) container'ında Docker CLI yok ve socket proxy'ye ağ erişimi yok: {"docker_cli": "yok", "socket_proxy": "erisilemez gaierror"}
+[PASS] SEC-05 Redis parolasız erişimi reddediyor: {"output": "reddedildi AuthenticationError"}
+[PASS] SEC-06 Yalnızca 'data' ağındaki servisin internete çıkışı yok (internal ağ): {"output": "internet yok OSError"}
+[PASS] SEC-07 Uygulama container'ları ayrıcalıksız, salt okunur ve socket'siz; socket yalnızca proxy'de (ro): {"backend": {"user": "10002:10002", "read_only_rootfs": true, "cap_drop": ["ALL"], "cap_add": null, "security_opt": ["no-new-privileges:true"], "privileged": false, "mounts": ["volume:/var/lib/testkalkan/archives:rw", "volume:/var/lib/testkalkan/cache:rw", "volume:/var/lib/testkalkan/reports:rw"]}, 
+[FAIL] SEC-08 Yürütmelerden sonra sandbox container'ı ve çalışma alanı kalmadı: {"sandbox_containers": ["testkalkan-run-950021-c460566a6a36"], "workspace_entries": "0"}
+[PASS] SEC-09 Reddedilen istekler gerekçesiyle loglanıyor (kapı ve proxy): {"blocked_by_proxy": 0, "denied_by_gate": 8, "reasons": ["endpoint", "image,user,entrypoint,workdir,labels,networking,network,cap_drop,security_opt,readonly_rootfs,ipc,log_driver,memory,cpus,pids,mounts"]}
+8/9 PASS -> docs\deployment\h8-01\evidence\security-probes.json

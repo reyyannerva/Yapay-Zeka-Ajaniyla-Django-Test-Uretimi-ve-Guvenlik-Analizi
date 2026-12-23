@@ -1,0 +1,559 @@
+{
+  "report": "H8-06 Docker dağıtımında uçtan uca doğrulama",
+  "issue": "#63",
+  "phase": "h8-06",
+  "started_utc": "2026-12-23T01:59:31+00:00",
+  "steps": [
+    {
+      "id": "FLOW-01",
+      "title": "Kontrollü destek_api arşivi ve bağımsız referans JSON kaydedildi",
+      "result": "PASS",
+      "observed": {
+        "project_http": 201,
+        "project_id": 1,
+        "references": 13,
+        "reference_methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      },
+      "utc": "2026-12-23T01:59:34+00:00"
+    },
+    {
+      "id": "FLOW-02",
+      "title": "Analiz durumları sırayla ilerledi (QUEUED → … → EXECUTING → SCANNING → COMPLETED); Celery görev kimliği kayıtta ve loglarda eşleşiyor",
+      "result": "PASS",
+      "observed": {
+        "transitions": [
+          {
+            "status": "QUEUED",
+            "utc": "2026-12-23T01:59:34+00:00"
+          },
+          {
+            "status": "ANALYZING",
+            "utc": "2026-12-23T01:59:35+00:00"
+          },
+          {
+            "status": "EXECUTING",
+            "utc": "2026-12-23T01:59:36+00:00"
+          },
+          {
+            "status": "SCANNING",
+            "utc": "2026-12-23T01:59:38+00:00"
+          },
+          {
+            "status": "COMPLETED",
+            "utc": "2026-12-23T01:59:39+00:00"
+          }
+        ],
+        "celery_task_id_on_record": true,
+        "security_tools": {
+          "bandit": "OK",
+          "ast_access": "OK",
+          "behavioural": "OK",
+          "check_deploy": "OK",
+          "django_checklist": "OK"
+        },
+        "task_ids_by_log_event": {
+          "celery.task.started": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "analysis.status_changed": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "security.scan.started": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "security.tool.completed": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "security.findings.recorded": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "ast.analysis.completed": [
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "generation.started": [
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "generation.completed": [
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "log": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "celery.task.completed": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258",
+            "9ca04d98-6135-4102-9bd4-1c4ca78b652f"
+          ],
+          "execution.started": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ],
+          "sandbox.container.started": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ],
+          "sandbox.collection": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ],
+          "sandbox.container.finished": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ],
+          "sandbox.container.removed": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ],
+          "execution.completed": [
+            "2815df36-bcdc-4ff4-854e-22b40d5a7258"
+          ]
+        }
+      },
+      "utc": "2026-12-23T01:59:40+00:00"
+    },
+    {
+      "id": "FLOW-03",
+      "title": "Gerçek AST beş HTTP metodunu çıkardı; üretilen testler beş metodu kapsıyor",
+      "result": "PASS",
+      "observed": {
+        "ast_status": "complete",
+        "ast_operations": 9,
+        "ast_methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "generated_tests": 17,
+        "generated_test_methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ],
+        "validation": [
+          "VALID"
+        ]
+      },
+      "utc": "2026-12-23T01:59:40+00:00"
+    },
+    {
+      "id": "FLOW-04",
+      "title": "Üretilen geçerli testler Docker sandbox'ta yürütüldü; sonuçlar ana uygulamaya aktarıldı; test bazında canlı ilerleme ve ETA örnekleri gözlendi",
+      "result": "PASS",
+      "observed": {
+        "execution": {
+          "state": "COMPLETED",
+          "outcome": "COMPLETED",
+          "counts": {
+            "FAIL": 1,
+            "PASS": 16
+          },
+          "percent": 100.0,
+          "eta_seconds": null
+        },
+        "isolation": {
+          "network_mode": "none",
+          "user": "10001:10001",
+          "readonly_rootfs": true,
+          "docker_socket_mounted": false
+        },
+        "live_samples": [
+          {
+            "state": "RUNNING",
+            "phase": "PREPARING",
+            "percent": 0.0,
+            "eta_seconds": null,
+            "counts": {
+              "PENDING": 17
+            },
+            "utc": "2026-12-23T01:59:36+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 0.0,
+            "eta_seconds": null,
+            "counts": {
+              "PENDING": 17
+            },
+            "utc": "2026-12-23T01:59:36+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 0.0,
+            "eta_seconds": null,
+            "counts": {
+              "PENDING": 16,
+              "RUNNING": 1
+            },
+            "utc": "2026-12-23T01:59:37+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 100.0,
+            "eta_seconds": 0,
+            "counts": {
+              "FAIL": 1,
+              "PASS": 16
+            },
+            "utc": "2026-12-23T01:59:38+00:00"
+          }
+        ],
+        "live_sample_count": 4
+      },
+      "utc": "2026-12-23T01:59:40+00:00"
+    },
+    {
+      "id": "SECF-01",
+      "title": "Güvenlik bulguları: Bandit, Django denetimleri ve davranışsal testler; VERIFIED/POSSIBLE/UNCERTAIN sınıfları ayrı; OWASP eşleşmesi ve bulguya özel düzeltme önerisi var",
+      "result": "PASS",
+      "observed": {
+        "per_run": {
+          "destek_api": {
+            "run_id": 1,
+            "status": "COMPLETED",
+            "total": 7,
+            "by_classification": {
+              "VERIFIED": 6,
+              "UNCERTAIN": 1
+            },
+            "sources": [
+              "AUTH_TEST",
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "tools": {
+              "bandit": "OK",
+              "ast_access": "OK",
+              "behavioural": "OK",
+              "check_deploy": "OK",
+              "django_checklist": "OK"
+            },
+            "owasp_categories": [
+              "API1:2023",
+              "API8:2023"
+            ]
+          },
+          "randevu_api": {
+            "run_id": 2,
+            "status": "COMPLETED",
+            "total": 12,
+            "by_classification": {
+              "VERIFIED": 7,
+              "POSSIBLE": 5
+            },
+            "sources": [
+              "AST_ANALYSIS",
+              "AUTH_TEST",
+              "BANDIT",
+              "CHECK_DEPLOY",
+              "DJANGO_CHECKLIST"
+            ],
+            "tools": {
+              "bandit": "OK",
+              "ast_access": "OK",
+              "behavioural": "OK",
+              "check_deploy": "OK",
+              "django_checklist": "OK"
+            },
+            "owasp_categories": [
+              "API2:2023",
+              "API5:2023",
+              "API8:2023"
+            ]
+          }
+        },
+        "with_recommendation": 19,
+        "total": 19,
+        "examples_by_class_and_source": [
+          {
+            "classification": "POSSIBLE",
+            "source": "AST_ANALYSIS",
+            "rule_id": "ENDPOINT_ALLOW_ANY_UNSAFE",
+            "severity": "HIGH",
+            "owasp_category": "API5:2023",
+            "title": "Yazma işleminde AllowAny: POST /api/randevular/",
+            "recommendation": "Yazma (POST/PUT/PATCH/DELETE) yöntemlerinde AllowAny kullanmayın; IsAuthenticated + nesne/rol izni uygulayın."
+          },
+          {
+            "classification": "POSSIBLE",
+            "source": "BANDIT",
+            "rule_id": "B602",
+            "severity": "HIGH",
+            "owasp_category": null,
+            "title": "B602 subprocess_popen_with_shell_equals_true",
+            "recommendation": "shell=True kullanmayın; argümanları liste olarak verin ve kullanıcı girdisini doğrulayın."
+          },
+          {
+            "classification": "POSSIBLE",
+            "source": "DJANGO_CHECKLIST",
+            "rule_id": "SECRET_KEY_HARDCODED",
+            "severity": "HIGH",
+            "owasp_category": "API8:2023",
+            "title": "SECRET_KEY kaynak kodda sabit",
+            "recommendation": "SECRET_KEY'i kaynak koddan kaldırın, ortam değişkeni/gizli yöneticisinden okuyun ve anahtarı döndürün (rotate)."
+          },
+          {
+            "classification": "UNCERTAIN",
+            "source": "DJANGO_CHECKLIST",
+            "rule_id": "DEBUG_RUNTIME_DEPENDENT",
+            "severity": "LOW",
+            "owasp_category": "API8:2023",
+            "title": "DEBUG çalışma ortamına bağlı",
+            "recommendation": "DEBUG ortam değişkenine bağlı: üretim dağıtımında False olduğunu ve varsayılanın False olduğunu doğrulayın."
+          },
+          {
+            "classification": "VERIFIED",
+            "source": "AUTH_TEST",
+            "rule_id": "AUTHZ_OBJECT_ACCESS",
+            "severity": "HIGH",
+            "owasp_category": "API1:2023",
+            "title": "Başka kullanıcının nesnesine yetkisiz erişim gözlendi (PATCH DST-04-USER)",
+            "recommendation": "Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol edin."
+          },
+          {
+            "classification": "VERIFIED",
+            "source": "CHECK_DEPLOY",
+            "rule_id": "security.W009",
+            "severity": "HIGH",
+            "owasp_category": "API8:2023",
+            "title": "check --deploy security.W009",
+            "recommendation": "En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve ortam değişkeninden okuyun."
+          }
+        ]
+      },
+      "utc": "2026-12-23T01:59:44+00:00"
+    },
+    {
+      "id": "OUT-01",
+      "title": "Kontrollü modül normal yürütme yolundan geçti: PASS, FAIL, ERROR, TIMEOUT ve SKIPPED gerçek sandbox sonuçları olarak kaydedildi; yürütme sırasında canlı ilerleme ve ETA örnekleri gözlendi",
+      "result": "PASS",
+      "observed": {
+        "created": {
+          "run_id": 3,
+          "start": "queued"
+        },
+        "expected": {
+          "test_pass": "PASS",
+          "test_fail": "FAIL",
+          "test_error_in_call": "ERROR",
+          "test_error_in_setup": "ERROR",
+          "test_timeout": "TIMEOUT",
+          "test_skipped": "SKIPPED"
+        },
+        "observed": {
+          "test_error_in_call": "ERROR",
+          "test_error_in_setup": "ERROR",
+          "test_fail": "FAIL",
+          "test_pass": "PASS",
+          "test_skipped": "SKIPPED",
+          "test_timeout": "TIMEOUT"
+        },
+        "transitions": [
+          {
+            "status": "EXECUTING",
+            "utc": "2026-12-23T01:59:50+00:00"
+          },
+          {
+            "status": "SCANNING",
+            "utc": "2026-12-23T02:00:22+00:00"
+          },
+          {
+            "status": "COMPLETED",
+            "utc": "2026-12-23T02:00:23+00:00"
+          }
+        ],
+        "execution": {
+          "state": "COMPLETED",
+          "outcome": "COMPLETED",
+          "counts": {
+            "ERROR": 2,
+            "FAIL": 1,
+            "PASS": 1,
+            "SKIPPED": 1,
+            "TIMEOUT": 1
+          },
+          "wall_ms": 31664
+        },
+        "live_samples": [
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 0.0,
+            "eta_seconds": null,
+            "counts": {
+              "PENDING": 6
+            },
+            "utc": "2026-12-23T01:59:50+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 66.67,
+            "eta_seconds": 1,
+            "counts": {
+              "ERROR": 2,
+              "FAIL": 1,
+              "PASS": 1,
+              "PENDING": 1,
+              "RUNNING": 1
+            },
+            "utc": "2026-12-23T01:59:52+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 66.67,
+            "eta_seconds": null,
+            "counts": {
+              "ERROR": 2,
+              "FAIL": 1,
+              "PASS": 1,
+              "PENDING": 1,
+              "RUNNING": 1
+            },
+            "utc": "2026-12-23T01:59:56+00:00"
+          },
+          {
+            "state": "RUNNING",
+            "phase": "RUNNING_TESTS",
+            "percent": 100.0,
+            "eta_seconds": 0,
+            "counts": {
+              "ERROR": 2,
+              "FAIL": 1,
+              "PASS": 1,
+              "SKIPPED": 1,
+              "TIMEOUT": 1
+            },
+            "utc": "2026-12-23T02:00:21+00:00"
+          }
+        ]
+      },
+      "utc": "2026-12-23T02:00:23+00:00"
+    },
+    {
+      "id": "UI-01",
+      "title": "Arayüz gerçek verilerle: sonuç kategorileri (Geçti/Kaldı/Hata/Zaman aşımı/Atlandı), canlı ilerleme ve ETA, güvenlik bulguları (sınıf, OWASP, öneri), üretilen testler; ekran görüntüleri",
+      "result": "PASS",
+      "observed": {
+        "checks": {
+          "live_progress_and_eta": {
+            "ok": true,
+            "numeric_eta_screenshot": true,
+            "counters": [
+              "0 / 6",
+              "4 / 6"
+            ],
+            "eta_texts": [
+              "Hesaplanamıyor",
+              "~1 sn"
+            ],
+            "final_status": "COMPLETED"
+          },
+          "outcome_categories": {
+            "ok": true,
+            "labels_seen": {
+              "PASS": true,
+              "FAIL": true,
+              "ERROR": true,
+              "TIMEOUT": true,
+              "SKIPPED": true
+            },
+            "api_counts": {
+              "ERROR": 2,
+              "FAIL": 1,
+              "PASS": 1,
+              "SKIPPED": 1,
+              "TIMEOUT": 1
+            }
+          },
+          "flow_summary": {
+            "ok": true
+          },
+          "flow_endpoints_five_methods": {
+            "ok": true,
+            "methods": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          },
+          "flow_generated_tests": {
+            "ok": true,
+            "listed_tests": 17
+          },
+          "flow_results": {
+            "ok": true
+          },
+          "findings_classes_owasp_recommendation": {
+            "ok": true,
+            "per_run": {
+              "destek_api": {
+                "findings": 7,
+                "classifications_shown": {
+                  "VERIFIED": true,
+                  "UNCERTAIN": true
+                },
+                "owasp_categories": [
+                  "API1:2023",
+                  "API8:2023"
+                ],
+                "owasp_shown": true,
+                "recommendations_shown": 7,
+                "recommendations_in_api": 7
+              },
+              "randevu_api": {
+                "findings": 12,
+                "classifications_shown": {
+                  "VERIFIED": true,
+                  "POSSIBLE": true
+                },
+                "owasp_categories": [
+                  "API2:2023",
+                  "API8:2023",
+                  "API5:2023"
+                ],
+                "owasp_shown": true,
+                "recommendations_shown": 12,
+                "recommendations_in_api": 12
+              }
+            }
+          }
+        },
+        "screenshots": [
+          "01-canli-ilerleme-eta.png",
+          "02-sonuc-kategorileri.png",
+          "03-analiz-ozeti.png",
+          "04-endpointler-ast.png",
+          "05-uretilen-testler.png",
+          "06-yurutme-sonuclari.png",
+          "07-guvenlik-bulgulari-destek.png",
+          "08-guvenlik-bulgulari-randevu.png"
+        ],
+        "console_errors": [],
+        "exit": 0
+      },
+      "utc": "2026-12-23T02:00:31+00:00"
+    }
+  ],
+  "note": "OUT-01'deki test modülü elle yazılmış kontrollü bir fixture'dır (AI üretimi değildir); yürütme, sonuç aktarımı ve arayüz gösterimi gerçektir.",
+  "finished_utc": "2026-12-23T02:00:31+00:00",
+  "summary": {
+    "total": 7,
+    "passed": 7
+  }
+}

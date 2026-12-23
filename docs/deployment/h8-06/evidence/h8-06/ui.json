@@ -1,0 +1,99 @@
+{
+  "checks": {
+    "live_progress_and_eta": {
+      "ok": true,
+      "numeric_eta_screenshot": true,
+      "counters": [
+        "0 / 6",
+        "4 / 6"
+      ],
+      "eta_texts": [
+        "Hesaplanamıyor",
+        "~1 sn"
+      ],
+      "final_status": "COMPLETED"
+    },
+    "outcome_categories": {
+      "ok": true,
+      "labels_seen": {
+        "PASS": true,
+        "FAIL": true,
+        "ERROR": true,
+        "TIMEOUT": true,
+        "SKIPPED": true
+      },
+      "api_counts": {
+        "ERROR": 2,
+        "FAIL": 1,
+        "PASS": 1,
+        "SKIPPED": 1,
+        "TIMEOUT": 1
+      }
+    },
+    "flow_summary": {
+      "ok": true
+    },
+    "flow_endpoints_five_methods": {
+      "ok": true,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    "flow_generated_tests": {
+      "ok": true,
+      "listed_tests": 17
+    },
+    "flow_results": {
+      "ok": true
+    },
+    "findings_classes_owasp_recommendation": {
+      "ok": true,
+      "per_run": {
+        "destek_api": {
+          "findings": 7,
+          "classifications_shown": {
+            "VERIFIED": true,
+            "UNCERTAIN": true
+          },
+          "owasp_categories": [
+            "API1:2023",
+            "API8:2023"
+          ],
+          "owasp_shown": true,
+          "recommendations_shown": 7,
+          "recommendations_in_api": 7
+        },
+        "randevu_api": {
+          "findings": 12,
+          "classifications_shown": {
+            "VERIFIED": true,
+            "POSSIBLE": true
+          },
+          "owasp_categories": [
+            "API2:2023",
+            "API8:2023",
+            "API5:2023"
+          ],
+          "owasp_shown": true,
+          "recommendations_shown": 12,
+          "recommendations_in_api": 12
+        }
+      }
+    }
+  },
+  "screenshots": [
+    "01-canli-ilerleme-eta.png",
+    "02-sonuc-kategorileri.png",
+    "03-analiz-ozeti.png",
+    "04-endpointler-ast.png",
+    "05-uretilen-testler.png",
+    "06-yurutme-sonuclari.png",
+    "07-guvenlik-bulgulari-destek.png",
+    "08-guvenlik-bulgulari-randevu.png"
+  ],
+  "console_errors": []
+}

@@ -1,0 +1,37 @@
+{"ok": true, "files": 54, "hits": [], "source_maps": [], "dev_server_client": false}
+[PASS] FE-01 Production build nginx'ten sunulur (Vite geliştirme sunucusu yok); giriş ekranı açılır
+[PASS] FE-02 Gerçek kullanıcı A ile giriş (JWT); panel gerçek API verisiyle yüklenir
+[PASS] FE-03 Doğrudan URL ve sayfa yenileme: oturum refresh token ile nginx üzerinden yenilenir
+[PASS] FE-04 Arayüzden proje oluşturma (ZIP yükleme) ve bağımsız referans JSON yükleme (5 HTTP metodu)
+[PASS] FE-05 Arayüzden proje güncelleme; liste gerçek kayıttan yeni adı gösterir
+[PASS] FE-06 Model seçenekleri sunucudan gelir; anahtarsız Groq/Gemini "yapılandırılmamış", Ollama seçilebilir
+[PASS] FE-07 Kural tabanlı analiz (demo projesi): AST ekranı GET/POST/PUT/PATCH/DELETE işlemlerini gösterir
+[PASS] FE-08 Gerçek sandbox yürütmesi (destek_api): canlı ilerleme, test sonuçları, Pytest kodu ve güvenlik bulguları
+[PASS] FE-09 HYBRID + gerçek Ollama (Compose ollama servisi): kullanılan sağlayıcı/model gerçek kayıttan gösterilir
+[PASS] FE-10 Raporlama: JSON ve PDF raporu oluşturulur ve indirilir (gerçek rapor API'si)
+[PASS] FE-11 Yetkisiz erişim: kullanıcı B, A'nın analizini göremez ("bulunamadı"; veri sızmaz)
+[PASS] FE-12 DEMO ayrımı: gerçek analiz ekranı "Örnek veri" uyarısı taşımaz; DEMO rotası taşır
+[PASS] FE-13 Backend kesintisi: arayüz anlaşılır hata gösterir (ham HTML/iz yok); backend dönünce toparlanır
+[PASS] FE-14 Oturum süresi dolması: geçersiz refresh token ile açılış oturum ekranına düşer; veri gösterilmez
+[PASS] FE-15 Çıkış: korumalı sayfa açılmaz, eski refresh token sunucuda geçersizdir
+[PASS] FE-16 Hesap kilitleme: 3 hatalı giriş sonrası arayüz kilidi bildirir; doğru parola da 15 dk reddedilir
+[PASS] FE-17 Şifre sıfırlama: arayüzden istek → SMTP (mailpit) e-postası → bağlantı frontend'e açılır → yeni parola ile giriş
+[PASS] FE-18 Arayüzden proje silme: onay sonrası liste güncellenir, API 404 döner
+[PASS] FE-19 LLM tabanlı (DIRECT_LLM) + gerçek Ollama: istenen ve kullanılan yöntem/model gerçek kayıttan gösterilir
+[PASS] FE-20 Fallback: yapılandırılmamış Groq + fallback açık → kural tabanlı üretim; arayüz fallback'i ve nedenini gösterir
+[PASS] FE-21 API hatası: yapılandırılmamış Groq + fallback kapalı → sunucu 503 llm_provider_unavailable ile reddeder; arayüz anlaşılır hata gösterir, run oluşmaz
+[PASS] FE-22 Başarısız analiz: endpoint'siz Django projesi → FAILED; arayüz hatayı açıklar, yürütme "tamamlandı" gösterilmez
+[PASS] FE-23 Tüm API istekleri aynı kökenden (/api/ nginx vekili); başka kökene istek yok; CSP ihlali yok
+23/23 PASS
+[PASS] HTTP-01 Frontend sağlık ucu
+[PASS] HTTP-02 React Router derin bağlantıları index.html ile 200 döner (doğrudan erişim/yenileme)
+[PASS] HTTP-03 Eksik asset 404 döner (index.html'e düşmez)
+[PASS] HTTP-04 Statik yanıtlarda güvenlik başlıkları var; sunucu sürümü gizli
+[PASS] HTTP-05 API aynı kökenden nginx vekiliyle backend'e gider (JSON; anonim 401)
+[PASS] HTTP-06 Yükleme sınırı: 51 MiB backend'in standart 413'ü; 61 MiB vekilin JSON 413'ü
+[PASS] HTTP-07 Erişim günlüğü sorgu dizesini yazmaz (sıfırlama token'ı günlüğe girmez)
+[PASS] HTTP-08 Çapraz köken (CORS) izni verilmez; aynı köken çalışır
+[PASS] RATE-01 Sahte X-Forwarded-For giriş sınırını atlatamaz
+[PASS] REST-01 Frontend yeniden başlatılınca sağlıklı döner; SPA ve API vekili çalışır
+[PASS] REST-02 Backend yeni IP ile yeniden oluşturulunca vekil yeni adresi çözer; frontend yeniden başlatılmaz
+{"http_passed": 8, "http_total": 8, "build_scan_ok": true, "browser_passed": 23, "browser_total": 23, "rate_limit_ok": true, "restart_passed": 2, "restart_total": 2}

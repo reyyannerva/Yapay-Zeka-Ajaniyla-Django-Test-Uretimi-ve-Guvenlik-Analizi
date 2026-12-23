@@ -1,0 +1,490 @@
+{
+  "front": "http://127.0.0.1:28080",
+  "steps": [
+    {
+      "id": "FE-01",
+      "title": "Production build nginx'ten sunulur (Vite geliştirme sunucusu yok); giriş ekranı açılır",
+      "ok": true,
+      "ms": 330,
+      "observed": {
+        "status": 200,
+        "server": "nginx",
+        "scripts": [
+          "/theme-init.js",
+          "/assets/index-B4h5e85m.js"
+        ]
+      }
+    },
+    {
+      "id": "FE-02",
+      "title": "Gerçek kullanıcı A ile giriş (JWT); panel gerçek API verisiyle yüklenir",
+      "ok": true,
+      "ms": 2132,
+      "observed": {
+        "project_listed": "H8-02 destek_api f73eb0"
+      }
+    },
+    {
+      "id": "FE-03",
+      "title": "Doğrudan URL ve sayfa yenileme: oturum refresh token ile nginx üzerinden yenilenir",
+      "ok": true,
+      "ms": 2306,
+      "observed": {
+        "visited": [
+          "/projects/3",
+          "/projects",
+          "/dashboard"
+        ],
+        "refresh_statuses": [
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "FE-04",
+      "title": "Arayüzden proje oluşturma (ZIP yükleme) ve bağımsız referans JSON yükleme (5 HTTP metodu)",
+      "ok": true,
+      "ms": 789,
+      "observed": {
+        "project_id": 5,
+        "reference_requirements": 5
+      }
+    },
+    {
+      "id": "FE-05",
+      "title": "Arayüzden proje güncelleme; liste gerçek kayıttan yeni adı gösterir",
+      "ok": true,
+      "ms": 182,
+      "observed": {
+        "name": "H8-02 Demo mxzgldz2 (güncellendi)"
+      }
+    },
+    {
+      "id": "FE-06",
+      "title": "Model seçenekleri sunucudan gelir; anahtarsız Groq/Gemini \"yapılandırılmamış\", Ollama seçilebilir",
+      "ok": true,
+      "ms": 554,
+      "observed": {
+        "providers": [
+          {
+            "provider": "GROQ",
+            "configured": false,
+            "models": [
+              "openai/gpt-oss-120b"
+            ]
+          },
+          {
+            "provider": "GEMINI",
+            "configured": false,
+            "models": [
+              "gemini-3.1-flash-lite"
+            ]
+          },
+          {
+            "provider": "OLLAMA",
+            "configured": true,
+            "models": [
+              "qwen2.5-coder:1.5b"
+            ]
+          }
+        ],
+        "ui_provider_options": [
+          "Groq (sunucuda yapılandırılmamış)",
+          "Gemini (sunucuda yapılandırılmamış)",
+          "Ollama"
+        ]
+      }
+    },
+    {
+      "id": "FE-07",
+      "title": "Kural tabanlı analiz (demo projesi): AST ekranı GET/POST/PUT/PATCH/DELETE işlemlerini gösterir",
+      "ok": true,
+      "ms": 6961,
+      "observed": {
+        "run": 4,
+        "status": "COMPLETED",
+        "operations": 7,
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      }
+    },
+    {
+      "id": "FE-08",
+      "title": "Gerçek sandbox yürütmesi (destek_api): canlı ilerleme, test sonuçları, Pytest kodu ve güvenlik bulguları",
+      "ok": true,
+      "ms": 7139,
+      "observed": {
+        "run": 5,
+        "status": "COMPLETED",
+        "counts": {
+          "FAIL": 1,
+          "PASS": 16
+        },
+        "executions_api": 17,
+        "live_progress_texts": [
+          "17 / 17"
+        ],
+        "eta_texts_seen": [
+          "~0 sn"
+        ],
+        "ui_states_seen": [
+          "Analiz ediliyor",
+          "Çalıştırılıyor"
+        ],
+        "api_states_seen": [
+          "ANALYZING",
+          "EXECUTING",
+          "SCANNING",
+          "COMPLETED"
+        ],
+        "findings": 7,
+        "classifications": [
+          "UNCERTAIN",
+          "VERIFIED"
+        ],
+        "remediation": [
+          {
+            "shown": true,
+            "recommendation": "Öneri: Nesne düzeyinde sahiplik denetimi ekleyin: get_queryset'i request.user'a göre filtreleyin veya has_object_permission içinde owner == request.user kontrol"
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: En az 50 karakterli, rastgele ve 'django-insecure-' önekisiz bir SECRET_KEY üretin (django.core.management.utils.get_random_secret_key) ve ortam değişken"
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: CSRF_COOKIE_SECURE = True ayarlayın."
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: SECURE_SSL_REDIRECT = True ayarlayın (veya yönlendirmeyi ters vekilde yapın)."
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: Django dağıtım denetimi uyarısını giderin (bkz. bulgu açıklamasındaki ayar)."
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: SESSION_COOKIE_SECURE = True ayarlayın (yalnızca HTTPS üzerinden çerez)."
+          },
+          {
+            "shown": true,
+            "recommendation": "Öneri: DEBUG ortam değişkenine bağlı: üretim dağıtımında False olduğunu ve varsayılanın False olduğunu doğrulayın."
+          }
+        ],
+        "api_live_snapshots": [
+          {
+            "status": "ANALYZING",
+            "completed": 0,
+            "running": 0,
+            "total": 0,
+            "phase": null,
+            "collected": null,
+            "eta_seconds": null
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 0,
+            "running": 0,
+            "total": 17,
+            "phase": "PREPARING",
+            "collected": null,
+            "eta_seconds": null
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 0,
+            "running": 0,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": null,
+            "eta_seconds": null
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 0,
+            "running": 1,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": null
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 2,
+            "running": 0,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": null
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 7,
+            "running": 0,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": 1
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 11,
+            "running": 0,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": 1
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 15,
+            "running": 1,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": 1
+          },
+          {
+            "status": "EXECUTING",
+            "completed": 17,
+            "running": 0,
+            "total": 17,
+            "phase": "RUNNING_TESTS",
+            "collected": 17,
+            "eta_seconds": 0
+          },
+          {
+            "status": "SCANNING",
+            "completed": 17,
+            "running": 0,
+            "total": 17,
+            "phase": "SCANNING",
+            "collected": 17,
+            "eta_seconds": null
+          },
+          {
+            "status": "COMPLETED",
+            "completed": 17,
+            "running": 0,
+            "total": 17,
+            "phase": "DONE",
+            "collected": 17,
+            "eta_seconds": null
+          }
+        ],
+        "api_live_intermediate_counts": [
+          "0/17",
+          "2/17",
+          "7/17",
+          "11/17",
+          "15/17",
+          "17/17"
+        ],
+        "api_eta_values_seen": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "FE-09",
+      "title": "HYBRID + gerçek Ollama (Compose ollama servisi): kullanılan sağlayıcı/model gerçek kayıttan gösterilir",
+      "ok": true,
+      "ms": 188245,
+      "observed": {
+        "run": 6,
+        "status": "COMPLETED",
+        "generation": {
+          "method_requested": "HYBRID",
+          "method_used": "HYBRID",
+          "provider_used": "OLLAMA",
+          "model_used": "qwen2.5-coder:1.5b",
+          "fallback_applied": false
+        }
+      }
+    },
+    {
+      "id": "FE-10",
+      "title": "Raporlama: JSON ve PDF raporu oluşturulur ve indirilir (gerçek rapor API'si)",
+      "ok": true,
+      "ms": 3984,
+      "observed": {
+        "JSON": {
+          "name": "testkalkan-analiz-5-rapor-1.json",
+          "bytes": 120670,
+          "head": "{"
+        },
+        "PDF": {
+          "name": "testkalkan-analiz-5-rapor-2.pdf",
+          "bytes": 115819,
+          "head": "%PDF-"
+        }
+      }
+    },
+    {
+      "id": "FE-11",
+      "title": "Yetkisiz erişim: kullanıcı B, A'nın analizini göremez (\"bulunamadı\"; veri sızmaz)",
+      "ok": true,
+      "ms": 1976,
+      "observed": {
+        "user_b": 404,
+        "anonymous": 401
+      }
+    },
+    {
+      "id": "FE-12",
+      "title": "DEMO ayrımı: gerçek analiz ekranı \"Örnek veri\" uyarısı taşımaz; DEMO rotası taşır",
+      "ok": true,
+      "ms": 269,
+      "observed": null
+    },
+    {
+      "id": "FE-13",
+      "title": "Backend kesintisi: arayüz anlaşılır hata gösterir (ham HTML/iz yok); backend dönünce toparlanır",
+      "ok": true,
+      "ms": 18244,
+      "observed": {
+        "alert": "Projeler alınamadı"
+      }
+    },
+    {
+      "id": "FE-14",
+      "title": "Oturum süresi dolması: geçersiz refresh token ile açılış oturum ekranına düşer; veri gösterilmez",
+      "ok": true,
+      "ms": 1285,
+      "observed": {
+        "landed": "/session-expired"
+      }
+    },
+    {
+      "id": "FE-15",
+      "title": "Çıkış: korumalı sayfa açılmaz, eski refresh token sunucuda geçersizdir",
+      "ok": true,
+      "ms": 127,
+      "observed": {
+        "server_logout": 205,
+        "refresh_after_logout": 401
+      }
+    },
+    {
+      "id": "FE-16",
+      "title": "Hesap kilitleme: 3 hatalı giriş sonrası arayüz kilidi bildirir; doğru parola da 15 dk reddedilir",
+      "ok": true,
+      "ms": 4857,
+      "observed": {
+        "locked_message": "Hesap kilitlendi",
+        "minutes_hint": true
+      }
+    },
+    {
+      "id": "FE-17",
+      "title": "Şifre sıfırlama: arayüzden istek → SMTP (mailpit) e-postası → bağlantı frontend'e açılır → yeni parola ile giriş",
+      "ok": true,
+      "ms": 2529,
+      "observed": {
+        "link_origin": "http://localhost:28080",
+        "link_path": "/reset-password",
+        "confirm_status": 200
+      }
+    },
+    {
+      "id": "FE-18",
+      "title": "Arayüzden proje silme: onay sonrası liste güncellenir, API 404 döner",
+      "ok": true,
+      "ms": 34233,
+      "observed": {
+        "api_status": 404
+      }
+    },
+    {
+      "id": "FE-19",
+      "title": "LLM tabanlı (DIRECT_LLM) + gerçek Ollama: istenen ve kullanılan yöntem/model gerçek kayıttan gösterilir",
+      "ok": true,
+      "ms": 192391,
+      "observed": {
+        "run": 7,
+        "status": "COMPLETED",
+        "generation": {
+          "method_requested": "DIRECT_LLM",
+          "method_used": "DIRECT_LLM",
+          "provider_used": "OLLAMA",
+          "model_used": "qwen2.5-coder:1.5b",
+          "fallback_applied": false,
+          "llm_error_code": "",
+          "generated_count": 17
+        }
+      }
+    },
+    {
+      "id": "FE-20",
+      "title": "Fallback: yapılandırılmamış Groq + fallback açık → kural tabanlı üretim; arayüz fallback'i ve nedenini gösterir",
+      "ok": true,
+      "ms": 7822,
+      "observed": {
+        "run": 8,
+        "status": "COMPLETED",
+        "fallback_applied": true,
+        "method_used": "RULE_BASED",
+        "llm_error_code": "LLM_AUTH",
+        "panel_note": "LLM sağlayıcısında kimlik doğrulama veya yapılandırma hatası. Test üretimi kural tabanlı yöntemle tamamlandı; bu testler LLM çıktısı değildir."
+      }
+    },
+    {
+      "id": "FE-21",
+      "title": "API hatası: yapılandırılmamış Groq + fallback kapalı → sunucu 503 llm_provider_unavailable ile reddeder; arayüz anlaşılır hata gösterir, run oluşmaz",
+      "ok": true,
+      "ms": 854,
+      "observed": {
+        "http_status": 503,
+        "code": "llm_provider_unavailable",
+        "message": "Seçilen LLM sağlayıcısı sunucuda yapılandırılmamış. Fallback'i açın, başka bir sağlayıcı ya da kural tabanlı yöntemi seçin.",
+        "runs_before": 4,
+        "runs_after": 4
+      }
+    },
+    {
+      "id": "FE-22",
+      "title": "Başarısız analiz: endpoint'siz Django projesi → FAILED; arayüz hatayı açıklar, yürütme \"tamamlandı\" gösterilmez",
+      "ok": true,
+      "ms": 2560,
+      "observed": {
+        "run": 9,
+        "status": "FAILED",
+        "error_code": "AST_NO_ENDPOINTS",
+        "error_message": "Analizde test üretilebilecek (GET/POST/PUT/PATCH/DELETE) endpoint bulunamadı."
+      }
+    },
+    {
+      "id": "FE-23",
+      "title": "Tüm API istekleri aynı kökenden (/api/ nginx vekili); başka kökene istek yok; CSP ihlali yok",
+      "ok": true,
+      "ms": 0,
+      "observed": {
+        "api_requests": 361,
+        "foreign_origins": [],
+        "csp_violations": 0
+      }
+    }
+  ],
+  "passed": 23,
+  "total": 23,
+  "console_issues": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Temporarily Unavailable)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+    "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+    "error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}
