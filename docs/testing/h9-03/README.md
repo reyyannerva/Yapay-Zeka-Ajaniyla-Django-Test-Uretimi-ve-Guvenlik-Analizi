@@ -7,8 +7,11 @@ inceler. Tüm sayılar ham ölçüm dosyalarından (`veri/`) betikle üretilmiş
 - **Kapsam:** okuma yükü, bekleme süresiz stres, analiz kuyruğu (Celery), eşzamanlılık durumları, sandbox
   sınırları, worker yeniden başlatma, karma akış, hız sınırı, rapor üretimi, gerçek Ollama ve simüle (stub)
   sağlayıcı, toparlanma ve kayıt bütünlüğü.
-- **Asıl veri kümesi:** son tur, `veri/tur-3/` (commit `6112944`). Önceki turlar ve sonda ayrı tutulmuş,
-  başarısız sonuçları **silinmemiştir** (bkz. §7–8).
+- **Asıl veri kümesi:** `veri/tur-3/` (commit `6112944`). Tablolar ve grafikler bu turdan üretilmiştir. Önceki
+  turlar ve sonda ayrı tutulmuş, başarısız sonuçları **silinmemiştir** (bkz. §7–8).
+- **Düzeltme sonrası doğrulama:** `veri/tur-4/` (PR #133 başı `7520c09`; §7.2 düzeltmesini içerir). Sonuç: 31/32
+  PASS. **REC-01 düzeldi; LLM-01 FAIL olarak kaldı.** LLM-01'in nedeni artık bir kusur değil, ölçülmüş bir kapasite
+  sınırıdır (§7.6).
 
 ## 1. Kontrollü ortam
 
@@ -122,6 +125,9 @@ Grafikler: `grafikler/01`–`07`.
 
 **Adımlar:** 32 adımın 30'u PASS. LLM-01 ve REC-01 FAIL; ikisinin nedeni de aynı yeni ürün kusurudur
 (§7.2, düzeltildi). Adım listesi: `veri/tur-3/tablolar.md`.
+
+Düzeltme sonrası tur-4'te 32 adımın 31'i PASS. REC-01 PASS oldu. LLM-01, eşzamanlı gerçek-LLM kapasite sınırı
+nedeniyle FAIL kaldı (§7.6).
 
 ### 4.1 Okuma yükü, stres ve karma akış
 
@@ -368,6 +374,9 @@ süre sınırı (600 sn) görevi öldürdükten sonra durumu güncellenmeyen LLM
 - INT-02: 170/170 koşunun H8-04 log zinciri izin verilen geçişlerden oluşuyor; zincir kopukluğu yok; son durum
   veritabanıyla aynı.
 
+Düzeltme sonrası tur-4'te REC-01 **PASS**: aktif analiz 0, Redis kuyruğu 0, sandbox artığı yok. Yük sonrası
+okuma P95'i 17,5 ms, yük öncesi 16,69 ms (§7.6).
+
 Tur-2'de aynı adımlar (REC-01, INT-01, INT-02) PASS'tir. O turda eşzamanlı LLM çifti, deney altyapısı kusuru
 nedeniyle hiç başlamamıştı (§7.4).
 
@@ -443,9 +452,14 @@ görüyor. H6-02'deki test yalnızca istisnanın doğrudan atıldığı durumu k
 - Düzeltme öncesi 3/3 FAIL, sonrası PASS. "Düz bağlantı hatası hâlâ 2 kez yeniden denenir" testi de var.
 - İlgili H6-02/H8-03 testleriyle birlikte 61 test PASS.
 
+**Düzeltme sonrası gerçek ölçüm (tur-4, §7.6):**
+- Aynı eşzamanlı çift (168, 169), 540 sn'de `generation.timeout` olayıyla sonlandı ve durumu
+  `ANALYZING → FAILED/TASK_TIMEOUT` oldu.
+- Bağlantı hatası diye yeniden deneme olmadı (`error_kind=connection` 0 kez). Sert sınır
+  (`TimeLimitExceeded(600)`) hiç tetiklenmedi.
+- REC-01 PASS oldu. Düzeltmenin hedefi, yani aktif kalan kayıt sorunu, gerçek stres deneyinde doğrulandı.
+
 **Sınırlama:**
-- Düzeltme, 85 dakikalık stres deneyi yeniden çalıştırılarak ölçülmedi. Kanıt, gerçek LiteLLM zinciriyle yapılan
-  yerel deneme ve regresyon testleridir.
 - Sert sınırla öldürülen bir görevin kaydı (başka bir nedenle) yine aktif kalabilir; bunu kapatan genel bir
   "takılı kayıt" toparlayıcısı yoktur (öneri 4).
 
@@ -493,6 +507,56 @@ kusurlardan etkilenmemiştir.
 5. **Statik tarama + güvenlik analizi (~1,8 sn/analiz):** RULE_BASED hattının en pahalı kalemleri.
    Önbellekleme/paralelleştirme ancak ölçümle ve güvenlik kapsamını daraltmadan düşünülmeli.
 
+### 7.6 Düzeltme sonrası stres doğrulaması (tur-4) ve kalan LLM-01 sonucu
+
+PR #133'ün son başı (`7520c09`) üzerinde `h9-03-stress` iş akışı kendiliğinden yeniden koştu: CI run
+[51380291830](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51380291830).
+- **Koşu bilgisi:** Pull request birleştirme ref'i, AMD EPYC 7763, 4 vCPU. Kod ve plan tur-3 ile aynıdır; ek olarak
+  §7.2 düzeltmesini içerir.
+- **Sonuç:** 32 adımın 31'i PASS. İş akışının sonucu **FAIL**'dir, çünkü LLM-01 başarısız oldu.
+- **Zamanlama:** PR #133, bu koşu bitmeden birleştirildi. Bu bölüm o doğrulama açığını kapatır. Sonuçlar
+  değiştirilmeden işlenmiştir.
+
+| Adım | tur-3 (düzeltme öncesi) | tur-4 (düzeltme sonrası) | Açıklama |
+|---|---|---|---|
+| REC-01 | FAIL: 169, 170 ANALYZING'de kaldı | **PASS**: aktif analiz 0, kuyruk 0, sandbox artığı yok, plansız yeniden başlatma/OOM yok | §7.2 düzeltmesi doğrulandı |
+| INT-01, INT-02 | PASS | PASS | Kayıp veya yinelenen kayıt yok; durum geçişleri izinli |
+| Q-10, SBX-02 | PASS | PASS | §7.1 düzeltmesi bu turda da geçerli |
+| LLM-01 | FAIL | **FAIL** | Eşzamanlı çift 540 sn sınırında `FAILED/TASK_TIMEOUT` ile bitti |
+
+**LLM-01 neden hâlâ FAIL:**
+- **Ölçütü değiştirmedik:** LLM-01 her gerçek çağrının başarılı olmasını ister ve bu ölçüt değiştirilmedi.
+- **Sıcak tekil ölçümler:**
+  - DIRECT_LLM: 164 ve 165 (334,8 sn ve 334,7 sn).
+  - HYBRID: 166 ve 167 (336,9 sn ve 336,2 sn).
+  - Her biri 17 çağrı, çağrı başına ~19,7 sn; fallback yok.
+- **Eşzamanlı çift:** Aynı CPU'daki tek Ollama örneği çağrıları paylaşınca iki analizin süresi uzar ve
+  540 sn'lik görev sınırını aşar.
+- **Ürün davranışı doğrudur:**
+  - Analiz temiz biçimde `TASK_TIMEOUT` ile biter.
+  - Kayıt aktif kalmaz.
+  - Kullanıcı yeniden deneyebilir.
+  - Yük sonrası okuma P95'i 17,5 ms; yük öncesi 16,69 ms.
+
+**Değerlendirme:** Bu bir kapasite sınırıdır, ayrı bir yazılım kusuru değildir. Varsayılan Compose yapılandırmasında
+şu koşullar bir arada olunca iki gerçek-LLM analizi aynı anda tamamlanamaz:
+- CPU'da çalışan Ollama;
+- `qwen2.5-coder:1.5b` modeli;
+- worker eşzamanlılığı 2;
+- görev sınırı 540 sn.
+
+Kapasite sınırının seçenekleri §7.5 öneri 1'dedir: ayrı LLM kuyruğu, çağrı sayısına göre süre sınırı veya
+kullanıcıya süre uyarısı. Seçenekler ürün varsayılanlarını değiştirdiği için ekip kararına bırakıldı ve Hafta 10'a
+taşındı. Bu sonuç bir darboğaz olarak raporlanır; başarılı gösterilmez.
+
+Turlar arası okuma ve stres tekrarı (aynı CPU modeli, tur-3 → tur-4):
+- R50: 49,76 → 49,71 istek/sn; P95 18,26 → 19,12 ms.
+- S50: 251,4 → 244,5 istek/sn; P95 274,82 → 263,67 ms.
+- Değerler aynı çalıştırıcı sınıfında %4 içinde tekrarlandı.
+
+Teslim dizini: `veri/tur-4/` (`tablolar.md`, `h9-03-ozet.json`, ham dosyalar). Grafikler tur-3 verisinden
+üretilmiştir ve değiştirilmedi.
+
 ## 8. Turlar ve CI bağlantıları
 
 | Tur | Commit (PR başı) | CI run | Sonuç | Veri |
@@ -501,6 +565,7 @@ kusurlardan etkilenmemiştir.
 | tur-2 | `244a6fb` | [51346351446](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51346351446) | 31/31 PASS; LLM planı eksik koştu (§7.4) | `veri/tur-2/` |
 | sonda-1 | `305b24e` (profil `probe`) | [51357927774](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51357927774) | SBX-02 FAIL: kusur gösterildi (§7.1) | `veri/sonda-1/` |
 | tur-3 | `6112944` (birleştirme `744d9c7`) | [51360904131](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51360904131) | 30/32 PASS; LLM-01 ve REC-01 FAIL: yeni ürün kusuru (§7.2) | `veri/tur-3/` |
+| tur-4 | `7520c09` (PR birleştirme ref'i; §7.2 düzeltmesi dahil) | [51380291830](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/51380291830) | 31/32 PASS; REC-01 düzeldi, LLM-01 FAIL: eşzamanlı gerçek-LLM kapasite sınırı (§7.6). PR bu koşu bitmeden birleştirildi | `veri/tur-4/` |
 
 Her `veri/<tur>/` dizini şunları içerir:
 - `h9-03-ozet.json`: adımlar ve gözlenen değerler.
@@ -527,7 +592,7 @@ Tam loglar CI artefaktında `h9-03-evidence` adıyla 30 gün saklanır.
 | 8 | Sandbox sınırları, timeout ve canlı ilerleme yük altında | ✅ | SBX-01/02, ETA analizi (§4.6) |
 | 9 | Zorlanma seviyeleri, darboğazlar, toparlanma | ✅ | §5 ve §6; zorlanma noktaları ölçüldü (okumada ~250–380 istek/sn doygunluk, LLM'de 1 eşzamanlı analiz) |
 | 10 | Yalnızca kontrollü ortam; gerçek veri ve harici kotalar korunuyor | ✅ | Loopback koruması, ENV-02, sentetik kullanıcılar, gizli değer taraması (§1) |
-| 11 | İyileştirme önerileri ve düzeltme sonrası ölçüm | ✅ | İki ürün düzeltmesi: sandbox (önce/sonra gerçek ölçüm 106/200 → 375/375) ve görev süre sınırı (regresyon kanıtı, §7.2 sınırlaması). Öneriler §7.5 |
+| 11 | İyileştirme önerileri ve düzeltme sonrası ölçüm | ✅ | İki ürün düzeltmesi: sandbox (önce/sonra gerçek ölçüm 106/200 → 375/375) ve görev süre sınırı (regresyon testi + tur-4 gerçek stres ölçümü: REC-01 FAIL → PASS, §7.6). Öneriler §7.5. Eşzamanlı gerçek-LLM kapasite sınırı (LLM-01) açık darboğaz olarak kaldı |
 | 12 | Betikler, ham veri, grafikler, yönergeler, commit/PR bağlantıları | ✅ | `e2e/h9-03/`, `veri/`, `grafikler/`, §11, §8; PR #133 |
 
 ## 10. Sınırlamalar
@@ -539,10 +604,11 @@ Tam loglar CI artefaktında `h9-03-evidence` adıyla 30 gün saklanır.
 - Stub ölçümleri **simüledir**. Gerçek Groq/Gemini ağ ve kota gecikmesini temsil etmez; yalnızca ürün hattının ek
   yükünü gösterir. Gerçek model ölçümü yalnızca yerel Ollama (CPU) ile yapılmıştır.
 - Gerçek LLM ölçümü küçük örneklemdir: soğuk 1, sıcak 2+2. Eşzamanlı çift ürün süre sınırına takıldı ve ölçülemedi.
-- Görev süre sınırı düzeltmesi (§7.2) stres deneyi tekrarlanarak değil, gerçek LiteLLM istisna zinciri ve regresyon
-  testleriyle doğrulandı.
-- Son tur `h9-03-stress` iş akışının sonucu FAIL'dir (LLM-01, REC-01). Bu, düzeltmeden önceki ölçümün dürüst
-  kaydıdır; ölçütler sonradan değiştirilmedi.
+- Görev süre sınırı düzeltmesi (§7.2) önce gerçek LiteLLM istisna zinciri ve regresyon testleriyle, sonra tur-4
+  stres deneyinde doğrulandı (§7.6).
+- Tur-3 `h9-03-stress` sonucu FAIL'dir (LLM-01, REC-01); bu, düzeltmeden önceki ölçümün kaydıdır.
+- Tur-4 (düzeltme sonrası) sonucu da FAIL'dir; yalnızca LLM-01 başarısızdır. Neden eşzamanlı gerçek-LLM kapasite
+  sınırıdır (§7.6). Ölçütler sonradan değiştirilmedi.
 - ETA yalnızca yürütme sırasında, en az 3 test süresi gözlendikten sonra verilir. Kuyrukta bekleyen koşu için ETA
   yoktur; bu tasarım gereğidir, uydurma değer gösterilmez (§4.6).
 
