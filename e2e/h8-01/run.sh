@@ -2,8 +2,9 @@
 # H8-01 / #58 — Docker Compose dağıtımının uçtan uca doğrulaması ve kanıt üretimi.
 #
 # Depo kökünde, .env hazırken çalıştırın:   bash e2e/h8-01/run.sh [--fresh]
-#   --fresh  Bu projenin (Compose proje adı "testkalkan") VERİ volume'larını siler: pgdata, redisdata, archives,
-#            appcache. ollama_models korunur (model yeniden indirilmez). Başka hiçbir volume/container'a dokunulmaz.
+#   --fresh  Bu Compose projesinin (varsayılan "testkalkan"; COMPOSE_PROJECT_NAME ile değişir) VERİ volume'larını
+#            siler: pgdata, redisdata, archives, reports, appcache. ollama_models korunur (model yeniden indirilmez).
+#            Başka hiçbir volume/container'a dokunulmaz.
 #
 # Kanıtlar: docs/deployment/h8-01/evidence/  (gizli değer yazılmaz; çıktılar yazılmadan önce maskelenir)
 set -euo pipefail
@@ -32,7 +33,9 @@ sys.stdout.write(data)'
 if [ "${1:-}" = "--fresh" ]; then
   log "Temiz kurulum: yığın durduruluyor, veri volume'ları siliniyor"
   dc --profile mail --profile setup down --remove-orphans
-  for v in pgdata redisdata archives appcache; do docker volume rm -f "testkalkan_${v}" >/dev/null; done
+  # Proje adı compose dosyasındaki "name" veya COMPOSE_PROJECT_NAME'dir; yalnızca bu projenin volume'ları silinir.
+  project="$(dc config --format json | "$PY" -c 'import json,sys; print(json.load(sys.stdin)["name"])')"
+  for v in pgdata redisdata archives reports appcache; do docker volume rm -f "${project}_${v}" >/dev/null; done
 fi
 
 log "1) İmajlar oluşturuluyor ve yığın başlatılıyor"
