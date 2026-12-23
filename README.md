@@ -6,7 +6,7 @@
 ![Django](https://img.shields.io/badge/Django-Framework-092E20?logo=django&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Docker](https://img.shields.io/badge/Execution-Docker-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Hafta%208%20%E2%80%94%20Docker%20Da%C4%9F%C4%B1t%C4%B1m%C4%B1-blue)
+![Status](https://img.shields.io/badge/Status-Hafta%209%20%E2%80%94%20Test%20ve%20De%C4%9Ferlendirme-blue)
 
 ---
 
@@ -121,6 +121,11 @@ Sistemin başarımı üç temel ölçüt üzerinden değerlendirilecektir.
 | Mutasyon skoru | ≥ %50 | Geçerli, eşdeğer olmayan kod mutasyonlarından testlerle tespit edilenlerin oranı |
 
 Bu değerler **proje hedefleridir; elde edilmiş deney sonuçları değildir.**
+
+**Güncel ölçüm durumu (Hafta 9):** Üç yöntemin geliştirme verisi üzerindeki ölçümleri
+[`docs/testing/h9-06/`](docs/testing/h9-06/README.md) §7'de, ham veri ve yeniden hesaplama araçlarıyla birlikte yer alır.
+Bu sonuçlar **geliştirme verisinde** elde edilmiştir ve bağımsız nihai değerlendirme yerine geçmez: H3-03 kümesinin
+bağımsızlığı korunamadığından (§6) bağımsız nihai değerlendirme H10-02'ye (#71) devredilmiştir.
 
 Kural tabanlı test üretimi, doğrudan LLM tabanlı test üretimi ve önerilen hibrit yaklaşım aynı değerlendirme koşullarında karşılaştırılacaktır.
 
@@ -319,13 +324,16 @@ servisler), [H8-02](docs/deployment/h8-02/README.md) (arayüz), [H8-05](docs/dep
 
 ## Proje Durumu
 
-**Durum: Hafta 8 — Docker dağıtımı.** Hafta 1–7'de veri kümeleri ve baseline'lar, backend, web arayüzü, AST
+**Durum: Hafta 9 — test ve değerlendirme.** Hafta 1–7'de veri kümeleri ve baseline'lar, backend, web arayüzü, AST
 analiz motoru, üç test üretim yöntemi, Docker sandbox yürütmesi ve güvenlik analizi uçtan uca bir MVP olarak
 tamamlandı. Hafta 8'de sistem Docker Compose ile dağıtıldı; AI servisi, loglama ve dağıtım güvenliği dağıtım
 ortamında doğrulandı ([`docs/deployment/`](docs/deployment/)). İsterlerin güncel gerçekleşme durumu ve bilinen
-sınırlılıklar: [`docs/deployment/h8-06/`](docs/deployment/h8-06/README.md). Hafta 9–10'da birim, entegrasyon,
-stres ve güvenlik testleri, nihai deneysel değerlendirme ve teslim dokümantasyonu yapılacaktır. Bu README'deki
-deneysel hedefler, ilgili deney belgelerinde ölçülmedikçe elde edilmiş sonuç değildir.
+sınırlılıklar: [`docs/integration/h7-04/`](docs/integration/h7-04/README.md) (kanonik ister matrisi). Hafta 9'da
+birim, entegrasyon, stres/performans, AI uç durum ve güvenlik/sandbox izolasyon testleri yapıldı ve sonuçlar
+bütünleşik olarak değerlendirildi ([`docs/testing/`](docs/testing/)). Bütünleşik ürün denetimi ve final teslim
+hazırlığı: [`docs/quality/final-readiness-audit/`](docs/quality/final-readiness-audit/README.md). Bağımsız nihai
+deneysel değerlendirme ve teslim dokümantasyonu Hafta 10'dadır. Bu README'deki deneysel hedefler, ilgili deney
+belgelerinde ölçülmedikçe elde edilmiş sonuç değildir.
 
 ### Tamamlanan çıktılara hızlı erişim
 
@@ -359,7 +367,15 @@ deneysel hedefler, ilgili deney belgelerinde ölçülmedikçe elde edilmiş sonu
 | 8 | H8-04 Loglama ve hata izleme (#61) | [`docs/deployment/h8-04/`](docs/deployment/h8-04/README.md) |
 | 8 | H8-05 Dağıtım güvenliği (#62) | [`docs/deployment/h8-05/`](docs/deployment/h8-05/README.md) |
 | 8 | H8-06 Uçtan uca doğrulama, kurulum ve Hafta 8 teslimi (#63) | [`docs/deployment/h8-06/`](docs/deployment/h8-06/README.md) |
+| 9 | H9-01 Backend ve veritabanı birim testleri (#64) | [`docs/testing/h9-01/`](docs/testing/h9-01/README.md) |
+| 9 | H9-02 Frontend–backend–AI entegrasyon ve uçtan uca testleri (#65) | [`docs/testing/h9-02/`](docs/testing/h9-02/README.md) |
+| 9 | H9-03 Kontrollü stres ve performans testi (#66) | [`docs/testing/h9-03/`](docs/testing/h9-03/README.md) |
+| 9 | H9-04 AI test üretiminin uç durum dayanıklılığı (#67) | [`docs/testing/h9-04/`](docs/testing/h9-04/README.md) |
+| 9 | H9-05 Güvenlik testleri ve sandbox izolasyon doğrulaması (#68) | [`docs/testing/h9-05/`](docs/testing/h9-05/README.md) |
+| 9 | H9-06 Hafta 9 test sonuçlarının bütünleşik değerlendirmesi (#69) | [`docs/testing/h9-06/`](docs/testing/h9-06/README.md) |
+| 1–9 | Bütünleşik ürün denetimi ve final teslim hazırlığı | [`docs/quality/final-readiness-audit/`](docs/quality/final-readiness-audit/README.md) |
 | 1–3 | Bağımsız denetim ve düzeltme kaydı | [`docs/audit/hafta1-3_denetim_duzeltme.md`](docs/audit/hafta1-3_denetim_duzeltme.md) |
+| 1–7 | Hafta 1–7 denetimi ve bulgu kaydı | [`docs/audit/week-01-07/`](docs/audit/week-01-07/README.md) |
 
 ### Doğrulama komutları (Hafta 3)
 
