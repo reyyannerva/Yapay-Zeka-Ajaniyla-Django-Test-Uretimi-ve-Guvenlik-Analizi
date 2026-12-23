@@ -196,11 +196,10 @@ cd testkalkan
 
 # 2) Ortam dosyası. .env git tarafından yok sayılır; depoya eklemeyin.
 cp .env.docker.example .env
-#    Zorunlu üç gizli değeri üretip .env'deki boş alanlara yazın (boşsa Compose başlamaz):
-python3 -c "import secrets; print(secrets.token_urlsafe(50))"   # DJANGO_SECRET_KEY
-python3 -c "import secrets; print(secrets.token_hex(24))"       # POSTGRES_PASSWORD
-python3 -c "import secrets; print(secrets.token_hex(24))"       # REDIS_PASSWORD
-#    (Python yoksa: openssl rand -hex 32)
+#    Zorunlu üç gizli değeri (DJANGO_SECRET_KEY, POSTGRES_PASSWORD, REDIS_PASSWORD) üretip .env'deki boş
+#    alanlara yazın; boşsa Compose başlamaz. Her biri için ayrı bir değer üretin:
+openssl rand -hex 32
+#    (openssl yoksa: python -c "import secrets; print(secrets.token_hex(32))"; Windows'ta "python3" yerine "python")
 #    Yalnızca Linux: Docker socket'inin grubu
 #    sed -i "s/^DOCKER_SOCKET_GID=.*/DOCKER_SOCKET_GID=$(stat -c %g /var/run/docker.sock)/" .env
 
