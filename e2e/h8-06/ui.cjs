@@ -74,6 +74,7 @@ const mainText = (page) => page.locator('main').innerText().catch(() => '');
       const counters = new Set();
       const etas = new Set();
       let shotTaken = false;
+      let fallbackShot = false;
       let run;
       const until = Date.now() + 300000;
       for (;;) {
@@ -83,14 +84,21 @@ const mainText = (page) => page.locator('main').innerText().catch(() => '');
         const eta = text.match(/Tahmini kalan süre\s*\n?\s*([^\n]+)/);
         if (eta) {
           etas.add(eta[1].trim());
-          if (!shotTaken && counter) { await shot(page, '01-canli-ilerleme-eta'); shotTaken = true; }
+          // Tercihen sayısal ETA ve kısmi ilerleme anı; hiç gelmezse ilk canlı an yedek görüntü olarak kalır.
+          const numeric = /\d/.test(eta[1]) && counter && !counter[1].startsWith('0 ');
+          if (counter && (numeric || !fallbackShot)) {
+            if (numeric && !shotTaken) { await shot(page, '01-canli-ilerleme-eta'); shotTaken = true; }
+            else if (!fallbackShot) { await page.screenshot({ path: path.join(SHOTS, '01-canli-ilerleme-eta.png'), fullPage: true }); fallbackShot = true; }
+          }
         }
         run = (await api(token, `/api/analysis-runs/${OUTCOME}/`)).body || {};
         if (['COMPLETED', 'FAILED', 'CANCELLED'].includes(run.status)) break;
         if (Date.now() > until) throw new Error('yürütme 300 sn içinde bitmedi');
         await sleep(400);
       }
-      return { ok: etas.size > 0 && counters.size > 1 && shotTaken, counters: [...counters], eta_texts: [...etas],
+      if (!shotTaken && fallbackShot) shots.push('01-canli-ilerleme-eta.png');
+      return { ok: etas.size > 0 && counters.size > 1 && (shotTaken || fallbackShot), numeric_eta_screenshot: shotTaken,
+               counters: [...counters], eta_texts: [...etas],
                final_status: run.status };
     });
 

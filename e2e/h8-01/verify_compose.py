@@ -224,11 +224,17 @@ def analyze(args) -> int:
         if st in TERMINAL and not (st == "GENERATED" and (detail.get("execution") or {}).get("state") not in
                                    (None, "UNAVAILABLE", "FAILED", "SKIPPED")):
             break
-        time.sleep(1.5)
+        time.sleep(0.5)
     statuses = [t["status"] for t in transitions]
+    # SCANNING bir saniyeden kısa sürebilir (CI); örneklemede görülmezse taramanın gerçekleştiği çalışma kaydındaki
+    # güvenlik araç durumlarından doğrulanır, görülürse EXECUTING'den sonra gelmelidir.
+    tools = ((detail or {}).get("security") or {}).get("tools") or {}
+    scanned = ("SCANNING" in statuses and statuses.index("EXECUTING") < statuses.index("SCANNING")
+               if "SCANNING" in statuses and "EXECUTING" in statuses else bool(tools))
     rep.step("H8-E2E-06", "Celery worker görevi Redis'ten aldı; durum geçişleri gözlendi",
-             last == "COMPLETED" and "EXECUTING" in statuses and "SCANNING" in statuses,
-             {"transitions": transitions, "final": last})
+             last == "COMPLETED" and "EXECUTING" in statuses and scanned,
+             {"transitions": transitions, "final": last, "security_tools": {k: (v or {}).get("status")
+                                                                              for k, v in tools.items()}})
 
     gen = (detail or {}).get("generation") or {}
     ex = (detail or {}).get("execution") or {}

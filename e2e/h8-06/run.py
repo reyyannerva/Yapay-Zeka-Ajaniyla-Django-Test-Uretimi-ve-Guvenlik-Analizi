@@ -266,10 +266,14 @@ def main() -> int:
     ids = task_ids_in_logs(rid, since)
     rep.step("FLOW-02", "Analiz durumları sırayla ilerledi (QUEUED → … → EXECUTING → SCANNING → COMPLETED); Celery görev "
              "kimliği kayıtta ve loglarda eşleşiyor",
-             # SCANNING birkaç yüz ms sürebilir; 0,5 sn örneklemede görülmezse sıra kontrolü atlanır (bulgular SECF-01'de).
+             # SCANNING birkaç yüz ms sürebilir; örneklemede görülmezse taramanın gerçekleştiği kayıttaki güvenlik araç
+             # durumlarından doğrulanır, görülürse EXECUTING'den sonra gelmelidir.
              detail.get("status") == "COMPLETED" and "EXECUTING" in states and bool(ids)
-             and ("SCANNING" not in states or states.index("EXECUTING") < states.index("SCANNING")),
+             and (states.index("EXECUTING") < states.index("SCANNING") if "SCANNING" in states
+                  else bool((detail.get("security") or {}).get("tools"))),
              {"transitions": transitions, "celery_task_id_on_record": bool(detail.get("celery_task_id")),
+              "security_tools": {k: (v or {}).get("status")
+                                 for k, v in ((detail.get("security") or {}).get("tools") or {}).items()},
               "task_ids_by_log_event": ids})
     rep.step("FLOW-03", "Gerçek AST beş HTTP metodunu çıkardı; üretilen testler beş metodu kapsıyor",
              METHODS <= set(methods) and METHODS <= set(test_methods),
