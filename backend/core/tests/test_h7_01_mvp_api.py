@@ -162,6 +162,30 @@ def test_llm_success_reports_actual_provider_and_model(use_client):
     assert gen["model_used"] == ALLOWED_GROQ
 
 
+def test_generation_summary_exposes_prompt_version_and_call_settings(use_client):
+    """H8-06 / #63 (H7-04 G-05, İST-13): tekrar deney için istem sürümü ve çağrı ayarları çalışma kaydında."""
+    from core.generation.contracts import GenerationMethod
+
+    client = h.ScriptedClient()
+    client.temperature, client.max_tokens = 0.0, 1500  # LLMClient'ın gerçek varsayılanları
+    use_client(client)
+    _o, api, project = _kutuphane_with_reference("h806_gen_settings")
+    run_id = _start(api, project.pk, "DIRECT_LLM", llm_provider="GROQ", llm_model=ALLOWED_GROQ)
+    _execute(run_id)
+    gen = api.get(f"{LIST}{run_id}/").json()["generation"]
+    expected = service.generation_protocol(GenerationMethod.DIRECT_LLM)
+    assert gen["protocol"] == expected and gen["protocol"]["prompt_version"]
+    assert gen["llm_settings"] == [{"prompt_version": expected["prompt_version"], "temperature": 0.0,
+                                    "max_tokens": 1500}]
+
+
+def test_rule_based_summary_has_no_llm_settings():
+    _owner, api, run_id = _generated_sample_run("h806_gen_rb_settings")
+    gen = api.get(f"{LIST}{run_id}/").json()["generation"]
+    assert gen["protocol"]["prompt_version"] is None and gen["protocol"]["security_policy"]
+    assert gen["llm_settings"] == []
+
+
 def test_fallback_shows_requested_vs_used_and_safe_reason(use_client):
     use_client(h.ScriptedClient(raises=LLMProviderError("connection", f"bağlantı reddedildi key={CANARY_GROQ}")))
     _o, api, project = _kutuphane_with_reference("h701_gen_fb")

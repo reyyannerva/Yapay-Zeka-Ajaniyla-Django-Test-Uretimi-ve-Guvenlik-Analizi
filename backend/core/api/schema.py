@@ -500,6 +500,20 @@ class GenerationAstStatsSerializer(serializers.Serializer):
     excluded = serializers.IntegerField(allow_null=True)
 
 
+class GenerationProtocolSerializer(serializers.Serializer):
+    protocol_version = serializers.CharField(allow_null=True)
+    prompt_version = serializers.CharField(allow_null=True, help_text="Kural tabanlı üretimde null.")
+    llm_attribution = serializers.CharField(allow_null=True)
+    reference_filtering = serializers.BooleanField(allow_null=True)
+    security_policy = serializers.CharField(allow_null=True)
+
+
+class LlmCallSettingsSerializer(serializers.Serializer):
+    prompt_version = serializers.CharField(allow_null=True)
+    temperature = serializers.FloatField(allow_null=True)
+    max_tokens = serializers.IntegerField(allow_null=True)
+
+
 class GenerationSummarySerializer(serializers.Serializer):
     """H7-01 / #52 — ``processing_metadata["generation"]`` güvenli özeti (ham sağlayıcı hata metni dönmez)."""
 
@@ -517,6 +531,9 @@ class GenerationSummarySerializer(serializers.Serializer):
     input_source = serializers.CharField(allow_null=True)
     skipped_scenarios = SkippedScenarioSerializer(many=True)
     ast = GenerationAstStatsSerializer(allow_null=True)
+    protocol = GenerationProtocolSerializer(allow_null=True, help_text="H8-06: yöntem protokolü (tekrar deney).")
+    llm_settings = LlmCallSettingsSerializer(many=True, help_text="LLM çağrılarında kullanılan farklı ayar kümeleri; "
+                                                                   "LLM çağrısı yoksa boş.")
 
 
 class AstAuthenticationSerializer(serializers.Serializer):
