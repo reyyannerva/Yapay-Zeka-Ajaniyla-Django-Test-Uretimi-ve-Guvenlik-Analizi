@@ -48,8 +48,9 @@ Yeni uzun deney koşturulmadı. Sayılar ham dosyalardan betikle üretildi: `ham
 | H9-04 AI uç durum dayanıklılığı | #67 (kapalı) | #134 | `8d495be` | `edc587f` | PR 51389317438 ✓; main 51393634440 ✗ (aşağıda) | [`h9-04`](../h9-04/README.md) |
 | H9-05 Güvenlik testleri | #68 | #135 | `f3028b8` | `9555043` | PR 51395999000 ✓ (dört iş) | [`h9-05`](../h9-05/README.md) |
 | PDQ-REPORT bekleme düzeltmesi | — (Refs #65) | #137 | `e0c4925` | `af0ba62` | PR 51397746294 ✓ (dört iş) | §3.3 |
+| Rapor listesi tutarlılık düzeltmesi | — (Refs #65) | #138 | ⟨PR138_HEAD⟩ | ⟨PR138_MERGE⟩ | PR ⟨PR138_RUN⟩ | §2 |
 
-**İki kırmızı `main` koşusu gizlenmedi:**
+**Üç kırmızı `main` koşusu gizlenmedi:**
 
 1. `1e5db18` (H9-03 birleştirmesi), koşu 51383096567.
    - Gerçek Docker işinde canlı yürütmenin test süresi, olay işleme gecikmesi kadar kısa ölçülüyordu.
@@ -61,6 +62,14 @@ Yeni uzun deney koşturulmadı. Sayılar ham dosyalardan betikle üretildi: `ham
    - Ekran görüntüsünde rapor oluşturulup indirilmişti, ancak liste hâlâ yükleniyordu. Bu bir test yarışıdır
      (100 koşuda ilk kez görüldü).
    - PR #137, sayımdan önce yükleme göstergesinin kaybolmasını bekler. Beklenen satır sayısı (tam 2) değişmedi.
+3. `af0ba62` (#137 birleştirmesi), koşu 51401863337.
+   - Aynı adım bu kez "1 satır" ile düştü. R-UI-05 de "1 satır" verdi.
+   - Ekran görüntüsü gerçek bir arayüz tutarsızlığı gösterdi. "Rapor #2 hazır" bildirimi ve tamamlanmış indirme
+     görünürken liste eski kalmıştı ve düğme hâlâ "Rapor hazırlanıyor…" diyordu.
+   - Veritabanında iki rapor vardı (R-UI-06 "Rapor #2"yi sildi). Neden: oluşturma sonrası düğme, listenin
+     yeniden yüklenmesini bekliyordu.
+   - PR #138 raporu listeye hemen ekler ve regresyon testi ekler. Test eski kodda başarısız, yenide başarılı.
+   - E2E sayımı, tam 2 satıra en çok 30 sn içinde ulaşılmasını bekler; beklenen değer değişmedi.
 
 ## 3. Test sayıları
 
