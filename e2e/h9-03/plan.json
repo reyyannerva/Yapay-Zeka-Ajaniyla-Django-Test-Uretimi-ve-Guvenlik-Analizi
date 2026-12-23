@@ -44,6 +44,8 @@
   "worker_restart_level": 10,
   "worker_restart_after_s": 4,
   "sandbox_under_load": {"analyses": 10, "probes": ["memory", "sleep", "probe"], "sleep_timeout_s": 10},
+  "stdin_probe": {"concurrency": [1, 2, 4, 8], "rounds": 25, "modes": ["close_now", "hold"], "product_mode": "close_now",
+                  "note": "İlk turdaki Q-10 bulgusundan sonra eklendi (plan v1 + Q-10 kök neden sondası); eşikler: ürün kipinde teslim oranı %100"},
   "rate_limit": {"login_attempts": 15, "background_readers": 10, "duration_note": "LOGIN_THROTTLE_RATE=10/min (ürün varsayılanı, değiştirilmedi)"},
   "reports": {"users": 5, "formats": ["PDF", "JSON"]},
   "llm_real": {

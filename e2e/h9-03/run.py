@@ -14,7 +14,7 @@ Aşamalar (her biri ayrı adım olarak ``h9-03-ozet.json``'a yazılır; bir aşa
   LLM   gerçek Ollama (soğuk/sıcak/eşzamanlı) · STUB container içi stub karşılaştırma · REC toparlanma · INT bütünlük
 
 Kullanım (Compose proje dizininde, yığın ayaktayken):
-  python e2e/h9-03/run.py --base http://127.0.0.1:28080 --out <dizin> [--profile full|smoke]
+  python e2e/h9-03/run.py --base http://127.0.0.1:28080 --out <dizin> [--profile full|smoke|probe]
 """
 from __future__ import annotations
 
@@ -349,6 +349,7 @@ class Experiment:
         p["same_project_concurrent_requests"] = 4
         p["worker_restart_level"] = 3
         p["sandbox_under_load"]["analyses"] = 3
+        p["stdin_probe"].update(concurrency=[1, 2], rounds=2)
         p["rate_limit"]["background_readers"] = 2
         p["reports"]["users"] = 2
         p["llm_real"]["warm"] = [{"method": "HYBRID", "repetitions": 1}]
@@ -763,6 +764,27 @@ class Experiment:
                           {"failed_run": {k: frow.get(k) for k in ("id", "status", "error_code")},
                            "others": [v["status"] for v in others], "drain_s": w["drain_s"]})
         c.close()
+
+    def stdin_probe(self):
+        """Q-10 kök neden sondası: üretim ``docker run`` argv'si ve kapı yolu ile eşzamanlı başlatılan container'lara
+        nonce'un stdin üzerinden teslim oranı; mevcut ürün kipi (``product_mode``) ve alternatif kip yan yana."""
+        cfg = self.plan["stdin_probe"]
+        self.phase("SBX-STDIN")
+        src = (HERE / "stdin_probe.py").read_text(encoding="utf-8")
+        spec = {k: cfg[k] for k in ("concurrency", "rounds", "modes")}
+        res = compose("exec", "-T", "worker", "python", "-", json.dumps(spec), timeout=1800, stdin=src)
+        line = next((ln for ln in res.stdout.splitlines() if ln.startswith("H903-RESULT ")), None)
+        if not line:
+            raise RuntimeError(f"stdin sondası sonuç vermedi: {res.stderr.strip()[-600:]}")
+        data = json.loads(line.split(" ", 1)[1])
+        self.extra["stdin_probe"] = data
+        prod = {k: v for k, v in data["summary"].items() if k.startswith(cfg["product_mode"] + "|")}
+        lost = sum(v["containers"] - v["delivered"] for v in prod.values())
+        self.rep.step("SBX-02", f"Eşzamanlı sandbox başlangıcında nonce'un stdin ile teslimi (ürün kipi: "
+                      f"{cfg['product_mode']}): her container nonce'u almalı", lost == 0
+                      and not data["container_leftovers"],
+                      {"summary": data["summary"], "lost_in_product_mode": lost,
+                       "container_leftovers": data["container_leftovers"]})
 
     def sandbox_under_load(self):
         self.phase("SBX")
@@ -1243,6 +1265,10 @@ class Experiment:
         self.sampler.start()
         try:
             self.guarded("ENV-01", "Ortam", self.env)
+            if self.args.profile == "probe":
+                # Yalnızca Q-10 kök neden sondası (tam deney tekrarı olmadan); sonuçlar ayrı raporlanır.
+                self.guarded("SBX-02", "Sandbox stdin (nonce) teslimi", self.stdin_probe)
+                return self.rep.finish()
             self.phase("IDLE-pre")
             time.sleep(15)
             self.guarded("SET-01", "Kurulum", self.setup)
@@ -1250,6 +1276,7 @@ class Experiment:
             self.guarded("Q", "Analiz kuyruğu", self.queue_levels)
             self.guarded("CON", "Eşzamanlılık durumları", self.concurrency_cases)
             self.guarded("SBX-01", "Sandbox yük altında", self.sandbox_under_load)
+            self.guarded("SBX-02", "Sandbox stdin (nonce) teslimi", self.stdin_probe)
             self.guarded("RST-01", "Worker yeniden başlatma", self.worker_restart)
             logs_q = compose("logs", "--no-color", "--no-log-prefix", "backend", "worker", timeout=300).stdout
             self.guarded("R", "Okuma yükü", lambda: self.read_load("read_load", "R"))
@@ -1353,7 +1380,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--profile", choices=["full", "smoke"], default="full")
+    ap.add_argument("--profile", choices=["full", "smoke", "probe"], default="full")
     args = ap.parse_args()
     return Experiment(args).run()
 

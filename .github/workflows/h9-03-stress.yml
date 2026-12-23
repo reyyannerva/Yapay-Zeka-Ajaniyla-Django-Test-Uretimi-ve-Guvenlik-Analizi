@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "full (plan.json) veya smoke (kısa duman testi)"
+        description: "full (plan.json), smoke (kısa duman testi) veya probe (yalnızca stdin/nonce sondası)"
         default: "full"
 
 permissions:
@@ -62,8 +62,11 @@ jobs:
         run: |
           set -euo pipefail
           unset GROQ_API_KEY GEMINI_API_KEY
-          python e2e/h9-03/run.py --base http://127.0.0.1:28080 --out "$OUT/h9-03" \
-            --profile "${{ inputs.profile || 'full' }}"
+          # PR koşularında profil sürüm denetimindeki e2e/h9-03/ci-profile dosyasından okunur (hangi commit'in
+          # hangi profille koştuğu izlenebilir); el ile tetiklemede girdi önceliklidir.
+          PROFILE="${{ inputs.profile }}"
+          if [ -z "$PROFILE" ]; then PROFILE="$(tr -d '[:space:]' < e2e/h9-03/ci-profile 2>/dev/null || true)"; fi
+          python e2e/h9-03/run.py --base http://127.0.0.1:28080 --out "$OUT/h9-03" --profile "${PROFILE:-full}"
       - name: Compose günlükleri
         if: failure()
         working-directory: ${{ runner.temp }}/clean
