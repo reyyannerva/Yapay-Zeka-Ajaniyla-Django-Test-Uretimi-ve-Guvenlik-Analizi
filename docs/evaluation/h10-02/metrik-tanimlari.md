@@ -161,7 +161,29 @@ denemede bütün çiftler 0/0 çıkmıştı; bu yöntem bu hatayı önler. Kural
 
 ## 7. Geliştirme verisi bulguları
 
-Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md). Kaynaklar:
+Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md).
+
+### 7.1 Dondurulacak ürün sürümüyle yeniden koşu (güncel tablolar)
+
+Kaynaklar: mutasyon CI 52790413698, teşhis CI 52790391879; ikisi de `e40afd0` (#142, #144, #145 sonrası), Ollama
+`qwen2.5-coder:1.5b`, beş uygulama, ayarlar önceki koşularla aynı. Paydalar: 64 eşdeğer olmayan mutant (aynı), 102
+planlı senaryo (önceki teşhis koşusu, referanslara SIP-21, KRS-22, KRS-23 eklenmeden önceydi: 99).
+
+- **Tür doğruluğu bütün yöntemlerde 1,000** (önce 0,947–0,962): BOLA/BFLA türü artık referansın rol tablosundan
+  seçiliyor (#142). Tür eşleşmeli ve türden bağımsız F1 aynı çıkıyor.
+- **Küme yine tavanda.** Türden bağımsız F1: kural tabanlı, iskelet, direct-v2 ve hibrit 1,000; bilimsel protokol
+  0,976. Tek fark yine iki mutantta `KRS-09-ANONYMOUS` için 2 FP; önceki koşuda direct-v2 ve hibritteydi, bu koşuda
+  bilimsel protokolde (referans süzgeci kapalı). Hiçbir çift anlamlı değil (ham p ≥ 0,5, Holm p = 1).
+- **Kural tabanlı kayıp giderildi.** Gerekçesiz eksik yok; kural tabanlı ilk geçiş 98/102 = 0,961 (#144). Kalan 4
+  eksik, ürünün gerekçeyle atladığı senaryolardır (sahiplik verisi yok).
+- **Aktör denetimi engelleyici (#145).** direct-v2'de yanlış aktörlü test artık ilk geçişte VALID sayılmıyor: ham ve
+  aktör düzeltmeli oran aynı (0,775). Bilimsel protokol engellenmez: ham 0,873, aktör düzeltmeli 0,765 (11 yanlış
+  aktör). Hibrit, geçersiz adayları kural tabanlıyla değiştirdiği için 0,961.
+- Mutasyon skoru: bilimsel protokol 59/64 (önce 56/64); diğerleri değişmedi.
+
+### 7.2 Önceki koşular (kararların gerekçesi; geçmiş kayıt)
+
+Kaynaklar:
 
 - mut5, CI koşusu 49760319601 (commit `b3d484c`);
 - mut6, CI koşusu 49766345575 (commit `1549f4c`);
@@ -227,8 +249,8 @@ SHA-256 özetleri [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md) d
 
 ```bash
 python experiments/paper_stats/dev_stats.py \
-  --mutation <arşiv>/mutation-mut5-*/mutation.json <arşiv>/mutation-mut6-*/mutation.json \
-  --diagnostic <arşiv>/llm-diagnostic-cov-*/diagnostic.json \
+  --mutation <arşiv>/52790413698/mutation-mut6-*/mutation.json \
+  --diagnostic <arşiv>/52790391879/llm-diagnostic-cov-*/diagnostic.json \
   --json docs/evaluation/h10-02/gelistirme-istatistikleri.json \
   --md docs/evaluation/h10-02/gelistirme-istatistikleri.md
 ```
