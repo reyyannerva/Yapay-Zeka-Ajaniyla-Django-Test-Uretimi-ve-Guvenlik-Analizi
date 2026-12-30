@@ -124,7 +124,8 @@ def attempted(tests: dict) -> set[str]:
                                                        (t.get("status") == "FAIL" and t.get("observed_status")))}
 
 
-def evaluate(data: dict, labeling: str = "reference_roles") -> dict:
+def evaluate(data: dict, labeling: str = "reference_roles", match_type: bool = True) -> dict:
+    """``match_type=False``: tespit türden bağımsız puanlanır (H10-02 G-11); tür doğruluğu bulgu düzeyinde kalır."""
     tot = Counter()
     per_variant, finding_level = [], Counter()
     for proj in data["projects"]:
@@ -160,7 +161,7 @@ def evaluate(data: dict, labeling: str = "reference_roles") -> dict:
                 labels = changed + extra
                 scored = {lb.scenario_id for lb in labels}
                 dets = [d for d in dets if sid_of(d, scen) in scored]
-            r = score_v2(labels, dets, attempted(tests)).as_dict()
+            r = score_v2(labels, dets, attempted(tests), match_type=match_type).as_dict()
             for k in ("tp", "fp", "fn", "tn"):
                 tot[k] += r[k]
             tot["unsupported"] += len(r["unsupported"])
@@ -187,14 +188,15 @@ def evaluate(data: dict, labeling: str = "reference_roles") -> dict:
                     finding_level["on_secure_scenario"] += 1
             per_variant.append({"project": proj["project"], "variant": vid, **{k: r[k] for k in (
                 "tp", "fp", "fn", "tn")}, "per_scenario": r["per_scenario"], "not_attempted": r["not_attempted"],
-                "unsupported_reasons": r["unsupported_reasons"]})
+                "unsupported_reasons": r["unsupported_reasons"], "attempted": sorted(attempted(tests))})
     tp, fp, fn = tot["tp"], tot["fp"], tot["fn"]
     p = tp / (tp + fp) if tp + fp else None
     rc = tp / (tp + fn) if tp + fn else None
     f1 = 2 * p * rc / (p + rc) if p and rc else (0.0 if p is not None and rc is not None else None)
     fl = dict(finding_level)
     fl["precision"] = round(fl.get("correct", 0) / fl["findings"], 4) if fl.get("findings") else None
-    return {"scorer": "scenario_score_v2", "labeling": labeling, "method": data.get("method"),
+    return {"scorer": "scenario_score_v2", "labeling": labeling, "match_type": match_type,
+            "method": data.get("method"),
             "variant": data.get("variant"),
             "model": data.get("model"), "commit": data.get("commit"),
             "scenario_level": {**dict(tot), "precision": round(p, 4) if p is not None else None,
