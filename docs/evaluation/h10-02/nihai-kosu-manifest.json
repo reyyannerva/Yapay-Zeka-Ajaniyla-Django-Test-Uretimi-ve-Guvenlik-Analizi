@@ -1,0 +1,171 @@
+{
+ "manifest_surumu": 1,
+ "issue": "#71",
+ "tur": "nihai_kosu_dondurma",
+ "aciklama": "Bu commit'ten sonra ürün, istem, doğrulayıcı, puanlayıcı ve nihai iş akışı değişmez (nihai-kume-protokolu.md §5).",
+ "urun_commit": "51527b8091f318bf6e1a7fb7beb0d2bb044620d1",
+ "urun_kodu_deneme_kosusuyla_ayni": true,
+ "metrik_tanimlari": {
+  "belge": "docs/evaluation/h10-02/metrik-tanimlari.md",
+  "sha256": "793d0249ba998d5ccd9bb371e03effd59acbe4044156cec92918304b3bd50efa",
+  "commit": "bu manifestle aynı commit (dondurma commit'i)"
+ },
+ "protokol_belgeleri": [
+  {
+   "belge": "docs/audit/week-01-07/nihai-kume-protokolu.md",
+   "sha256": "e2b02c477c074ddfcd83aaa7eab610316ad95ab36e3507545d05370dc3d8dd67"
+  },
+  {
+   "belge": "docs/evaluation/h10-02/kume-hazirlama-kilavuzu.md",
+   "sha256": "b29f8b9ad4d0fc47ac85901c7e97ec8c87563b39c2342fb66cc9acbc4607af09"
+  }
+ ],
+ "muhur": {
+  "dosya": "docs/evaluation/h10-02/nihai-kume-hash.json",
+  "sha256": "b161915c128f482318e73d88c264929d44649cb93dce3abfd6de984e43c70158",
+  "commit": "cfa8fa4b87af14fe5798195495ce22dadbce5d6d",
+  "arsiv_sha256": "725aa0f3e9090e9c0cade0bc56580579b9decd5cd20e6fdc35c75482fbbce3c5",
+  "arsiv_depo_yolu": "docs/evaluation/h10-02/nihai-kume.7z",
+  "parola_gizli_degiskeni": "NIHAI_KUME_PAROLASI",
+  "birlestirme_commit": "bac2be3efe43340d46e7baa7bfa13dd18920ad48",
+  "dosya_sayisi": 88,
+  "dogrulama": "kume.py dogrula: 88 dosya birebir + arşiv SHA-256'sı mühürdeki arsiv.sha256 ile (archive_ok)"
+ },
+ "is_akisi": {
+  "dosya": ".github/workflows/h10-02-nihai-kosu.yml",
+  "sha256": "bb6f6f36f8743bde365739752840ec7a417088a9b0695dd970f653ca55226016",
+  "mod": "nihai"
+ },
+ "modeller": [
+  "qwen2.5-coder:3b",
+  "qwen2.5-coder:1.5b"
+ ],
+ "tekrar": 3,
+ "karar_tekrari": 1,
+ "saglayici": {
+  "ad": "OLLAMA (yerel, GitHub Actions koşucusu)",
+  "ollama_imaji": "ollama/ollama:0.9.0",
+  "model_ozetleri_deneme_kosusu": {
+   "qwen2.5-coder:3b": "sha256:f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+   "qwen2.5-coder:1.5b": "sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668"
+  },
+  "model_ozeti_notu": "Nihai koşunun kaydettiği özetler (ollama-models.json) bunlarla karşılaştırılır; fark sapma olarak raporlanır.",
+  "sicaklik": 0.0,
+  "max_tokens": 1500,
+  "llm_istek_zaman_asimi_sn": 600
+ },
+ "yontemler": [
+  {
+   "anahtar": "rule-based",
+   "yontem": "RULE_BASED",
+   "tekrar": 1,
+   "not": "deterministik; her model tablosunda aynı satır"
+  },
+  {
+   "anahtar": "direct-v2",
+   "yontem": "DIRECT_LLM",
+   "istem": "pytest_v2",
+   "GENERATION_DIRECT_LLM_REFERENCE_FILTER": true
+  },
+  {
+   "anahtar": "direct-v2-scientific",
+   "yontem": "DIRECT_LLM",
+   "istem": "pytest_v2",
+   "GENERATION_DIRECT_LLM_REFERENCE_FILTER": false
+  },
+  {
+   "anahtar": "scaffold-v5r",
+   "yontem": "DIRECT_LLM",
+   "istem": "pytest_v5_scaffold",
+   "GENERATION_DIRECT_LLM_REFERENCE_FILTER": true,
+   "not": "iskelet destekli; doğrudan LLM olarak raporlanmaz"
+  },
+  {
+   "anahtar": "hybrid-v2",
+   "yontem": "HYBRID",
+   "istem": "pytest_v2",
+   "GENERATION_DIRECT_LLM_REFERENCE_FILTER": true
+  }
+ ],
+ "urun_ayarlari": {
+  "PROMPT_VERSION_varsayilan": "pytest_v2",
+  "dogrulama_politikasi": "generated_code_policy_v2",
+  "uretim_protokolu": "generation_protocol_v1",
+  "GENERATION_ACTOR_CHECK_BLOCKING": true,
+  "fallback_enabled": false,
+  "sandbox": {
+   "imaj_etiketi": "testkalkan-sandbox:h7-02 (her işte sandbox/Dockerfile'dan derlenir)",
+   "dockerfile_sha256": "e5fae31c325f8453d241dd9ad4dc6810e674921646167aaff905cb6a3f099a32",
+   "requirements_sha256": "b8dcf188ebe1c57edfe4f74d4423f815612046c7f9fda5ab3cb25d7a68a65e49",
+   "taban_imaj": "python:3.13.5-slim-bookworm",
+   "sabit_paketler": [
+    "Django==5.2.19",
+    "djangorestframework==3.18.3",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0"
+   ],
+   "calisma_kisitlari": "--network none; backend/core/sandbox/config.py",
+   "imaj_kimligi_notu": "İmaj kimliği derleme zaman damgası nedeniyle her derlemede değişir (deneme koşusunda 9 işte 9 farklı kimlik); bu yüzden sabitlenen, derleme girdileridir. Her işin kimliği sandbox-image.txt olarak kanıta yazılır."
+  }
+ },
+ "puanlama": {
+  "puanlayici": "scenario_score_v2",
+  "etiket_kahini": "ground_truth.json (muhafız)",
+  "birincil": "türden bağımsız senaryo F1 (match_type=False)",
+  "ikincil": [
+   "tür eşleşmeli F1 ve tür doğruluğu (match_type=True)",
+   "doğru sonuç oranı",
+   "ham ve aktör düzeltmeli ilk geçiş"
+  ],
+  "istatistik": "Wilson %95; yüzdelik bootstrap F1 (10000 örneklem, tohum 0); kesin McNemar + Holm (model × tekrar ailesi)",
+  "kod": [
+   "experiments/final_eval/score_final.py",
+   "experiments/final_eval/final_stats.py",
+   "agent/evaluation/scenario_scoring.py",
+   "agent/evaluation/significance.py"
+  ]
+ },
+ "metrik_kapsami": {
+  "istatistik_tablolari": {
+   "uretici": "experiments/final_eval/final_stats.py (sonuclar.json, sonuclar.md)",
+   "metrikler": [
+    "senaryo F1, türden bağımsız (birincil) [Wilson, bootstrap]",
+    "senaryo F1, tür eşleşmeli ve tür doğruluğu (ikincil)",
+    "doğru sonuç oranı (payda: uygulanabilir bütün senaryolar)",
+    "ham ve aktör düzeltmeli ilk geçiş (payda: planlı senaryolar)",
+    "denenmemiş senaryo, yedek (kural tabanlı) test ve gerekçesiz eksik sayıları",
+    "eşleştirilmiş karşılaştırma: kesin McNemar + Holm (model × tekrar ailesi)"
+   ]
+  },
+  "betimsel_kanittan": {
+   "kaynak": "her işin diagnostic.json dosyası; çıkarımsal test yok",
+   "metrikler": [
+    "LLM gecikmesi ve token (runs[].timing: llm_latency_ms, prompt_tokens, completion_tokens; çağrı başına ve toplam)",
+    "test yürütme süresi (tests[].execution.duration_ms)",
+    "uç nokta kapsamı: ilk doğrulamada VALID en az bir testi olan uç nokta / referanstaki planlı uç noktalar",
+    "maliyet: yerel model, API ücreti 0; iş başına CI süresi"
+   ]
+  },
+  "bagimsiz_kumede_uretilmez": [
+   "mutasyon skoru (bağımsız kümede mutant yok; geliştirme verisi, metrik-tanimlari.md §7.1)",
+   "bulgu düzeyi F1 (ayrı hipotez taşımaz)"
+  ]
+ },
+ "deneme_kosusu": {
+  "ci_kosusu": 52813379169,
+  "commit": "51527b8091f318bf6e1a7fb7beb0d2bb044620d1",
+  "kapsam": "destek_api, ekipman_api, rota_api (40 senaryo); iki model; beş yöntem; 1 tekrar",
+  "sonuc": "11/11 iş başarılı; her işte mühür 39/39 dosya ve arşiv özeti doğrulandı; süre 26 dakika",
+  "tekrarlanabilirlik": "52798067109 (715b896) ile bütün metrik tabloları birebir aynı; yalnızca kanıt dosyası özetleri ve commit kimliği farklı",
+  "onceki": {
+   "ci_kosusu": 52798067109,
+   "commit": "715b896f7a150b2a4442cb7f7e95e0afe28ea470",
+   "not": "mühürdeki arsiv nesnesi doğrulayıcıda dosya kaydı sayılıyordu; PR #151 ile düzeltildi"
+  }
+ },
+ "protokol_sapma_notlari": [
+  "Protokol §5 generated_code_policy_v1 der; ürünün güncel politikası generated_code_policy_v2'dir (manifestte gerçek değer yazılı).",
+  "Protokol §7 metrik listesinin nihai kümedeki kapsamı: metrik_kapsami (metrik-tanimlari.md §8 son satır).",
+  "Diğer sapmalar: metrik-tanimlari.md §8."
+ ]
+}
