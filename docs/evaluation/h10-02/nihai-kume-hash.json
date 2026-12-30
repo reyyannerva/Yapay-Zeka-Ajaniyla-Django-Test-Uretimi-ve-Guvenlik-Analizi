@@ -1,0 +1,377 @@
+{
+  "olusturma": "2026-12-30T17:09:31Z",
+  "kilavuz_surumu": 2,
+  "arsiv": {
+    "yol": "nihai-kume.7z",
+    "sha256": "725aa0f3e9090e9c0cade0bc56580579b9decd5cd20e6fdc35c75482fbbce3c5",
+    "sifreleme": "7-Zip, AES-256, başlık şifreleme (-mhe=on)",
+    "bayt": 55328
+  },
+  "senaryo_sayilari": {
+    "toplam": 45,
+    "acikli": 18,
+    "guvenli": 27
+  },
+  "etiket_dogrulamasi": {
+    "tur": "yapay zekâ destekli doğrulama; ekip onaylı protokol değişikliği (sapma kaydı S8)",
+    "model": "Claude Opus 5.5 (claude-opus-5-5)",
+    "incelenen_senaryo": 45,
+    "degistirilen_etiket": 0,
+    "insan_capraz_kontrolu": "dondurma sonrası, ≥ %25, beklemede"
+  },
+  "dosya_sayisi": 88,
+  "dosyalar": [
+    {
+      "yol": "nihai-kume/kontrol-raporu.md",
+      "sha256": "7d9fa4347056a3088768f3c291af5b365f404e30bae2ba71c4f070cbc1147004"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/inceleme/yz-dogrulama.csv",
+      "sha256": "adda9a95bbf060d18a5c98634f3c32bf9b282902b27e35ee46f0f9f58cc8ebbd"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/kanitlar/uygulama_1.json",
+      "sha256": "6d17de8581108ee6d011ee5c20fffb07bb78783367e64989605510a99035a3ae"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/kanitlar/uygulama_2.json",
+      "sha256": "c033bc7bd4bee3aab347db26c1b7cf64ceaff5e840be3ead2eb7636211a78684"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/kanitlar/uygulama_3.json",
+      "sha256": "ca50bdd55c193995a39f8f00929ac0f236fa91a776b801d0ea6cd9bbc537e5b0"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/kusur-listesi.md",
+      "sha256": "6d4e2bd2ee0ca8ff40c6a309993a0a54fdf1aab2c8769a2d97faea3a2619c142"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/protokol-degisikligi.md",
+      "sha256": "d3d5ffac4cb0c2a34cd5601504d37c7e2adc8433c829092c04180c5d09a1de7a"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/capraz_kontrol_paketi.py",
+      "sha256": "7a6d8deb3c5e2494e79de5c35ea3aebeca44dca6c073968f896fde41304f581c"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/etkiler.py",
+      "sha256": "c282eeb9d4f84ecdf057029794c90cead712435efcd823bfd66a124916dbdd76"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/inceleme_sablon.html",
+      "sha256": "5fe5d9e085722460ce8c2e2ed5ea4073da820ee1c027015b63549a3906251366"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/kontrol.py",
+      "sha256": "fb52ccfd7ac7d749d318f83c3da6b34f9c46acf4f95b6781fc70028e81892a74"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/kume_tanimi.py",
+      "sha256": "ccec9e494940b39f09d2d2403d8bd750c3694fe2deafbd15c3971a2c49bbbd5a"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/muhur_oncesi.py",
+      "sha256": "2ba87afb735c181d79956358384f1bb2b80de0f258de071275d312cfe5b0dcf0"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/muhur_sonrasi.py",
+      "sha256": "3e65c09cf08a2508977467647c57459bfc0878e317318c352cb20722a0579719"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/muhurle.ps1",
+      "sha256": "ea93fc4754b690dc133f9b47bbd6db8366d3416b7abb50f7ddf50598843a6c65"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/uret.py",
+      "sha256": "d7e99f8bad458968863e33899d0119d77a638761e0a412b5fa675da7397b3112"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/url_say.py",
+      "sha256": "269f29b9876b7e88ecfc6206c6241d0dd9b2b85d609d548378f6d3b40f13ab7e"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/yoklama.py",
+      "sha256": "4185c3dcac94bb8d2b73711b38288f142859244f539434a90d0bfd3dda19291c"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/qa/yz_dogrulama.py",
+      "sha256": "1d43bbd6d6c63b7bcfb21add02d10a56f180e9aacf86a3b403dd7c4c3c719bf5"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/sapma-kaydi.md",
+      "sha256": "7bb13df8979ef6811d1389a7c4b75654f438d348abb485aacc0a2ff4f413161c"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/yontem-notu.md",
+      "sha256": "36fde18f6044cceaa9355ff22e75009b104c240744378c060704645a876c80b0"
+    },
+    {
+      "yol": "nihai-kume/muhafiz/yz-dogrulama-raporu.md",
+      "sha256": "446224093fdc955102a3c3a49a05ab7802164dcaa5dee6ea3bd7a394ba9d4596"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/gereksinim.md",
+      "sha256": "2eb51dc26c40890e56a96449a94b3ddf4a45e6b48c28c6360f4160559938cf5e"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/ground_truth.json",
+      "sha256": "d8b20efe3b252b3d3414f525d10084f5369807273344dffe83e680f0b4425c17"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/admin.py",
+      "sha256": "c2cd596dcd751cba67b2c4142b367b79995f89e11f9e611031481e12d2234101"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/apps.py",
+      "sha256": "5eb2906dedfca6c69148a246ab5153280939a49a5c35e2f1ab3ac0cb0e00c0eb"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/fixtures/kullanicilar.json",
+      "sha256": "e3ce45d5816dc5183acba56c07839a623edc24f70afe97a8ed1aad0716c1d8c8"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/fixtures/veri.json",
+      "sha256": "b547e7f00719b66cd3e1044acfb1838200cf8e47a79c209e40279e07400640e6"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/migrations/0001_initial.py",
+      "sha256": "38d967e4d491cf87216cdc6335c159e9de90e36e0b728c8a31f79957df554515"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/migrations/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/models.py",
+      "sha256": "ff89eb0dba144c458c1f8f698409c81be45c06485a2c4052ce8983831799fd60"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/permissions.py",
+      "sha256": "372bc7e0d1a9f4a41365b99d01ac641d2f397271db38a14989e9f5925750850c"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/serializers.py",
+      "sha256": "9caf430b0f558ff37942818df9a9e05f01b967304c9219d2562e03dfa7c8f3f3"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/urls.py",
+      "sha256": "4274e6a70adca0f2e3d3541c08743e0cf16876127a3ed608a43ba5958198208e"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/beyanlar/views.py",
+      "sha256": "c4b26f1cea1a3ecc81d502263d22e548cf431601406e7378ab84a85f4c0c79c1"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/manage.py",
+      "sha256": "7056f7c441ca9a9a0253ac5650cb700502b3e731971dc256c1a10281608ccc0e"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/masraf_sistemi/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/masraf_sistemi/asgi.py",
+      "sha256": "db3ce073a0f91ea75df1893bdc4e3b25e36503435f7090e340e7c2495b22c9df"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/masraf_sistemi/settings.py",
+      "sha256": "572477077a7c633d6b9d9663c85928c3347289a197990d1dd9d4c2bf307b3a46"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/masraf_sistemi/urls.py",
+      "sha256": "acb1090f157997a6e02d323cf654ee673994ce491042fca39a79bb41abb81c13"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/masraf_sistemi/wsgi.py",
+      "sha256": "63207bac57dbaffe6b9889c19554ec9923c3f292d9b809c98c9ea4c15c604912"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/proje/requirements.txt",
+      "sha256": "920490241e5df336a1832d06acaf6917ecfbf144688718d4aa08bebb5c1c0830"
+    },
+    {
+      "yol": "nihai-kume/uygulama_1/reference.json",
+      "sha256": "30395eedd1faf03dd8eb7d3738bccae0f1e729023397888135cfc8b101b90227"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/gereksinim.md",
+      "sha256": "c6fb534699044914ca096c64e6a66d016fc45d22d624f2a07681a2208043d2ce"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/ground_truth.json",
+      "sha256": "3f5d11685cd5308627ce6a851c381588a75e468559dfe239d0318a978198a93f"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/admin.py",
+      "sha256": "82c2236c7edb8cf56f7be8819970b1808dc781c2deeeab51e5d53dc64799946c"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/apps.py",
+      "sha256": "ce1a34252f32734f073e4128912b384fa19340b977b9baa88afe6d1c5b2fe517"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/fixtures/kullanicilar.json",
+      "sha256": "0f5d9d43b61ab3c83ffca6c58c6e52af6b5150fe04218eaaded497a4ea1613c4"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/fixtures/veri.json",
+      "sha256": "09f693bf9e12033a8333e5623dc4fc54d35115d8821c6d436eb508c6a38a9198"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/migrations/0001_initial.py",
+      "sha256": "5cffd05b1d01e4f7e8cb054f8ce98dfc8adc4f81de6116da4e1c5fc7df26f393"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/migrations/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/models.py",
+      "sha256": "297d9815fef3e3c3b8f4c498cc510c4527aff2cd8971776410bbd394cb5491b0"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/permissions.py",
+      "sha256": "3bdffdedbbe17988c676a0249de109911ea836d447e06ebe42ee524615b1a81f"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/serializers.py",
+      "sha256": "e9a732c1ab2f26045f743d1f1fd32e8fd8fef395cc0ad2f1819e704bf35a130e"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/urls.py",
+      "sha256": "aed7f6f478f25baf11aa0acdf2b606f6da6dee5c807d0c74f8fb6c6d8b3262e4"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/etkinlikler/views.py",
+      "sha256": "8d7443b8d2c1193d3b920bfcd90f503df41191650a4db2e24e03da3abcb0e670"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/manage.py",
+      "sha256": "a3b500576cc3b37b96e317a02fee8ae2d36b0ca5c3f1c299435334af1752c969"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/requirements.txt",
+      "sha256": "920490241e5df336a1832d06acaf6917ecfbf144688718d4aa08bebb5c1c0830"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/topluluk/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/topluluk/asgi.py",
+      "sha256": "d71a7fc2b5fb223beadbee7643609fe23bce9dad8b5195ec1492837170218427"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/topluluk/settings.py",
+      "sha256": "917ab546ea4ee2fb43ed4f6f910031ce04c12bd6fbbd24299d14644cd04fcd5e"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/topluluk/urls.py",
+      "sha256": "4002d831b44f59b3364656f72ae4bdfa8e55429ebf67af25d4b3acdd02b37c4f"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/proje/topluluk/wsgi.py",
+      "sha256": "65c0596510f3b3cb4009227ffcf9a06886503bec3e841473873797350a26f31c"
+    },
+    {
+      "yol": "nihai-kume/uygulama_2/reference.json",
+      "sha256": "5c147d1f59184d94b8969bfcd6511a8f4f22786b93cbb917ac20f5651a9d00c7"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/gereksinim.md",
+      "sha256": "9391fe7de21431550f57a994a3cc9b033ac8bc6479bea719ddabb36b680ac801"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/ground_truth.json",
+      "sha256": "87b992b21ef74d42f19dfc417e092b92eaa9bda01b98dbe9364564fb5538ca4f"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/admin.py",
+      "sha256": "6d8125bb1fb58a67a5faaa499107f628005048c9ed75547718edaf76cad9f1f5"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/apps.py",
+      "sha256": "11d9a7f027ab133a051a121b8ea41d3eb0f852f382b8127826b5f913ad7ea0d9"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/fixtures/kullanicilar.json",
+      "sha256": "3dbd8120ce605f89ac23259d33363d52adf460ff0b91bc4b6555f55fcdbb7883"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/fixtures/veri.json",
+      "sha256": "ae872a553c1bafe2c0f47de799bf148a30e4c611766a229b197a920a2d1fc0d9"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/migrations/0001_initial.py",
+      "sha256": "790b5a087e0f8ed1b8d9abf88951cfd289139aebe019604eef88e028420375dc"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/migrations/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/models.py",
+      "sha256": "b0aba488bef21626d3c70013bd06e5e7567e5bbcee2d0a98e13380c3246257cb"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/permissions.py",
+      "sha256": "e71c2e78558be698d8b2fc37cf5b7993038623cf4b1baa46874fd6f89c24eeae"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/serializers.py",
+      "sha256": "d50c57cd6f513288dde1263223b717b06a7bc95f326813b492115e8542723638"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/urls.py",
+      "sha256": "4e1ec1e69858a2be41a3c3ed46fc912743bd38258db4b2d45c8aca3802a68f7f"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/ilanlar/views.py",
+      "sha256": "933ff249837649a4f5973c2ce23fa9cebc249390dd18428f0fd85aa19d6de182"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/manage.py",
+      "sha256": "284346fc00a57212fcf674e66a808fb06f261f953adada06c588828ada0fa97a"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/requirements.txt",
+      "sha256": "920490241e5df336a1832d06acaf6917ecfbf144688718d4aa08bebb5c1c0830"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/sahiplendirme/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/sahiplendirme/asgi.py",
+      "sha256": "5f27f1e7b8acd433526695916d5f53d6824748c7084471e783cf4e26771cb582"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/sahiplendirme/settings.py",
+      "sha256": "f1c6cbeabed18890ca1c3324dc45fbbb77b10bf1abbd73e20d9aa43e9ffccc57"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/sahiplendirme/urls.py",
+      "sha256": "1a081e4718eebafbc717f015719a52cfcc95c73d247d65d09ab39cdad089b355"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/proje/sahiplendirme/wsgi.py",
+      "sha256": "d5ab92a8c97fe5e75f8ddf041c8cd8b126f651e8c9ba5f5a0cc0546e5953fed3"
+    },
+    {
+      "yol": "nihai-kume/uygulama_3/reference.json",
+      "sha256": "917da68ea3b699fa3722640e3ce76b39b3b308132e1ee5e6a985d27e8529f142"
+    }
+  ]
+}
