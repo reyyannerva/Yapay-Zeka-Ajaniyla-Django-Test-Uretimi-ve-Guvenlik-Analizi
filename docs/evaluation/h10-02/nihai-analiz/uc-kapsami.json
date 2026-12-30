@@ -1,0 +1,1735 @@
+{
+ "yontem": "endpoint_coverage_v1",
+ "betimsel": true,
+ "kaynak": "experiments/final_analysis/uc_kapsami.py",
+ "kosular": [
+  {
+   "model": "",
+   "yontem": "rule-based",
+   "tekrar": 1,
+   "kaynak": "nihai-rule-based-52833939609",
+   "ops": 34,
+   "covered": 21,
+   "covered_llm": 0,
+   "endpoint_coverage": 0.6176470588235294,
+   "endpoint_coverage_llm_only": 0.0,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 0,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 0,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 0,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-15b-scaffold-v5r-r1-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-15b-scaffold-v5r-r2-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-15b-scaffold-v5r-r3-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-r1-52833939609",
+   "ops": 34,
+   "covered": 13,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.38235294117647056,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "GET /api/etkinlikler/{slug}/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 1,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{ilan_id}/basvurular/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-r2-52833939609",
+   "ops": 34,
+   "covered": 13,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.38235294117647056,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "GET /api/etkinlikler/{slug}/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 1,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{ilan_id}/basvurular/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-r3-52833939609",
+   "ops": 34,
+   "covered": 13,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.38235294117647056,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "GET /api/etkinlikler/{slug}/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 1,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{ilan_id}/basvurular/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-scientific-r1-52833939609",
+   "ops": 34,
+   "covered": 16,
+   "covered_llm": 16,
+   "endpoint_coverage": 0.47058823529411764,
+   "endpoint_coverage_llm_only": 0.47058823529411764,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 2,
+     "covered_by_llm_tests": 2,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-scientific-r2-52833939609",
+   "ops": 34,
+   "covered": 15,
+   "covered_llm": 15,
+   "endpoint_coverage": 0.4411764705882353,
+   "endpoint_coverage_llm_only": 0.4411764705882353,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 6,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 2,
+     "covered_by_llm_tests": 2,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-15b-direct-v2-scientific-r3-52833939609",
+   "ops": 34,
+   "covered": 16,
+   "covered_llm": 16,
+   "endpoint_coverage": 0.47058823529411764,
+   "endpoint_coverage_llm_only": 0.47058823529411764,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/beyanlar/{pk}/",
+      "GET /api/beyanlar/",
+      "POST /api/beyanlar/{pk}/gonder/",
+      "PUT /api/beyanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 2,
+     "covered_by_llm_tests": 2,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "DELETE /api/ilanlar/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "hybrid-v2",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-15b-hybrid-v2-r1-52833939609",
+   "ops": 34,
+   "covered": 20,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.5882352941176471,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 3,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "hybrid-v2",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-15b-hybrid-v2-r2-52833939609",
+   "ops": 34,
+   "covered": 20,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.5882352941176471,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 5,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 7,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 3,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "yontem": "hybrid-v2",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-15b-hybrid-v2-r3-52833939609",
+   "ops": 34,
+   "covered": 20,
+   "covered_llm": 13,
+   "endpoint_coverage": 0.5882352941176471,
+   "endpoint_coverage_llm_only": 0.38235294117647056,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 7,
+     "covered_by_llm_tests": 6,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "DELETE /api/etkinlikler/{slug}/katilimlar/{pk}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 3,
+     "covered_by_llm_tests": 1,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/basvurular/{pk}/karar/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-3b-scaffold-v5r-r1-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-3b-scaffold-v5r-r2-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "scaffold-v5r",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-3b-scaffold-v5r-r3-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-r1-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-r2-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-r3-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-scientific-r1-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-scientific-r2-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "direct-v2-scientific",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-3b-direct-v2-scientific-r3-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "hybrid-v2",
+   "tekrar": 1,
+   "kaynak": "nihai-qwen25-coder-3b-hybrid-v2-r1-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "hybrid-v2",
+   "tekrar": 2,
+   "kaynak": "nihai-qwen25-coder-3b-hybrid-v2-r2-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "yontem": "hybrid-v2",
+   "tekrar": 3,
+   "kaynak": "nihai-qwen25-coder-3b-hybrid-v2-r3-52833939609",
+   "ops": 34,
+   "covered": 22,
+   "covered_llm": 22,
+   "endpoint_coverage": 0.6470588235294118,
+   "endpoint_coverage_llm_only": 0.6470588235294118,
+   "ref_targeted": 26,
+   "uygulamalar": {
+    "uygulama_1": {
+     "ast_operations": 11,
+     "covered": 10,
+     "covered_by_llm_tests": 10,
+     "uncovered": [
+      "GET /api/beyanlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 10,
+     "not_targeted_by_reference": [
+      "GET /api/beyanlar/"
+     ]
+    },
+    "uygulama_2": {
+     "ast_operations": 11,
+     "covered": 8,
+     "covered_by_llm_tests": 8,
+     "uncovered": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/etkinlikler/{slug}/",
+      "GET /api/etkinlikler/",
+      "POST /api/etkinlikler/{slug}/katilimlar/"
+     ]
+    },
+    "uygulama_3": {
+     "ast_operations": 12,
+     "covered": 4,
+     "covered_by_llm_tests": 4,
+     "uncovered": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/",
+      "PATCH /api/ilanlar/{pk}/",
+      "POST /api/ilanlar/{ilan_id}/basvurular/",
+      "PUT /api/ilanlar/{pk}/"
+     ],
+     "tests_outside_discovered_ops": [],
+     "ref_targeted": 8,
+     "not_targeted_by_reference": [
+      "DELETE /api/basvurular/{pk}/",
+      "GET /api/ilanlar/",
+      "GET /api/ilanlar/{pk}/",
+      "PATCH /api/basvurular/{pk}/"
+     ]
+    }
+   }
+  }
+ ]
+}
