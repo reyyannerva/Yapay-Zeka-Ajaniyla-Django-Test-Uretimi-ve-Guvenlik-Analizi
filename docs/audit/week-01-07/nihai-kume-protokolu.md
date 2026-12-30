@@ -5,6 +5,12 @@ yapılacaktır (ekip kararı S4, [ekip-incelemesi.json](../../integration/h7-04/
 kümenin geliştirme verisinden ayrı kalması ve sonucun önceden sabitlenmiş koşullarla tek seferde alınması
 için gereken adımları tanımlar.
 
+> **H10-02 güncellemesi (Refs #71).** Koşu H9-06'dan Hafta 10'a (#71) aktarıldı. Metrikler, paydalar ve istatistik
+> yöntemi [metrik-tanimlari.md](../../evaluation/h10-02/metrik-tanimlari.md) ile önceden kaydedildi. Aşağıdaki
+> §4.2, §5 ve §7 bu belgeyle uyumlu hâle getirildi; bunlarla çelişen bir ifade kalırsa metrik tanımları geçerlidir.
+> Kümenin bileşimi ve hazırlanışı için [küme hazırlama kılavuzu](../../evaluation/h10-02/kume-hazirlama-kilavuzu.md)
+> geçerlidir.
+
 ## 1. Neden yeni küme
 
 - H3-03 mühürlü kümesi üretici girdisi olarak kullanıldı ve senaryo kimlikleri ile beklentileri belgelerde açık.
@@ -44,7 +50,7 @@ yaparsa bağımsızlık güçlenir. Kim olursa olsun, rol dağılımı koşu kay
 3. Kasıtlı kusurların yeri ve türü yalnızca etiket dosyasında tutulur; kod yorumlarında ipucu bırakılmaz.
 
 ### 4.2 Etiket biçimi
-Her senaryo `scenario_score_v1` puanlayıcısının `LabeledScenario` alanlarını taşır:
+Her senaryo `scenario_score_v2` puanlayıcısının `LabeledScenarioV2` alanlarını taşır (aktör = senaryonun rolü):
 
 | Alan | Açıklama |
 |---|---|
@@ -53,7 +59,7 @@ Her senaryo `scenario_score_v1` puanlayıcısının `LabeledScenario` alanların
 | `vulnerable` | Bu rol için açıklık var mı |
 | `expected_secure_status` | Güvenli uygulamada beklenen durum kodu |
 | `vulnerability_type` | OWASP API kodu (pozitiflerde zorunlu) |
-| `applicable` | Ürünün bu senaryoyu ilke olarak test edip edemeyeceği (desteklenmeyen rota türü vb.) |
+| `applicable` | Senaryo HTTP isteğiyle gözlemlenebiliyorsa `true`; `false` ise gerekçe zorunlu. Ürünün neyi destekleyip desteklemediği tahmin edilerek `false` verilmez; ürünün sınırlılıkları ölçümün parçasıdır (H10-02) |
 
 Ek olarak ürünün girdisi olan bağımsız referans JSON'u (ACCESS_RULE, ROLE, isteğe bağlı `request_body`) ayrı
 dosyada tutulur. Referans dosyası kusur etiketini **içermez**.
@@ -75,7 +81,9 @@ Tek bir `nihai-kosu-manifest.json` commit'lenir:
 - ürün commit SHA'sı; `PROMPT_VERSION` ve seçilen `LLM_PROMPT_VERSION`; `generated_code_policy_v1`;
   `generation_protocol_v1`; `GENERATION_DIRECT_LLM_REFERENCE_FILTER` değeri (bilimsel doğrudan LLM: `false`);
 - sağlayıcı, model, Ollama sürümü, sıcaklık, `max_tokens`, zaman aşımı;
-- puanlayıcı `scenario_score_v1`, mutasyon `mutation_ops_v1` + `mutation_harness_v1`;
+- puanlayıcı `scenario_score_v2` (birincil `match_type=False`, ikincil `match_type=True`), mutasyon
+  `mutation_ops_v1` + `mutation_harness_v2`; metrik tanımlarının commit'i;
+- `GENERATION_ACTOR_CHECK_BLOCKING` değeri (H10-02 kararı: `true`);
 - yöntemler: kural tabanlı, doğrudan LLM (yapılandırılmış bağlam), iskelet destekli LLM (ayrı satır), hibrit;
 - birincil metrikler ve paydaları (§7).
 
@@ -94,11 +102,15 @@ Manifest commit'inden sonra ürün, istem, doğrulayıcı ve puanlayıcı deği�
 
 ## 7. Raporlanacak metrikler (payda ile)
 
+Tam tanımlar, aralık yöntemleri ve eşleştirilmiş karşılaştırma: [metrik-tanimlari.md](../../evaluation/h10-02/metrik-tanimlari.md).
+
 | Metrik | Tanım | Payda |
 |---|---|---|
-| İlk geçiş çalıştırılabilirlik | Düzeltmesiz PASS veya FAIL | Tüm üretilen testler |
+| İlk geçiş çalıştırılabilirlik | Onarımdan önce ilk doğrulamada VALID | Referanstaki planlı senaryolar (her ACCESS_RULE rol satırı) |
+| Aktör düzeltmeli ilk geçiş | İlk geçişte VALID ve aktörü doğru | Referanstaki planlı senaryolar |
 | Doğru sonuç | Dondurulmuş beklentiyle uyum | Uygulanabilir senaryolar |
-| Senaryo F1 | Uç nokta + açıklık türü + beklenen davranış + kanıt; tekilleştirilmiş; negatifler dahil | Etiketli senaryolar |
+| Senaryo F1 (birincil) | Uç nokta + metot + aktör + beklenen davranış + kanıt; **türden bağımsız**; tekilleştirilmiş; negatifler dahil | Etiketli, denenmiş senaryolar (denenmemişler ayrıca sayılır) |
+| Senaryo F1, tür eşleşmeli ve tür doğruluğu (ikincil) | Birincil + açıklık türü (OWASP API 2023) | Etiketli, denenmiş senaryolar / doğru ya da yanlış türlü bulgular |
 | Bulgu F1 | Ayrı ölçüm | Bulgu düzeyi |
 | Mutasyon skoru | Özgünde PASS, mutantta FAIL | Yoklama altında eşdeğer olmayan mutantlar |
 | Uç nokta kapsamı | En az bir geçerli testi olan uç nokta | Desteklenen, bulunan uç noktalar |

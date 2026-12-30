@@ -15,7 +15,7 @@ denetimi). Geliştirme verisiyle üretilmiş tablolar: [gelistirme-istatistikler
 | Karar | İçerik | Gerekçe |
 |---|---|---|
 | **G-11** | Birincil güvenlik metriği **türden bağımsız tespittir**. Açıklık türünün (BOLA / BFLA / kimlik doğrulama eksikliği) doğruluğu **ikincil** metriktir. Ürünün tür seçimi ayrıca referansın rol tablosuna bağlanır (PR #142); bu, ikincil metriği iyileştirir, birincil metriğin tanımını değiştirmez. | Geliştirme verisindeki bütün FN'ler, açığın bulunduğu ama BOLA/BFLA türünün karıştırıldığı vakalardır (§7). Tür eşleşmesini birincil saymak, "açık bulundu mu?" ile "doğru adlandırıldı mı?" sorularını tek sayıda karıştırır. İkisi ayrı raporlanır. |
-| **K-2** | Ürün değiştirilmez: aktör uyumsuzluğu doğrulamada **uyarı** olarak kalır. Ham ilk geçiş oranının yanında **aktör düzeltmeli** oran da raporlanır. | Sözdizimsel olarak geçerli ama yanlış kullanıcıyla istek atan bir test çalışır görünür ama gereksinimi sınamaz. Bu fark gizlenmez, ayrı bir sütunda gösterilir. |
+| **K-2** (revize) | Aktör denetimi **engelleyicidir** (`GENERATION_ACTOR_CHECK_BLOCKING=true`, varsayılan): kimliği doğrulanmış rolde isteği anonim gönderen ya da anonim rolde kimlik doğrulayan test INVALID olur; doğrudan LLM'de yürütülmez, hibritte kural tabanlı eşdeğeriyle değiştirilir. Referans süzgeci kapalı bilimsel doğrudan LLM protokolü etkilenmez. Ham ilk geçiş oranının yanında **aktör düzeltmeli** oran da raporlanır. | Sözdizimsel olarak geçerli ama yanlış aktörle istek atan bir test çalışır görünür ama gereksinimi sınamaz. Önce yalnızca uyarı olması kararlaştırılmıştı, çünkü denetimin yanlış alarm oranı bilinmiyordu. Geliştirme verisinde kural tabanlı 99 testte 0 yanlış alarm görüldü. Geliştirme tabloları engellemeden önceki ürünle üretildi; aktör düzeltmeli sütun, engellemenin etkisine yakın bir tahmindir. |
 
 ## 2. Değerlendirme birimi ve etiketler
 
@@ -79,7 +79,10 @@ Kanıtsız iddialar (POSSIBLE/UNCERTAIN, gözlenen durumu olmayan FAIL, ERROR) k
   paydadan sessizce düşerdi (bkz. §7, ROT-01-USER).
 - **Ham ilk geçiş oranı** = ilk doğrulamada (onarımdan önce) VALID olan test sayısı / planlı senaryo sayısı.
 - **Aktör düzeltmeli ilk geçiş oranı** (K-2) = ilk geçişte VALID olup aktörü doğru olan test sayısı / planlı senaryo
-  sayısı.
+  sayısı. "Aktör doğru", testin rolün gerektirdiği kimlik durumunu (anonim ya da kimliği doğrulanmış) kurmasıdır;
+  denetim hangi kullanıcının seçildiğini değil, kimlik doğrulamanın yapılıp yapılmadığını sınar.
+  Aktör denetimi engelleyiciyken (nihai koşu) ilk geçişte VALID olan bir testin aktörü zaten doğrudur. Bu yüzden
+  bilimsel protokol dışındaki yöntemlerde iki oran nihai koşuda çakışır; fark yalnızca geliştirme verisinde görülür.
   - Aktör denetimi, ürünün kendi denetimidir: `check_reference_alignment`, `actor_match` sonucu.
   - Karar verilemeyen aktör (`None`) doğru sayılır ve sayısı ayrı sütunda verilir.
   - Geliştirme koşuları (49752394942, commit `d8c9f83`) `actor_match` alanından **önce** (`007df4e`) üretildi. Bu
@@ -148,11 +151,13 @@ Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md). Kayn
   - Bu 2 FN'nin ikisi de türden bağımsız puanlamada TP olur. Açık bulunmuş, yalnızca BOLA/BFLA türü karışmıştır.
   - Yayımlanan tür eşleşmeli değerler birebir yeniden üretilir: 0,962 / 0,923 / 0,950 / 0,944.
   - Örnek: `DST-06-USER` ("talebi yalnızca personel kapatır"). Kural yalnızca yöneticiye izin verdiği için açık BFLA'dır; ürün aktör ilişkisine (sahip olmayan) bakıp BOLA demişti. PR #142 türü referansın rol tablosundan seçer; geliştirme değerleri bu değişiklikten önceki commit'lere aittir.
+    Kalan fark: kuralda hiçbir role 2xx verilmemişse ürün aktör ilişkisine (sahip olmayan → BOLA), puanlayıcı rota şekline (nesne rotası → BOLA) bakar. Nihai kümede tür, muhafızın etiketinden gelir.
 - **Aktör düzeltmesi (K-2) sıralamayı değiştiriyor.**
   - Hibritin ham ilk geçiş oranı 0,960, aktör düzeltmeli oranı 0,879; kural tabanlı ise 0,949.
   - Yani küçük modelde hibrit, ham oranda kural tabanlının üstünde, gereksinimi doğru sınama oranında altındadır.
   - direct-v2'de 0,838 → 0,768 (7 yanlış aktör).
-- **Ürün bulgusu: kimlik doğrulama mekanizması yanlış çıkarılıyor** (`rota_api / ROT-01-USER`).
+- **Ürün bulgusu: kimlik doğrulama mekanizması yanlış çıkarılıyor** (`rota_api / ROT-01-USER`; ayrı PR'da
+  düzeltildi: özet artık uç nokta düzeyiyle aynı kuralı izler).
   - Kural tabanlı yöntem bu senaryoyu ne üretmiş ne de gerekçeyle atlamış. Kural tabanlı ilk geçiş oranının 94/99
     olmasının nedeni budur.
   - Neden statik olarak yeniden üretildi:
@@ -165,14 +170,13 @@ Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md). Kayn
     birleştirildi (iki commit arasındaki süre 8 dakikadır). Güncel ürün reddi tanı olarak kaydeder, ama vakayı
     yine üretmez.
   - **Nihai kümeye etkisi**: bu kalıbı kullanan bir uygulamada kural tabanlı yöntem ve hibritin kural tabanlı yedeği
-    kullanıcılı vakaları kaybeder. Kod H6-07 (Reyyan) kapsamındadır; düzeltme kararı ekibindir ve dondurmadan önce
-    verilmelidir.
+    kullanıcılı vakaları kaybeder. Düzeltme dondurmadan önce yapılır; kümeyi ürüne göre uyarlamak yerine ürün
+    düzeltilir.
 
 ## 8. Nihai küme protokolünden sapmalar
 
 [Nihai küme protokolü](../../audit/week-01-07/nihai-kume-protokolu.md) §5 ve §7 ile aşağıdaki farklar vardır.
-Protokolün yazarı Reyyan'dır. Bu farkların protokole işlenmesi ve dondurma manifestine bu belgenin sürümünün
-yazılması **ekip kararıyla, dondurmadan önce** yapılır.
+Bu farklar protokole işlendi (H10-02 güncellemesi). Dondurma manifestine bu belgenin commit'i yazılır.
 
 | Protokol | Bu belge | Gerekçe |
 |---|---|---|
@@ -180,6 +184,7 @@ yazılması **ekip kararıyla, dondurmadan önce** yapılır.
 | §7 senaryo F1: "uç nokta + açıklık türü + …" (tür eşleşmeli) | Birincil: türden bağımsız; tür eşleşmeli F1 ve tür doğruluğu ikincil (§3) | G-11 kararı. |
 | §5 puanlayıcı `scenario_score_v1`, `mutation_harness_v1` | `scenario_score_v2` (`match_type` seçeneğiyle), `mutation_harness_v2` | v1 tespiti yalnızca uç nokta + metotla eşler: aynı uçta bir aktör için doğru tespit, diğer aktörün senaryosunda FP sayılır. v2 eşleşmeye aktörü, davranış yorumunu ve kanıt koşulunu ekler; geliştirme sonuçları v2 ile üretildi. |
 | §7 "Doğru sonuç" | Aktör düzeltmeli ilk geçiş (§4) ile birlikte | K-2 kararı. |
+| §5 manifest | `GENERATION_ACTOR_CHECK_BLOCKING=true` de kaydedilir | K-2 (revize) kararı yöntem davranışını değiştirir. |
 | — | Wilson / bootstrap / kesin McNemar + Holm (§6) | Protokolde istatistik yöntemi tanımlı değildi. |
 
 ## 9. Yeniden üretim
