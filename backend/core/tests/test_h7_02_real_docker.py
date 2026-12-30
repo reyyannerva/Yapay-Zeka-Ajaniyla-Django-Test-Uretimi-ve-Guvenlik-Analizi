@@ -457,3 +457,57 @@ def test_full_execution_path_with_live_progress_eta_and_persistence(user, settin
     assert set(denied.values()) == {404}, denied
     assert not _leftovers(f"testkalkan-run-{run.pk}-")
     assert not list((tmp_path / "work").glob("tk-run-*"))
+
+
+# ------------------------------------------------------------------------------------------- gövdeli 2xx POST/PUT
+
+@pytest.mark.django_db(transaction=True)
+def test_request_body_success_post_put_generate_and_pass_in_real_sandbox(settings, tmp_path, monkeypatch):
+    """H10-03 / G-14, G-19 (EK-01): referansta gövdesi verilen başarılı (2xx) POST ve PUT beklentileri kural tabanlı
+    üretilir, gerçek sandbox'ta yürütülür ve geçer; gövdeli 400 girdi doğrulama senaryoları da yürütülür.
+
+    Gövde referanstan gelir (``request_body``), uydurulmaz; gövdesi verilmeyen başarılı istekler önceki gibi
+    gerekçeli atlanır. Hedef: geliştirme korpusu ``siparis_api`` (değişmeden kullanılır)."""
+    from core import tasks
+    from core.generation.project_reference import _scenario_id, canonical_role
+    from core.models import GeneratedTest, Project, TestExecution
+    from core.test_execution import execute_run, prepare_execution
+
+    from .conftest import make_project
+    from .h6_02_helpers import client_for, make_user
+    from .h6_06_helpers import upload_references
+    from .test_h6_06_end_to_end import _execute, _start
+
+    corpus = pathlib.Path(__file__).resolve().parents[3] / "experiments" / "phase2_dev_corpus"
+    settings.PROJECT_SOURCE_DIRECTORY_ROOT = str(corpus / "fixtures")
+    settings.PROJECT_ARCHIVE_ROOT = tmp_path / "arsiv"
+    settings.SANDBOX = {**settings.SANDBOX, "ENABLED": True, "IMAGE": IMAGE, "WORK_ROOT": str(tmp_path / "work"),
+                        "LIMITS": {"per_test_timeout_s": 20, "total_timeout_s": 600}}
+    monkeypatch.setattr(tasks.run_test_generation, "delay", lambda run_id, **kw: type("R", (), {"id": "t"})())
+    refs = json.loads((corpus / "references" / "siparis_api.json").read_text(encoding="utf-8"))
+    owner = make_user("h1003_body")
+    api = client_for(owner)
+    project = make_project(owner, source_type=Project.SourceType.ALLOWED_DIRECTORY, source_directory="siparis_api")
+    upload_references(api, project.pk, refs)
+    run_id = _start(api, project.pk)
+    _out, run = _execute(run_id)
+    assert run.status == "GENERATED", run.processing_metadata.get("failure")
+
+    rules = [r for r in (refs if isinstance(refs, list) else refs.get("requirements", []))
+             if r.get("category") == "ACCESS_RULE" and (r.get("specification") or {}).get("request_body")]
+    success = {_scenario_id(r["requirement_code"], canonical_role(k)): (r["specification"]["method"], v)
+               for r in rules for k, v in r["specification"]["expected_status_by_role"].items()
+               if isinstance(v, int) and 200 <= v < 300}
+    assert {m for m, _ in success.values()} == {"POST", "PUT"}, success
+
+    _, attempt = prepare_execution(run.pk, sandbox_enabled=True)
+    outcome = execute_run(run.pk, attempt, task_id="real-docker-body")
+    rows = {e.generated_test.requirement_code: e for e in TestExecution.objects.select_related("generated_test")
+            .filter(generated_test__analysis_run=run, attempt_number=attempt)}
+    generated = set(GeneratedTest.objects.filter(analysis_run=run).values_list("requirement_code", flat=True))
+    _evidence("request_body_success", {"outcome": outcome, "success_scenarios": success,
+                                       "statuses": {k: [r.status, r.error_summary] for k, r in rows.items()}})
+    assert set(success) <= generated, sorted(set(success) - generated)
+    assert all(rows[sid].status == "PASS" for sid in success), {sid: (rows[sid].status, rows[sid].error_summary)
+                                                                for sid in success if rows[sid].status != "PASS"}
+    assert not _leftovers(f"testkalkan-run-{run.pk}-")
