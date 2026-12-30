@@ -705,6 +705,21 @@ def actor_relation(gt) -> str | None:
     return found.group(1) if found else None
 
 
+def denied_roles_by_scenario(run: AnalysisRun) -> dict[str, frozenset]:
+    """Senaryo kimliği → aynı gereksinimde referansın erişimi REDDETTİĞİ (401/403/404) kanonik roller (H10-07 / B5)."""
+    from core.generation.project_reference import _scenario_id, access_rules, canonical_role
+    out: dict[str, frozenset] = {}
+    for rule in access_rules(run.requirements_snapshot if isinstance(run.requirements_snapshot, list) else []):
+        roles = (rule.get("specification") or {}).get("expected_status_by_role") or {}
+        if not isinstance(roles, dict):
+            continue
+        denied = frozenset(r for r in (canonical_role(k) for k, v in roles.items() if v in (401, 403, 404)) if r)
+        code = str(rule.get("requirement_code", ""))
+        for label in roles:
+            out[_scenario_id(code, canonical_role(label) or label)] = denied
+    return out
+
+
 def allowed_roles_by_scenario(run: AnalysisRun) -> dict[str, frozenset]:
     """Senaryo kimliği → referansın 2xx erişim verdiği kanonik roller (``requirements_snapshot``'tan).
 
@@ -725,7 +740,7 @@ def allowed_roles_by_scenario(run: AnalysisRun) -> dict[str, frozenset]:
 
 
 def access_violation_rule(role: str, expected: int, relation: str | None,
-                          allowed: frozenset | None) -> tuple[str, str]:
+                          allowed: frozenset | None, denied: frozenset | None = None) -> tuple[str, str]:
     """Kimliği doğrulanmış aktörün yetkisiz 2xx erişiminin OWASP API 2023 türü: (kural, dayanak).
 
     H10-03 / G-11: önceki kural sahibi olmayan kullanıcıyı (ve ``owner`` rolünü) her zaman BOLA sayıyordu; yalnızca
@@ -744,6 +759,11 @@ def access_violation_rule(role: str, expected: int, relation: str | None,
             return "AUTHZ_OBJECT_ACCESS", "reference_roles"
         if "admin" in allowed:
             return "AUTHZ_FUNCTION_ACCESS", "reference_roles"
+    # H10-07 / B5: referans kaynağın SAHİBİNE de erişimi reddediyorsa yetki nesne sahipliğine bağlı değildir; sahip
+    # olmayan kullanıcının başarılı erişimi işlev düzeyi (BFLA) ihlalidir (ör. "yalnızca yönetici onaylar; sahip dahil
+    # diğerleri 403" — referans izinli rolü yazmasa bile).
+    if denied and "owner" in denied:
+        return "AUTHZ_FUNCTION_ACCESS", "reference_roles"
     if expected == 404 or "owner" in role or "other" in role or relation == "sahip_olmayan":
         return "AUTHZ_OBJECT_ACCESS", "fallback"
     return "AUTHZ_FUNCTION_ACCESS", "fallback"
@@ -756,7 +776,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     durum H3-04 test mesajından veya pytest assert yeniden yazımından okunur (``observed_from_failure``); kanıt
     yoksa bulgu üretilmez."""
     out = []
-    allowed_by_scenario = None  # yalnızca gerektiğinde (ilk yetkilendirme bulgusunda) kurulur
+    allowed_by_scenario = denied_by_scenario = None  # yalnızca gerektiğinde (ilk yetkilendirme bulgusunda) kurulur
     rows = (TestExecution.objects.select_related("generated_test")
             .filter(generated_test__analysis_run=run, attempt_number=attempt, status=TestExecution.Status.FAIL,
                     generated_test__is_security_test=True))
@@ -781,8 +801,10 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
         else:
             if allowed_by_scenario is None:
                 allowed_by_scenario = allowed_roles_by_scenario(run)
+                denied_by_scenario = denied_roles_by_scenario(run)
             rule, basis = access_violation_rule(role, expected, relation,
-                                                allowed_by_scenario.get(gt.requirement_code or ""))
+                                                allowed_by_scenario.get(gt.requirement_code or ""),
+                                                denied_by_scenario.get(gt.requirement_code or ""))
         out.append(Candidate(
             source="AUTH_TEST", rule_id=rule, severity="HIGH", classification="VERIFIED",
             title=f"{_TITLES[rule]} ({method} {gt.requirement_code or gt.test_name})",

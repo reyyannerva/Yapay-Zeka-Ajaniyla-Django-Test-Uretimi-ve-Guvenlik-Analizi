@@ -316,6 +316,47 @@
                 "string",
                 "null"
               ]
+            },
+            "parent": {
+              "description": "H10-07: iç içe rotada üst kaynak (isteğe bağlı). Koleksiyon ucunda sahiplik ve çocuk kaydın üst kaynağa aitliği bununla belirlenir.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "model",
+                "lookup_field",
+                "url_kwarg",
+                "owner_field",
+                "link_field"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "pattern": "^[a-z_][a-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$"
+                },
+                "lookup_field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url_kwarg": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "owner_field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "link_field": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
             }
           }
         },

@@ -1,0 +1,338 @@
+{
+ "uygulama_1|MSR-01-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-02-ADMIN": {
+  "durum": "PLANNED",
+  "iliski": "yonetici",
+  "kod": null,
+  "kullanici": "muhasebe.yonetici",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-02-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-03-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-04-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-04-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "mehmet.demir",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-05-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-06-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-07-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-08-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_1|MSR-08-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "mehmet.demir",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-09-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-09-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "mehmet.demir",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-10-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "mehmet.demir",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_1|MSR-11-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "ayse.kaya",
+  "kural_tabanli": "INVALID_INPUT",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-01-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-01-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-01-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "can.ozturk",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-02-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_2|ETK-02-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-03-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-04-OWNER": {
+  "durum": "PLANNED",
+  "iliski": "kaynak_sahibi",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-05-ADMIN": {
+  "durum": "PLANNED",
+  "iliski": "yonetici",
+  "kod": null,
+  "kullanici": "platform.yonetici",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-05-USER": {
+  "durum": "PLANNED",
+  "iliski": "sahip_olmayan",
+  "kod": null,
+  "kullanici": "can.ozturk",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_2|ETK-06-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_2|ETK-06-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_2|ETK-07-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_2|ETK-07-USER": {
+  "durum": "PLANNED",
+  "iliski": "belirlenemez",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "INVALID_INPUT",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_2|ETK-08-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_2|ETK-09-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "elif.sahin",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_3|SHP-01-USER": {
+  "durum": "PLANNED",
+  "iliski": "kimligi_dogrulanmis",
+  "kod": null,
+  "kullanici": "selin.koc",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_3|SHP-02-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_3|SHP-03-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-03-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-04-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-05-ADMIN": {
+  "durum": "PLANNED",
+  "iliski": "yonetici",
+  "kod": null,
+  "kullanici": "barinak.yonetici",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_3|SHP-05-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-06-ANONYMOUS": {
+  "durum": "PLANNED",
+  "iliski": "anonim",
+  "kod": null,
+  "kullanici": null,
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": true
+ },
+ "uygulama_3|SHP-06-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-06-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-07-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-08-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-08-USER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ },
+ "uygulama_3|SHP-09-ADMIN": {
+  "durum": "PLANNED",
+  "iliski": "yonetici",
+  "kod": null,
+  "kullanici": "barinak.yonetici",
+  "kural_tabanli": "GENERATED",
+  "llm_guvenlik_testi": false
+ },
+ "uygulama_3|SHP-09-OWNER": {
+  "durum": "SKIPPED",
+  "iliski": null,
+  "kod": "MISSING_SCENARIO_DATA",
+  "kullanici": null
+ }
+}

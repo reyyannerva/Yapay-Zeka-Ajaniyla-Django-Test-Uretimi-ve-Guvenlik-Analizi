@@ -33,6 +33,9 @@ class Case:
     # --- Rota ve kimlik bilgisi (pytest_v2) ---
     url_kwargs: Optional[dict] = None          # None: eski sözleşme (yalnızca pk)
     session_login: bool = False                # DRF dışı Django view'ı: force_login
+    #: H10-07 / B3: yoldaki hedef nesne (iç içe koleksiyonda üst kaynak) fixture'da var mı; ``None`` = bilinmiyor
+    #: (eski sözleşme). Prompt'a KONMAZ; güvenlik testi sınıflandırması için kullanılır.
+    resource_exists: Optional[bool] = None
 
     def route_kwargs(self) -> dict:
         if self.url_kwargs is not None:

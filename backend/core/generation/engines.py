@@ -99,9 +99,12 @@ def run_llm(bundle: ControlledBundle, client: LLMClient, *, limit: int | None = 
             requirement_code=case.scenario_id,
             role=case.user_role,
             expected_status=case.expected_secure_status,
+            # H10-07 / B3: 404 nesne gizleme testi, hedef kaynağın varlığına göre sınıflandırılır (kural tabanlı
+            # yolla aynı tanım); slug gibi sayısal olmayan anahtarlarda da geçerlidir. Varlık bilinmiyorsa (eski
+            # sözleşme) rota parametresi bulunup bulunmadığına bakılır.
             is_security_test=bool(case.is_known_flaw) or access_denial_expected(
-                case.expected_secure_status, case.user_role, has_lookup=case.pk is not None,
-                method=case.http_method),
+                case.expected_secure_status, case.user_role, resource_exists=case.resource_exists,
+                has_lookup=bool(case.route_kwargs()), method=case.http_method),
             endpoint_id=None,
             endpoint_path=case.endpoint_path,
             scaffold_rendered=rendered,

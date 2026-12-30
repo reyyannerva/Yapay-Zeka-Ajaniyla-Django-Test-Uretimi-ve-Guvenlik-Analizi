@@ -151,6 +151,9 @@ class Endpoint:
     supported: bool
     unsupported_reason: str | None
     intentionally_insecure: bool
+    #: H10-07 / B2: iç içe rotada üst kaynak (``model``, ``lookup_field``, ``url_kwarg``, ``owner_field``,
+    #: ``link_field``); yoksa ``None``. Elle yazılmış H3-04 özetlerinde bulunmaz.
+    parent: dict | None = None
 
 
 @dataclass(frozen=True)

@@ -38,6 +38,8 @@ def _fixture_records(source_fixtures: dict[str, bytes], path: str) -> list | Non
 def select_fixtures(report: dict, fixtures: dict[str, bytes]) -> dict:
     """Kullanıcı ve kaynak fixture dosyalarını kayıtlardaki ``model`` alanına göre seçer (dosya adına göre değil)."""
     models = {(e.get("resource") or {}).get("model") for e in report["endpoints"]} - {None}
+    # H10-07 / B2: iç içe rotada üst kaynak kayıtları da kaynak fixture'ında aranır.
+    models |= {((e.get("resource") or {}).get("parent") or {}).get("model") for e in report["endpoints"]} - {None}
     users, resources = [], []
     for path in sorted(fixtures):
         recs = _fixture_records(fixtures, path)
@@ -50,6 +52,10 @@ def select_fixtures(report: dict, fixtures: dict[str, bytes]) -> dict:
             resources.append(path)
     return {"users": users[0] if users else None, "resources": resources[0] if resources else None,
             "all": [p for p in sorted(fixtures) if _fixture_records(fixtures, p)]}
+
+
+#: Tek nesne üzerinde çalışan işlemler (rota parametresi nesnenin kendisini adresler).
+_DETAIL_ACTIONS = frozenset({"retrieve", "update", "partial_update", "destroy", "custom_action"})
 
 
 def _auth_required(op: dict, method: str):
@@ -102,10 +108,21 @@ def to_endpoint_summary(report: dict, fixtures: dict[str, bytes], target_path: s
         res = ep.get("resource") or {}
         model = res.get("model") if res.get("model") and _MODEL_LABEL.match(res["model"]) else None
         lookup = res.get("lookup_field") or "pk"
+        parent = res.get("parent") if model else None
+        if parent and not (_MODEL_LABEL.match(parent.get("model") or "")):
+            parent = None
+        # H10-07 / B2: nesnenin kendisini adresleyen parametre ``lookup_url_kwarg``'dır (DRF varsayılanı
+        # lookup_field). Koleksiyon ucunda (list/create) rota parametreleri nesneyi değil üst kaynağı adresler.
+        detail = any(op.get("action") in _DETAIL_ACTIONS for op in ep["operations"].values())
+        own_kwarg = res.get("lookup_url_kwarg")
         params = []
         for p in ep["route_params"]:
-            source = (f"fixture_ref.{model.split('.')[-1].lower()}" if model and p["name"] in (lookup, "pk")
-                      else "unknown")
+            if parent and p["name"] == parent["url_kwarg"]:
+                source = f"parent_ref.{parent['model'].split('.')[-1].lower()}"
+            elif model and detail and (p["name"] == own_kwarg if own_kwarg else p["name"] in (lookup, "pk")):
+                source = f"fixture_ref.{model.split('.')[-1].lower()}"
+            else:
+                source = "unknown"
             params.append({"name": p["name"], "type": p["type"], "source": source})
         reason = _unsupported_reason(ep)
         entry = {
@@ -117,7 +134,10 @@ def to_endpoint_summary(report: dict, fixtures: dict[str, bytes], target_path: s
                                "object_permission": _object_permission(op)}
                            for m, op in ep["operations"].items()},
             "permissions": _permission_names(ep),
-            "resource": {"model": model, "lookup_field": lookup, "owner_field": res.get("owner_field")},
+            "resource": {"model": model, "lookup_field": lookup, "owner_field": res.get("owner_field"),
+                         **({"parent": {k: parent.get(k) for k in ("model", "lookup_field", "url_kwarg",
+                                                                    "owner_field", "link_field")}}
+                            if parent else {})},
             "request": {"content_type": "application/json", "writable_fields": res.get("writable_fields") or {}},
             "supported": reason is None,
             "intentionally_insecure": False,
