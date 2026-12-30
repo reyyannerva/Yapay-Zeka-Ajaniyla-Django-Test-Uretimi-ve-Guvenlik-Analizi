@@ -61,7 +61,7 @@ Bu denetimde bu eşlemeler örneklenerek yeniden kontrol edildi:
 | F-021 | P2 | `.env.example` eksik değişkenler | **Bu denetimde giderildi** (AUD-03) | `test_env_example_coverage.py` |
 | F-022 | P3 | Beklenen atlamanın başarı sayılması | Giderildi — senaryo puanlaması üretim başarısından ayrı | `score_security.py` (unsupported / not_attempted ayrı) |
 | F-026 | P3 | REJECTED_POLICY iki nedeni kapsıyor | Açık (düşük) — `validation_errors` türüyle ayrılabiliyor; ayrı durum migrasyonu yapılmadı | — |
-| F-031 | P2 | Aktör denetimi engelleyici değil | Açık — ekip kararı (`GENERATION_ACTOR_CHECK_BLOCKING`, varsayılan kapalı) | Bekleyen karar K-2 |
+| F-031 | P2 | Aktör denetimi engelleyici değil | Kapandı (H10-02): `GENERATION_ACTOR_CHECK_BLOCKING` varsayılan açık; referans süzgeci kapalı bilimsel protokol etkilenmez | K-2 kararı verildi |
 | F-032 | P3 | Kısa SCANNING geçişinin kaçırılması | Giderildi (Merve, `4e3d800`) | — |
 
 ### A.4 Eksik veya güncelliğini kaybetmiş kanıtlar
@@ -218,7 +218,7 @@ toplanmaz.
 | 8 | Demo videosu, sunum | Orta | 7 | #73, #75 | Evet (teslim adımı) |
 
 **Bekleyen insan kararları:** K-1 bağımsız küme sorumlusu ve çapraz denetçi (#71); K-2 `GENERATION_ACTOR_CHECK_BLOCKING`
-(F-031); K-3 LLM kapasite seçeneği; K-4 H9-06 raporunun ayrıntılı incelemesi (PR #139 onayı yalnızca birleştirme içindi).
+(F-031; H10-02'de karar verildi: varsayılan açık); K-3 LLM kapasite seçeneği; K-4 H9-06 raporunun ayrıntılı incelemesi (PR #139 onayı yalnızca birleştirme içindi).
 
 ---
 
