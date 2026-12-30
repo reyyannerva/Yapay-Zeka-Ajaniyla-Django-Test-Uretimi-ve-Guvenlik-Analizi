@@ -75,7 +75,15 @@ def generation_summary(run) -> dict | None:
         # ve LLM çağrılarında gerçekten kullanılan ayarlar (farklı değer kümeleri; kural tabanlıda boş).
         "protocol": {k: protocol.get(k) for k in _PROTOCOL_KEYS} if protocol else None,
         "llm_settings": _distinct_llm_settings(gen.get("llm_calls")),
+        # H10-03 / G-18 (İST-13): analizi üreten uygulama sürümü; bu alandan önceki kayıtlarda null.
+        "app_version": _app_version(gen.get("app")),
     }
+
+
+def _app_version(raw) -> dict | None:
+    if not isinstance(raw, dict) or not raw.get("version"):
+        return None
+    return {"version": str(raw["version"]), "commit": str(raw["commit"]) if raw.get("commit") else None}
 
 
 _PROTOCOL_KEYS = ("protocol_version", "prompt_version", "llm_attribution", "reference_filtering", "security_policy")

@@ -88,6 +88,8 @@ export interface GenerationSummary {
   protocol?: GenerationProtocol | null;
   /** LLM çağrılarında gerçekten kullanılan ayarların farklı değer kümeleri; kural tabanlıda boş. */
   llm_settings?: LlmCallSettings[];
+  /** H10-03 / G-18 (İST-13): analizi üreten uygulama sürümü; commit verilmemişse null. Eski kayıtlarda null. */
+  app_version?: { version: string; commit: string | null } | null;
 }
 
 export interface GenerationProtocol {

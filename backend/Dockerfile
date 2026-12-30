@@ -76,6 +76,13 @@ RUN DJANGO_SECRET_KEY=collectstatic-only-not-a-secret \
     && python -m compileall -q /app/backend /app/agent \
     && chmod -R a-w /app
 
+# H10-03 / G-18 (İST-13): uygulama sürümü ve commit'i analiz kaydına yazılır. Önbelleği bozmamak için en sonda
+# tanımlanır; verilmezse "dev" / boş (kayıtta commit null).
+ARG APP_VERSION=dev
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
 USER 10002:10002
 ENTRYPOINT ["/app/backend/docker/entrypoint.sh"]
 

@@ -32,6 +32,15 @@ from .security.redaction import redact, redact_data
 logger = logging.getLogger(__name__)
 
 
+def app_version() -> dict:
+    """H10-03 / G-18 (İST-13): analizi üreten uygulama sürümü ve commit'i (imaj derleme argümanlarından).
+
+    Commit verilmemişse ``None`` yazılır; değer tahmin edilmez (ör. çalışma anında ``git`` çağrılmaz)."""
+    version = str(getattr(settings, "APP_VERSION", "") or "").strip() or "dev"
+    commit = str(getattr(settings, "APP_COMMIT", "") or "").strip() or None
+    return {"version": version[:64], "commit": commit[:64] if commit else None}
+
+
 def _map_validation(vr):
     """#48 ValidationResult -> (validation_status, errors, repair_count, repaired_code|None)."""
     if vr is None:
@@ -334,6 +343,7 @@ def run_test_generation(self, analysis_run_id: int, *, limit: int | None = None)
         raise
 
     summary = result.summary_metadata()
+    summary["app"] = app_version()
     timings = _generation_timings(result, generation_started, timings)
     _log_generation_result(analysis_run_id, result, generation_started)
     if result.failed:

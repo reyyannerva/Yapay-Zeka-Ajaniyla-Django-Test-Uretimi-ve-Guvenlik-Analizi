@@ -319,6 +319,12 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
     "interval_start": 0, "interval_step": 0.5, "interval_max": 1,
 }
 
+# --- Uygulama sürümü (H10-03 / G-18, İST-13) ---
+# İmaj derlemesinde APP_VERSION / APP_COMMIT derleme argümanlarıyla verilir (backend/Dockerfile); her analiz
+# kaydının üretim özetine yazılır. Verilmezse "dev" ve commit yok (null) olarak kaydedilir; değer uydurulmaz.
+APP_VERSION = env_str("APP_VERSION", "dev")
+APP_COMMIT = env_str("APP_COMMIT", "")
+
 # --- AI model sağlayıcıları (İST-05, İST-11) ---
 # Anahtarlar/servis adresleri ortamdan okunur. Eksik anahtar veya erişilemeyen yerel servis
 # backend başlangıcını ENGELLEMEZ; sağlayıcı gerçekten kullanıldığında anlaşılır hata döndürülür
