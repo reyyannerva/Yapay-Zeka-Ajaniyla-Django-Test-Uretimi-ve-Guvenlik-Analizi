@@ -4,7 +4,7 @@
 
 Kanonik veri: [eksiklik-listesi.csv](eksiklik-listesi.csv). Öncelik: Kritik > Yüksek > Orta > Düşük. Hiçbir eksiklik H7-06 MVP teslimini engellemez; ancak tamamlanmamış özellikler demoda tamamlanmış gibi gösterilmemelidir. Kapanan eksiklikler silinmez; kapanış kanıtıyla ayrı tabloda tutulur.
 
-Açık: **11** · Kapanan: **8** (toplam 19).
+Açık: **6** · Kapanan: **13** (toplam 19).
 
 ![Açık eksiklikler: hedef hafta ve öncelik](figures/eksiklikler-hafta-oncelik.svg)
 
@@ -14,15 +14,10 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 |---|---|---|---|---|---|---|---|---|
 | G-09 | İST-04 | Planlı sonraki hafta teslimi | Nihai bağımsız değerlendirme (F1 ≥ 0,80; ilk geçiş ≥ %70) | Yüksek | mervecaloglu (H10-02) | Hafta 10 | #71 | Hayır |
 | G-08 | İST-07 | Mimari sınırlılık | Sonuç protokolü güven sınırı (süreç dışı gözlemci) | Orta | Atanmamış (öneri: reyyannerva, H9-05) | Hafta 10 | #114 | Hayır |
-| G-14 | İST-04 / EK-01 | Eksik işlev | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Orta | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
-| G-19 | İST-16 / EK-01 | Bağlı ek özellik | Beş metodun destek kapsamı: gövdeli başarılı (2xx) POST/PUT senaryoları yok (EK-01 kısmen) | Orta | H9-04 sorumlusu | Hafta 10 | #70 (öneri) | Hayır |
-| G-07 | İST-11 | Belgeleme eksikliği | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Düşük | reyyannerva (öneri) | Hafta 10 | #70·#72 | Hayır |
 | G-10 | İST-04 | Bilinen ürün kusuru | Modelsiz nesne uçlarında sahiplik çıkarımı (H7-03 RDV-03…06) | Düşük | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
-| G-11 | İST-08 / EK-07 | Bilinen ürün kusuru | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Düşük | Ekip kararı (öneri: reyyannerva) | Hafta 10 | #70 (öneri) | Hayır |
 | G-12 | İST-04 / EK-05 | Bilinen ürün kusuru | Hibritte yürütme sonrası ERROR veren LLM testinin ikamesi | Düşük | mervecaloglu (H9-04, öneri) | Hafta 10 | #70 (öneri) | Hayır |
 | G-13 | İST-02 | Bilinen ürün kusuru | DRF DefaultRouter kökünün (/api/) AST işlem listesinde görünmesi (H7-03 AST-C) | Düşük | reyyannerva (H9-01, öneri) | Hafta 10 | #70 (öneri) | Hayır |
 | G-15 | — | Belgeleme eksikliği | Önceki izlenebilirlik belgelerinde İST başlıklarının orijinal issue'larla uyuşmaması | Düşük | reyyannerva | Hafta 10 | #70·#71 | Hayır |
-| G-18 | İST-13 | Sınırlılık | Uygulama sürümünün (commit/etiket) analiz kaydına yazılması | Düşük | H10-05 sorumlusu | Hafta 10 | #74 | Hayır |
 
 ## Kapanan eksiklikler
 
@@ -34,8 +29,13 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 | G-04 | İST-05 / EK-04 | Gemini canlı doğrulaması; güncel commit'te Groq yeniden doğrulaması | Kapandı (H8-03 #127, e865653): Groq, Gemini ve Ollama ile güncel commit'te gerçek üretim, iki tam koşu — K-50 |
 | G-05 | İST-13 | İstem sürümü ve çağrı ayarlarının (temperature, max_tokens) çalışma bazında kaydı | Kapandı: istem sürümü ve çağrı ayarları AnalysisRun.processing_metadata'da saklanır (d1f2c46, 732b077); H8-06'da API'de generation.protocol ve llm_settings olarak sunulur — K-54 |
 | G-06 | İST-12 | Bellek/CPU tüketiminin ölçülmesi ve deneylerde karşılaştırılması | Kapandı (H9-03 #133/#136, 7520c09): 9 servisin CPU/bellek ölçümü, kuyruk ve aşama süreleri, yöntemler arası karşılaştırma ve tekrarlanabilir betik (K-58). Eşzamanlı gerçek LLM kapasite sınırı ölçüldü; Hafta 10 ekip kararı |
+| G-07 | İST-11 | Bütünleşik veri paylaşım politikası; istem düzeyinde kanarya testi | Kapandı (H10-03 #142): docs/architecture/veri-paylasim-politikasi.md bütünleşik politika; maddeler koddan doğrulandı (K-64). İstem kanaryası H9-04'te (K-59) |
+| G-11 | İST-08 / EK-07 | BOLA/BFLA sınıflandırma ayrımı (ör. yalnızca yönetici kuralı) | Kapandı (H10-03 #142, 9ba64dd): tür referansın rol tablosundan; dayanak classification_basis alanında; deney puanlayıcısının reference_roles tanımıyla aynı — K-63. Birincil makale metriği türden bağımsız tespittir (H10-02 metrik tanımları); tür doğruluğu ikincil |
+| G-14 | İST-04 / EK-01 | Kullanıcı referansında istek gövdesi tanımı (girdi doğrulama senaryoları) | Kapandı: referans şemasında isteğe bağlı request_body (ff43298, F-009, 2026-12-04); ürün yolunda gövdeli 2xx POST/PUT/PATCH gerçek sandbox'ta PASS, kalıcı regresyon testi (H10-03 #142) — K-62 |
 | G-16 | İST-16 | Ürün güvenlik/test raporunda desteklenen yapılar, analiz sınırlılıkları ve bulgu güvenilirlik bilgisinin sunulması | Kapandı (PR #121): raporda kapsam (FULL/PARTIAL), sınırlılıklar (statik çözümlenebilen uçlar, bulgu sınıflarının anlamı, sandbox, P/R/F1 yokluğu) ve AST istatistikleri — K-55 |
 | G-17 | İST-08 / EK-08 | Katalog dışı Bandit kuralları ve check --deploy uyarıları için bulguya özel öneri | Kapandı (H9-05 #135, f3028b8): Bandit 1.8.6'nın 75 kuralı ve Django'nun bütün security.* denetimleri kurala özgü öneri alır; genel metin yalnızca bilinmeyen kimliklere yedek; regresyon testleri (K-60) |
+| G-18 | İST-13 | Uygulama sürümünün (commit/etiket) analiz kaydına yazılması | Kapandı (H10-03 #142, 271fc28): APP_VERSION/APP_COMMIT derleme argümanları analiz kaydına generation.app olarak yazılır ve API'de generation.app_version sunulur; değer yoksa dev/null — K-63 |
+| G-19 | İST-16 / EK-01 | Beş metodun destek kapsamı: gövdeli başarılı (2xx) POST/PUT senaryoları yok (EK-01 kısmen) | Kapandı (G-14 ile): gövdeli başarılı POST/PUT/PATCH senaryoları üretilir ve gerçek sandbox'ta yürütülür; beş metot destek kapsamı tam — K-62 |
 
 ## Ayrıntılar
 
@@ -115,7 +115,7 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (H10-03 #142): docs/architecture/veri-paylasim-politikasi.md bütünleşik politika; maddeler koddan doğrulandı (K-64). İstem kanaryası H9-04'te (K-59) |
 | Mevcut davranış | İlgili ifadeler farklı README'lere dağılmış |
 | Gereken davranış | Sağlayıcıya giden veri türlerini listeleyen tek belge ve istem kanarya testi |
 | Teknik / güvenlik / akademik etki | — / Gizli değer sızıntısı riskinin belgelenmesi / — |
@@ -163,7 +163,7 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (H10-03 #142, 9ba64dd): tür referansın rol tablosundan; dayanak classification_basis alanında; deney puanlayıcısının reference_roles tanımıyla aynı — K-63. Birincil makale metriği türden bağımsız tespittir (H10-02 metrik tanımları); tür doğruluğu ikincil |
 | Mevcut davranış | Sahip olmayan kullanıcı her zaman BOLA (API1) |
 | Gereken davranış | Referanstaki rol kümesine göre BFLA (API5) ayrımı |
 | Teknik / güvenlik / akademik etki | Sınıflandırıcı kuralı / Yanlış OWASP kategorisi / OWASP eşleme doğruluğu |
@@ -199,7 +199,7 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı: referans şemasında isteğe bağlı request_body (ff43298, F-009, 2026-12-04); ürün yolunda gövdeli 2xx POST/PUT/PATCH gerçek sandbox'ta PASS, kalıcı regresyon testi (H10-03 #142) — K-62 |
 | Mevcut davranış | Gövde gerektiren başarılı POST/PUT beklentileri gerekçeli atlanır |
 | Gereken davranış | Referans şemasında isteğe bağlı gövde ve doğrulaması |
 | Teknik / güvenlik / akademik etki | Referans şeması (İST-03) değişikliği / Gövde içeriği uydurulmamalı / Girdi doğrulama kapsamı |
@@ -247,7 +247,7 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (H10-03 #142, 271fc28): APP_VERSION/APP_COMMIT derleme argümanları analiz kaydına generation.app olarak yazılır ve API'de generation.app_version sunulur; değer yoksa dev/null — K-63 |
 | Mevcut davranış | Model, istem sürümü, çağrı ayarları, protokol, güvenlik politikası ve AST analizörü sürümleri kaydedilir; uygulama commit'i kaydedilmez (deney raporları commit ile verilir) |
 | Gereken davranış | İmaj derlemesinde sürüm/commit bilgisinin üretilip analiz kaydına yazılması |
 | Teknik / güvenlik / akademik etki | Derleme argümanı + kayıt alanı / — / Ürün analizlerinin hangi sürümle üretildiğinin izlenmesi |
@@ -259,7 +259,7 @@ Açık: **11** · Kapanan: **8** (toplam 19).
 
 | Alan | Değer |
 |---|---|
-| Durum | Açık |
+| Durum | Kapandı — Kapandı (G-14 ile): gövdeli başarılı POST/PUT/PATCH senaryoları üretilir ve gerçek sandbox'ta yürütülür; beş metot destek kapsamı tam — K-62 |
 | Mevcut davranış | Beş metot AST'de çözümlenir ve yürütülür; kullanıcı projelerinde POST/PUT yalnızca gövdesiz/olumsuz beklentilerle sınanır |
 | Gereken davranış | G-14 (istek gövdesi tanımı) ile gövdeli senaryoların desteklenmesi |
 | Teknik / güvenlik / akademik etki | Referans şeması ve üretim / Girdi doğrulama açıkları kapsam dışı kalabilir / İST-16 ikinci kabul koşulu (beş metot destek kapsamı) |

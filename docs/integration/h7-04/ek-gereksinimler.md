@@ -8,8 +8,8 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 | Durum | Sayı | Oran |
 |---|---|---|
-| Tamamlandı | 9 | %90,00 |
-| Kısmen tamamlandı | 1 | %10,00 |
+| Tamamlandı | 10 | %100,00 |
+| Kısmen tamamlandı | 0 | %0,00 |
 | Başlanmadı | 0 | %0,00 |
 | Doğrulanamadı | 0 | %0,00 |
 
@@ -19,7 +19,7 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 | EK | Özellik | Üst ister | Durum | Kanıt | Doğrulama | Eksik bileşen | Sorumlu / hafta |
 |---|---|---|---|---|---|---|---|
-| EK-01 | GET, POST, PUT, PATCH ve DELETE metotlarının tamamının desteklenmesi | İST-04, İST-16 | ◐ Kısmen tamamlandı | E5 | K-03, K-04, K-05, K-16 | Kullanıcı projelerinde gövde gerektiren başarılı POST (201) ve PUT (200) isteklerinin üretimi ve yürütülmesi (G-14) | mervecaloglu (H9-04, öneri) / Hafta 9 |
+| EK-01 | GET, POST, PUT, PATCH ve DELETE metotlarının tamamının desteklenmesi | İST-04, İST-16 | ✔ Tamamlandı | E5 | K-03, K-04, K-05, K-16, K-62 | — | reyyannerva (H10-03) / — |
 | EK-02 | Üç başarısız giriş sonrasında 15 dakika hesap kilitleme | İST-10 | ✔ Tamamlandı | E4 | K-20, K-21 | — | — / — |
 | EK-03 | SMTP üzerinden e-posta ile şifre sıfırlama | İST-10 | ✔ Tamamlandı | E4 | K-21, K-22 | — | — / — |
 | EK-04 | Groq ana model desteği ve LiteLLM üzerinden Gemini/Ollama entegrasyonu | İST-05, İST-11, İST-13, İST-14 | ✔ Tamamlandı | E4 | K-27, K-28, K-29, K-30, K-31, K-44, K-50, K-54 | — | — / — |
@@ -34,18 +34,18 @@ Kanonik veri: [ek-gereksinimler.csv](ek-gereksinimler.csv), [ek-alt-kontroller.c
 
 ### EK-01 — GET, POST, PUT, PATCH ve DELETE metotlarının tamamının desteklenmesi
 
-**Durum:** ◐ Kısmen tamamlandı · **Kanıt:** E5 · **Üst ister:** İST-04, İST-16 · **İlgili issue:** #67 (öneri)
+**Durum:** ✔ Tamamlandı · **Kanıt:** E5 · **Üst ister:** İST-04, İST-16 · **İlgili issue:** #72
 
 - **Kabul koşulları:** Beş metot AST'de tespit edilir; referansta tanımlanır; üç yöntemle üretilir; doğrulanır; gerçek yürütülür; sonuç kaydedilir ve arayüzde gösterilir
-- **Mevcut uygulama:** AST beş metodu ve router/action eşlemelerini çıkarır; GET, PATCH, DELETE gerçek yürütmede başarılı ve olumsuz beklentilerle sınanır; POST ve PUT kullanıcı projelerinde yalnızca gövdesiz/olumsuz beklentilerle (401/403/400/405) yürütülür
-- **Eksik bileşenler:** Kullanıcı projelerinde gövde gerektiren başarılı POST (201) ve PUT (200) isteklerinin üretimi ve yürütülmesi (G-14)
-- **Bilinen sınırlılıklar:** Gövdeli başarılı POST/PUT yalnızca kontrollü H3 ground truth yolunda (sample_app) üretilebilir
+- **Mevcut uygulama:** AST beş metodu ve router/action eşlemelerini çıkarır; beş metot gerçek yürütmede başarılı ve olumsuz beklentilerle sınanır. Gövde gerektiren başarılı POST (201), PUT (200) ve PATCH (200) istekleri kullanıcı referansındaki request_body ile üretilip gerçek sandbox'ta yürütülür (K-62)
+- **Eksik bileşenler:** —
+- **Bilinen sınırlılıklar:** Gövde yalnızca kullanıcı referansından gelir (uydurulmaz); gövdesiz referansta başarılı POST/PUT gerekçeli atlanır
 
 | Alt kontrol | Durum | Kanıt | Not |
 |---|---|---|---|
 | GET | ✔ Tamamlandı | K-04, K-05, K-16 | Gerçek yürütmede PASS gözlendi |
-| POST | ◐ Kısmen tamamlandı | K-04, K-05 | Kullanıcı projelerinde yalnızca gövdesiz/olumsuz beklentiler; başarılı 2xx gövdeli istek üretilemez (G-14) |
-| PUT | ◐ Kısmen tamamlandı | K-04, K-05, K-16 | Kullanıcı projelerinde yalnızca gövdesiz/olumsuz beklentiler; başarılı 2xx gövdeli istek üretilemez (G-14) |
+| POST | ✔ Tamamlandı | K-04, K-05, K-62 | Gövdeli başarılı (2xx) istek kullanıcı referansındaki request_body ile üretilir ve gerçek sandbox'ta PASS (K-62) |
+| PUT | ✔ Tamamlandı | K-04, K-05, K-16, K-62 | Gövdeli başarılı (2xx) istek kullanıcı referansındaki request_body ile üretilir ve gerçek sandbox'ta PASS (K-62) |
 | PATCH | ✔ Tamamlandı | K-04, K-05, K-16 | — |
 | DELETE | ✔ Tamamlandı | K-04, K-05, K-16 | — |
 

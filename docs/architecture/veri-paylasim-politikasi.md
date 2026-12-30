@@ -41,7 +41,7 @@ Bulut sağlayıcıya gönderilmesini istemediğiniz projelerde **kural tabanlı*
 | Model yanıtı | Yalnızca doğrulanmış test kodu olarak | `GeneratedTest.source_code` |
 | API anahtarları | **Hayır** (veritabanında, loglarda ve API'de yok) | Yalnızca sunucu ortamından okunur (`GROQ_API_KEY`, `GEMINI_API_KEY`). İstemciden anahtar veya servis adresi alınmaz. Model seçimi sunucudaki izin listesiyle sınırlıdır (`LLM_ALLOWED_MODELS`). |
 | Sağlayıcı hata mesajı | Maskelenmiş ve kısaltılmış olarak | `LlmCall.error_message` ve `processing_metadata`. API'de ve loglarda yalnızca hata sınıfı görünür. Kanarya testleri: `backend/core/tests/test_h6_02_error_format_leakage.py`, `test_h6_02_llm_errors.py`. |
-| Yüklenen ZIP arşivi | Evet, özel depolama alanında | `PROJECT_ARCHIVE_ROOT`. Arşiv diske açılmaz. |
+| Yüklenen ZIP arşivi | Evet, özel depolama alanında | `PROJECT_ARCHIVE_ROOT`. Arşiv yüklemede diske açılmaz; AST analizi bellekte yapılır. Bandit taraması ve sandbox yürütmesi için proje dosyaları geçici bir çalışma klasörüne yazılır ve iş bitince silinir (`core/security_analysis.py`, `core/sandbox/workspace.py`). |
 | Analiz sonuçları ve raporlar | Evet | Veritabanı ve `REPORT_STORAGE_ROOT` |
 
 **Saklama süresi:** Otomatik saklama süresi veya kendiliğinden silme politikası **tanımlı değildir.** Verilerin silinmesi işletmecinin sorumluluğundadır; bu bir sınırlılıktır.

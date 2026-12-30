@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | Amaç | İST-01–İST-16 ve 10 zorunlu ek özelliğin MVP'deki **gerçek** durumunu kanıta dayalı belirlemek |
-| Güncel durum | **Hafta 9 güncellemesi (H9-06 / #69)**: `6167576` + H9-06 PR'ı; ayrıntı §10'da (Hafta 8 güncellemesi §9) |
+| Güncel durum | **Hafta 10 güncellemesi (H10-03 / #72)**: `main` @ `1df7545` + #142; ayrıntı §11'de (Hafta 9 §10, Hafta 8 §9) |
 | İlk değerlendirme tabanı | `main` @ `04b235f` (H7-05 birleştirmesi; main CI başarılı, [çalıştırma 47311336206](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/actions/runs/47311336206)) |
-| Ana isterler (payda 16) | Güncel: **13 tamamlandı (%81,25)** · **3 kısmen tamamlandı (%18,75)** · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 11 / 5; H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
-| Ek özellik grupları (payda 10, ayrı) | Güncel: 9 tamamlandı (%90,00) · 1 kısmen (%10,00) · 0 başlanmadı · 0 doğrulanamadı — Hafta 8'de 8 / 2; H7-04 tabanında 5 / 3 / 2 |
+| Ana isterler (payda 16) | Güncel: **15 tamamlandı (%93,75)** · **1 kısmen tamamlandı (%6,25)** · 0 başlanmadı · 0 doğrulanamadı — Hafta 9'da 13 / 3; Hafta 8'de 11 / 5; H7-04 tabanında 7 (%43,75) / 9 (%56,25) |
+| Ek özellik grupları (payda 10, ayrı) | Güncel: 10 tamamlandı (%100,00) · 0 kısmen · 0 başlanmadı · 0 doğrulanamadı — Hafta 9'da 9 / 1; Hafta 8'de 8 / 2; H7-04 tabanında 5 / 3 / 2 |
 | Bilimsel hedefler | F1 ≥ 0,80 ve ilk geçiş ≥ %70: MVP öncesi H3-06 baseline'ında (F1 0,80, ilk geçiş %100) ve geliştirme deneylerinde ulaşıldı; **nihai bağımsız değerlendirme yapılmadı** (H9-06'da geliştirmede kullanılmamış küme bulunmadığından engellendi, §10; H10-02 / #71) |
 | Ekip incelemesi | H7-04 tabanı için **tamamlandı** — mervecaloglu, 2026-12-04 ([PR #115 incelemesi](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/pull/115#pullrequestreview-6193315560)); kararlar: [ekip-kontrolu.md](ekip-kontrolu.md) |
 
@@ -19,9 +19,9 @@ gelecek haftaların işlevlerinin şimdiden tamamlanmış olmasını gerektirmez
 |---|---|
 | [ister-gerceklesme-tablosu.md](ister-gerceklesme-tablosu.md) · [CSV](ister-gerceklesme-matrisi.csv) | 16 ister: genel görünüm ve ayrıntılı kartlar |
 | [ek-gereksinimler.md](ek-gereksinimler.md) · [CSV](ek-gereksinimler.csv) · [alt kontroller](ek-alt-kontroller.csv) | EK-01…EK-10 |
-| [kanit-kaydi.csv](kanit-kaydi.csv) | 55 kanıt kaydı (K-01…K-47 H7-04; K-48…K-55 Hafta 8) |
+| [kanit-kaydi.csv](kanit-kaydi.csv) | 64 kanıt kaydı (K-01…K-47 H7-04; K-48…K-55 Hafta 8; K-56…K-61 Hafta 9; K-62…K-64 Hafta 10) |
 | [metrik-hedefleri.md](metrik-hedefleri.md) | F1, ilk geçiş çalıştırılabilirliği ve mutasyon skoru |
-| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-19: 13 açık, 6 kapanan (kapanış kanıtıyla tarihçede) |
+| [eksiklik-listesi.md](eksiklik-listesi.md) · [CSV](eksiklik-listesi.csv) | G-01…G-19: 6 açık, 13 kapanan (kapanış kanıtıyla tarihçede) |
 | [hafta-8-10-tamamlama-plani.md](hafta-8-10-tamamlama-plani.md) | Görev eşlemesi ve iş yükü |
 | [ekip-kontrolu.md](ekip-kontrolu.md) · [ekip-incelemesi.json](ekip-incelemesi.json) | İnceleme paketi ve durumu |
 | [izlenebilirlik.md](izlenebilirlik.md) | 15 görev ve 11 kabul kriteri |
@@ -237,3 +237,52 @@ Ek özellik grubu **EK-08** tamamlandı (alt kontrol "Tüm Bandit ve check --dep
 
 Hafta 9 güncellemesi H9-06 PR'ında incelenir. #69'un istediği ortak kontrol PR üzerinde yapılır. Ayrı bir ekip
 incelemesi kaydı **uydurulmamıştır**. `ekip-incelemesi.json` H7-04 tabanına aittir ve değiştirilmedi.
+
+## 11. Hafta 10 güncellemesi (H10-03 / #72)
+
+**Taban:** `main` @ `1df7545` (H10-02 birleştirmeleri #141, #143–#145) + #142.
+**Yöntem:**
+- §3'teki karar kuralları ve kanıt seviyeleri değişmedi.
+- Yalnızca Hafta 10 kanıtları eklendi (K-62…K-64).
+- Hafta 9 özeti [`evidence/ozet-hafta-9-1df7545.json`](evidence/ozet-hafta-9-1df7545.json) olarak saklanır.
+
+### 11.1 Kapanan eksiklikler
+
+| Eksiklik | Kapanış | Kanıt |
+|---|---|---|
+| G-07 (İST-11) | Bütünleşik veri paylaşım politikası: [`docs/architecture/veri-paylasim-politikasi.md`](../../architecture/veri-paylasim-politikasi.md). Maddeler koddan doğrulandı; proje dosyalarının tarama ve yürütme için geçici klasöre yazıldığı bilgisi belgeye eklendi. | K-64 (K-59 istem kanaryası) |
+| G-11 (İST-08, İST-16) | Yetkisiz erişim bulgusunun BOLA/BFLA türü referansın rol tablosundan seçilir; dayanak `classification_basis` alanına yazılır. | K-63 |
+| G-14 (İST-04) | İsteğe bağlı `request_body` şemada `ff43298`'den beri var. Ürün yolunda gövdeli 2xx POST/PUT/PATCH senaryoları gerçek sandbox'ta PASS; kalıcı regresyon testi eklendi. | K-62 |
+| G-18 (İST-13) | Uygulama sürümü ve commit'i analiz kaydına yazılır, API'de `generation.app_version` olarak sunulur; değer verilmezse `dev` / `null`. | K-63 |
+| G-19 (İST-16) | G-14 ile birlikte: beş metodun destek kapsamı tam. | K-62 |
+
+### 11.2 Durumu değişen isterler
+
+| İster | Hafta 9 | Hafta 10 | Gerekçe (kanıt) |
+|---|---|---|---|
+| İST-11 Veri Gizliliği | Kısmen (E3) | **Tamamlandı (E3)** | Tek eksik olan veri paylaşım politikası belgelendi (G-07, K-64). |
+| İST-16 Kapsam ve Güvenilirlik | Kısmen (E5) | **Tamamlandı (E5)** | Bağlı EK-01 tamamlandı: gövdeli başarılı POST/PUT/PATCH gerçek sandbox'ta PASS (G-19, K-62). G-11 kapandı (K-63). G-13 (DefaultRouter kökünün işlem sayımında görünmesi) İST-02'ye bağlı, düşük öncelikli bir sınırlılık olarak açık kalır; İST-16'nın kabul koşullarını çiğnemez. |
+
+Ek özellik grubu **EK-01** tamamlandı (alt kontroller POST ve PUT, K-62).
+
+### 11.3 Kısmen kalan ister
+
+| İster | Kalan eksiklik | Hedef |
+|---|---|---|
+| İST-04 Otomatik Test Üretimi | **G-09 nihai bağımsız değerlendirme** (H10-02 / #71; küme muhafız tarafından hazırlanıyor, metrikler önceden kaydedildi: [`docs/evaluation/h10-02/metrik-tanimlari.md`](../../evaluation/h10-02/metrik-tanimlari.md)). Ayrıca G-10, G-12. | Hafta 10 (#71) |
+
+**Dağılım:**
+- Ana isterler: **15 tamamlandı / 1 kısmen** (Hafta 9: 13 / 3).
+- Ek özellik grupları: **10 / 0** (Hafta 9: 9 / 1).
+- Kapanan eksiklikler: G-07, G-11, G-14, G-18, G-19. Açık: G-08, G-09, G-10, G-12, G-13, G-15.
+- Hiçbir açık eksiklik yazılım teslim engeli değildir. G-09 makalenin bağımsız değerlendirme sonucunu belirler.
+
+Aynı dönemde birleşen ve izlenebilirliği ilgilendiren ürün değişiklikleri:
+- #144: AST üretim özeti, `DEFAULT_AUTHENTICATION_CLASSES` verilmeyen projelerde DRF varsayılan kimlik doğrulamasını
+  uygular; kural tabanlı üretim kimliği doğrulanmış vakaları artık düşürmez.
+- #145: aktör denetimi (F-031) varsayılan olarak engelleyicidir (K-2 kararı).
+
+### 11.4 İnceleme durumu
+
+Hafta 10 güncellemesi #142 üzerinde incelenir. Ayrı bir ekip incelemesi kaydı **uydurulmamıştır**;
+`ekip-incelemesi.json` H7-04 tabanına aittir ve değiştirilmedi.
