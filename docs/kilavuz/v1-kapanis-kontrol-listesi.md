@@ -1,0 +1,63 @@
+# v1.0 Kapanış Kontrol Listesi (#74)
+
+Kabul kriterleri [#74](https://github.com/reyyannerva/Yapay-Zeka-Ajaniyla-Django-Test-Uretimi-ve-Guvenlik-Analizi/issues/74)
+gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlanmaz. Durum tarihi: 2026-12-30, `main`
+`e40afd0`.
+
+İşaretler:
+
+- ✅ yapıldı (kanıtı yanında);
+- ⏳ bağımlılık bekliyor;
+- ☐ yapılacak.
+
+## 1. Önkoşullar
+
+| Madde | Durum | Kanıt / bağımlılık |
+|---|---|---|
+| #72 teknik eksikler (G-07, G-11, G-14, G-18, G-19) `main`'de | ✅ | PR #142, #144, #145; K-62–K-64 |
+| #72 kılavuzlar | ⏳ PR #146 incelemede | [docs/kilavuz/](README.md) |
+| PA-01 ekip onayıyla commit'lendi (#73) | ⏳ | Kararlar: 45 senaryo, 3 tekrar, yapay zekâ destekli etiket doğrulaması. Metin henüz depoda değil |
+| Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ⏳ | [muhur-commit-adimlari.md](muhur-commit-adimlari.md) |
+| Dondurma commit'i ve manifest (#71) | ⏳ Merve | Model: Qwen2.5-Coder 3B ve 1.5B (yerel, Ollama). İstem, doğrulayıcı ve puanlayıcı sürümleri manifestte |
+| `v1.0-rc1` etiketi dondurma commit'ine | ⏳ | Dondurmadan sonra: `git tag -a v1.0-rc1 <dondurma-sha> -m "..."` ve `git push origin v1.0-rc1` |
+| Nihai koşu: 45 senaryo × 3 tekrar (#71) | ⏳ Merve | Dondurma ve çapraz kontrol tamamlanmadan başlamaz |
+| Makale bölümleri (#70, #75) | ⏳ | Merve'nin okuması (#70 kabul kriteri) |
+
+## 2. Bilimsel doğrulama (#74, koşuyu yapmayan kişi)
+
+| Madde | Durum | Not |
+|---|---|---|
+| Geliştirme tabloları ham artefaktlardan bağımsız yeniden hesaplandı | ✅ | `gelistirme-istatistikleri.json/.md` ile bayt bayt aynı ([tekrarlanabilirlik §2](deney-tekrarlanabilirlik.md#doğrulama-kaydı)) |
+| Ham CI artefaktları süreleri dolmadan arşivlendi | ✅ | 343 dosya, [SHA256SUMS](ci-arsiv-SHA256SUMS.txt). Kalıcı yeri ekip kararı (ör. Zenodo) |
+| Nihai tablolar ham artefaktlardan, manifestteki puanlayıcıyla yeniden hesaplandı; farklar kayıtlı | ⏳ | Nihai artefaktlar indirilir, `sha256sum` alınır ve `dev_stats.py` ya da manifestteki betikle yeniden üretilir. Sonuç `cmp` ile karşılaştırılır |
+| Makaledeki her sayı için iddia–kanıt satırı | ⏳ | Geliştirme sayılarının satırları bilgi dosyası §16'da; nihai sayılar koşudan sonra eklenir |
+| Tekrarlanabilirlik kılavuzunun §3 satırları (F-*) dolduruldu | ⏳ | Nihai koşudan sonra |
+
+## 3. Depo kontrolleri
+
+| Madde | Durum | Sonuç |
+|---|---|---|
+| CI yeşil (`main`) | ✅ | 52786439589: dört iş başarılı. v1.0 commit'inde yeniden bakılır |
+| Sır taraması: çalışma ağacı ve bütün git geçmişi | ✅ | Groq, Gemini, OpenAI, GitHub token ve özel anahtar biçimlerinde eşleşme 0. İzlenen `.env`, `.pem` veya `.key` dosyası yok. CI'daki sır taraması her koşuda çalışır |
+| Kırık bağlantı (207 Markdown dosyası, göreli bağlantılar) | ✅ | 1 bulgu: `docs/superpowers/plans/2026-11-26-h5-04-uretim-deneyleri.md` içinde `](ids)`. Bu tarihsel bir plan belgesidir; düzeltme isteğe bağlıdır |
+| Lisans | ☐ **ekip kararı** | Depoda `LICENSE` dosyası yok. Seçilen lisans eklenmeli. Üçüncü taraf: PyGoat MIT; bağımlılıkların lisansları `requirements`/`package.json` üzerinden listelenir |
+| README Hafta 10 durumu ve makale bağlantıları | ⏳ | Durum bölümü PR #146'da güncellendi. Makale bağlantısı yayından sonra eklenir |
+| Hafta 1–8 milestone'ları kapalı | ✅ | 2026-12-30'da kapatıldı. İçlerinde açık issue yoktu |
+| Merve'nin birleştirilmemiş dalları (`improvement/merve-*`) | ☐ **Merve'nin kararı** | PR açmak ya da etiketleyip arşivlemek. Dal silinmez. Makalede kullanılan sonuçlar commit'e sabitlenir |
+| Açık İST issue'ları (#1–#16) ve #114 | ☐ **ekip kararı** | H7-04 matrisi: ana isterlerin 15'i tamam, 1'i (İST-04) nihai değerlendirmeye bağlı. #114 sınırlılık olarak açık kalabilir |
+
+## 4. Sürüm
+
+Bu adımlar yalnızca §1–§3 tamamlandıktan ve ekip açık onay verdikten sonra uygulanır:
+
+1. v1.0 commit'i, dondurma commit'inden sonra yalnızca belge değişikliği içermelidir. Denetim:
+   `git diff --stat <dondurma-sha>..<v1.0-sha> -- backend agent experiments frontend` çıktısı boş olmalıdır.
+2. Bu commit'te CI yeşil olmalıdır.
+3. Etiket: `git tag -a v1.0 <sha> -m "TestKalkan v1.0"` ve `git push origin v1.0`. Force push ve etiketin yeniden
+   yazılması yasaktır.
+4. GitHub Release notları şunları içerir:
+   - tamamlanan özellikler;
+   - ölçülen nihai metrikler, bağımsız küme ve geliştirme sonuçları ayrı ayrı;
+   - [bilinen sınırlılıklar](bilinen-sinirliliklar.md);
+   - ölçülemeyen metrikler;
+   - dondurma commit'i, CI koşuları ve makale bağlantısı.
