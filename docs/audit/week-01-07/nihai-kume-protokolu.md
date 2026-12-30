@@ -71,7 +71,9 @@ dosyada tutulur. Referans dosyası kusur etiketini **içermez**.
 3. Hash commit'i, dondurma commit'inden **önce** yapılır.
 
 ### 4.4 Çapraz kontrol
-Çapraz kontrolcü rastgele en az %25'lik bir örneklemde gereksinim metni ile etiketi karşılaştırır. Uyuşmazlıklar
+Etiketler önce bağımsız bir yapay zekâ oturumunca tam doğrulanır (yapay zekâ destekli doğrulama; kararı muhafız
+verir, rapor mühürlenir). Dondurmadan sonra ve **nihai koşudan önce** çapraz kontrolcü rastgele en az %25'lik bir
+örneklemde gereksinim metni ile etiketi karşılaştırır. Uyuşmazlıklar
 muhafızca düzeltilir ve **koşudan önce** yeni hash yayımlanır. Koşudan sonra etiket değişikliği yapılmaz.
 
 ## 5. Dondurma (koşudan önce)
@@ -84,6 +86,8 @@ Tek bir `nihai-kosu-manifest.json` commit'lenir:
 - puanlayıcı `scenario_score_v2` (birincil `match_type=False`, ikincil `match_type=True`), mutasyon
   `mutation_ops_v1` + `mutation_harness_v2`; metrik tanımlarının commit'i;
 - `GENERATION_ACTOR_CHECK_BLOCKING` değeri (H10-02 kararı: `true`);
+- modeller (H10-02 kararı: Ollama `qwen2.5-coder:3b` ve `qwen2.5-coder:1.5b`) ve tekrar sayısı (3); nihai iş akışı
+  (`h10-02-nihai-kosu.yml`) bu iki değeri manifestten okur;
 - yöntemler: kural tabanlı, doğrudan LLM (yapılandırılmış bağlam), iskelet destekli LLM (ayrı satır), hibrit;
 - birincil metrikler ve paydaları (§7).
 

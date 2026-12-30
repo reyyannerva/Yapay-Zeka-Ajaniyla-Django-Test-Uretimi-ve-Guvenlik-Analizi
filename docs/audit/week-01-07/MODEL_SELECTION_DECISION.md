@@ -1,6 +1,33 @@
-# Model seçimi — karşılaştırma ve öneriler (KARAR BEKLİYOR)
+# Model seçimi — karşılaştırma ve karar
 
-> **Durum: Tüm öneriler Reyyan ve Merve'nin ortak onayına bağlıdır.** Bu belge bir karar değildir. Ürün varsayılanı
+## Karar (2026-12-30, Reyyan ve Merve, H10-02 / #71)
+
+Nihai bağımsız değerlendirme **iki yerel açık ağırlıklı modelle** yapılır: **Ollama `qwen2.5-coder:3b`** ve
+**Ollama `qwen2.5-coder:1.5b`**. Bütün yöntemler (kural tabanlı, doğrudan LLM ürün ayarı ve bilimsel protokol,
+iskelet destekli v5, hibrit) iki modelde de 3 tekrarla koşulur. İstemler değişmez: doğrudan LLM ve hibrit
+`pytest_v2`, iskelet `pytest_v5_scaffold`. Karar dondurmadan sonra değiştirilmez.
+
+Gerekçe (yalnızca bu belgedeki mevcut geliştirme ölçümleri; yeni model deneyi yapılmadı):
+
+- **Kanıt:** 3B, güncel referansla ve beş uygulamanın tamamında ölçülen tek büyük model; iskeletsiz doğrudan LLM'de
+  0,961 senaryo doğruluğu ve 0 yanlış test (§2.1). 7B'nin doğrudan LLM sonucu yalnızca eski referansla (87 senaryo)
+  ölçüldü; llama3.1:8b ve deepseek-coder:6.7b yalnızca iki uygulamada tarandı ve daha zayıf kaldı.
+- **Süre:** test başına LLM gecikmesi 3B'de 34,5 s, 7B'de yaklaşık 56–74 s (§2.4). 45 senaryoluk kümede 25 paralel
+  CI işiyle nihai koşu yaklaşık 1–1,5 saat sürer.
+- **Maliyet ve kota:** ücretsiz, kotasız; veri GitHub koşucusundan çıkmaz (İST-11). Groq `openai/gpt-oss-120b`
+  ücretsiz katmanda günde 100 istek ve 200K token ile 3 tekrarlı koşuyu en az 3–5 güne bölerdi; ücretli kullanım
+  ekip kararıyla tercih edilmedi. Gemini ücretsiz katmanında gönderilen içerik sağlayıcı tarafından
+  kullanılabildiği için bağımsız kümenin dışarı çıkması kabul edilmedi.
+- **Öneri formu:** belirli bir model ya da ücretli sağlayıcı zorunlu değildir; Groq ilk MVP için belirtilmiş,
+  sağlayıcı değiştirilebilirliği İST-14 kapsamındadır ve kota riski risk tablosunda öngörülmüştür.
+- **Model boyutu ekseni:** 1.5B ve 3B yan yana boyutun etkisini gösterir.
+
+Sınırlılık (makalede belirtilir): büyük ya da ticari bir modelle nihai ölçüm yoktur; sonuçlar küçük yerel modeller
+için geçerlidir. Geliştirme ölçümleri yalnızca geliştirme verisidir; nihai kümede model seçimi yapılmadı.
+
+## Karar öncesi karşılaştırma (geçmiş kayıt)
+
+> **Durum (karar öncesi):** Aşağıdaki öneriler Reyyan ve Merve'nin ortak onayına bağlıydı; karar yukarıdadır. Ürün varsayılanı
 > değiştirilmedi: `LLM_DEFAULT_PROVIDER=groq`, Groq modeli `openai/gpt-oss-120b`, Ollama modeli `llama3`,
 > varsayılan istem `pytest_v2` (`agent/test_generation/llm/__init__.py`). Hiçbir model kaldırılmadı; tüm deney
 > yapılandırmaları ortam değişkeni / API seçimiyle seçilebilir durumda.
