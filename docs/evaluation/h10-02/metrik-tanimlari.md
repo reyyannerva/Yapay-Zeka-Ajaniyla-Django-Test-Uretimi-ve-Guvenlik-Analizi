@@ -240,6 +240,7 @@ Bu farklar protokole işlendi (H10-02 güncellemesi). Dondurma manifestine bu be
 | §4 etiket onayı: muhafız | Muhafız + yapay zekâ destekli tam doğrulama; insan çapraz kontrolü (%25) dondurmadan sonra, **koşudan önce** (§1) | Düzeltme gerekirse mühür koşudan önce yenilenebilsin; koşudan sonra etiket değişmez. |
 | Plan: Schemathesis temel çizgisi | Koşulmaz (§1) | Kapsam kararı. |
 | Deneme koşusu kapsamı tanımlı değildi | 3 geliştirme uygulaması, iki model, bütün yöntemler, tek tekrar (§2.1) | Zincirin bütün mekanizmaları ve nihai ölçekteki süre sınanır; tekrar mantığı birim testinde. |
+| §7 metrik listesi: mutasyon skoru, bulgu F1, uç nokta kapsamı, gecikme/token/maliyet | Bağımsız kümede mutasyon skoru ve bulgu F1 üretilmez; uç nokta kapsamı, gecikme ve token koşu kanıtından (`diagnostic.json`) yalnızca betimsel raporlanır, çıkarımsal test yapılmaz; maliyet yerel model nedeniyle API ücreti 0'dır, CI süresi raporlanır | Bağımsız kümede mutant yoktur (§2.1); mutasyon skoru geliştirme verisiyle (§7.1) raporlanır. Bulgu düzeyi F1, senaryo F1'i (birincil) ile aynı bulgulardan türetildiği için ayrı hipotez taşımaz. Bu kapsam dondurma manifestinde (`metrik_kapsami`) sabitlendi. |
 
 ## 9. Yeniden üretim
 
