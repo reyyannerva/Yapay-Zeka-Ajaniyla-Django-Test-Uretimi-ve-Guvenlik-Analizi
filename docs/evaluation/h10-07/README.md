@@ -61,3 +61,11 @@ Seçilen aktörler gereksinim metniyle elle karşılaştırıldı ve tutarlı bu
 **Ölçülmeyenler.** Bu düzeltmelerle testler yeniden üretilip yürütülmedi. Tespit F1'i, doğru sonuç ve ilk geçiş
 oranları yeniden hesaplanmadı. Böyle bir ölçüm bağımsız olmazdı, çünkü küme açıktır. Yeni bir mühürlü küme gerekir ve
 bu gelecek çalışmadır.
+
+## Güncellenen mevcut test
+
+`backend/core/tests/test_h7_05_regressions.py::test_modelless_object_endpoint_never_guesses_owner_or_non_owner` şunu bekliyordu: `randevu_api` içindeki `/api/randevular/{pk}/` fonksiyon view'ında model bilinmediği için sahip ve sahip olmayan vakalarının atlanması. B1 düzeltmesinden sonra model ve sahip alanı statik kanıttan çıkarılıyor: `get_object_or_404(Randevu, pk=pk)` çağrısı ve tek kullanıcı FK'sı `Randevu.hasta`. Bu nedenle o test artık geçerli değil.
+
+Test, `test_function_view_object_endpoint_takes_actors_only_from_fixture_ownership` adıyla yeniden yazıldı. Daha sıkı bir koşul getiriyor: yedi vakanın her biri için aktörün kullanıcı adı ve fixture'daki sahiplik ilişkisi tek tek doğrulanıyor. Örneğin randevu 1'in sahibi hasta_deniz, randevu 2'nin sahibi hasta_irmak olmalı.
+
+Sahiplik kanıtı olmayan durumda vakaların atlanması (kullanıcı FK'sı yok ya da birden çok) `test_h10_07_v1_duzeltmeler.py` dosyasında ayrıca sınanıyor.
