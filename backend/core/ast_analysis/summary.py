@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import re
 
+from .engine import _DRF_DEFAULT_AUTH
+
 _DRF_TYPES = {"ViewSet", "APIView", "GenericAPIView"}
 _PARAM_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 _MODEL_LABEL = re.compile(r"^[a-z_][a-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$")
@@ -135,9 +137,16 @@ def to_endpoint_summary(report: dict, fixtures: dict[str, bytes], target_path: s
     # hiç vaka kalmazsa gerçek neden raporlanır. Kayıt uydurulmaz.
     chosen = select_fixtures(report, fixtures)
     rf = report["settings"]["rest_framework"]
-    mechanisms = sorted(rf["default_authentication_classes"] or []) if rf["source"] == "observed" \
-        and rf["default_authentication_classes"] is not None else (
-        ["BasicAuthentication", "SessionAuthentication"] if rf["source"] == "framework_default" else ["unknown"])
+    # Uç nokta düzeyiyle (routes.py) aynı kural: açık sınıflar → onlar; statik çözülemeyen ayar → bilinmiyor;
+    # aksi hâlde (REST_FRAMEWORK yok ya da DEFAULT_AUTHENTICATION_CLASSES anahtarı yok) DRF varsayılanı.
+    # H10-03: anahtar eksikken ``unknown`` yazılıyordu ve kural tabanlı planlayıcı kimliği doğrulanmış
+    # vakaları reddediyordu.
+    if rf["default_authentication_classes"] is not None:
+        mechanisms = sorted(rf["default_authentication_classes"])
+    elif rf["source"] == "dynamic":
+        mechanisms = ["unknown"]
+    else:
+        mechanisms = sorted(_DRF_DEFAULT_AUTH)
     derived = sorted({ep["view"]["file"] for ep in report["endpoints"] if ep["view"].get("file")}
                      | {ep["route_source"]["file"] for ep in report["endpoints"] if ep["route_source"].get("file")})
     summary = {
