@@ -57,3 +57,14 @@ def test_ambiguous_label_and_missing_execution_are_reported_not_scored():
 def test_detection_without_observed_status_is_uncertain_even_if_verified():
     r = score_v2([VULN_USER], [det(observed=None)])
     assert r.tp == 0 and r.fn == 1 and r.uncertain_detections
+
+
+def test_type_agnostic_scoring_counts_wrong_type_detection_as_tp():
+    # H10-02 (G-11 kararı): birincil metrik "açık tespit edildi mi"; tür doğruluğu ayrı ikincil metriktir.
+    r = score_v2([VULN_USER], [det(vtype="BFLA")], match_type=False)
+    assert r.per_scenario["E1-USER"] == "TP" and outcomes(r) == (1, 0, 0, 0)
+
+
+def test_type_agnostic_scoring_still_requires_expected_behaviour():
+    assert score_v2([VULN_USER], [det(vtype="BFLA", expected=404)], match_type=False).per_scenario[
+        "E1-USER"] == "MISMATCH"

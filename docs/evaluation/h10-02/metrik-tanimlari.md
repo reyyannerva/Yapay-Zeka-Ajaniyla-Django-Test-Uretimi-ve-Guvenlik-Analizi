@@ -1,0 +1,197 @@
+# H10-02 — Metrik tanımları ve istatistik yöntemi (ön kayıt)
+
+> Refs #71. Bu belge bağımsız nihai kümenin koşusundan **önce** dondurulur. Nihai sonuçlar yalnızca burada tanımlanan
+> metriklerle, burada tanımlanan paydalarla ve burada tanımlanan karşılaştırmalarla raporlanır. Koşudan sonra
+> tanım değiştirilirse değişiklik ve gerekçesi makalede ayrıca belirtilir; özgün tanımla hesaplanan sonuç da verilir.
+
+Uygulama: [`experiments/paper_stats/dev_stats.py`](../../../experiments/paper_stats/dev_stats.py) (tablolar),
+[`agent/evaluation/significance.py`](../../../agent/evaluation/significance.py) (aralıklar ve testler),
+[`experiments/security_eval/score_security.py`](../../../experiments/security_eval/score_security.py) (senaryo
+puanlaması), [`experiments/paper_stats/actor_replay.py`](../../../experiments/paper_stats/actor_replay.py) (aktör
+denetimi). Geliştirme verisiyle üretilmiş tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md).
+
+## 1. Ekip kararları
+
+| Karar | İçerik | Gerekçe |
+|---|---|---|
+| **G-11** | Birincil güvenlik metriği **türden bağımsız tespittir**. Açıklık türünün (BOLA / BFLA / kimlik doğrulama eksikliği) doğruluğu **ikincil** metriktir. Ürünün tür seçimi ayrıca referansın rol tablosuna bağlanır (PR #142); bu, ikincil metriği iyileştirir, birincil metriğin tanımını değiştirmez. | Geliştirme verisindeki bütün FN'ler, açığın bulunduğu ama BOLA/BFLA türünün karıştırıldığı vakalardır (§7). Tür eşleşmesini birincil saymak, "açık bulundu mu?" ile "doğru adlandırıldı mı?" sorularını tek sayıda karıştırır. İkisi ayrı raporlanır. |
+| **K-2** | Ürün değiştirilmez: aktör uyumsuzluğu doğrulamada **uyarı** olarak kalır. Ham ilk geçiş oranının yanında **aktör düzeltmeli** oran da raporlanır. | Sözdizimsel olarak geçerli ama yanlış kullanıcıyla istek atan bir test çalışır görünür ama gereksinimi sınamaz. Bu fark gizlenmez, ayrı bir sütunda gösterilir. |
+
+## 2. Değerlendirme birimi ve etiketler
+
+- **Senaryo**, bir erişim kuralının bir rol satırıdır. Kimliği `<gereksinim kodu>-<kanonik rol>` biçimindedir
+  (örn. `KRS-09-ANONYMOUS`).
+- **Puanlama birimi**: proje × varyant × senaryo. Varyant, özgün uygulama ya da eşdeğer olmayan (NON_EQUIVALENT)
+  bir mutanttır.
+- **Etiket kahini**: mutasyon düzeneğinin bağımsız HTTP yoklamasıdır. Üretilen testleri kullanmaz.
+  - Senaryonun isteği varyantta 2xx dönerse senaryo **açıklıdır**.
+  - Beklenen ret kodunu dönerse **güvenlidir**.
+  - Başka bir kod dönerse etiket **belirsizdir** ve senaryo puanlanmaz (gerekçesiyle raporlanır).
+- **Açıklık türü** (OWASP API Security Top 10 2023):
+  - anonim aktör → kimlik doğrulama eksikliği (API2);
+  - kaynak sahibi → BFLA (API5);
+  - sahip olmayan kullanıcı ya da yönetici için tür, referansın rol tablosundan gelir (`labeling="reference_roles"`).
+  - Duyarlılık analizi için eski, rota şekline dayalı etiketleme (`route_kwargs`) korunur.
+- **Ağırlıklandırma** (sahte şişirmeyi önlemek için):
+  - Özgün varyantta bütün senaryolar puanlanır.
+  - Mutantta yalnızca etiketi özgünden **değişen** senaryolar puanlanır.
+  - Etiketi değişmeyen güvenli bir senaryoda tespit iddia edilirse bu FP olarak eklenir.
+- Nihai kümede etiket kahini, kümenin kendi `ground_truth.json` dosyasıdır (muhafız hazırlar, koşudan önce
+  mühürlenir; bkz. küme hazırlama kılavuzu, PR #141). Puanlama kuralları aynıdır.
+
+## 3. Güvenlik tespiti
+
+Tespit, ürünün `AUTH_TEST` kaynaklı bulgusudur. Bir tespitin senaryo için **geçerli sayılması** için:
+
+1. tespitin uç nokta, metot ve aktör bilgisi senaryoyla aynı olmalı;
+2. tespitteki beklenen durum, senaryonun beklenen güvenli durumuyla aynı olmalı;
+3. gözlenen durum 2xx olmalı;
+4. tespitin kanıtı olmalı: yürütme kanıtlı FAIL ya da VERIFIED bulgu;
+5. yalnızca tür eşleşmeli puanlamada: tespitin türü etiketin türüyle aynı olmalı.
+
+Kanıtsız iddialar (POSSIBLE/UNCERTAIN, gözlenen durumu olmayan FAIL, ERROR) karışıklık matrisine girmez;
+"belirsiz tespit" olarak ayrıca sayılır. Teknik hata açıklık sayılmaz. Aynı senaryoya birden çok tespit tek kayıttır.
+
+| Sonuç | Birincil (türden bağımsız, `match_type=False`) | İkincil (tür eşleşmeli, `match_type=True`) |
+|---|---|---|
+| TP | Açıklı senaryoda geçerli tespit | Açıklı senaryoda geçerli ve **türü doğru** tespit |
+| FN | Açıklı senaryoda geçerli tespit yok | Açıklı senaryoda tür eşleşmeli geçerli tespit yok |
+| FP | Güvenli senaryoda tespit | Güvenli senaryoda tespit |
+| TN | Güvenli senaryoda tespit yok | Güvenli senaryoda tespit yok |
+| MISMATCH | — | Açıklı senaryoda yalnızca yanlış türlü tespit; **hem FP hem FN** sayılır |
+
+- **Denenmemiş senaryo**: yürütme kanıtı olmayan senaryodur. Kanıt, PASS sonucu ya da gözlenen durumu kayıtlı FAIL
+  sonucudur. Denenmemiş senaryo F1 paydasına girmez; sayısı her tabloda ayrı sütunda verilir. Böylece az test üreten
+  bir yöntemin F1'i, kapsam bilgisi saklanarak yükseltilmiş olmaz.
+- **Metrikler**:
+  - Precision = TP / (TP + FP)
+  - Recall = TP / (TP + FN)
+  - F1 = 2·TP / (2·TP + FP + FN)
+  - Payda 0 ise değer tanımsızdır ("—"); 0 yazılmaz.
+- **Tür doğruluğu** (ikincil, bulgu düzeyi): doğru türlü bulgular / (doğru türlü + yanlış türlü bulgular). Yalnızca
+  açıklı senaryolardaki bulgular sayılır.
+
+## 4. Çalıştırılabilirlik
+
+- **Planlı senaryo (payda)**: referanstaki her `ACCESS_RULE` kuralının her rol satırıdır. Payda yöntemden
+  bağımsızdır ve H9-06 denetimindeki [`experiments/lifecycle/audit.py`](../../../experiments/lifecycle/audit.py)
+  ile aynı tanımı kullanır. "Üretilen + atlanan" toplamı payda olarak **kullanılmaz**: ürünün izini kaybettiği vakalar
+  paydadan sessizce düşerdi (bkz. §7, ROT-01-USER).
+- **Ham ilk geçiş oranı** = ilk doğrulamada (onarımdan önce) VALID olan test sayısı / planlı senaryo sayısı.
+- **Aktör düzeltmeli ilk geçiş oranı** (K-2) = ilk geçişte VALID olup aktörü doğru olan test sayısı / planlı senaryo
+  sayısı.
+  - Aktör denetimi, ürünün kendi denetimidir: `check_reference_alignment`, `actor_match` sonucu.
+  - Karar verilemeyen aktör (`None`) doğru sayılır ve sayısı ayrı sütunda verilir.
+  - Geliştirme koşuları (49752394942, commit `d8c9f83`) `actor_match` alanından **önce** (`007df4e`) üretildi. Bu
+    yüzden alan, kayıtlı test kaynağı üzerinde aynı ürün fonksiyonuyla **statik olarak yeniden hesaplanır**.
+    Doğrulama: kural tabanlıda 0 uyumsuzluk çıkar ve yayımlanan direct-v2 doğruluğu (0,768) birebir yeniden üretilir.
+  - Nihai koşuda alan ürün tarafından doğrudan kaydedilir.
+- **Yedek (fallback) testler**: LLM yönteminde kural tabanlı yedekle üretilen testler LLM sonucuna sayılmaz; ayrı
+  satırda verilir (protokol §6.4). Hibritin politika gereği kural tabanlı testle değiştirdiği adaylar hibritin
+  sonucudur, çünkü hibrit yöntem budur.
+- **Gerekçesiz eksik**: planlanıp ne üretilen ne de gerekçeyle atlanan senaryodur. Adı tabloda listelenir.
+
+## 5. Mutasyon skoru
+
+Mutasyon skoru = öldürülen mutantlar / eşdeğer olmayan mutantlar. Eşdeğer mutantlar paydaya girmez.
+
+## 6. İstatistik yöntemi
+
+| Amaç | Yöntem | Not |
+|---|---|---|
+| Oranların %95 aralığı (precision, recall, ilk geçiş, mutasyon skoru, tür doğruluğu) | **Wilson skor aralığı** | Uç değerlerde (0 ya da n başarı) Wald aralığı gibi çökmez. Örneğin 53/53 recall için alt sınır 0,932'dir. |
+| F1'in %95 aralığı | **Yüzdelik bootstrap** | Birimler üzerinden yeniden örnekleme yapılır; 10 000 örneklem, tohum 0 (deterministik). |
+| İki yöntemin eşleştirilmiş karşılaştırması | **Kesin McNemar** (iki yönlü binom) | Ölçüt, birimin doğru (TP ya da TN) olup olmadığıdır. Uyuşmazlık az olacağı için ki-kare yaklaşımı kullanılmaz. |
+| Çoklu karşılaştırma | **Holm** düzeltmesi | Yöntem çiftlerinin tamamı tek aile sayılır. Hem ham p hem Holm p raporlanır; karar Holm p ≤ 0,05 ile verilir. |
+
+**Eşleştirmenin birim kümesi.** Puanlayıcı, değişmeyen güvenli senaryoyu yalnızca tespit iddia edilmişse yazar. Bu
+yüzden puanlanan birimler yönteme göre değişir ve iki yöntemin kesişimi bütün uyuşmazlıkları dışarıda bırakır. İlk
+denemede bütün çiftler 0/0 çıkmıştı; bu yöntem bu hatayı önler. Kurallar:
+
+- Birim kümesi, bütün yöntemlerin puanlanan birimlerinin **birleşimidir**.
+- Bir yöntemde yazılmamış bir birimi yöntem o varyantta **denediyse**, birim o yöntem için **örtük TN** sayılır
+  (denendi, iddia yok, etiket güvenli).
+- Yöntem birimi **denemediyse**, birim o yöntemin karşılaştırmalarından çıkarılır ve sayısı raporlanır.
+
+**Bilinen sınırlılıklar** (makalede belirtilir):
+
+- **Tavan durumunda bootstrap aralığı çöker.** Hiç hatası olmayan bir yöntemde (F1 = 1) yeniden örneklemenin
+  hepsi 1 verir ve aralık [1; 1] çıkar. Bu, belirsizliğin sıfır olduğu anlamına gelmez. Bu durumda Wilson aralıkları
+  belirleyicidir.
+- **Denenmemiş birimlerin dışlanması**, az kapsamlı yöntemi karşılaştırmada kayırabilir. Bu yüzden kapsam
+  (denenmemiş sayısı) her tabloda ayrıca verilir.
+- **Birimler bağımsız değildir.** Aynı senaryonun mutantları birbirine bağımlıdır; aralıklar bu yüzden iyimser
+  olabilir. Bu yüzden nihai kümede özgün uygulamadaki tespit (her senaryo tek birim) birincil sonuçtur;
+  mutantlar dahil toplam tablo ikincildir.
+- **LLM tekrarları.** Protokol §6 gereği LLM yöntemleri aynı manifestle 3 kez koşulur.
+  - Nokta tahminleri 3 tekrarın ortalaması ve en küçük–en büyük aralığıdır.
+  - Eşleştirilmiş test her tekrar için ayrı hesaplanır ve üçü de raporlanır.
+  - Karar **1. tekrara** göre verilir (önceden belirlenmiştir). Tekrarlar farklı sonuç verirse bu ayrıca belirtilir.
+
+## 7. Geliştirme verisi bulguları
+
+Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md). Kaynaklar:
+
+- mut5, CI koşusu 49760319601 (commit `b3d484c`);
+- mut6, CI koşusu 49766345575 (commit `1549f4c`);
+- teşhis, CI koşusu 49752394942 (commit `d8c9f83`);
+- model: Ollama `qwen2.5-coder:1.5b`.
+
+- **Geliştirme kümesi tavanda.**
+  - Türden bağımsız F1: kural tabanlı ve iskelet destekli LLM 1,000; bilimsel protokol 1,000; hibrit 0,981;
+    direct-v2 0,974.
+  - Yöntemler arasındaki tek fark, iki mutantta `KRS-09-ANONYMOUS` için direct-v2 ve hibritin ürettiği 2 FP'dir.
+  - Hiçbir çift anlamlı değildir: ham p ≥ 0,5, Holm p = 1.
+  - Sonuç: geliştirme verisi yöntemleri ayırt edemiyor. Bağımsız ve daha zor bir nihai küme bu yüzden zorunludur.
+- **Bütün FN'ler tür karışıklığıdır (G-11'in gerekçesi).**
+  - Tür eşleşmeli puanlamada her yöntemde 2 FN var (kural tabanlı TP 51 / FP 2 / FN 2 / TN 45, F1 0,962).
+  - Bu 2 FN'nin ikisi de türden bağımsız puanlamada TP olur. Açık bulunmuş, yalnızca BOLA/BFLA türü karışmıştır.
+  - Yayımlanan tür eşleşmeli değerler birebir yeniden üretilir: 0,962 / 0,923 / 0,950 / 0,944.
+  - Örnek: `DST-06-USER` ("talebi yalnızca personel kapatır"). Kural yalnızca yöneticiye izin verdiği için açık BFLA'dır; ürün aktör ilişkisine (sahip olmayan) bakıp BOLA demişti. PR #142 türü referansın rol tablosundan seçer; geliştirme değerleri bu değişiklikten önceki commit'lere aittir.
+- **Aktör düzeltmesi (K-2) sıralamayı değiştiriyor.**
+  - Hibritin ham ilk geçiş oranı 0,960, aktör düzeltmeli oranı 0,879; kural tabanlı ise 0,949.
+  - Yani küçük modelde hibrit, ham oranda kural tabanlının üstünde, gereksinimi doğru sınama oranında altındadır.
+  - direct-v2'de 0,838 → 0,768 (7 yanlış aktör).
+- **Ürün bulgusu: kimlik doğrulama mekanizması yanlış çıkarılıyor** (`rota_api / ROT-01-USER`).
+  - Kural tabanlı yöntem bu senaryoyu ne üretmiş ne de gerekçeyle atlamış. Kural tabanlı ilk geçiş oranının 94/99
+    olmasının nedeni budur.
+  - Neden statik olarak yeniden üretildi:
+    - rota_api `REST_FRAMEWORK` sözlüğünü tanımlıyor ama `DEFAULT_AUTHENTICATION_CLASSES` anahtarını vermiyor;
+    - `core/ast_analysis/summary.py` bu durumda mekanizmayı `["unknown"]` yazıyor;
+    - kural tabanlı planlayıcı da kullanıcılı bütün vakaları `UNSUPPORTED_AUTH` ile reddediyor.
+  - DRF, anahtar eksikken varsayılan Session + Basic kimlik doğrulamasını uygular; doğru çıkarım budur.
+  - O koşuda ret iz bırakmadı. Reddi tanı kaydına yazan F-027 izlemesi (`64346dd`), koşunun commit'i `d8c9f83`'ten
+    sonra
+    birleştirildi (iki commit arasındaki süre 8 dakikadır). Güncel ürün reddi tanı olarak kaydeder, ama vakayı
+    yine üretmez.
+  - **Nihai kümeye etkisi**: bu kalıbı kullanan bir uygulamada kural tabanlı yöntem ve hibritin kural tabanlı yedeği
+    kullanıcılı vakaları kaybeder. Kod H6-07 (Reyyan) kapsamındadır; düzeltme kararı ekibindir ve dondurmadan önce
+    verilmelidir.
+
+## 8. Nihai küme protokolünden sapmalar
+
+[Nihai küme protokolü](../../audit/week-01-07/nihai-kume-protokolu.md) §5 ve §7 ile aşağıdaki farklar vardır.
+Protokolün yazarı Reyyan'dır. Bu farkların protokole işlenmesi ve dondurma manifestine bu belgenin sürümünün
+yazılması **ekip kararıyla, dondurmadan önce** yapılır.
+
+| Protokol | Bu belge | Gerekçe |
+|---|---|---|
+| §7 ilk geçiş paydası: "tüm üretilen testler" | Referanstaki planlı senaryolar (§4) | Üretilen testlere bölmek, vakayı hiç üretmeyen yöntemi ödüllendirir. H9-06'da yayımlanan değerler de zaten planlı paydayla (99) hesaplanmıştı. |
+| §7 senaryo F1: "uç nokta + açıklık türü + …" (tür eşleşmeli) | Birincil: türden bağımsız; tür eşleşmeli F1 ve tür doğruluğu ikincil (§3) | G-11 kararı. |
+| §5 puanlayıcı `scenario_score_v1`, `mutation_harness_v1` | `scenario_score_v2` (`match_type` seçeneğiyle), `mutation_harness_v2` | v1 tespiti yalnızca uç nokta + metotla eşler: aynı uçta bir aktör için doğru tespit, diğer aktörün senaryosunda FP sayılır. v2 eşleşmeye aktörü, davranış yorumunu ve kanıt koşulunu ekler; geliştirme sonuçları v2 ile üretildi. |
+| §7 "Doğru sonuç" | Aktör düzeltmeli ilk geçiş (§4) ile birlikte | K-2 kararı. |
+| — | Wilson / bootstrap / kesin McNemar + Holm (§6) | Protokolde istatistik yöntemi tanımlı değildi. |
+
+## 9. Yeniden üretim
+
+Girdiler CI artefaktlarıdır ve depoda değildir. Yerel arşivde tutulurlar (makaleyle birlikte Zenodo'ya konacak).
+SHA-256 özetleri [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md) dosyasının kaynaklar tablosundadır.
+Çıktı deterministiktir: aynı girdiyle iki çalıştırma bayt bayt aynı JSON üretir.
+
+```bash
+python experiments/paper_stats/dev_stats.py \
+  --mutation <arşiv>/mutation-mut5-*/mutation.json <arşiv>/mutation-mut6-*/mutation.json \
+  --diagnostic <arşiv>/llm-diagnostic-cov-*/diagnostic.json \
+  --json docs/evaluation/h10-02/gelistirme-istatistikleri.json \
+  --md docs/evaluation/h10-02/gelistirme-istatistikleri.md
+```
