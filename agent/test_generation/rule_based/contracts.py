@@ -16,7 +16,7 @@ from typing import Any
 
 SUPPORTED_METHODS: tuple[str, ...] = ("GET", "POST", "PUT", "PATCH", "DELETE")
 KNOWN_HTTP_METHODS: frozenset[str] = frozenset(SUPPORTED_METHODS + ("HEAD", "OPTIONS", "TRACE", "CONNECT"))
-SUPPORTED_STATUSES: frozenset[int] = frozenset({200, 201, 204, 400, 401, 403, 404, 405})
+SUPPORTED_STATUSES: frozenset[int] = frozenset({200, 201, 204, 400, 401, 403, 404, 405, 409})
 SUPPORTED_VIEW_TYPES: frozenset[str] = frozenset({"ViewSet", "APIView", "GenericAPIView"})
 #: H7-05 (H703-D04): DRF dışı Django view'ları. Kimlik doğrulama ``force_login`` (oturum) ile kurulur; DRF'nin
 #: ``force_authenticate``'i yalnızca DRF Request'inde geçerlidir.

@@ -69,6 +69,7 @@ def generation_summary(run) -> dict | None:
         "scenario_count": inputs.get("scenario_count"),
         "input_source": inputs.get("input_source") or None,
         "skipped_scenarios": skipped,
+        "reference_coverage": _reference_coverage(reference.get("coverage")),
         "ast": {k: ast.get(k) for k in ("status", "endpoints", "operations", "unresolved", "excluded")} if ast
         else None,
         # H8-06 / #63 (H7-04 G-05, İST-13): tekrar deney için yöntem protokolü (istem sürümü, güvenlik politikası)
@@ -78,6 +79,16 @@ def generation_summary(run) -> dict | None:
         # H10-03 / G-18 (İST-13): analizi üreten uygulama sürümü; bu alandan önceki kayıtlarda null.
         "app_version": _app_version(gen.get("app")),
     }
+
+
+def _reference_coverage(raw) -> dict | None:
+    """H10-07: referansta kuralı olmayan AST işlemleri; bu alandan önceki kayıtlarda ``None``."""
+    if not isinstance(raw, dict) or not isinstance(raw.get("operations"), int):
+        return None
+    uncovered = [{k: str(u.get(k) or "") for k in ("endpoint_id", "path", "method", "action")}
+                 for u in raw.get("uncovered", []) if isinstance(u, dict)]
+    return {"operations": raw["operations"], "covered": int(raw.get("covered") or 0), "uncovered": uncovered,
+            "unmatched_rules": int(raw.get("unmatched_rules") or 0)}
 
 
 def _app_version(raw) -> dict | None:

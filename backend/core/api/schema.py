@@ -487,6 +487,21 @@ class ExecutionProgressSerializer(serializers.Serializer):
     percent = serializers.FloatField(allow_null=True, help_text="Henüz yürütme kaydı yoksa null (0 değil).")
 
 
+class UncoveredOperationSerializer(serializers.Serializer):
+    endpoint_id = serializers.CharField()
+    path = serializers.CharField()
+    method = serializers.CharField()
+    action = serializers.CharField()
+
+
+class ReferenceCoverageSerializer(serializers.Serializer):
+    operations = serializers.IntegerField(help_text="AST'nin bulduğu işlem sayısı (uç nokta × HTTP metodu).")
+    covered = serializers.IntegerField(help_text="Referansta en az bir kuralı olan işlem sayısı.")
+    uncovered = UncoveredOperationSerializer(many=True, help_text="Referans kuralı olmayan işlemler; bunlar için "
+                                                                  "beklenen davranış üretilmez.")
+    unmatched_rules = serializers.IntegerField(help_text="Tek bir AST uç noktasına eşlenemeyen referans kuralı sayısı.")
+
+
 class SkippedScenarioSerializer(serializers.Serializer):
     scenario_id = serializers.CharField()
     code = serializers.CharField(help_text="Atlanma nedeni (ör. `MISSING_SCENARIO_DATA`).")
@@ -535,6 +550,8 @@ class GenerationSummarySerializer(serializers.Serializer):
     scenario_count = serializers.IntegerField(allow_null=True)
     input_source = serializers.CharField(allow_null=True)
     skipped_scenarios = SkippedScenarioSerializer(many=True)
+    reference_coverage = ReferenceCoverageSerializer(allow_null=True, help_text="H10-07: referans kapsam denetimi; "
+                                                                                 "bu alandan önceki kayıtlarda null.")
     ast = GenerationAstStatsSerializer(allow_null=True)
     protocol = GenerationProtocolSerializer(allow_null=True, help_text="H8-06: yöntem protokolü (tekrar deney).")
     llm_settings = LlmCallSettingsSerializer(many=True, help_text="LLM çağrılarında kullanılan farklı ayar kümeleri; "

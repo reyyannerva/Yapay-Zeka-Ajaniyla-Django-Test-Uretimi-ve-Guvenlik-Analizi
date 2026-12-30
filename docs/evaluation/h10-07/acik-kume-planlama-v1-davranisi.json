@@ -1,4 +1,73 @@
 {
+ "_kapsam|uygulama_1": {
+  "covered": 10,
+  "operations": 11,
+  "uncovered": [
+   {
+    "action": "list",
+    "endpoint_id": "EP-BEYAN-LIST",
+    "method": "GET",
+    "path": "/api/beyanlar/"
+   }
+  ],
+  "unmatched_rules": 0
+ },
+ "_kapsam|uygulama_2": {
+  "covered": 8,
+  "operations": 11,
+  "uncovered": [
+   {
+    "action": "list",
+    "endpoint_id": "EP-ETKINLIK-LISTESI",
+    "method": "GET",
+    "path": "/api/etkinlikler/"
+   },
+   {
+    "action": "destroy",
+    "endpoint_id": "EP-ETKINLIK-DETAY",
+    "method": "DELETE",
+    "path": "/api/etkinlikler/{slug}/"
+   },
+   {
+    "action": "custom_action",
+    "endpoint_id": "EP-KATILIM-LISTESI",
+    "method": "POST",
+    "path": "/api/etkinlikler/{slug}/katilimlar/"
+   }
+  ],
+  "unmatched_rules": 0
+ },
+ "_kapsam|uygulama_3": {
+  "covered": 8,
+  "operations": 12,
+  "uncovered": [
+   {
+    "action": "destroy",
+    "endpoint_id": "EP-BASVURU-DETAY",
+    "method": "DELETE",
+    "path": "/api/basvurular/{pk}/"
+   },
+   {
+    "action": "partial_update",
+    "endpoint_id": "EP-BASVURU-DETAY",
+    "method": "PATCH",
+    "path": "/api/basvurular/{pk}/"
+   },
+   {
+    "action": "list",
+    "endpoint_id": "EP-ILAN-LISTESI",
+    "method": "GET",
+    "path": "/api/ilanlar/"
+   },
+   {
+    "action": "retrieve",
+    "endpoint_id": "EP-ILAN-DETAY",
+    "method": "GET",
+    "path": "/api/ilanlar/{pk}/"
+   }
+  ],
+  "unmatched_rules": 0
+ },
  "uygulama_1|MSR-01-ANONYMOUS": {
   "durum": "PLANNED",
   "iliski": "anonim",
@@ -116,7 +185,7 @@
   "iliski": "kaynak_sahibi",
   "kod": null,
   "kullanici": "ayse.kaya",
-  "kural_tabanli": "INVALID_INPUT",
+  "kural_tabanli": "GENERATED",
   "llm_guvenlik_testi": false
  },
  "uygulama_2|ETK-01-ANONYMOUS": {

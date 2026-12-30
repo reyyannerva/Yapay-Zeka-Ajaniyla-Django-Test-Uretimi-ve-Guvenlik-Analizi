@@ -21,13 +21,20 @@ kullanıcı onay işlevini çalıştırabiliyor. Bu, yöneticiye ayrılmış bir
 BFLA). Başka bir kullanıcının **nesnesine** sahiplik denetimi atlanarak erişim değildir (API1:2023, BOLA), çünkü
 sahibin kendisi de reddediliyor. Mühürlü etiket (API5) doğrudur; hata üründeydi.
 
-**B6 (kural tabanlıda 409).** Öneri formunda ve proje isterlerinde belirli bir durum kodu kümesi taahhüt edilmemiştir.
-LLM yöntemleri 409 beklentisini üretir. Kural tabanlı planlayıcının desteklediği kodlar genişletilmedi; sınırlılık
-olarak kalır (MSR-11-OWNER).
+**B6 (kural tabanlıda 409).** Öneri formunda belirli bir durum kodu kümesi taahhüt edilmemiştir. Ekip kararıyla
+(2026-12-31) yine de tamamlandı: 409, kural tabanlı planlayıcının desteklenen kodlarına eklendi. Anlamı, durum
+çakışması nedeniyle reddedilen istektir. Bu yüzden yan etki kuralı diğer başarısız yanıtlarla aynıdır: kaynak
+değişmemiş olmalıdır (`resource_unchanged`). Desteklenen küme dışındaki kodlar (ör. 418) yine INVALID_INPUT olarak
+reddedilir. Testler: `test_b6_*`.
+
+**Referans kapsam denetimi.** Her üretim raporu artık bir `coverage` bölümü taşıyor (API:
+`generation.reference_coverage`, arayüz: "Referans kapsamı"). AST'nin bulduğu her işlem (uç nokta × HTTP metodu)
+için referansta en az bir kural olup olmadığı raporlanıyor. Kuralı olmayan işlemler için referans ya da beklenen
+davranış **üretilmiyor**, yalnızca listeleniyor. Testler: `test_reference_coverage_*`.
 
 ## Regresyon testleri
 
-`backend/core/tests/test_h10_07_v1_duzeltmeler.py`: 32 test.
+`backend/core/tests/test_h10_07_v1_duzeltmeler.py`: 37 test (B1–B5 için 32, B6 için 2, kapsam denetimi için 3).
 
 - Sentetik bir Django/DRF projesi: slug ve sayısal anahtar, fonksiyon view, APIView, generic view, iç içe ayrıntı ve
   koleksiyon, yanlış üst kaynak altındaki çocuk, belirsiz sahip, kullanıcısız model. Olumlu ve olumsuz durumlar
@@ -51,7 +58,7 @@ yürütülmedi ve LLM çağrılmadı. Ayrıntı: `acik-kume-planlama-rc1-davrani
 | | rc1 davranışı | v1 davranışı |
 |---|---|---|
 | Planlanan / atlanan senaryo (45) | 33 / 12 | 45 / 0 |
-| Kural tabanlı planlayıcının ürettiği | 31 | 44 (kalan: MSR-11-OWNER, 409 — B6) |
+| Kural tabanlı planlayıcının ürettiği | 31 | 45 (B6 sonrası; MSR-11-OWNER dahil) |
 | ETK-01-USER LLM güvenlik testi bayrağı | Hayır | Evet |
 | ETK-07-USER aktör ilişkisi / kural tabanlı | belirlenemez / `INVALID_INPUT` | sahip olmayan / üretildi |
 
@@ -69,3 +76,17 @@ bu gelecek çalışmadır.
 Test, `test_function_view_object_endpoint_takes_actors_only_from_fixture_ownership` adıyla yeniden yazıldı. Daha sıkı bir koşul getiriyor: yedi vakanın her biri için aktörün kullanıcı adı ve fixture'daki sahiplik ilişkisi tek tek doğrulanıyor. Örneğin randevu 1'in sahibi hasta_deniz, randevu 2'nin sahibi hasta_irmak olmalı.
 
 Sahiplik kanıtı olmayan durumda vakaların atlanması (kullanıcı FK'sı yok ya da birden çok) `test_h10_07_v1_duzeltmeler.py` dosyasında ayrıca sınanıyor.
+
+## Açık kümede referans kapsamı (teknik doğrulama)
+
+Aynı betik, açık kümede kuralı olmayan AST işlemlerini de kaydediyor (`_kapsam|…` anahtarları):
+
+| Uygulama | AST işlemi | Kuralı olan | Kuralı olmayan işlemler |
+|---|---|---|---|
+| uygulama_1 | 11 | 10 | GET /api/beyanlar/ |
+| uygulama_2 | 11 | 8 | GET /api/etkinlikler/, DELETE /api/etkinlikler/{slug}/, POST /api/etkinlikler/{slug}/katilimlar/ |
+| uygulama_3 | 12 | 8 | DELETE ve PATCH /api/basvurular/{pk}/, GET /api/ilanlar/, GET /api/ilanlar/{pk}/ |
+| Toplam | 34 | 26 | 8 |
+
+Bu, ürünün değil, senaryo kümesinin kapsamıdır. Kümede bu 8 işlem için gereksinim yazılmamıştır. Mühürlü küme
+değiştirilmedi ve eksik işlemler için kural eklenmedi.

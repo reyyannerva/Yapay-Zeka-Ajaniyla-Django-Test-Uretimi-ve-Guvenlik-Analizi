@@ -39,7 +39,7 @@ def _pipeline(tree, references):
         "report": report, "summary": summary, "parsed": parsed,
         "entries": {e["scenario_id"]: e for e in rep["entries"]},
         "rb": {c.scenario_id: c for c in rb}, "llm": {c.scenario_id: c for c in llm},
-        "users": users, "resources": resources,
+        "users": users, "resources": resources, "coverage": rep["coverage"],
     }
 
 
@@ -211,6 +211,8 @@ def blog():
         _rule("YZ-07", "GET", "/api/etiketler/1/", {"kullanici": 200, "yonetici": 200}),
         _rule("YZ-08", "GET", "/api/serbest/1/", {"kullanici": 403, "sahip": 200, "yonetici": 200}),
         _rule("YZ-09", "GET", "/api/yazilar/ilk-yazi/begeniler/7/", {"kullanici": 404, "sahip": 200}),
+        _rule("YZ-10", "PUT", "/api/yazilar/10/duzenle/", {"sahip": 409}),
+        _rule("YZ-11", "PUT", "/api/yazilar/10/duzenle/", {"sahip": 418}),
     ]
     return _pipeline(read_memory(files), refs)
 
@@ -400,6 +402,54 @@ def test_b4_fail_with_input_validation_expectation_records_observed_status():
 
 # ------------------------------------------------------------------------------------------ B5
 
+# ------------------------------------------------------------------------------------------ B6
+
+def test_b6_rule_based_generates_409_state_conflict_with_unchanged_resource(blog):
+    """before: SUPPORTED_STATUSES 409 içermiyordu; referanstaki "sahip 409" (ör. taslak dışı kayıt düzenleme)
+    INVALID_INPUT ile üretilemiyordu. after: test üretilir, durum 409 ve kaynağın değişmediği doğrulanır."""
+    from agent.test_generation.rule_based.codegen import build_module
+    from agent.test_generation.rule_based.contracts import Status
+    from agent.test_generation.rule_based.planner import plan_case
+    out = plan_case(blog["rb"]["YZ-10-OWNER"], blog["parsed"], blog["users"], blog["resources"])
+    assert out.status == Status.GENERATED, out.diagnostics
+    plan = out.plan
+    assert (plan.expected_status, plan.side_effect_check, plan.actor_relation) == (409, "resource_unchanged",
+                                                                                  "kaynak_sahibi")
+    src = build_module("PUT", [plan], {})
+    assert "409" in src and "side_effect_message" in src and "snapshot(" in src
+
+
+def test_b6_status_outside_supported_set_is_still_rejected(blog):
+    """Olumsuz durum: desteklenmeyen durum kodu (418) tahminle üretilmez; INVALID_INPUT olarak kalır."""
+    from agent.test_generation.rule_based.contracts import Status
+    from agent.test_generation.rule_based.planner import plan_case
+    out = plan_case(blog["rb"]["YZ-11-OWNER"], blog["parsed"], blog["users"], blog["resources"])
+    assert out.status == Status.INVALID_INPUT
+    assert "secure_status=418" in out.diagnostics[0].detail
+
+
+# ------------------------------------------------------------------------------------------ kapsam denetimi
+
+def test_reference_coverage_reports_ast_operations_without_rules(blog):
+    """AST'nin bulduğu ama referansta kuralı olmayan işlemler raporlanır; onlar için vaka veya beklenen durum
+    üretilmez. Kuralı olan işlemler (vakaları atlanmış olsa da) kapsanmış sayılır."""
+    cov = blog["coverage"]
+    uncovered = {(u["path"], u["method"]) for u in cov["uncovered"]}
+    assert uncovered == {("/api/yazilar/{slug}/", "DELETE"), ("/api/yazilar/{slug}/yorumlar/", "POST"),
+                         ("/api/yazilar/{slug}/yorumlar/{pk}/", "GET")}
+    assert (cov["operations"], cov["covered"], cov["unmatched_rules"]) == (10, 7, 0)
+    # Kuralı olmayan işlem için vaka üretilmez (beklenen davranış uydurulmaz).
+    planned = {(c.endpoint, c.http_method) for c in blog["rb"].values()}
+    assert not any(m == "DELETE" and p.startswith("/api/yazilar/") and p.count("/") == 4 for p, m in planned)
+
+
+def test_reference_coverage_counts_unresolvable_rules_separately(blog):
+    from core.generation.project_reference import reference_coverage
+    rules = [_rule("X-1", "GET", "/api/yok/1/", {"kullanici": 200}), _rule("X-2", "GET", "/api/{pk}/", {})]
+    cov = reference_coverage(rules, blog["parsed"].endpoints)
+    assert (cov["covered"], cov["unmatched_rules"], len(cov["uncovered"])) == (0, 2, cov["operations"])
+
+
 @pytest.mark.parametrize("role,relation,allowed,denied,rule", [
     # MSR-09 türü: "yalnızca yönetici onaylar; sahip DAHİL diğerleri 403" — referans izinli rolü yazmasa da BFLA
     ("user", "sahip_olmayan", frozenset(), frozenset({"user", "owner"}), "AUTHZ_FUNCTION_ACCESS"),
@@ -452,3 +502,12 @@ def test_nihai_uygulama_2_nested_routes_resolved():
     assert r["rb"]["ETK-07-USER"].fixture_resource == 5
     assert r["entries"]["ETK-07-OWNER"]["actor_relation"] == "kaynak_sahibi"
     assert r["llm"]["ETK-01-USER"].resource_exists is True  # B3: slug'lı taslak etkinlik
+
+
+def test_reference_coverage_presented_and_null_for_older_records():
+    from core.api.presenters import _reference_coverage
+    assert _reference_coverage(None) is None and _reference_coverage({"covered": 1}) is None
+    raw = {"operations": 3, "covered": 2, "unmatched_rules": 1,
+           "uncovered": [{"endpoint_id": "EP-X", "path": "/api/x/", "method": "POST", "action": "create"}, "bozuk"]}
+    assert _reference_coverage(raw) == {"operations": 3, "covered": 2, "unmatched_rules": 1, "uncovered": [
+        {"endpoint_id": "EP-X", "path": "/api/x/", "method": "POST", "action": "create"}]}

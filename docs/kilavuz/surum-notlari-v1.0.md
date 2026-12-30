@@ -18,12 +18,13 @@
   sınıflandırılıyor. Doğrulanan açıklık bulgu olarak raporlanıyor.
 - **B4:** Gözlenen HTTP durumu her FAIL'de kaydediliyor (güvenlik bulgusu adayından bağımsız).
 - **B5:** Sahibin de reddedildiği gereksinimlerde yetkisiz erişim BFLA (API5:2023) olarak sınıflandırılıyor.
+- **B6:** Kural tabanlı planlayıcı 409 (durum çakışması) beklentisini üretiyor; kaynağın değişmediği doğrulanıyor.
+- **Referans kapsam denetimi:** AST'nin bulduğu ama referansta kuralı olmayan işlemler raporda ve arayüzde listeleniyor. Bu işlemler için beklenen davranış üretilmiyor.
 
 ## Bilinen sınırlılıklar
 
 `docs/kilavuz/bilinen-sinirliliklar.md` geçerlidir. Bu sürüm için ek notlar:
 
-- Kural tabanlı planlayıcı 409 beklentisini üretmez (B6); LLM yöntemleri üretir.
 - Kaynak modeli yalnızca statik kanıttan çıkarılır (`queryset`, `serializer_class`, `get_object_or_404`,
   `Model.objects.filter/get`). Dinamik yapılarda model ve sahiplik belirsiz kalır; ilgili vakalar gerekçeyle atlanır.
 - Birden çok kullanıcı ForeignKey'i olan modelde sahip alanı belirlenmez; sahip ve sahip olmayan vakaları atlanır.

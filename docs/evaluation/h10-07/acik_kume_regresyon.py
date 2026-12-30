@@ -17,6 +17,8 @@ for app in ("uygulama_1", "uygulama_2", "uygulama_3"):
     users = json.loads(tree.fixtures[parsed.users_fixture]); res = json.loads(tree.fixtures[parsed.resources_fixture]) if parsed.resources_fixture else []
     refs = json.loads((K / app / "reference.json").read_text(encoding="utf-8"))
     rb, llm, _, r = build_cases(access_rules(refs), summ, parsed, users, res)
+    if "coverage" in r:
+        out[f"_kapsam|{app}"] = r["coverage"]
     rbm = {c.scenario_id: c for c in rb}; llmm = {c.scenario_id: c for c in llm}
     for e in r["entries"]:
         sid = e["scenario_id"]; row = {"durum": e["status"], "kod": e.get("code"), "kullanici": e.get("user"),

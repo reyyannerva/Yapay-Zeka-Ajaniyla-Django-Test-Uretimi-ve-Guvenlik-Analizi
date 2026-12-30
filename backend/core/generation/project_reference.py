@@ -129,6 +129,34 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     return None
 
 
+def reference_coverage(rules: list[dict], endpoints) -> dict[str, Any]:
+    """H10-07: AST'nin bulduğu işlemlerden (uç nokta × HTTP metodu) hangilerinin referansta kuralı olmadığını raporlar.
+
+    Yalnızca raporlama yapar: kuralı olmayan işlem için referans veya beklenen davranış ÜRETİLMEZ. Bir işlem, somut
+    yolu tek bir AST şablonuna eşlenen ve aynı metodu taşıyan bir referans kuralı varsa "kapsanmış" sayılır (kuralın
+    vakaları sonradan atlanmış olsa da). Eşlenemeyen kurallar ayrıca sayılır (``unmatched_rules``)."""
+    from agent.test_generation.rule_based.planner import resolve_endpoint
+    covered: set[tuple[str, str]] = set()
+    unmatched = 0
+    for rule in rules:
+        spec = rule.get("specification") or {}
+        path, method = spec.get("endpoint"), str(spec.get("method") or "").upper()
+        matches = resolve_endpoint(path, endpoints) if isinstance(path, str) and "{" not in path else []
+        if len(matches) == 1:
+            covered.add((matches[0][0].endpoint_id, method))
+        else:
+            unmatched += 1
+    operations, uncovered = 0, []
+    for ep in endpoints:
+        for method, op in sorted(ep.operations.items()):
+            operations += 1
+            if (ep.endpoint_id, method.upper()) not in covered:
+                uncovered.append({"endpoint_id": ep.endpoint_id, "path": ep.path, "method": method.upper(),
+                                  "action": op.action})
+    return {"operations": operations, "covered": operations - len(uncovered), "uncovered": uncovered,
+            "unmatched_rules": unmatched}
+
+
 def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict], resources: list[dict]):
     """Referans kurallarını rule_based ``ReferenceCase`` + llm ``Case`` listelerine dönüştürür.
 
@@ -232,5 +260,6 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
         "source": "project_reference", "access_rules": len(rules), "cases": len(rb_cases),
         "skipped": sum(1 for e in entries if e["status"] == "SKIPPED"), "entries": entries,
         "sha256": snapshot_digest(rules),
+        "coverage": reference_coverage(rules, parsed.endpoints),
     }
     return rb_cases, llm_cases, diags, report
