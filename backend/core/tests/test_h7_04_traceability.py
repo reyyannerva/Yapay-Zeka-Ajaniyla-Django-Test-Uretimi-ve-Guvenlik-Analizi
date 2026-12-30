@@ -67,7 +67,9 @@ def test_unknown_evidence_reference_is_rejected(m, data):
 
 def test_supplementary_group_cannot_be_complete_with_incomplete_subcheck(m, data):
     bad = copy.deepcopy(data)
-    open_sub = next(s for s in bad["sub"] if s["durum"] != "TAMAMLANDI")
+    # Kural güncel duruma bağlı kalmadan sınanır: Hafta 10'da tüm alt kontroller tamamlandı; kopyada biri kısmen yapılır.
+    open_sub = bad["sub"][0]
+    open_sub["durum"] = "KISMEN TAMAMLANDI"
     group = next(r for r in bad["ek"] if r["ek_id"] == open_sub["ek_id"])
     group["gerceklesme_durumu"] = "TAMAMLANDI"
     assert any(group["ek_id"] in e and "alt kontrol" in e for e in m.validate(bad))
