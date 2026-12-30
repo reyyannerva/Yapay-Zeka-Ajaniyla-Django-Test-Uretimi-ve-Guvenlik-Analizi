@@ -6,6 +6,7 @@
 | Dayandığı protokol | [`../../audit/week-01-07/nihai-kume-protokolu.md`](../../audit/week-01-07/nihai-kume-protokolu.md) |
 | Kime | Kümeyi hazırlayan kişi (muhafız) ve onun kullandığı yapay zeka ajanı |
 | Kapsam | Kümenin **biçimi ve kuralları**. Bu belge küme içeriği (alan, uç nokta, kusur yeri) içermez |
+| Sürüm | 2 (2026-12-30). Sürüm 1'e göre eklenenler: tekrar yasağı (§2, §6.6), tek birincil tür (§2), `applicable` açıklaması (§5), koşu günü kuralları ve sapma kaydı (§7.1), kontrol listesi (§9) |
 
 Bu küme, geliştirmede hiç kullanılmamış uygulamalarda dört test üretim yöntemini tek koşuda ölçmek için hazırlanır.
 Ölçümün değeri, kümenin geliştirme tarafından **görülmemiş** olmasına bağlıdır. Aşağıdaki kurallar bunu korur.
@@ -44,6 +45,7 @@ Bu küme, geliştirmede hiç kullanılmamış uygulamalarda dört test üretim y
 | Girdi doğrulama | En az 4 senaryo (geçersiz gövde → 400 beklenir) |
 | Rota çeşitliliği | En az 1 slug (`<slug:...>`) veya çok parametreli rota |
 | Açık türleri | Aşağıdaki tablodaki BOLA, kimlik doğrulama ve BFLA türlerinin her birinden en az 3, girdi doğrulamadan en az 2 açıklı senaryo |
+| Tekrar yasağı | Aynı uygulamada (metot, uç nokta, rol, beklenen durum kodu, gövde) beşlisi aynı olan iki senaryo olmaz (§6.6) |
 
 Senaryo sayısı protokoldeki 40–60 aralığındadır (ekip kararı: 45). Küme küçük olduğu için güven aralıkları geniş
 çıkacaktır; bu durum makalede raporlanır.
@@ -59,6 +61,10 @@ Senaryo sayısı protokoldeki 40–60 aralığındadır (ekip kararı: 45). Küm
 
 Girdi doğrulama senaryoları erişim açığı sayılmaz ve güvenlik F1'ine girmez. Bunlar "doğru sonuç" metriğinde ayrı
 ölçülür (bkz. §5 `kind`).
+
+**Tek birincil tür.** Her açıklı erişim senaryosunun tek bir birincil türü vardır (`API1:2023`, `API2:2023` veya
+`API5:2023`). İki türe birden uyabilecek bir kusur yazılmaz. Kaçınılmazsa tek tür seçilir ve seçim `gerekce`
+alanında açıklanır.
 
 ## 3. Hazırlama sırası
 
@@ -170,7 +176,7 @@ Kayıt listesi (JSON dizisi). İki kategori kullanılır:
 | `expected_secure_status` | `reference.json`'daki değerle **aynı** |
 | `vulnerable` | Kodda bu senaryo için kasıtlı kusur var mı (`true`/`false`) |
 | `vulnerability_type` | `vulnerable: true` ve `kind: erisim` ise zorunlu (`API1:2023`, `API2:2023`, `API5:2023`); aksi hâlde `null` |
-| `applicable` | Senaryo HTTP isteğiyle gözlemlenebiliyorsa `true`. `false` ise `gerekce` zorunlu |
+| `applicable` | Senaryo HTTP isteğiyle gözlemlenebiliyorsa `true`. `false` ise `gerekce` zorunlu. Ürünün neyi destekleyip desteklemediği tahmin edilerek `false` verilmez; ürünün sınırlılıkları ölçümün parçasıdır |
 | `gerekce` | Gereksinim metnindeki madde numarası ve kısa açıklama |
 
 - `reference.json`'daki her (kural × rol) çifti için **tam olarak bir** senaryo vardır; eksik ya da fazla senaryo
@@ -194,6 +200,9 @@ Kontroller proje deposundaki kod kullanılmadan, kümenin kendi klasöründe yaz
    Uyuşmazlıklar etiket ya da kod düzeltilerek giderilir. Kalan her istisna `applicable: false` + gerekçe ile
    işaretlenir.
 5. İpucu taraması: kodda §4.1'deki yasaklı ifadeler yok.
+6. **Tekrar kontrolü:** her uygulamada (metot, uç nokta, rol, beklenen durum kodu, gövde) beşlisi tekil. Gövde,
+   anahtarları sıralanmış JSON metni olarak karşılaştırılır. Tekrar bulunursa senaryolardan biri değiştirilir veya
+   çıkarılır ve kota sayımı (madde 3) yeniden yapılır.
 
 Bu kontrollerin çıktısı (`kontrol-raporu.md`) arşive eklenir.
 
@@ -221,6 +230,17 @@ Bu kontrollerin çıktısı (`kontrol-raporu.md`) arşive eklenir.
 6. Çapraz kontrolden sonra etiket düzeltilirse hash dosyası yeniden yayımlanır. **Koşudan sonra hiçbir etiket
    değişmez.**
 
+### 7.1 Koşu günü ve sapma kaydı (muhafız)
+
+- Koşuyu muhafız başlatır. Arşiv yalnızca koşu ortamında çözülür. Parola hedef container'lara aktarılmaz; hiçbir
+  kanıta, günlüğe veya çıktıya yazılmaz.
+- Yeniden koşu yalnızca altyapı hatasında yapılır (sandbox başlatılamadı, model indirilemedi gibi). Aynı manifestle
+  tekrarlanır; hata günlüğü kanıta eklenir. Sonuç beğenilmediği için yeniden koşu yapılmaz.
+- Muhafız, hazırlıktan koşu sonuna kadar bir **sapma kaydı** tutar: atlanan veya `applicable: false` yapılan
+  senaryo, çapraz kontrol sonrası değişen etiket, altyapı nedeniyle yeniden koşu ve kılavuzdan her ayrılış (tarih ve
+  gerekçeyle). Kayıt makalede ayrı bir bölümde raporlanır.
+- Koşudan sonra küme açılabilir ve depoya eklenebilir; o andan itibaren yalnızca geliştirme verisi sayılır.
+
 ## 8. Çapraz kontrol (dondurmadan sonra)
 
 1. Muhafız, rastgele en az %25'lik bir senaryo örneklemini (her uygulamadan) gereksinim metniyle birlikte çapraz
@@ -236,6 +256,8 @@ Bu kontrollerin çıktısı (`kontrol-raporu.md`) arşive eklenir.
 - [ ] `reference.json` ↔ `ground_truth.json` birebir
 - [ ] Davranış yoklaması temiz veya istisnalar gerekçeli
 - [ ] Kodda ipucu yok
+- [ ] Tekrar kontrolü temiz (§6.6); her açıklı erişim senaryosunun tek birincil türü var (§2)
+- [ ] Sapma kaydı tutuluyor (§7.1)
 - [ ] Her etiket muhafız tarafından onaylandı
 - [ ] `nihai-kume-hash.json` depoda (dondurmadan önce)
 - [ ] Şifreli arşiv depo dışında; parola güvende
