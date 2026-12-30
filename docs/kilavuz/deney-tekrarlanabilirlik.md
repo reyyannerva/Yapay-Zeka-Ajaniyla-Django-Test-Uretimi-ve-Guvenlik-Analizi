@@ -1,0 +1,104 @@
+# Deney Tekrarlanabilirlik Kılavuzu (H10-03, #72)
+
+Bu belgede makalede kullanılabilecek her tablo için bir yeniden üretim kaydı var. Her kayıt şunları verir:
+
+- komut;
+- commit;
+- CI koşusu;
+- ham dosya;
+- beklenen çıktı.
+
+> **Ayrım kuralı.** §2'deki bütün tablolar **geliştirme verisidir**. Bağımsız nihai sonuçlar §3'tedir
+> (#71). Farklı kümelerin sonuçları eşdeğer deney gibi birleştirilmez. Metrik tanımları ve paydalar:
+> [metrik-tanimlari.md](../evaluation/h10-02/metrik-tanimlari.md).
+
+## 1. Ham CI artefaktlarının arşivi
+
+GitHub Actions artefaktları süreyle silinir. Bu belge yazılırken (2026-12-30) son tarihler şöyleydi:
+
+| Koşular | Son tarih |
+|---|---|
+| İstem ablasyonu | 2027-01-03 |
+| v6 taraması | 2027-01-05 |
+| mut5, mut6, teşhis ve PyGoat | 2027-01-15 |
+| H9 | 2027-01-22 |
+
+Aşağıdaki koşuların artefaktları, süreleri dolmadan `gh run download <koşu> -D <arşiv>/<koşu>` komutuyla repo dışındaki
+bir arşive indirildi:
+
+- 47394457018, 47397331059, 47400851466;
+- 47649400812;
+- 49752389995, 49752394942, 49760319601, 49766345575, 49767461227;
+- 51322891617, 51333727686, 51346351446, 51357927774, 51360904131, 51380291830.
+
+Arşivin özellikleri:
+
+- **Boyut:** 343 dosya, 39 MB.
+- **Bütünlük:** Dosya özetleri [ci-arsiv-SHA256SUMS.txt](ci-arsiv-SHA256SUMS.txt) içindedir. Dosyanın kendi SHA-256
+  özeti `eb66a640e3c3d95bf47327731c2f30eff311fe7b1a9a8d43b855343560f5daa5`'tir.
+- **Denetim:** Arşiv kökünde `sha256sum -c SHA256SUMS` komutu bütün dosyaları doğrular.
+- **İçerik:** Gerçek sır içermez. Sır biçimine benzeyen tek eşleşme redaksiyon testinin sahte parametre adlarıdır.
+
+Arşivin kalıcı yeri (ör. Zenodo) ekip kararıdır. Karar verilene kadar arşiv ekip üyesinin yerel diskinde
+tutulur.
+
+Bu arşiv öncesindeki H7-03 koşusu (47406274196) artefakt bırakmadı. O deneyin sonuçları depoya commit'lenmiştir
+(§2, T-SUR).
+
+Her artefakt kendi bağlamını taşır:
+
+- `mutation.json`: `commit`, `method`, `model`, `prompt_version`, `variant`;
+- `diagnostic.json`: `commit`, `model`;
+- `ollama-version.json`: Ollama sürümü;
+- `sealed_integrity.json`: koşu sırasında mühürlü küme özetlerinin değişmediğini gösterir.
+
+## 2. Geliştirme tabloları
+
+Ortam:
+
+- Depo kökü, Python 3.12.
+- Gerekli paketler: `pip install -r backend/requirements.txt`. H3 deneyleri ayrıca kendi `requirements.txt` dosyalarını kullanır.
+- Yerel yeniden hesaplama LLM çağrısı yapmaz.
+- LLM gerektiren yeniden koşular `audit-llm-diagnostic` iş akışıyla (workflow_dispatch) yapılır. Bu koşular Ollama'yı
+  CI koşucusunda çalıştırır; ücretli API kullanmaz.
+
+| ID | Tablo | Komut | Commit | CI koşusu | Ham dosya | Beklenen çıktı |
+|---|---|---|---|---|---|---|
+| T-SEC | Güvenlik tespiti (türden bağımsız ve tür eşleşmeli F1, GA) | `python experiments/paper_stats/dev_stats.py --mutation <arşiv>/49760319601/mutation-mut5-*/mutation.json <arşiv>/49766345575/mutation-mut6-*/mutation.json --diagnostic <arşiv>/49752394942/llm-diagnostic-cov-*/diagnostic.json --json <çıktı>.json --md <çıktı>.md` | mut5 `b3d484c`, mut6 `1549f4c`, teşhis `d8c9f83`; betik `7922934` | 49760319601, 49766345575, 49752394942 | Arşiv; özetler [gelistirme-istatistikleri.md](../evaluation/h10-02/gelistirme-istatistikleri.md#kaynaklar) | [gelistirme-istatistikleri.json](../evaluation/h10-02/gelistirme-istatistikleri.json) ile bayt bayt aynı |
+| T-MUT | Mutasyon skoru (64 mutant) | T-SEC ile aynı komut | aynı | 49760319601, 49766345575 | aynı | aynı (§2) |
+| T-FP | İlk geçiş, ham ve aktör düzeltmeli (payda: planlı senaryolar) | T-SEC ile aynı komut | aynı; aktör yeniden hesabı `experiments/paper_stats/actor_replay.py` | 49752394942 | aynı | aynı (§3) |
+| T-MCN | Eşleştirilmiş McNemar ve Holm | T-SEC ile aynı komut | aynı | aynı | aynı | aynı (§4–§5) |
+| T-AST | AST doğruluğu (15 uygulama) | `python experiments/ast_accuracy/score.py <hedef_ortam_pythonpath> > results.json` | `541acd8` | — (yerel) | [`experiments/ast_accuracy/results.json`](../../experiments/ast_accuracy/results.json) | Yol F1 0,984, işlem F1 1,000 |
+| T-PROMPT | İstem sürümleri v1 → v2 (1.5B, 36 test) | `audit-llm-diagnostic`, `mode=diagnostic`, model `qwen2.5-coder:1.5b` | `3014d9c`, `1cf51aa`, `cfd938d` | 47394457018, 47397331059, 47400851466 | Arşiv `<koşu>/llm-diagnostic/diagnostic.json` | [model-basarisizlik-analizi.md](../audit/week-01-07/model-basarisizlik-analizi.md) tablosu |
+| T-V6 | v6 tekrarlı tarama (×3) | `audit-llm-diagnostic`, `mode=diagnostic` | `2bedf97` | 47649400812 | Arşiv `47649400812/*` (16 artefakt) | v6 istemi main'de yok; makalede kullanılırsa dal ve commit belirtilir |
+| T-PYG | PyGoat, yalnızca geliştirme bölümü (35 senaryo) | `audit-llm-diagnostic`, `extras=pygoat` | `d8c9f83`; yeniden koşu `4ff1f22` | 49752389995, 49767461227 | Arşiv `pg-*`, `pg2-*` | Bilgi dosyası §9.7; nihai 4 modül koşulmadı |
+| T-COV | Uç nokta kapsamı (9 varyant) | `python experiments/endpoint_coverage/coverage.py <diagnostic.json> [...] > results_dev.json` | `a289510` | Varyant başına koşu: [README tablosu](../../experiments/endpoint_coverage/README.md) | [`results_dev.json`](../../experiments/endpoint_coverage/results_dev.json) | README tablosu |
+| T-PRV | Gerçek sağlayıcılar (H8-03, 17 senaryo) | `python e2e/h8-03/run.py --base http://127.0.0.1:8080 --out <çıktı>` (yığın ayakta, `.env`'de anahtarlar) | `40d9a07` | — (yerel koşu) | [`docs/deployment/h8-03/evidence/`](../deployment/h8-03/evidence/) | [H8-03 README](../deployment/h8-03/README.md). Anahtar yoksa ilgili adımlar `NOT_VERIFIED` |
+| T-PERF | Performans ve kapasite (H9-03) | `python e2e/h9-03/run.py --base <adres> --out <çıktı> --profile full` | `83e9a1b` | 51333727686, 51346351446, 51357927774, 51360904131, 51380291830 | [`docs/testing/h9-03/veri/`](../testing/h9-03/veri/), arşiv | [H9-03 README](../testing/h9-03/README.md) §7 |
+| T-SUR | Sürpriz girdiler (H7-03, 34 senaryo) | [H7-03 README](../../experiments/h7_03_surprise_inputs/README.md) | `a6fa132` | 47406274196 (artefakt yok) | [`experiments/h7_03_surprise_inputs/evaluation/`](../../experiments/h7_03_surprise_inputs/evaluation/) | `metrics.json` |
+| T-H36 | H3-06 değerlendirmesi (18 senaryo) | `python -m agent.evaluation verify && python -m agent.evaluation run` | `481eaec` | — (yerel, ağsız) | `experiments/h3_06_baseline_evaluation/results/` | `git diff --exit-code` temiz ([reproduction.md](../evaluation/h3-06/reproduction.md)) |
+| T-INV | Senaryo envanteri | `python experiments/scenario_inventory/inventory.py > experiments/scenario_inventory/inventory.json` | `8970836` | — | [`inventory.json`](../../experiments/scenario_inventory/inventory.json) | 298 benzersiz senaryo |
+
+### Doğrulama kaydı
+
+T-SEC, T-MUT, T-FP ve T-MCN tabloları bu belgenin hazırlanması sırasında bağımsız olarak yeniden hesaplandı.
+
+- **Kim:** Reyyan (koşuyu yapan değil).
+- **Ne zaman:** 2026-12-30.
+- **Neyle:** `main` `e40afd0` üzerinde, yukarıdaki arşivden.
+- **Sonuç:** Üretilen JSON ve Markdown dosyaları depodaki `gelistirme-istatistikleri.json` ve `.md` ile **bayt bayt
+  aynıdır** (`cmp` farksız).
+
+Diğer satırlar yeniden koşulmadı. Bu satırlardaki komutlar ilgili belgelerden alınmıştır.
+
+## 3. Nihai bağımsız değerlendirme (#71) — bekliyor
+
+Bu bölüm nihai koşudan sonra doldurulur. Satırlar dondurma manifestinden alınır
+([nihai küme protokolü §5](../audit/week-01-07/nihai-kume-protokolu.md)).
+
+| ID | Tablo | Komut | Dondurma commit'i | CI koşusu | Ham dosya | Beklenen çıktı | Bağımsız yeniden hesap (#74) |
+|---|---|---|---|---|---|---|---|
+| F-SEC | Nihai güvenlik tespiti | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
+| F-FP | Nihai ilk geçiş, ham ve aktör düzeltmeli | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
+| F-MUT | Nihai mutasyon skoru (varsa) | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
+| F-SET | Küme mührü `nihai-kume-hash.json` | — | (#73) | — | — | Hash, nihai koşudan önce commit'lenmiş | bekliyor |

@@ -324,7 +324,11 @@ servisler), [H8-02](docs/deployment/h8-02/README.md) (arayüz), [H8-05](docs/dep
 
 ## Proje Durumu
 
-**Durum: Hafta 9 — test ve değerlendirme.** Hafta 1–7'de veri kümeleri ve baseline'lar, backend, web arayüzü, AST
+**Durum: Hafta 10 — nihai değerlendirme ve akademik makale.** Kullanıcı, kurulum ve deney tekrarlanabilirlik
+kılavuzları ile bilinen sınırlılıklar: [`docs/kilavuz/`](docs/kilavuz/README.md). Ekip teslim biçimi olarak
+akademik makaleyi seçti; bağımsız nihai değerlendirme (#71, #73) sürüyor ve sonuçları henüz yoktur.
+
+Hafta 1–7'de veri kümeleri ve baseline'lar, backend, web arayüzü, AST
 analiz motoru, üç test üretim yöntemi, Docker sandbox yürütmesi ve güvenlik analizi uçtan uca bir MVP olarak
 tamamlandı. Hafta 8'de sistem Docker Compose ile dağıtıldı; AI servisi, loglama ve dağıtım güvenliği dağıtım
 ortamında doğrulandı ([`docs/deployment/`](docs/deployment/)). İsterlerin güncel gerçekleşme durumu ve bilinen
