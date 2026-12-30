@@ -11,6 +11,7 @@ konunun tek ve güncel kaynağına bağlanır.
 | [bilinen-sinirliliklar.md](bilinen-sinirliliklar.md) | Giderilmeyen sınırlılıklar; makalede sınırlılık veya gelecek çalışma olarak yer alır |
 | [muhur-commit-adimlari.md](muhur-commit-adimlari.md) | Bağımsız küme hash manifestinin içerik sızdırmadan commit'lenmesi (#73) |
 | [v1-kapanis-kontrol-listesi.md](v1-kapanis-kontrol-listesi.md) | v1.0 önkoşulları, bilimsel doğrulama, depo kontrolleri ve sürüm adımları (#74) |
+| [PA-01](../audit/week-01-07/pa-01-protokol-degisikligi.md) | Nihai küme protokolünden sapmalar ve ekip kararları (#73) |
 | [Veri paylaşım politikası](../architecture/veri-paylasim-politikasi.md) | Bulut sağlayıcıya ne gönderilir, ne saklanmaz, yerel Ollama seçeneği (G-07) |
 
 ## Kurulum

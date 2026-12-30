@@ -34,30 +34,46 @@ Bu belge o kuralları değiştirmez.
    python - docs/evaluation/h10-02/nihai-kume-hash.json <<'PY'
    import json, re, sys
    d = json.load(open(sys.argv[1], encoding="utf-8"))
-   ok_keys = {"files", "path", "sha256", "created_at", "created", "counts", "total", "vulnerable", "secure",
-              "acikli", "guvenli", "toplam", "schema_version", "algorithm", "archive_sha256"}
+   ok_keys = {
+       # yol ve özet (experiments/final_eval/kume.py ile aynı adlar)
+       "yol", "dosya", "path", "file", "dosya_yolu", "ad", "name",
+       "sha256", "sha_256", "hash", "ozet", "sha", "algorithm", "archive_sha256",
+       # tarih ve sayılar
+       "created_at", "created", "tarih", "olusturma_tarihi", "schema_version", "surum",
+       "counts", "sayilar", "senaryo_sayilari", "total", "toplam", "vulnerable", "acikli", "secure", "guvenli",
+       "files", "dosyalar",
+   }
+   hex64 = re.compile(r"[0-9a-fA-F]{64}")
    bad = []
    def walk(x, k=None):
        if isinstance(x, dict):
            for kk, v in x.items():
+               # yol → özet sözlüğü biçimi: anahtar bir dosya yolu, değer 64 karakterlik özet
+               if isinstance(v, str) and hex64.fullmatch(v) and ("/" in kk or "." in kk):
+                   continue
                if kk not in ok_keys: bad.append(f"izin verilmeyen alan: {kk}")
                walk(v, kk)
        elif isinstance(x, list):
            for v in x: walk(v, k)
        elif isinstance(x, str):
-           if k in ("sha256", "archive_sha256") and not re.fullmatch(r"[0-9a-f]{64}", x): bad.append("geçersiz sha256")
+           if k in ("sha256", "sha_256", "hash", "ozet", "sha", "archive_sha256") and not hex64.fullmatch(x):
+               bad.append("geçersiz sha256")
            if len(x) > 200: bad.append(f"uzun metin değeri ({k})")
    walk(d)
    print("TEMİZ" if not bad else "\n".join(sorted(set(bad)))); sys.exit(1 if bad else 0)
    PY
    ```
 
-   Alan adları kılavuzdakinden farklıysa (örneğin Türkçe adlar), komut bunları "izin verilmeyen alan" olarak
+   İzin verilen adlar, nihai koşu iş akışının doğrulayıcısıyla (`experiments/final_eval/kume.py`) aynıdır; `yol → özet`
+   sözlük biçimi de kabul edilir. Bunların dışında bir alan adı varsa komut onu "izin verilmeyen alan" olarak
    gösterir. Alanın yalnızca yol, özet, tarih veya sayı taşıdığı elle doğrulanır ve `ok_keys` listesine eklenir.
    Belirsizlikte commit yapılmaz.
 3. **Sayıları ekip kararıyla karşılaştır.** Toplam senaryo sayısı, ekip kararındaki 45 ile tutarlı olmalıdır. Bu
    sayı #73 gövdesindeki 30–40 aralığının dışındadır; sapma PA-01 kaydında belirtilmelidir.
-4. **Commit ve PR.**
+4. **Nihai koşu doğrulayıcısıyla uyum.** Koşu iş akışı (`h10-02-nihai-kosu.yml`) mührü
+   `docs/evaluation/h10-02/nihai-kume-hash.json` yolundan okur ve arşivdeki dosyalarla birebir karşılaştırır. Yol
+   değiştirilmez.
+5. **Commit ve PR.**
 
    ```bash
    git checkout main && git pull --ff-only
@@ -69,7 +85,7 @@ Bu belge o kuralları değiştirmez.
    gh pr create --base main --title "H10-04: bağımsız nihai küme mührü" --body "Refs #73. Yalnızca hash manifesti; içerik yok."
    ```
 
-5. **Sıra denetimi.** PR, dondurma commit'inden (#71) önce birleştirilir. Birleştirme commit'inin SHA'sı ve tarihi
+6. **Sıra denetimi.** PR, dondurma commit'inden (#71) önce birleştirilir. Birleştirme commit'inin SHA'sı ve tarihi
    #73'e yorum olarak yazılır. Bu yorum, kabul kriterindeki "Hash, nihai koşudan önce commit'lenmiş" maddesinin
    kanıtıdır.
-6. **Etiket düzeltmesi olursa** 2–5. adımlar yeni manifestle tekrarlanır. Eski manifest geçmişte kalır; silinmez.
+7. **Etiket düzeltmesi olursa** 2–6. adımlar yeni manifestle tekrarlanır. Eski manifest geçmişte kalır; silinmez.
