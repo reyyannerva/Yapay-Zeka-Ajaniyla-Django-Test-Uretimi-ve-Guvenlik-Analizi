@@ -8,8 +8,11 @@ içeriğe katıdır: dosya yolu → SHA-256 çiftleri JSON'un neresinde olursa o
 mühürde bulunması, mühürdeki her dosyanın çözülmüş olması ve özetlerin birebir aynı olması istenir. Tek bir uyuşmazlık
 koşuyu durdurur.
 
+Arşivin kendi kimliği (``arsiv`` / ``archive`` nesnesi ya da ``archive_sha256`` alanı) dosya kaydı sayılmaz: arşiv
+kendi içinden çıkmaz. Şifreli arşiv yolu verilirse SHA-256'sı bu kimlikle karşılaştırılır; uyuşmazlık koşuyu durdurur.
+
 Kullanım:
-  python experiments/final_eval/kume.py dogrula <küme_kökü> <nihai-kume-hash.json> <rapor.json>
+  python experiments/final_eval/kume.py dogrula <küme_kökü> <nihai-kume-hash.json> <rapor.json> [<arşiv.7z>]
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ from pathlib import Path
 HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
 PATH_KEYS = ("yol", "dosya", "path", "file", "dosya_yolu", "ad", "name")
 HASH_KEYS = ("sha256", "sha_256", "hash", "ozet", "sha")
+ARCHIVE_KEYS = ("arsiv", "archive")
 IGNORED_PARTS = {"__pycache__", ".git"}
 CANONICAL_ROLE = {"anonim": "ANONYMOUS", "kullanici": "USER", "sahip": "OWNER", "yonetici": "ADMIN"}
 OWASP_TO_TYPE = {"API1:2023": "BOLA", "API2:2023": "AUTHN_MISSING", "API5:2023": "BFLA"}
@@ -49,6 +53,7 @@ def seal_entries(doc) -> dict[str, str]:
 
     def walk(node):
         if isinstance(node, dict):
+            node = {k: v for k, v in node.items() if k not in ARCHIVE_KEYS and k != "archive_sha256"}
             path = next((node[k] for k in PATH_KEYS if isinstance(node.get(k), str)), None)
             digest = next((node[k] for k in HASH_KEYS if isinstance(node.get(k), str)), None)
             if path is not None and digest is not None:
@@ -64,6 +69,20 @@ def seal_entries(doc) -> dict[str, str]:
 
     walk(doc)
     return found
+
+
+def archive_digest(doc) -> str | None:
+    """Mühürdeki şifreli arşivin SHA-256'sı (``arsiv``/``archive`` nesnesi ya da ``archive_sha256``); yoksa None."""
+    if not isinstance(doc, dict):
+        return None
+    for key in ARCHIVE_KEYS:
+        node = doc.get(key)
+        if isinstance(node, dict):
+            digest = next((node[k] for k in HASH_KEYS if isinstance(node.get(k), str)), None)
+            if digest and HEX64.match(digest):
+                return digest.lower()
+    digest = doc.get("archive_sha256")
+    return digest.lower() if isinstance(digest, str) and HEX64.match(digest) else None
 
 
 def set_root(extracted: Path) -> Path:
@@ -159,10 +178,16 @@ def check_consistency(root: Path) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4 or argv[0] != "dogrula":
+    if len(argv) not in (4, 5) or argv[0] != "dogrula":
         raise SystemExit(__doc__)
     root = set_root(Path(argv[1]))
-    report = verify(root, json.loads(Path(argv[2]).read_text(encoding="utf-8")))
+    seal = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+    report = verify(root, seal)
+    expected = archive_digest(seal)
+    if len(argv) == 5:
+        actual = hashlib.sha256(Path(argv[4]).read_bytes()).hexdigest()
+        report["archive_ok"] = expected is not None and actual == expected
+        report["ok"] = report["ok"] and report["archive_ok"]
     if report["ok"]:
         report["apps"] = check_consistency(root)
     Path(argv[3]).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
