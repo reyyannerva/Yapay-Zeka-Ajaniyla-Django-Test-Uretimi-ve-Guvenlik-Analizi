@@ -8,7 +8,9 @@ Uygulama: [`experiments/paper_stats/dev_stats.py`](../../../experiments/paper_st
 [`agent/evaluation/significance.py`](../../../agent/evaluation/significance.py) (aralıklar ve testler),
 [`experiments/security_eval/score_security.py`](../../../experiments/security_eval/score_security.py) (senaryo
 puanlaması), [`experiments/paper_stats/actor_replay.py`](../../../experiments/paper_stats/actor_replay.py) (aktör
-denetimi). Geliştirme verisiyle üretilmiş tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md).
+denetimi). Nihai küme: [`experiments/final_eval/`](../../../experiments/final_eval/) (mühür doğrulama, etiketle
+puanlama, istatistik) ve [`h10-02-nihai-kosu.yml`](../../../.github/workflows/h10-02-nihai-kosu.yml). Geliştirme
+verisiyle üretilmiş tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md).
 
 ## 1. Ekip kararları
 
@@ -16,6 +18,11 @@ denetimi). Geliştirme verisiyle üretilmiş tablolar: [gelistirme-istatistikler
 |---|---|---|
 | **G-11** | Birincil güvenlik metriği **türden bağımsız tespittir**. Açıklık türünün (BOLA / BFLA / kimlik doğrulama eksikliği) doğruluğu **ikincil** metriktir. Ürünün tür seçimi ayrıca referansın rol tablosuna bağlanır (PR #142); bu, ikincil metriği iyileştirir, birincil metriğin tanımını değiştirmez. | Geliştirme verisindeki bütün FN'ler, açığın bulunduğu ama BOLA/BFLA türünün karıştırıldığı vakalardır (§7). Tür eşleşmesini birincil saymak, "açık bulundu mu?" ile "doğru adlandırıldı mı?" sorularını tek sayıda karıştırır. İkisi ayrı raporlanır. |
 | **K-2** (revize) | Aktör denetimi **engelleyicidir** (`GENERATION_ACTOR_CHECK_BLOCKING=true`, varsayılan): kimliği doğrulanmış rolde isteği anonim gönderen ya da anonim rolde kimlik doğrulayan test INVALID olur; doğrudan LLM'de yürütülmez, hibritte kural tabanlı eşdeğeriyle değiştirilir. Referans süzgeci kapalı bilimsel doğrudan LLM protokolü etkilenmez. Ham ilk geçiş oranının yanında **aktör düzeltmeli** oran da raporlanır. | Sözdizimsel olarak geçerli ama yanlış aktörle istek atan bir test çalışır görünür ama gereksinimi sınamaz. Önce yalnızca uyarı olması kararlaştırılmıştı, çünkü denetimin yanlış alarm oranı bilinmiyordu. Geliştirme verisinde kural tabanlı 99 testte 0 yanlış alarm görüldü. Geliştirme tabloları engellemeden önceki ürünle üretildi; aktör düzeltmeli sütun, engellemenin etkisine yakın bir tahmindir. |
+
+| **Model** | Nihai koşu iki yerel modelle: Ollama `qwen2.5-coder:3b` ve `qwen2.5-coder:1.5b`; her yöntem her modelde 3 tekrar. Ayrıntı: [MODEL_SELECTION_DECISION.md](../../audit/week-01-07/MODEL_SELECTION_DECISION.md). | Ücretsiz, kotasız, veri koşucudan çıkmaz; 3B güncel referansla beş uygulamada ölçülmüş en iyi saf LLM sonucuna sahip. Groq ücretsiz kotası 3 tekrarlı koşuyu günlere bölerdi. |
+| **İstemler** | Değişmez: doğrudan LLM ve hibrit `pytest_v2`, iskelet `pytest_v5_scaffold`. Deneysel `pytest_v6` (birleşmemiş dal) kullanılmaz. | Geliştirme sonuçlarının hepsi bu istemlerle ölçüldü; v6'nın güncel ürünle ölçümü yok ve eklenmesi yeni geliştirme deneyi gerektirirdi. |
+| **Etiket doğrulaması** | Muhafızın etiketleri bağımsız bir yapay zekâ oturumunca (yalnızca küme, gereksinim metni ve kılavuzla) tam doğrulanır ve **yapay zekâ destekli doğrulama** olarak kaydedilir; değişiklik kararını muhafız verir ve sapma kaydına yazar; doğrulama raporu arşive girip mühürlenir. Buna ek olarak dondurmadan sonra, **nihai koşudan önce** en az %25'lik insan çapraz kontrolü yapılır. | İnsan onayı yerine geçmez; tam kapsamlı ikinci okuma sağlar. Ürün geliştirmede de aynı model ailesi kullanıldığı için "aynı aile" sınırlılığı makalede belirtilir. |
+| **Mevcut araç temel çizgisi** | Schemathesis temel çizgisi koşulmaz. | Ekip kararı (kapsam). Kural tabanlı yöntem deterministik temel çizgidir; eksiklik makalede sınırlılık olarak yazılır. |
 
 ## 2. Değerlendirme birimi ve etiketler
 
@@ -38,6 +45,25 @@ denetimi). Geliştirme verisiyle üretilmiş tablolar: [gelistirme-istatistikler
   - Etiketi değişmeyen güvenli bir senaryoda tespit iddia edilirse bu FP olarak eklenir.
 - Nihai kümede etiket kahini, kümenin kendi `ground_truth.json` dosyasıdır (muhafız hazırlar, koşudan önce
   mühürlenir; bkz. küme hazırlama kılavuzu, PR #141). Puanlama kuralları aynıdır.
+
+### 2.1 Nihai kümede puanlama
+
+- **Tek varyant**: özgün uygulama; mutant yoktur. Her senaryo tek birimdir.
+- **Tespit kümesi**: `kind = erisim` ve beklenen güvenli durumu ret (401/403/404) olan senaryolar. Ürün yalnızca
+  erişim kuralları için güvenlik bulgusu üretir; girdi doğrulama ve 2xx beklentili senaryolar tespit F1'ine girmez.
+- **Açıklık türü**: etiketin OWASP kodu (API1 → BOLA, API2 → kimlik doğrulama eksikliği, API5 → BFLA).
+- **Doğru sonuç** (protokol §7), payda uygulanabilir **bütün** senaryolar (girdi doğrulama dahil): açıklı senaryoda
+  doğru sonuç gözlenen durumu 2xx olan FAIL, güvenli senaryoda PASS'tir. Test üretilmemiş, yürütülmemiş ya da başka
+  sonuç vermiş senaryo doğru sayılmaz.
+- **Kural tabanlı yöntem** deterministiktir: tek koşulur ve her model tablosunda aynı satırla karşılaştırılır.
+- **Eşleştirilmiş karşılaştırma ailesi**: her model ve her tekrar için o tekrardaki bütün yöntem çiftleri (kural
+  tabanlı dahil); Holm düzeltmesi aile içinde.
+- **Mühür**: çözülen her dosya `nihai-kume-hash.json` ile birebir eşleşmeden hiçbir yöntem koşmaz; etiketler
+  yalnızca puanlama adımında okunur, ürüne verilmez.
+- **Deneme koşusu** (dondurmadan önce): aynı iş akışı, geliştirme uygulamalarından üretilmiş aynı biçimde bir
+  kümeyle (destek, ekipman, rota; 40 senaryo), iki model, bütün yöntemler, tek tekrar. Etiketler H9-06 bağımsız
+  yoklama kahininden (`experiments/lifecycle/oracle.json`) türetilir. Amaç zinciri ve süreyi sınamaktır; sonuçları
+  geliştirme verisidir. Tekrar birleştirme mantığı birim testleriyle sınanır.
 
 ## 3. Güvenlik tespiti
 
@@ -67,7 +93,9 @@ Kanıtsız iddialar (POSSIBLE/UNCERTAIN, gözlenen durumu olmayan FAIL, ERROR) k
   - Precision = TP / (TP + FP)
   - Recall = TP / (TP + FN)
   - F1 = 2·TP / (2·TP + FP + FN)
-  - Payda 0 ise değer tanımsızdır ("—"); 0 yazılmaz.
+  - Payda 0 ise değer tanımsızdır ("—"); 0 yazılmaz. F1 yalnızca kendi paydası 0 ise tanımsızdır: açıklar varken
+    hiçbir şey tespit etmeyen yöntem (precision tanımsız) F1 = 0 alır. (İlk uygulama bu durumu tanımsız sayıyordu;
+    PR #147'de tanıma uyduruldu, geliştirme tabloları değişmedi.)
 - **Tür doğruluğu** (ikincil, bulgu düzeyi): doğru türlü bulgular / (doğru türlü + yanlış türlü bulgular). Yalnızca
   açıklı senaryolardaki bulgular sayılır.
 
@@ -133,7 +161,29 @@ denemede bütün çiftler 0/0 çıkmıştı; bu yöntem bu hatayı önler. Kural
 
 ## 7. Geliştirme verisi bulguları
 
-Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md). Kaynaklar:
+Tam tablolar: [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md).
+
+### 7.1 Dondurulacak ürün sürümüyle yeniden koşu (güncel tablolar)
+
+Kaynaklar: mutasyon CI 52790413698, teşhis CI 52790391879; ikisi de `e40afd0` (#142, #144, #145 sonrası), Ollama
+`qwen2.5-coder:1.5b`, beş uygulama, ayarlar önceki koşularla aynı. Paydalar: 64 eşdeğer olmayan mutant (aynı), 102
+planlı senaryo (önceki teşhis koşusu, referanslara SIP-21, KRS-22, KRS-23 eklenmeden önceydi: 99).
+
+- **Tür doğruluğu bütün yöntemlerde 1,000** (önce 0,947–0,962): BOLA/BFLA türü artık referansın rol tablosundan
+  seçiliyor (#142). Tür eşleşmeli ve türden bağımsız F1 aynı çıkıyor.
+- **Küme yine tavanda.** Türden bağımsız F1: kural tabanlı, iskelet, direct-v2 ve hibrit 1,000; bilimsel protokol
+  0,976. Tek fark yine iki mutantta `KRS-09-ANONYMOUS` için 2 FP; önceki koşuda direct-v2 ve hibritteydi, bu koşuda
+  bilimsel protokolde (referans süzgeci kapalı). Hiçbir çift anlamlı değil (ham p ≥ 0,5, Holm p = 1).
+- **Kural tabanlı kayıp giderildi.** Gerekçesiz eksik yok; kural tabanlı ilk geçiş 98/102 = 0,961 (#144). Kalan 4
+  eksik, ürünün gerekçeyle atladığı senaryolardır (sahiplik verisi yok).
+- **Aktör denetimi engelleyici (#145).** direct-v2'de yanlış aktörlü test artık ilk geçişte VALID sayılmıyor: ham ve
+  aktör düzeltmeli oran aynı (0,775). Bilimsel protokol engellenmez: ham 0,873, aktör düzeltmeli 0,765 (11 yanlış
+  aktör). Hibrit, geçersiz adayları kural tabanlıyla değiştirdiği için 0,961.
+- Mutasyon skoru: bilimsel protokol 59/64 (önce 56/64); diğerleri değişmedi.
+
+### 7.2 Önceki koşular (kararların gerekçesi; geçmiş kayıt)
+
+Kaynaklar:
 
 - mut5, CI koşusu 49760319601 (commit `b3d484c`);
 - mut6, CI koşusu 49766345575 (commit `1549f4c`);
@@ -186,6 +236,10 @@ Bu farklar protokole işlendi (H10-02 güncellemesi). Dondurma manifestine bu be
 | §7 "Doğru sonuç" | Aktör düzeltmeli ilk geçiş (§4) ile birlikte | K-2 kararı. |
 | §5 manifest | `GENERATION_ACTOR_CHECK_BLOCKING=true` de kaydedilir | K-2 (revize) kararı yöntem davranışını değiştirir. |
 | — | Wilson / bootstrap / kesin McNemar + Holm (§6) | Protokolde istatistik yöntemi tanımlı değildi. |
+| Plan: güçlü model Groq `openai/gpt-oss-120b` | Ollama `qwen2.5-coder:3b` + `qwen2.5-coder:1.5b` (§1) | Ücretsiz kota 3 tekrarlı koşuyu günlere bölerdi; ücretli kullanım ve Gemini ücretsiz katmanı ekip kararıyla seçilmedi. |
+| §4 etiket onayı: muhafız | Muhafız + yapay zekâ destekli tam doğrulama; insan çapraz kontrolü (%25) dondurmadan sonra, **koşudan önce** (§1) | Düzeltme gerekirse mühür koşudan önce yenilenebilsin; koşudan sonra etiket değişmez. |
+| Plan: Schemathesis temel çizgisi | Koşulmaz (§1) | Kapsam kararı. |
+| Deneme koşusu kapsamı tanımlı değildi | 3 geliştirme uygulaması, iki model, bütün yöntemler, tek tekrar (§2.1) | Zincirin bütün mekanizmaları ve nihai ölçekteki süre sınanır; tekrar mantığı birim testinde. |
 
 ## 9. Yeniden üretim
 
@@ -195,8 +249,8 @@ SHA-256 özetleri [gelistirme-istatistikleri.md](gelistirme-istatistikleri.md) d
 
 ```bash
 python experiments/paper_stats/dev_stats.py \
-  --mutation <arşiv>/mutation-mut5-*/mutation.json <arşiv>/mutation-mut6-*/mutation.json \
-  --diagnostic <arşiv>/llm-diagnostic-cov-*/diagnostic.json \
+  --mutation <arşiv>/52790413698/mutation-mut6-*/mutation.json \
+  --diagnostic <arşiv>/52790391879/llm-diagnostic-cov-*/diagnostic.json \
   --json docs/evaluation/h10-02/gelistirme-istatistikleri.json \
   --md docs/evaluation/h10-02/gelistirme-istatistikleri.md
 ```

@@ -6,7 +6,7 @@
 | Dayandığı protokol | [`../../audit/week-01-07/nihai-kume-protokolu.md`](../../audit/week-01-07/nihai-kume-protokolu.md) |
 | Kime | Kümeyi hazırlayan kişi (muhafız) ve onun kullandığı yapay zeka ajanı |
 | Kapsam | Kümenin **biçimi ve kuralları**. Bu belge küme içeriği (alan, uç nokta, kusur yeri) içermez |
-| Sürüm | 2 (2026-12-30). Sürüm 1'e göre eklenenler: tekrar yasağı (§2, §6.6), tek birincil tür (§2), `applicable` açıklaması (§5), koşu günü kuralları ve sapma kaydı (§7.1), kontrol listesi (§9) |
+| Sürüm | 3 (2026-12-30). Sürüm 3: mührün arşivdeki bütün dosyaları kapsaması ve arşivin depodaki adı (§7). Sürüm 2: tekrar yasağı (§2, §6.6), tek birincil tür (§2), `applicable` açıklaması (§5), koşu günü kuralları ve sapma kaydı (§7.1), kontrol listesi (§9) |
 
 Bu küme, geliştirmede hiç kullanılmamış uygulamalarda dört test üretim yöntemini tek koşuda ölçmek için hazırlanır.
 Ölçümün değeri, kümenin geliştirme tarafından **görülmemiş** olmasına bağlıdır. Aşağıdaki kurallar bunu korur.
@@ -221,10 +221,17 @@ Bu kontrollerin çıktısı (`kontrol-raporu.md`) arşive eklenir.
 2. Her dosyanın SHA-256 değeri hesaplanır.
 3. Depoya yalnızca `docs/evaluation/h10-02/nihai-kume-hash.json` eklenir: dosya yolu, SHA-256, oluşturma tarihi,
    senaryo sayıları (toplam, açıklı, güvenli). İçerik eklenmez. Bu commit kod dondurulmadan **önce** yapılır.
+   - Mühür arşivdeki **bütün** dosyaları kapsar (`kontrol-raporu.md` ve yapay zekâ destekli doğrulama raporu dahil).
+     Nihai iş akışı arşivi çözünce her dosyayı mühürle karşılaştırır: mühürde olmayan, eksik ya da değişmiş tek bir
+     dosya koşuyu durdurur.
+   - Her kayıtta dosya yolu ve SHA-256 bulunur, örneğin
+     `{"dosyalar": [{"yol": "nihai-kume/<uygulama>/reference.json", "sha256": "<64 hex>"}]}`. Yollar arşivin kök
+     klasörüyle başlayabilir.
 4. Arşiv 7-Zip ile AES-256 ve **başlık şifrelemesiyle** (`-mhe=on`) şifrelenir; en az 20 karakterlik rastgele bir
    parola kullanılır. Parola hiçbir yere yazılmaz; yalnızca muhafızda ve (koşudan önce) GitHub gizli değişkeni
    `NIHAI_KUME_PAROLASI` olarak durur.
-5. Şifreli arşiv koşu gününe kadar depo dışında saklanır. Koşudan hemen önce depoya eklenir; CI işi yalnızca koşu
+5. Şifreli arşiv koşu gününe kadar depo dışında saklanır. Koşudan hemen önce depoya
+   `docs/evaluation/h10-02/nihai-kume.7z` adıyla eklenir; CI işi (`h10-02-nihai-kosu.yml`, mod `nihai`) yalnızca koşu
    ortamında çözer. (Protokol §4.3'ten sapma: CI'ın arşive erişebilmesi için gerekli; başlıklar şifreli olduğu için
    dosya adları da görünmez.)
 6. Çapraz kontrolden sonra etiket düzeltilirse hash dosyası yeniden yayımlanır. **Koşudan sonra hiçbir etiket
