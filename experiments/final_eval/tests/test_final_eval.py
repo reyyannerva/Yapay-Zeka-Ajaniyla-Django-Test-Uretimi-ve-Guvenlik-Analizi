@@ -241,3 +241,43 @@ def test_dryrun_set_subset_matches_final_scale(tmp_path):
     seal = build_dryrun_set.build(out, ["destek_api", "ekipman_api", "rota_api"])
     assert verify(out, seal)["ok"]
     assert sum(r["scenarios"] for r in check_consistency(out).values()) == 40
+
+
+# ------------------------------------------------------------------ arşiv kimliği (mühürdeki "arsiv" nesnesi)
+from kume import archive_digest, main as kume_main  # noqa: E402
+
+ARCHIVE_SEAL = {"olusturma": "2026-12-30", "arsiv": {"yol": "nihai-kume.7z", "sha256": "c" * 64, "bayt": 10},
+                "senaryo_sayilari": {"toplam": 4}}
+
+
+def test_archive_object_is_identity_not_a_file_entry(tmp_path):
+    root = make_set(tmp_path)
+    seal = {**ARCHIVE_SEAL, **seal_of(root)}
+    assert not any(k.endswith(".7z") for k in seal_entries(seal))
+    assert verify(root, seal)["ok"]
+    assert archive_digest(seal) == "c" * 64
+    assert archive_digest({"archive_sha256": "D" * 64}) == "d" * 64
+    assert archive_digest(seal_of(root)) is None
+
+
+def _run_cli(tmp_path, seal, archive_bytes):
+    root = make_set(tmp_path)
+    seal = {**seal, **seal_of(root)}
+    (tmp_path / "muhur.json").write_text(json.dumps(seal), encoding="utf-8")
+    arc = tmp_path / "kume.7z"
+    arc.write_bytes(archive_bytes)
+    return kume_main(["dogrula", str(tmp_path / "cozulmus"), str(tmp_path / "muhur.json"), str(tmp_path / "r.json"),
+                      str(arc)])
+
+
+def test_cli_accepts_archive_matching_seal(tmp_path):
+    data = b"sifreli-arsiv"
+    seal = {"arsiv": {"yol": "nihai-kume.7z", "sha256": hashlib.sha256(data).hexdigest()}}
+    assert _run_cli(tmp_path, seal, data) == 0
+    assert json.loads((tmp_path / "r.json").read_text("utf-8"))["archive_ok"] is True
+
+
+def test_cli_stops_when_archive_differs_from_seal(tmp_path):
+    with pytest.raises(SystemExit):
+        _run_cli(tmp_path, ARCHIVE_SEAL, b"baska-arsiv")
+    assert json.loads((tmp_path / "r.json").read_text("utf-8"))["archive_ok"] is False

@@ -85,11 +85,18 @@ jobs:
           else
             python experiments/final_eval/build_dryrun_set.py "$RUNNER_TEMP/uret/nihai-kume" "$out/muhur.json" "$UYGULAMALAR"
             (cd "$RUNNER_TEMP/uret" && 7z a -t7z -mhe=on -p"$PAROLA" "$out/kume.7z" nihai-kume > /dev/null)
+            python - "$out/muhur.json" "$out/kume.7z" <<'PY'
+          import hashlib, json, sys
+          seal = json.load(open(sys.argv[1], encoding="utf-8"))
+          data = open(sys.argv[2], "rb").read()
+          seal["arsiv"] = {"yol": "nihai-kume.7z", "sha256": hashlib.sha256(data).hexdigest(), "bayt": len(data)}
+          json.dump(seal, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
             rm -rf "$RUNNER_TEMP/uret"
           fi
           mkdir -p "$RUNNER_TEMP/cozulmus"
           7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$out/kume.7z" > /dev/null
-          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$out/muhur.json" "$out/muhur-dogrulama.json"
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$out/muhur.json" "$out/muhur-dogrulama.json" "$out/kume.7z"
           rm -rf "$RUNNER_TEMP/cozulmus"
       - name: Yöntem × model × tekrar matrisi
         id: matris
@@ -216,7 +223,7 @@ jobs:
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           k="$RUNNER_TEMP/kume-sifreli"; mkdir -p "$RUNNER_TEMP/cozulmus"
           7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
-          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$RUNNER_TEMP/diag/muhur-dogrulama.json" \
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$RUNNER_TEMP/diag/muhur-dogrulama.json" "$k/kume.7z" \
             | tee "$RUNNER_TEMP/dogrula.txt"
           root="$(sed -n 's/^KUME_KOKU=//p' "$RUNNER_TEMP/dogrula.txt")"
           # Ürüne gidecek kopya: etiket dosyası ve kontrol raporları dahil değildir.
@@ -285,7 +292,7 @@ jobs:
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           k="$RUNNER_TEMP/kume-sifreli"; out="$RUNNER_TEMP/sonuc"; mkdir -p "$RUNNER_TEMP/cozulmus" "$out"
           7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
-          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$out/muhur-dogrulama.json" \
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$out/muhur-dogrulama.json" "$k/kume.7z" \
             | tee "$RUNNER_TEMP/dogrula.txt"
           root="$(sed -n 's/^KUME_KOKU=//p' "$RUNNER_TEMP/dogrula.txt")"
           mapfile -t diags < <(find "$RUNNER_TEMP/kosular" -name diagnostic.json | sort)
