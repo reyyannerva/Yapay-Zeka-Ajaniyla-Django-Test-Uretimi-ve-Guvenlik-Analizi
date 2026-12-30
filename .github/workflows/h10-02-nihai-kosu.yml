@@ -7,6 +7,9 @@ name: h10-02-nihai-kosu
 # mod=nihai: muhafızın depoya eklediği şifreli arşiv (NIHAI_KUME_PAROLASI ile) yalnızca bu koşu ortamında çözülür;
 #   mühür (nihai-kume-hash.json) birebir doğrulanmadan hiçbir yöntem koşmaz. Modeller ve tekrar sayısı dondurma
 #   manifestinden (nihai-kosu-manifest.json) okunur. Yalnızca depo sahibi (muhafız) başlatabilir.
+# mod=iyilestirme (H10-07): düzeltilmiş ürün, nihai koşudan sonra açılan kümeyle (docs/evaluation/h10-02/nihai-kume)
+#   aynı manifestle (modeller, tekrar, yöntemler) koşar. Küme mühre birebir doğrulanır. Bağımsız değildir; sonuç
+#   "post_fix" türüyle ayrı kaydedilir. Protokol: docs/evaluation/h10-07/iyilestirme-protokolu.md.
 #
 # Ürüne yalnızca proje/ ve reference.json gider; ground_truth.json yalnızca puanlama işinde okunur. Çözülmüş küme
 # artefakt olarak yüklenmez. Ortam geliştirme koşularıyla (audit-llm-diagnostic.yml) aynıdır.
@@ -16,7 +19,7 @@ on:
       mod:
         description: "deneme (geliştirme verisi) veya nihai (bağımsız küme)"
         type: choice
-        options: [deneme, nihai]
+        options: [deneme, nihai, iyilestirme]
         default: deneme
       modeller:
         description: "Yalnızca deneme: virgülle Ollama modelleri (nihai koşuda manifestten okunur)"
@@ -54,6 +57,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: İyileştirme koşusu ön koşulları
+        if: inputs.mod == 'iyilestirme'
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "$OWNER" || { echo "İyileştirme koşusunu yalnızca depo sahibi başlatır."; exit 1; }
+          for f in "$MUHUR" "$MANIFEST" docs/evaluation/h10-07/iyilestirme-protokolu.md; do
+            test -f "$f" || { echo "eksik: $f"; exit 1; }; done
       - name: Nihai koşu ön koşulları
         if: inputs.mod == 'nihai'
         env:
@@ -76,12 +89,24 @@ jobs:
           MOD: ${{ inputs.mod }}
         run: |
           set -euo pipefail
-          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; elif [ "$MOD" = "iyilestirme" ]; then PAROLA="acik-kume-iyilestirme"; else PAROLA="deneme-kosusu-acik-parola"; fi
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           command -v 7z > /dev/null || sudo apt-get install -y -q p7zip-full > /dev/null
           out="$RUNNER_TEMP/kume-sifreli"; mkdir -p "$out"
           if [ "$MOD" = "nihai" ]; then
             cp "$ARSIV" "$out/kume.7z"; cp "$MUHUR" "$out/muhur.json"
+          elif [ "$MOD" = "iyilestirme" ]; then
+            # Açık küme depodadır; mühürdeki 88 dosyanın özetiyle birebir doğrulanır. Yalnızca taşıma için yeniden
+            # arşivlenir; arşiv özeti mühür kopyasına yazılır (mühür dosyasının kendisi değişmez).
+            (cd docs/evaluation/h10-02 && 7z a -t7z -mhe=on -p"$PAROLA" "$out/kume.7z" nihai-kume > /dev/null)
+            cp "$MUHUR" "$out/muhur.json"
+            python - "$out/muhur.json" "$out/kume.7z" <<'PY'
+          import hashlib, json, sys
+          seal = json.load(open(sys.argv[1], encoding="utf-8"))
+          data = open(sys.argv[2], "rb").read()
+          seal["arsiv"] = {"yol": "acik-kume-iyilestirme.7z", "sha256": hashlib.sha256(data).hexdigest(), "bayt": len(data)}
+          json.dump(seal, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
           else
             python experiments/final_eval/build_dryrun_set.py "$RUNNER_TEMP/uret/nihai-kume" "$out/muhur.json" "$UYGULAMALAR"
             (cd "$RUNNER_TEMP/uret" && 7z a -t7z -mhe=on -p"$PAROLA" "$out/kume.7z" nihai-kume > /dev/null)
@@ -107,7 +132,7 @@ jobs:
         run: |
           python - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os
-          if os.environ["MOD"] == "nihai":
+          if os.environ["MOD"] in ("nihai", "iyilestirme"):
               manifest = json.load(open(os.environ["MANIFEST"], encoding="utf-8"))
               models, reps = manifest["modeller"], int(manifest["tekrar"])
           else:
@@ -219,7 +244,7 @@ jobs:
           MOD: ${{ inputs.mod }}
         run: |
           set -euo pipefail
-          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; elif [ "$MOD" = "iyilestirme" ]; then PAROLA="acik-kume-iyilestirme"; else PAROLA="deneme-kosusu-acik-parola"; fi
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           k="$RUNNER_TEMP/kume-sifreli"; mkdir -p "$RUNNER_TEMP/cozulmus"
           7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
@@ -246,7 +271,7 @@ jobs:
           MOD: ${{ inputs.mod }}
         run: |
           set -euo pipefail
-          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; elif [ "$MOD" = "iyilestirme" ]; then PAROLA="acik-kume-iyilestirme"; else PAROLA="deneme-kosusu-acik-parola"; fi
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           rm -rf "$RUNNER_TEMP/girdi"
           if grep -rqF -- "$PAROLA" "$RUNNER_TEMP/diag"; then echo "kanıtta parola var"; exit 1; fi
@@ -263,7 +288,7 @@ jobs:
     needs: [hazirla, uret]
     # Nihai koşuda eksik bir yöntemle sonuç üretilmez (altyapı hatasında koşu aynı manifestle yeniden yapılır);
     # denemede başarısız işler olsa da eldeki koşular puanlanır.
-    if: ${{ !cancelled() && needs.hazirla.result == 'success' && (inputs.mod == 'deneme' || needs.uret.result == 'success') }}
+    if: ${{ !cancelled() && needs.hazirla.result == 'success' && (inputs.mod != 'nihai' || needs.uret.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -285,10 +310,10 @@ jobs:
         env:
           NIHAI_PAROLA: ${{ inputs.mod == 'nihai' && secrets.NIHAI_KUME_PAROLASI || '' }}
           MOD: ${{ inputs.mod }}
-          TUR: ${{ inputs.mod == 'nihai' && 'final' || 'dry_run' }}
+          TUR: ${{ inputs.mod == 'nihai' && 'final' || (inputs.mod == 'iyilestirme' && 'post_fix' || 'dry_run') }}
         run: |
           set -euo pipefail
-          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; elif [ "$MOD" = "iyilestirme" ]; then PAROLA="acik-kume-iyilestirme"; else PAROLA="deneme-kosusu-acik-parola"; fi
           test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
           k="$RUNNER_TEMP/kume-sifreli"; out="$RUNNER_TEMP/sonuc"; mkdir -p "$RUNNER_TEMP/cozulmus" "$out"
           7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
