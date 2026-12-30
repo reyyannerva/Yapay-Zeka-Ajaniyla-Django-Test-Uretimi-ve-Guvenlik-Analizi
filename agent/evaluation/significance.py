@@ -55,11 +55,12 @@ def counts_from_outcomes(outcomes: Iterable[str]) -> dict[str, int]:
 
 
 def f1_from_counts(tp: int, fp: int, fn: int) -> float | None:
-    """F1; precision veya recall tanımsızsa (paydası 0) ``None``."""
-    if tp + fp == 0 or tp + fn == 0:
-        return None
-    precision, recall = tp / (tp + fp), tp / (tp + fn)
-    return 0.0 if precision + recall == 0 else 2 * precision * recall / (precision + recall)
+    """F1 = 2·TP / (2·TP + FP + FN) (metrik-tanimlari.md §3); yalnızca bu payda 0 ise ``None``.
+
+    Precision ya da recall tanımsız olsa da F1 tanımlıdır: açıklar varken hiçbir şey tespit etmeyen yöntem 0 alır.
+    Bunu tanımsız saymak, o tekrarı ortalamadan düşürüp sonucu yapay olarak yükseltirdi."""
+    denominator = 2 * tp + fp + fn
+    return None if denominator == 0 else 2 * tp / denominator
 
 
 def bootstrap_f1_interval(outcomes: list[str], n_boot: int = 10_000, seed: int = 0,

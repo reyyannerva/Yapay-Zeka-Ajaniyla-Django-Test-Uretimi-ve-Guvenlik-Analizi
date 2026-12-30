@@ -1,0 +1,303 @@
+name: h10-02-nihai-kosu
+# H10-02 (#71) nihai bağımsız değerlendirme ve deneme koşusu.
+#
+# mod=deneme: geliştirme uygulamalarından nihai kümeyle aynı biçimde bir deneme kümesi üretilir, açık bir deneme
+#   parolasıyla şifrelenir ve bütün zincir (şifreli arşiv → çözme → mühür doğrulama → üretim → puanlama) sınanır.
+#   Sonuçlar geliştirme verisidir.
+# mod=nihai: muhafızın depoya eklediği şifreli arşiv (NIHAI_KUME_PAROLASI ile) yalnızca bu koşu ortamında çözülür;
+#   mühür (nihai-kume-hash.json) birebir doğrulanmadan hiçbir yöntem koşmaz. Modeller ve tekrar sayısı dondurma
+#   manifestinden (nihai-kosu-manifest.json) okunur. Yalnızca depo sahibi (muhafız) başlatabilir.
+#
+# Ürüne yalnızca proje/ ve reference.json gider; ground_truth.json yalnızca puanlama işinde okunur. Çözülmüş küme
+# artefakt olarak yüklenmez. Ortam geliştirme koşularıyla (audit-llm-diagnostic.yml) aynıdır.
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "deneme (geliştirme verisi) veya nihai (bağımsız küme)"
+        type: choice
+        options: [deneme, nihai]
+        default: deneme
+      modeller:
+        description: "Yalnızca deneme: virgülle Ollama modelleri (nihai koşuda manifestten okunur)"
+        default: "qwen2.5-coder:3b,qwen2.5-coder:1.5b"
+      tekrar:
+        description: "Yalnızca deneme: LLM yöntemleri için tekrar sayısı (nihai koşuda manifestten okunur)"
+        default: "1"
+      uygulamalar:
+        description: "Yalnızca deneme: geliştirme uygulamaları (40 senaryo, nihai ölçeğe en yakın)"
+        default: "destek_api,ekipman_api,rota_api"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h10-02-nihai-kosu-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  ARSIV: docs/evaluation/h10-02/nihai-kume.7z
+  MUHUR: docs/evaluation/h10-02/nihai-kume-hash.json
+  MANIFEST: docs/evaluation/h10-02/nihai-kosu-manifest.json
+
+jobs:
+  hazirla:
+    name: hazırlık ve mühür doğrulama
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.matris.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Nihai koşu ön koşulları
+        if: inputs.mod == 'nihai'
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "$OWNER" || { echo "Nihai koşuyu yalnızca muhafız (depo sahibi) başlatır."; exit 1; }
+          test "$REF" = "refs/heads/main" || { echo "Nihai koşu yalnızca main üzerinden."; exit 1; }
+          for f in "$ARSIV" "$MUHUR" "$MANIFEST"; do test -f "$f" || { echo "eksik: $f"; exit 1; }; done
+      - name: Değerlendirme zinciri testleri
+        run: |
+          python -m pip install -q pytest
+          python -m pytest experiments/final_eval/tests -q -p no:cacheprovider
+      - name: Şifreli küme (deneme kümesi üretilir ya da depodaki arşiv alınır)
+        env:
+          UYGULAMALAR: ${{ inputs.uygulamalar }}
+          NIHAI_PAROLA: ${{ inputs.mod == 'nihai' && secrets.NIHAI_KUME_PAROLASI || '' }}
+          MOD: ${{ inputs.mod }}
+        run: |
+          set -euo pipefail
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
+          command -v 7z > /dev/null || sudo apt-get install -y -q p7zip-full > /dev/null
+          out="$RUNNER_TEMP/kume-sifreli"; mkdir -p "$out"
+          if [ "$MOD" = "nihai" ]; then
+            cp "$ARSIV" "$out/kume.7z"; cp "$MUHUR" "$out/muhur.json"
+          else
+            python experiments/final_eval/build_dryrun_set.py "$RUNNER_TEMP/uret/nihai-kume" "$out/muhur.json" "$UYGULAMALAR"
+            (cd "$RUNNER_TEMP/uret" && 7z a -t7z -mhe=on -p"$PAROLA" "$out/kume.7z" nihai-kume > /dev/null)
+            rm -rf "$RUNNER_TEMP/uret"
+          fi
+          mkdir -p "$RUNNER_TEMP/cozulmus"
+          7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$out/kume.7z" > /dev/null
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$out/muhur.json" "$out/muhur-dogrulama.json"
+          rm -rf "$RUNNER_TEMP/cozulmus"
+      - name: Yöntem × model × tekrar matrisi
+        id: matris
+        env:
+          MOD: ${{ inputs.mod }}
+          MODELLER: ${{ inputs.modeller }}
+          TEKRAR: ${{ inputs.tekrar }}
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          if os.environ["MOD"] == "nihai":
+              manifest = json.load(open(os.environ["MANIFEST"], encoding="utf-8"))
+              models, reps = manifest["modeller"], int(manifest["tekrar"])
+          else:
+              models = [m.strip() for m in os.environ["MODELLER"].split(",") if m.strip()]
+              reps = int(os.environ["TEKRAR"])
+          assert models and reps >= 1
+          variants = [("direct-v2", "DIRECT_LLM", "pytest_v2", "true"),
+                      ("direct-v2-scientific", "DIRECT_LLM", "pytest_v2", "false"),
+                      ("scaffold-v5r", "DIRECT_LLM", "pytest_v5_scaffold", "true"),
+                      ("hybrid-v2", "HYBRID", "pytest_v2", "true")]
+          include = [{"variant": "rule-based", "method_key": "rule-based", "method": "RULE_BASED", "prompt": "",
+                      "filter": "true", "model": models[0], "rep": "1"}]
+          for model in models:
+              tag = model.replace(":", "-").replace(".", "")
+              for rep in range(1, reps + 1):
+                  for key, method, prompt, flt in variants:
+                      include.append({"variant": f"{tag}-{key}-r{rep}", "method_key": key, "method": method,
+                                      "prompt": prompt, "filter": flt, "model": model, "rep": str(rep)})
+          print("matrix=" + json.dumps(include))
+          EOF
+      - uses: actions/upload-artifact@v5
+        with:
+          name: kume-sifreli-${{ github.run_id }}
+          path: ${{ runner.temp }}/kume-sifreli
+          retention-days: 30
+
+  uret:
+    name: ${{ matrix.variant }}
+    needs: hazirla
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.hazirla.outputs.matrix) }}
+    env:
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: testkalkan_ci
+      POSTGRES_USER: testkalkan_ci
+      POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      GROQ_API_KEY: ""
+      GEMINI_API_KEY: ""
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_MODEL: ${{ matrix.model }}
+      OLLAMA_ALLOWED_MODELS: ${{ matrix.model }}
+      DIAG_MODEL: ${{ matrix.model }}
+      DIAG_METHODS: ${{ matrix.method }}
+      DIAG_VARIANT: ${{ matrix.variant }}
+      DIAG_METHOD_KEY: ${{ matrix.method_key }}
+      DIAG_REP: ${{ matrix.rep }}
+      LLM_PROMPT_VERSION: ${{ matrix.prompt }}
+      GENERATION_DIRECT_LLM_REFERENCE_FILTER: ${{ matrix.filter }}
+      # Yalnızca bu deney ortamı (audit-llm-diagnostic.yml ile aynı); ürün varsayılanı değişmez.
+      PROJECT_UPLOAD_THROTTLE_RATE: 5000/hour
+      ANALYSIS_CREATE_THROTTLE_RATE: 5000/hour
+      LLM_REQUEST_TIMEOUT: "600"
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      SANDBOX_ENABLED: "true"
+      SANDBOX_AUTO_EXECUTE: "true"
+      SANDBOX_IMAGE: testkalkan-sandbox:h7-02
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testkalkan_ci
+          POSTGRES_USER: testkalkan_ci
+          POSTGRES_PASSWORD: ci-only-ephemeral-db-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U testkalkan_ci" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: kume-sifreli-${{ github.run_id }}
+          path: ${{ runner.temp }}/kume-sifreli
+      - name: Ortam, Ollama ve model
+        run: |
+          set -euo pipefail
+          key="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          echo "::add-mask::$key"
+          echo "DJANGO_SECRET_KEY=$key" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/diag" "$RUNNER_TEMP/sandbox"
+          echo "SANDBOX_WORK_ROOT=$RUNNER_TEMP/sandbox" >> "$GITHUB_ENV"
+          if [ "$DIAG_METHODS" != "RULE_BASED" ]; then
+            docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.9.0
+            for _ in $(seq 1 60); do curl -sf http://127.0.0.1:11434/api/version && break; sleep 1; done
+            docker exec ollama ollama pull "$DIAG_MODEL"
+            curl -sf http://127.0.0.1:11434/api/version > "$RUNNER_TEMP/diag/ollama-version.json"
+            curl -sf http://127.0.0.1:11434/api/tags > "$RUNNER_TEMP/diag/ollama-models.json"
+          fi
+          python -m pip install -q -r backend/requirements.txt
+          docker build -q -t "$SANDBOX_IMAGE" -f sandbox/Dockerfile sandbox
+          docker image inspect --format '{{.Id}} {{index .RepoTags 0}}' "$SANDBOX_IMAGE" > "$RUNNER_TEMP/diag/sandbox-image.txt"
+          (cd backend && python manage.py migrate --noinput > /dev/null)
+      - name: Kümeyi yalnızca bu koşu ortamında çöz ve mührü doğrula
+        env:
+          NIHAI_PAROLA: ${{ inputs.mod == 'nihai' && secrets.NIHAI_KUME_PAROLASI || '' }}
+          MOD: ${{ inputs.mod }}
+        run: |
+          set -euo pipefail
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
+          k="$RUNNER_TEMP/kume-sifreli"; mkdir -p "$RUNNER_TEMP/cozulmus"
+          7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$RUNNER_TEMP/diag/muhur-dogrulama.json" \
+            | tee "$RUNNER_TEMP/dogrula.txt"
+          root="$(sed -n 's/^KUME_KOKU=//p' "$RUNNER_TEMP/dogrula.txt")"
+          # Ürüne gidecek kopya: etiket dosyası ve kontrol raporları dahil değildir.
+          mkdir -p "$RUNNER_TEMP/girdi"
+          for d in "$root"/*/; do
+            [ -f "$d/reference.json" ] || continue
+            n="$(basename "$d")"; mkdir -p "$RUNNER_TEMP/girdi/$n"
+            cp -r "$d/proje" "$RUNNER_TEMP/girdi/$n/proje"; cp "$d/reference.json" "$RUNNER_TEMP/girdi/$n/"
+          done
+          rm -rf "$RUNNER_TEMP/cozulmus"
+          echo "DIAG_SET_DIR=$RUNNER_TEMP/girdi" >> "$GITHUB_ENV"
+      - name: Üretim ve gerçek sandbox yürütmesi
+        working-directory: backend
+        run: |
+          /usr/bin/time -v -o "$RUNNER_TEMP/diag/harness-time.txt" python ../experiments/audit_llm_diag/diagnose.py "$RUNNER_TEMP/diag"
+      - name: Kanıtlarda parola ve etiket yok
+        if: always()
+        env:
+          NIHAI_PAROLA: ${{ inputs.mod == 'nihai' && secrets.NIHAI_KUME_PAROLASI || '' }}
+          MOD: ${{ inputs.mod }}
+        run: |
+          set -euo pipefail
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
+          rm -rf "$RUNNER_TEMP/girdi"
+          if grep -rqF -- "$PAROLA" "$RUNNER_TEMP/diag"; then echo "kanıtta parola var"; exit 1; fi
+          if grep -rlq '"vulnerable"' "$RUNNER_TEMP/diag"; then echo "kanıtta etiket alanı var"; exit 1; fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: nihai-${{ matrix.variant }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/diag
+          retention-days: 30
+
+  puanla:
+    name: puanlama ve istatistik
+    needs: [hazirla, uret]
+    # Nihai koşuda eksik bir yöntemle sonuç üretilmez (altyapı hatasında koşu aynı manifestle yeniden yapılır);
+    # denemede başarısız işler olsa da eldeki koşular puanlanır.
+    if: ${{ !cancelled() && needs.hazirla.result == 'success' && (inputs.mod == 'deneme' || needs.uret.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: kume-sifreli-${{ github.run_id }}
+          path: ${{ runner.temp }}/kume-sifreli
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: nihai-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/kosular
+      - name: Etiketleri çöz, mührü doğrula ve puanla
+        env:
+          NIHAI_PAROLA: ${{ inputs.mod == 'nihai' && secrets.NIHAI_KUME_PAROLASI || '' }}
+          MOD: ${{ inputs.mod }}
+          TUR: ${{ inputs.mod == 'nihai' && 'final' || 'dry_run' }}
+        run: |
+          set -euo pipefail
+          if [ "$MOD" = "nihai" ]; then PAROLA="$NIHAI_PAROLA"; else PAROLA="deneme-kosusu-acik-parola"; fi
+          test -n "$PAROLA" || { echo "NIHAI_KUME_PAROLASI tanımlı değil"; exit 1; }
+          k="$RUNNER_TEMP/kume-sifreli"; out="$RUNNER_TEMP/sonuc"; mkdir -p "$RUNNER_TEMP/cozulmus" "$out"
+          7z x -p"$PAROLA" -o"$RUNNER_TEMP/cozulmus" "$k/kume.7z" > /dev/null
+          python experiments/final_eval/kume.py dogrula "$RUNNER_TEMP/cozulmus" "$k/muhur.json" "$out/muhur-dogrulama.json" \
+            | tee "$RUNNER_TEMP/dogrula.txt"
+          root="$(sed -n 's/^KUME_KOKU=//p' "$RUNNER_TEMP/dogrula.txt")"
+          mapfile -t diags < <(find "$RUNNER_TEMP/kosular" -name diagnostic.json | sort)
+          test "${#diags[@]}" -gt 0
+          python experiments/final_eval/final_stats.py --set "$root" --diagnostic "${diags[@]}" --kind "$TUR" \
+            --json "$out/sonuclar.json" --md "$out/sonuclar.md"
+          rm -rf "$RUNNER_TEMP/cozulmus"
+          { echo "commit=$GITHUB_SHA"; echo "run_id=$GITHUB_RUN_ID"; echo "mod=$TUR"; echo "kosu_sayisi=${#diags[@]}"; } > "$out/kosu.txt"
+          if grep -rqF -- "$PAROLA" "$out"; then echo "kanıtta parola var"; exit 1; fi
+          cat "$out/sonuclar.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nihai-sonuclar-${{ github.run_id }}
+          path: ${{ runner.temp }}/sonuc
+          retention-days: 90

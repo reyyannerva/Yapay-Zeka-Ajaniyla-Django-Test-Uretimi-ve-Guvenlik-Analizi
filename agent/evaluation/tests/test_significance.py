@@ -45,8 +45,15 @@ def test_counts_from_outcomes_counts_mismatch_as_false_positive_and_false_negati
 
 def test_f1_from_counts():
     assert f1_from_counts(51, 2, 2) == pytest.approx(0.9623, abs=1e-4)
-    assert f1_from_counts(0, 0, 3) is None  # hiç tespit yok: precision tanımsız
     assert f1_from_counts(0, 2, 3) == 0.0
+
+
+def test_f1_follows_preregistered_formula_when_precision_or_recall_is_undefined():
+    # metrik-tanimlari.md §3: F1 = 2·TP / (2·TP + FP + FN); yalnızca bu payda 0 ise tanımsız. Açıklar varken hiçbir
+    # şey tespit etmeyen yöntem 0 alır (tanımsız sayılıp ortalamadan düşmez); hiç açık yokken yanlış alarm da 0'dır.
+    assert f1_from_counts(0, 0, 3) == 0.0
+    assert f1_from_counts(0, 3, 0) == 0.0
+    assert f1_from_counts(0, 0, 0) is None
 
 
 def test_bootstrap_interval_is_degenerate_when_every_scenario_is_correct():
