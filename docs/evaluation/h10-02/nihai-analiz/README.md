@@ -25,6 +25,7 @@ aynıdır; JSON hâli [../nihai-sonuclar.json](../nihai-sonuclar.json). Buradaki
 |---|---|
 | [senaryo-analizi.md](senaryo-analizi.md) | Senaryoların kaldığı aşama, kapsam duyarlılığı, kayıt düzeltmeli analiz, üretilmeme nedenleri ve betimsel maliyet |
 | [senaryo-tablosu.csv](senaryo-tablosu.csv) | Ortak senaryo tablosu: her (model, yöntem, tekrar, uygulama, senaryo) için bir satır, 1125 satır |
+| [uc-kapsami.md](uc-kapsami.md), [uc-kapsami.json](uc-kapsami.json) | Uç nokta kapsamı (`endpoint_coverage_v1`, betimsel); referansın hedeflediği işlem sayısı (tavan) ayrıca verilir |
 
 ## Analizler
 
@@ -43,6 +44,9 @@ aynıdır; JSON hâli [../nihai-sonuclar.json](../nihai-sonuclar.json). Buradaki
   mesajından okunur. Bulgular değiştirilmez; açığı gösteren ama ürünün bulgu üretmediği test FN olur.
 - **Betimsel maliyet**: LLM süresi, token, çağrı sayısı ve teşhis adımı süresi. Ön kayıttaki gibi çıkarımsal test
   yapılmaz.
+- **Uç nokta kapsamı**: Geliştirmedeki `endpoint_coverage_v1` betiği (`experiments/endpoint_coverage/coverage.py`)
+  değiştirilmeden, proje eşlemesi nihai kümenin uygulama klasörleriyle değiştirilerek uygulanır. Payda AST'nin
+  keşfettiği işlemlerdir (34). Referansın kuralla hedeflediği işlem sayısı (26) yalnızca okuma kolaylığı için verilir.
 
 ## Yeniden üretim
 
@@ -50,6 +54,8 @@ Depo kökünden çalıştırılır. Nihai koşu yapıtları (`nihai-*/diagnostic
 
 ```bash
 python experiments/final_analysis/senaryo_tablosu.py --set docs/evaluation/h10-02/nihai-kume \
+    --diagnostic <yapıtlar>/nihai-*/diagnostic.json --out docs/evaluation/h10-02/nihai-analiz
+python experiments/final_analysis/uc_kapsami.py --set docs/evaluation/h10-02/nihai-kume \
     --diagnostic <yapıtlar>/nihai-*/diagnostic.json --out docs/evaluation/h10-02/nihai-analiz
 python -m pytest experiments/final_analysis/tests -q -p no:cacheprovider
 ```
