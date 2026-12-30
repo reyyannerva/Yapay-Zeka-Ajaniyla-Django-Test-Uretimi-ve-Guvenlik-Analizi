@@ -335,9 +335,11 @@ LLM_RETRY_MAX_WAIT_S = env_int("LLM_RETRY_MAX_WAIT_S", 60, minimum=0)
 # Hafta 1–7 denetimi: istem sürümü (boş: ürün varsayılanı) ve bilimsel doğrudan LLM protokolü (F-005).
 LLM_PROMPT_VERSION = env_str("LLM_PROMPT_VERSION", "")
 GENERATION_DIRECT_LLM_REFERENCE_FILTER = env_bool("GENERATION_DIRECT_LLM_REFERENCE_FILTER", True)
-# Kimliği doğrulanmış rol senaryosunda aktör kurmayan LLM testini reddet (varsayılan kapalı: yalnızca
-# reference_alignment.actor_match kaydedilir). Açılması yöntem davranışını değiştirir; ekip onayı gerekir.
-GENERATION_ACTOR_CHECK_BLOCKING = env_bool("GENERATION_ACTOR_CHECK_BLOCKING", False)
+# Aktör denetimi (F-031): kimliği doğrulanmış rolde isteği anonim gönderen ya da anonim rolde kimlik doğrulayan
+# test INVALID sayılır (yürütülmez; hibritte kural tabanlı eşdeğeriyle değiştirilir). H10-02 ekip kararı (K-2
+# revize): varsayılan AÇIK — geliştirme verisinde kural tabanlı 99 testte yanlış alarm yok. Referans süzgeci kapalı
+# bilimsel doğrudan LLM protokolünü etkilemez. "false" ile yalnızca kayıt moduna (actor_match) döner.
+GENERATION_ACTOR_CHECK_BLOCKING = env_bool("GENERATION_ACTOR_CHECK_BLOCKING", True)
 LLM_PROVIDERS = {
     "groq": {
         "requires": "api_key",
