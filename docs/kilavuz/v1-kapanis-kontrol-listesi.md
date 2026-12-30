@@ -17,7 +17,7 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | #72 teknik eksikler (G-07, G-11, G-14, G-18, G-19) `main`'de | ✅ | PR #142, #144, #145; K-62–K-64 |
 | #72 kılavuzlar | ✅ | PR #146 (`82dea81`) |
 | PA-01 ekip onayıyla commit'lendi (#73) | ✅ (bu PR) | [pa-01-protokol-degisikligi.md](../audit/week-01-07/pa-01-protokol-degisikligi.md) |
-| Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ⏳ Küme 45/45 doğrulandı, kalite kontrolü 100/100; şifreli arşivin parola doğrulaması bekleniyor | [muhur-commit-adimlari.md](muhur-commit-adimlari.md) |
+| Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ✅ | PR #150, `bac2be3` (2026-12-30T17:41Z), CI 52801562484. 88 dosya, 45 senaryo (18 açıklı, 27 güvenli). Birleştirme anında dondurma manifesti yoktu |
 | Dondurma commit'i ve manifest (#71) | ⏳ Merve | Model: Qwen2.5-Coder 3B ve 1.5B (yerel, Ollama). İstem, doğrulayıcı ve puanlayıcı sürümleri manifestte |
 | `v1.0-rc1` etiketi dondurma commit'ine | ⏳ | Dondurmadan sonra: `git tag -a v1.0-rc1 <dondurma-sha> -m "..."` ve `git push origin v1.0-rc1` |
 | Nihai koşu: 45 senaryo × 3 tekrar (#71) | ⏳ Merve | Dondurma ve çapraz kontrol tamamlanmadan başlamaz |
@@ -64,8 +64,7 @@ Bu adımlar yalnızca §1–§3 tamamlandıktan ve ekip açık onay verdikten so
 
 ## 5. Nihai sonuçlar geldikten sonra (sırayla)
 
-1. **#73:** Hash manifesti ([muhur-commit-adimlari.md](muhur-commit-adimlari.md)) dondurmadan önce `main`'e girer. #73'e
-   commit SHA'sı ve tarih yazılır. Kalan kabul kriterleri (kotalar, etiket doğrulama sonucu, kahin çelişkileri,
+1. **#73:** Hash manifesti `main`'de (`bac2be3`); kanıt #73'e yazıldı. Kalan kabul kriterleri (kotalar, etiket doğrulama sonucu, kahin çelişkileri,
    üçüncü kişi incelemesi ya da sınırlılık kaydı) kanıtlarıyla işaretlenir ve issue kapatılır.
 2. **Dondurmadan sonra:** `v1.0-rc1` etiketi dondurma commit'ine atılır (§1).
 3. **Koşudan sonra:**
