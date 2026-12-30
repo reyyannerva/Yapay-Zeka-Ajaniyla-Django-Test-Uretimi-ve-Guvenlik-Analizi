@@ -86,8 +86,10 @@ T-SEC, T-MUT, T-FP ve T-MCN tabloları bu belgenin hazırlanması sırasında ba
 - **Kim:** Reyyan (koşuyu yapan değil).
 - **Ne zaman:** 2026-12-30.
 - **Neyle:** `main` `e40afd0` üzerinde, yukarıdaki arşivden.
-- **Sonuç:** Üretilen JSON ve Markdown dosyaları depodaki `gelistirme-istatistikleri.json` ve `.md` ile **bayt bayt
-  aynıdır** (`cmp` farksız).
+- **Sonuç:** Üretilen JSON ve Markdown dosyaları, `gelistirme-istatistikleri.json` ve `.md` dosyalarının `7922934`
+  commit'indeki sürümüyle **bayt bayt aynıdır** (`cmp` farksız).
+- **Not:** Bu dosyalar daha sonra yeni geliştirme koşularıyla güncellenirse T-SEC/T-MUT/T-FP/T-MCN satırları yeni
+  koşu kimlikleriyle yenilenir. Yukarıdaki kayıt `7922934` sürümü için geçerli kalır.
 
 Diğer satırlar yeniden koşulmadı. Bu satırlardaki komutlar ilgili belgelerden alınmıştır.
 
