@@ -1,0 +1,126 @@
+[
+  {
+    "model": "etkinlikler.mekan",
+    "pk": 1,
+    "fields": {
+      "ad": "Merkez Kütüphane Salonu",
+      "adres": "Kültür Sok. No: 4",
+      "sorumlu_kisi": "Gül Tan",
+      "telefon": "0000 000 00 01"
+    }
+  },
+  {
+    "model": "etkinlikler.mekan",
+    "pk": 2,
+    "fields": {
+      "ad": "Teknopark Konferans Salonu",
+      "adres": "Üniversite Cad. No: 81",
+      "sorumlu_kisi": "Murat Ece",
+      "telefon": "0000 000 00 02"
+    }
+  },
+  {
+    "model": "etkinlikler.etkinlik",
+    "pk": 1,
+    "fields": {
+      "organizator": 2,
+      "baslik": "Kodlama Buluşması",
+      "slug": "kodlama-bulusmasi",
+      "aciklama": "Haftalık açık kaynak kodlama buluşması.",
+      "mekan": 2,
+      "baslangic": "2027-02-20T16:00:00Z",
+      "bitis": "2027-02-20T19:00:00Z",
+      "kontenjan": 30,
+      "yayinda": true,
+      "olusturulma": "2026-12-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.etkinlik",
+    "pk": 2,
+    "fields": {
+      "organizator": 2,
+      "baslik": "Yapay Zekâ Atölyesi",
+      "slug": "yapay-zeka-atolyesi",
+      "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+      "mekan": 2,
+      "baslangic": "2027-03-15T07:00:00Z",
+      "bitis": "2027-03-15T14:00:00Z",
+      "kontenjan": 20,
+      "yayinda": false,
+      "olusturulma": "2026-12-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.etkinlik",
+    "pk": 3,
+    "fields": {
+      "organizator": 3,
+      "baslik": "Fotoğraf Gezisi",
+      "slug": "fotograf-gezisi",
+      "aciklama": "Eski çarşıda sokak fotoğrafçılığı.",
+      "mekan": 1,
+      "baslangic": "2027-02-07T05:00:00Z",
+      "bitis": "2027-02-07T11:00:00Z",
+      "kontenjan": 12,
+      "yayinda": true,
+      "olusturulma": "2026-12-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.etkinlik",
+    "pk": 4,
+    "fields": {
+      "organizator": 4,
+      "baslik": "Kitap Kulübü",
+      "slug": "kitap-kulubu",
+      "aciklama": "Ayın kitabı üzerine sohbet.",
+      "mekan": 1,
+      "baslangic": "2027-01-28T17:00:00Z",
+      "bitis": "2027-01-28T18:30:00Z",
+      "kontenjan": 15,
+      "yayinda": true,
+      "olusturulma": "2026-12-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.katilim",
+    "pk": 5,
+    "fields": {
+      "etkinlik": 1,
+      "katilimci": 3,
+      "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+      "kayit_tarihi": "2026-12-10T09:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.katilim",
+    "pk": 6,
+    "fields": {
+      "etkinlik": 1,
+      "katilimci": 4,
+      "mesaj": "",
+      "kayit_tarihi": "2026-12-11T09:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.katilim",
+    "pk": 7,
+    "fields": {
+      "etkinlik": 1,
+      "katilimci": 5,
+      "mesaj": "İlk kez katılıyorum.",
+      "kayit_tarihi": "2026-12-12T09:00:00Z"
+    }
+  },
+  {
+    "model": "etkinlikler.katilim",
+    "pk": 8,
+    "fields": {
+      "etkinlik": 3,
+      "katilimci": 2,
+      "mesaj": "",
+      "kayit_tarihi": "2026-12-12T10:00:00Z"
+    }
+  }
+]

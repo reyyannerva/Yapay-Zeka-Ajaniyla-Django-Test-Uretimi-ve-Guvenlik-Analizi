@@ -1,0 +1,92 @@
+[
+  {
+    "model": "ilanlar.ilan",
+    "pk": 1,
+    "fields": {
+      "ilan_veren": 3,
+      "ad": "Pamuk",
+      "tur": "kedi",
+      "yas_ay": 14,
+      "aciklama": "Uysal, aşıları tamamlanmış beyaz kedi.",
+      "sehir": "Bursa",
+      "durum": "ACIK",
+      "olusturulma": "2026-11-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.ilan",
+    "pk": 2,
+    "fields": {
+      "ilan_veren": 2,
+      "ad": "Karabaş",
+      "tur": "kopek",
+      "yas_ay": 30,
+      "aciklama": "Enerjik, bahçeli eve uygun köpek.",
+      "sehir": "Ankara",
+      "durum": "ACIK",
+      "olusturulma": "2026-11-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.ilan",
+    "pk": 3,
+    "fields": {
+      "ilan_veren": 4,
+      "ad": "Boncuk",
+      "tur": "tavsan",
+      "yas_ay": 6,
+      "aciklama": "Yavru tavşan, kafesiyle birlikte.",
+      "sehir": "İstanbul",
+      "durum": "ACIK",
+      "olusturulma": "2026-11-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.basvuru",
+    "pk": 1,
+    "fields": {
+      "ilan": 1,
+      "basvuran": 5,
+      "gerekce": "Evde başka hayvan yok, gün içinde evden çalışıyorum.",
+      "telefon": "05000000011",
+      "durum": "BEKLIYOR",
+      "olusturulma": "2026-11-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.basvuru",
+    "pk": 2,
+    "fields": {
+      "ilan": 3,
+      "basvuran": 2,
+      "gerekce": "Çocuklarım için uygun bir evcil hayvan arıyoruz.",
+      "telefon": "05000000012",
+      "durum": "RED",
+      "olusturulma": "2026-11-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.basvuru",
+    "pk": 3,
+    "fields": {
+      "ilan": 2,
+      "basvuran": 3,
+      "gerekce": "Müstakil evimizde geniş ve çitle çevrili bir bahçe var.",
+      "telefon": "05000000013",
+      "durum": "BEKLIYOR",
+      "olusturulma": "2026-11-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "ilanlar.basvuru",
+    "pk": 4,
+    "fields": {
+      "ilan": 2,
+      "basvuran": 4,
+      "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+      "telefon": "05000000014",
+      "durum": "BEKLIYOR",
+      "olusturulma": "2026-11-13T10:00:00Z"
+    }
+  }
+]

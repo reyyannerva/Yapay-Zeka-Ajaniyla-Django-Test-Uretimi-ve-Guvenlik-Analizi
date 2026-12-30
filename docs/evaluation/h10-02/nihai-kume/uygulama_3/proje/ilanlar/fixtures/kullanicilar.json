@@ -1,0 +1,92 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$f742876cfcebb6e3fcbd6e46$DqE72Vy9mYXHQU0uWcJ0MNUBjk3RKwx/DKhPolm/Y6c=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "barinak.yonetici",
+      "first_name": "Leyla",
+      "last_name": "Doğan",
+      "email": "barinak.yonetici@ornek.test",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$04db63628bc9aa2df5a98676$OQPdNei4l9Kvygo7u5g1flTxzSyYB+e7d9TyM1DORcM=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "selin.koc",
+      "first_name": "Selin",
+      "last_name": "Koç",
+      "email": "selin.koc@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$b7d22eb66f64b112e619f0f1$BDJ5lQoIAZrGSVlVzxz8eaivesl8QSguzgOqyZcIC1I=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "emre.aydin",
+      "first_name": "Emre",
+      "last_name": "Aydın",
+      "email": "emre.aydin@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 4,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$a796c5c396f909df2dc07e44$BMgsEWMiwfJUeIYjZMEinIxtBbBhdJG+25UY17Ahc7E=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "gizem.polat",
+      "first_name": "Gizem",
+      "last_name": "Polat",
+      "email": "gizem.polat@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 5,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$9acac72819588c0d63393a84$2b45jrzkofm1rl2zG57AV5wAUi4V0T85SMGTzaxRfCs=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "okan.sari",
+      "first_name": "Okan",
+      "last_name": "Sarı",
+      "email": "okan.sari@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  }
+]

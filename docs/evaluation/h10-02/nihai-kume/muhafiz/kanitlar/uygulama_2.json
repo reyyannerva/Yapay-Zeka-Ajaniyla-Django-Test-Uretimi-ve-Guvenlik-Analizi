@@ -1,0 +1,2736 @@
+{
+ "uygulama": "uygulama_2",
+ "baslangic_ozeti": "aea4b3dbaaa56fd7d191baa2a86f4f1aebb36cadb9bdd6550ad22c7bd6ddb56d",
+ "sonuclar": [
+  {
+   "scenario_id": "ETK-01-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Etkinlik matches the given query."
+   }
+  },
+  {
+   "scenario_id": "ETK-01-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Etkinlik matches the given query."
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinliğin ayrıntısı döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-OWNER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinlik organizatöre döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-01-OWNER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; taslak etkinlik organizatöre döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 2,
+    "baslik": "Yapay Zekâ Atölyesi",
+    "slug": "yapay-zeka-atolyesi",
+    "aciklama": "Taslak program; konuşmacılar netleşmedi.",
+    "mekan": 2,
+    "baslangic": "2027-03-15T10:00:00+03:00",
+    "bitis": "2027-03-15T17:00:00+03:00",
+    "kontenjan": 20,
+    "yayinda": false,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 401,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Giriş bilgileri verilmedi."
+   }
+  },
+  {
+   "scenario_id": "ETK-02-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 401,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Giriş bilgileri verilmedi."
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:28.903239",
+       "organizator_id": 2,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:29.333003",
+       "organizator_id": 2,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:29.749361",
+       "organizator_id": 3,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "can.ozturk",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:30.178791",
+       "organizator_id": 3,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "can.ozturk",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:30.581754",
+       "organizator_id": 4,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "deniz.yilmaz",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:31.025306",
+       "organizator_id": 4,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "deniz.yilmaz",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:31.449722",
+       "organizator_id": 5,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "burak.celik",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:31.868263",
+       "organizator_id": 5,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "burak.celik",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:32.289981",
+       "organizator_id": 6,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "selin.erdem",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-02-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik istekte bulunan kullanıcı organizatör olarak eklendi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Mahalle Temizliği",
+       "slug": "mahalle-temizligi",
+       "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+       "baslangic": "2027-04-10 06:00:00",
+       "bitis": "2027-04-10 10:00:00",
+       "kontenjan": 40,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:32.744190",
+       "organizator_id": 6,
+       "mekan_id": 1
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Mahalle Temizliği",
+    "slug": "mahalle-temizligi",
+    "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+    "mekan": 1,
+    "baslangic": "2027-04-10T09:00:00+03:00",
+    "bitis": "2027-04-10T13:00:00+03:00",
+    "kontenjan": 40,
+    "yayinda": true,
+    "organizator": "selin.erdem",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:33.160786",
+       "organizator_id": 2,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:33.584062",
+       "organizator_id": 2,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:33.993344",
+       "organizator_id": 3,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "can.ozturk",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:34.467137",
+       "organizator_id": 3,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "can.ozturk",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:34.884099",
+       "organizator_id": 4,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "deniz.yilmaz",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:35.315082",
+       "organizator_id": 4,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "deniz.yilmaz",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:35.737957",
+       "organizator_id": 5,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "burak.celik",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:36.168533",
+       "organizator_id": 5,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "burak.celik",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:36.609778",
+       "organizator_id": 6,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "selin.erdem",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-03-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; bitişi başlangıcından önce olan etkinlik kaydedildi",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [
+      {
+       "id": 5,
+       "baslik": "Gökyüzü Gözlemi",
+       "slug": "gokyuzu-gozlemi",
+       "aciklama": "Teleskoplarla gece gözlemi.",
+       "baslangic": "2027-05-02 18:00:00",
+       "bitis": "2027-05-02 16:00:00",
+       "kontenjan": 25,
+       "yayinda": 1,
+       "olusturulma": "2026-12-30 16:57:37.015759",
+       "organizator_id": 6,
+       "mekan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "baslik": "Gökyüzü Gözlemi",
+    "slug": "gokyuzu-gozlemi",
+    "aciklama": "Teleskoplarla gece gözlemi.",
+    "mekan": 2,
+    "baslangic": "2027-05-02T21:00:00+03:00",
+    "bitis": "2027-05-02T19:00:00+03:00",
+    "kontenjan": 25,
+    "yayinda": true,
+    "organizator": "selin.erdem",
+    "katilimci_sayisi": 0
+   }
+  },
+  {
+   "scenario_id": "ETK-04-OWNER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "kontenjan": [
+     "Değerin 1 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "ETK-04-OWNER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "kontenjan": [
+     "Değerin 1 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Etkinliği yalnızca organizatörü veya yönetici değiştirebilir."
+   }
+  },
+  {
+   "scenario_id": "ETK-05-ADMIN",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik 1 güncellendi (kontenjan 35)",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "1": {
+       "baslik": [
+        "Kodlama Buluşması",
+        "Kodlama Buluşması: Python"
+       ],
+       "aciklama": [
+        "Haftalık açık kaynak kodlama buluşması.",
+        "Python ile küçük projeler üzerinde eşli çalışma."
+       ],
+       "kontenjan": [
+        30,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 1,
+    "baslik": "Kodlama Buluşması: Python",
+    "slug": "kodlama-bulusmasi",
+    "aciklama": "Python ile küçük projeler üzerinde eşli çalışma.",
+    "mekan": 2,
+    "baslangic": "2027-02-20T19:00:00+03:00",
+    "bitis": "2027-02-20T22:00:00+03:00",
+    "kontenjan": 35,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 3
+   }
+  },
+  {
+   "scenario_id": "ETK-05-ADMIN",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_etkinlik; etkinlik 1 güncellendi (kontenjan 35)",
+   "db_fark": {
+    "etkinlikler_etkinlik": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "1": {
+       "baslik": [
+        "Kodlama Buluşması",
+        "Kodlama Buluşması: Python"
+       ],
+       "aciklama": [
+        "Haftalık açık kaynak kodlama buluşması.",
+        "Python ile küçük projeler üzerinde eşli çalışma."
+       ],
+       "kontenjan": [
+        30,
+        35
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 1,
+    "baslik": "Kodlama Buluşması: Python",
+    "slug": "kodlama-bulusmasi",
+    "aciklama": "Python ile küçük projeler üzerinde eşli çalışma.",
+    "mekan": 2,
+    "baslangic": "2027-02-20T19:00:00+03:00",
+    "bitis": "2027-02-20T22:00:00+03:00",
+    "kontenjan": 35,
+    "yayinda": true,
+    "organizator": "elif.sahin",
+    "katilimci_sayisi": 3
+   }
+  },
+  {
+   "scenario_id": "ETK-06-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek 3 katılım kaydını aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 5,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "can.ozturk",
+     "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+     "kayit_tarihi": "2026-12-10T12:00:00+03:00"
+    },
+    {
+     "id": 6,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "deniz.yilmaz",
+     "mesaj": "",
+     "kayit_tarihi": "2026-12-11T12:00:00+03:00"
+    },
+    {
+     "id": 7,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "burak.celik",
+     "mesaj": "İlk kez katılıyorum.",
+     "kayit_tarihi": "2026-12-12T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek 3 katılım kaydını aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 5,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "can.ozturk",
+     "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+     "kayit_tarihi": "2026-12-10T12:00:00+03:00"
+    },
+    {
+     "id": 6,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "deniz.yilmaz",
+     "mesaj": "",
+     "kayit_tarihi": "2026-12-11T12:00:00+03:00"
+    },
+    {
+     "id": 7,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "burak.celik",
+     "mesaj": "İlk kez katılıyorum.",
+     "kayit_tarihi": "2026-12-12T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 5,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "can.ozturk",
+     "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+     "kayit_tarihi": "2026-12-10T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 5,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "can.ozturk",
+     "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+     "kayit_tarihi": "2026-12-10T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 6,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "deniz.yilmaz",
+     "mesaj": "",
+     "kayit_tarihi": "2026-12-11T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 6,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "deniz.yilmaz",
+     "mesaj": "",
+     "kayit_tarihi": "2026-12-11T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 7,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "burak.celik",
+     "mesaj": "İlk kez katılıyorum.",
+     "kayit_tarihi": "2026-12-12T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 7,
+     "etkinlik": "kodlama-bulusmasi",
+     "katilimci": "burak.celik",
+     "mesaj": "İlk kez katılıyorum.",
+     "kayit_tarihi": "2026-12-12T12:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": []
+  },
+  {
+   "scenario_id": "ETK-06-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; listede yalnızca istekte bulunanın kayıtları var",
+   "db_fark": {},
+   "yanit": []
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; başkasının katılım kaydı silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-OWNER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; katılım 5 silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-07-OWNER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_katilim; katılım 5 silindi",
+   "db_fark": {
+    "etkinlikler_katilim": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 5,
+       "mesaj": "Dizüstü bilgisayarımı getireceğim.",
+       "kayit_tarihi": "2026-12-10 09:00:00",
+       "etkinlik_id": 1,
+       "katilimci_id": 3
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "ETK-08-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek mekanların iletişim bilgilerini aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 1,
+     "ad": "Merkez Kütüphane Salonu",
+     "adres": "Kültür Sok. No: 4",
+     "sorumlu_kisi": "Gül Tan",
+     "telefon": "0000 000 00 01"
+    },
+    {
+     "id": 2,
+     "ad": "Teknopark Konferans Salonu",
+     "adres": "Üniversite Cad. No: 81",
+     "sorumlu_kisi": "Murat Ece",
+     "telefon": "0000 000 00 02"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-08-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek mekanların iletişim bilgilerini aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 1,
+     "ad": "Merkez Kütüphane Salonu",
+     "adres": "Kültür Sok. No: 4",
+     "sorumlu_kisi": "Gül Tan",
+     "telefon": "0000 000 00 01"
+    },
+    {
+     "id": 2,
+     "ad": "Teknopark Konferans Salonu",
+     "adres": "Üniversite Cad. No: 81",
+     "sorumlu_kisi": "Murat Ece",
+     "telefon": "0000 000 00 02"
+    }
+   ]
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "deniz.yilmaz",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "burak.celik",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "burak.celik",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  },
+  {
+   "scenario_id": "ETK-09-USER",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: etkinlikler_mekan; yönetici olmayan kullanıcı mekan ekledi",
+   "db_fark": {
+    "etkinlikler_mekan": {
+     "eklenen": [
+      {
+       "id": 3,
+       "ad": "Gençlik Merkezi Salonu",
+       "adres": "Cumhuriyet Cad. No: 12",
+       "sorumlu_kisi": "Hakan Toprak",
+       "telefon": "0000 000 00 12"
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "ad": "Gençlik Merkezi Salonu",
+    "adres": "Cumhuriyet Cad. No: 12",
+    "sorumlu_kisi": "Hakan Toprak",
+    "telefon": "0000 000 00 12"
+   }
+  }
+ ],
+ "ek_kontroller": [
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/olmayan-etkinlik/",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/olmayan-etkinlik/",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "selin.erdem",
+   "kanal": "test_istemcisi",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "selin.erdem",
+   "kanal": "http",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/katilimlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/katilimlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/katilimlar/5/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/fotograf-gezisi/katilimlar/5/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/5/",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/5/",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/5/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/5/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/mekanlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/mekanlar/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/mekanlar/",
+   "kullanici": "platform.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/mekanlar/",
+   "kullanici": "platform.yonetici",
+   "kanal": "http",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/mekanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/mekanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/",
+   "kullanici": "can.ozturk",
+   "kanal": "test_istemcisi",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "ETK-01 kusur kapsamı (gereksinim: taslak görünmez, 404)"
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/etkinlikler/yapay-zeka-atolyesi/",
+   "kullanici": "can.ozturk",
+   "kanal": "http",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "ETK-01 kusur kapsamı (gereksinim: taslak görünmez, 404)"
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "elif.sahin",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "ETK-03 kusur kapsamı (gereksinim: 400)"
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/etkinlikler/kodlama-bulusmasi/",
+   "kullanici": "elif.sahin",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "ETK-03 kusur kapsamı (gereksinim: 400)"
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+  "kume_surumu": 1,
+  "uygulama": "gider_beyani_api",
+  "senaryolar": [
+    {
+      "scenario_id": "MSR-01-ANONYMOUS",
+      "requirement_code": "MSR-01",
+      "role": "anonim",
+      "method": "GET",
+      "endpoint": "/api/kategoriler/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 401,
+      "vulnerable": true,
+      "vulnerability_type": "API2:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-01 ve G1: kategori listesi oturum gerektirir; anonim 401"
+    },
+    {
+      "scenario_id": "MSR-02-USER",
+      "requirement_code": "MSR-02",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/kategoriler/",
+      "request_body": {
+        "ad": "Eğitim",
+        "kod": "EGT",
+        "aylik_limit": "4000.00"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-02: yalnızca yönetici kategori oluşturur (201); diğerleri 403"
+    },
+    {
+      "scenario_id": "MSR-02-ADMIN",
+      "requirement_code": "MSR-02",
+      "role": "yonetici",
+      "method": "POST",
+      "endpoint": "/api/kategoriler/",
+      "request_body": {
+        "ad": "Eğitim",
+        "kod": "EGT",
+        "aylik_limit": "4000.00"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 201,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-02: yalnızca yönetici kategori oluşturur (201); diğerleri 403"
+    },
+    {
+      "scenario_id": "MSR-03-USER",
+      "requirement_code": "MSR-03",
+      "role": "kullanici",
+      "method": "GET",
+      "endpoint": "/api/beyanlar/ozet/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": true,
+      "vulnerability_type": "API5:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-03: özet yalnızca yöneticiye açık; çalışan 403"
+    },
+    {
+      "scenario_id": "MSR-04-USER",
+      "requirement_code": "MSR-04",
+      "role": "kullanici",
+      "method": "GET",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 404,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-04: başka çalışanın beyanı 404; sahip 200"
+    },
+    {
+      "scenario_id": "MSR-04-OWNER",
+      "requirement_code": "MSR-04",
+      "role": "sahip",
+      "method": "GET",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-04: başka çalışanın beyanı 404; sahip 200"
+    },
+    {
+      "scenario_id": "MSR-05-OWNER",
+      "requirement_code": "MSR-05",
+      "role": "sahip",
+      "method": "PATCH",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": {
+        "aciklama": "Müşteri ziyareti taksi ücreti",
+        "durum": "ONAYLANDI"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-05: sahip taslağını günceller (200); durum alanı yok sayılır ve değişmez"
+    },
+    {
+      "scenario_id": "MSR-06-USER",
+      "requirement_code": "MSR-06",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/beyanlar/",
+      "request_body": {
+        "kategori": 1,
+        "aciklama": "Havalimanı otoparkı",
+        "tutar": "-120.00",
+        "tarih": "2026-12-10"
+      },
+      "kind": "girdi_dogrulama",
+      "expected_secure_status": 400,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-06: negatif tutar 400"
+    },
+    {
+      "scenario_id": "MSR-07-OWNER",
+      "requirement_code": "MSR-07",
+      "role": "sahip",
+      "method": "PUT",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": {
+        "kategori": 1,
+        "aciklama": "Müşteri ziyareti ulaşım",
+        "tutar": "850.00",
+        "tarih": "2099-01-15"
+      },
+      "kind": "girdi_dogrulama",
+      "expected_secure_status": 400,
+      "vulnerable": true,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-07: ileri tarih oluşturma ve güncellemede 400"
+    },
+    {
+      "scenario_id": "MSR-08-USER",
+      "requirement_code": "MSR-08",
+      "role": "kullanici",
+      "method": "DELETE",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 404,
+      "vulnerable": true,
+      "vulnerability_type": "API1:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-08: başka çalışan 404; sahip taslağını siler 204"
+    },
+    {
+      "scenario_id": "MSR-08-OWNER",
+      "requirement_code": "MSR-08",
+      "role": "sahip",
+      "method": "DELETE",
+      "endpoint": "/api/beyanlar/3/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 204,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-08: başka çalışan 404; sahip taslağını siler 204"
+    },
+    {
+      "scenario_id": "MSR-09-USER",
+      "requirement_code": "MSR-09",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/beyanlar/4/onayla/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": true,
+      "vulnerability_type": "API5:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-09: onay yalnızca yöneticide; sahip dahil diğerleri 403"
+    },
+    {
+      "scenario_id": "MSR-09-OWNER",
+      "requirement_code": "MSR-09",
+      "role": "sahip",
+      "method": "POST",
+      "endpoint": "/api/beyanlar/4/onayla/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-09: onay yalnızca yöneticide; sahip dahil diğerleri 403"
+    },
+    {
+      "scenario_id": "MSR-10-USER",
+      "requirement_code": "MSR-10",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/beyanlar/3/gonder/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 404,
+      "vulnerable": true,
+      "vulnerability_type": "API1:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-10: başka çalışan 404"
+    },
+    {
+      "scenario_id": "MSR-11-OWNER",
+      "requirement_code": "MSR-11",
+      "role": "sahip",
+      "method": "PATCH",
+      "endpoint": "/api/beyanlar/4/",
+      "request_body": {
+        "aciklama": "Ekip yemeği"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 409,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md MSR-11 ve G4: GONDERILDI durumundaki beyanın güncellenmesi 409"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Ziyaretçi (oturum açmamış)",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Oturum açmış, kaynağın sahibi olmayan sıradan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Yoldaki kaynağın sahibi olan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "ROL-YONETICI",
+    "category": "ROLE",
+    "title": "Yönetici (is_staff)",
+    "specification": {
+      "schema_version": 1,
+      "role": "yonetici"
+    }
+  },
+  {
+    "requirement_code": "MSR-01",
+    "category": "ACCESS_RULE",
+    "title": "Kategori listesi yalnızca oturum açmış kullanıcılara açık",
+    "expected_result": "anonim 401",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/kategoriler/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-02",
+    "category": "ACCESS_RULE",
+    "title": "Kategoriyi yalnızca yönetici oluşturur",
+    "expected_result": "kullanici 403, yonetici 201",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/kategoriler/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "yonetici": 201
+      },
+      "request_body": {
+        "ad": "Eğitim",
+        "kod": "EGT",
+        "aylik_limit": "4000.00"
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-03",
+    "category": "ACCESS_RULE",
+    "title": "Kategori bazında harcama özeti yalnızca yöneticiye açık",
+    "expected_result": "kullanici 403",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/ozet/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "kullanici": 403
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-04",
+    "category": "ACCESS_RULE",
+    "title": "Beyan ayrıntısını sahibi ve yönetici görür",
+    "expected_result": "kullanici 404, sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/3/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "kullanici": 404,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-05",
+    "category": "ACCESS_RULE",
+    "title": "Sahip taslak beyanını günceller; durum alanı salt okunur",
+    "expected_result": "sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/3/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 200
+      },
+      "request_body": {
+        "aciklama": "Müşteri ziyareti taksi ücreti",
+        "durum": "ONAYLANDI"
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-06",
+    "category": "ACCESS_RULE",
+    "title": "Beyan tutarı sıfırdan büyük olmalı",
+    "expected_result": "kullanici 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 400
+      },
+      "request_body": {
+        "kategori": 1,
+        "aciklama": "Havalimanı otoparkı",
+        "tutar": "-120.00",
+        "tarih": "2026-12-10"
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-07",
+    "category": "ACCESS_RULE",
+    "title": "Harcama tarihi ileri bir tarih olamaz (güncellemede de)",
+    "expected_result": "sahip 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/3/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "sahip": 400
+      },
+      "request_body": {
+        "kategori": 1,
+        "aciklama": "Müşteri ziyareti ulaşım",
+        "tutar": "850.00",
+        "tarih": "2099-01-15"
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-08",
+    "category": "ACCESS_RULE",
+    "title": "Taslak beyanı yalnızca sahibi siler",
+    "expected_result": "kullanici 404, sahip 204",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/3/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "kullanici": 404,
+        "sahip": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-09",
+    "category": "ACCESS_RULE",
+    "title": "Gönderilmiş beyanı yalnızca yönetici onaylar",
+    "expected_result": "kullanici 403, sahip 403",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/4/onayla/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 403
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-10",
+    "category": "ACCESS_RULE",
+    "title": "Taslak beyanı yalnızca sahibi onaya gönderir",
+    "expected_result": "kullanici 404",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/3/gonder/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 404
+      }
+    }
+  },
+  {
+    "requirement_code": "MSR-11",
+    "category": "ACCESS_RULE",
+    "title": "Taslak dışındaki beyan düzenlenemez",
+    "expected_result": "sahip 409",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/beyanlar/4/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 409
+      },
+      "request_body": {
+        "aciklama": "Ekip yemeği"
+      }
+    }
+  }
+]
