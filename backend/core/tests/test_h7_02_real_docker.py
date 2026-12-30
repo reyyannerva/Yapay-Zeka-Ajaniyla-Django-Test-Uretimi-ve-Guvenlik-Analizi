@@ -498,7 +498,9 @@ def test_request_body_success_post_put_generate_and_pass_in_real_sandbox(setting
     success = {_scenario_id(r["requirement_code"], canonical_role(k)): (r["specification"]["method"], v)
                for r in rules for k, v in r["specification"]["expected_status_by_role"].items()
                if isinstance(v, int) and 200 <= v < 300}
-    assert {m for m, _ in success.values()} == {"POST", "PUT"}, success
+    # Ön koşul: korpus gövdeli başarılı POST ve PUT kuralı içerir (PATCH gibi başka gövdeli metotlar da olabilir;
+    # siparis_api SIP-11 PATCH → 200). Hepsi aşağıda gerçek sandbox'ta PASS olmalıdır.
+    assert {"POST", "PUT"} <= {m for m, _ in success.values()}, success
 
     _, attempt = prepare_execution(run.pk, sandbox_enabled=True)
     outcome = execute_run(run.pk, attempt, task_id="real-docker-body")
