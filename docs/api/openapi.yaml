@@ -3322,6 +3322,19 @@ components:
         * `COMPLETED` - Tamamlandı
         * `FAILED` - Başarısız
         * `CANCELLED` - İptal edildi
+    AppVersion:
+      type: object
+      properties:
+        version:
+          type: string
+          description: İmaj derleme argümanı `APP_VERSION`; verilmezse `dev`.
+        commit:
+          type: string
+          nullable: true
+          description: İmaj derleme argümanı `APP_COMMIT`; verilmezse null.
+      required:
+      - commit
+      - version
     ArchiveEntryError:
       type: object
       properties:
@@ -4212,7 +4225,14 @@ components:
             $ref: '#/components/schemas/LlmCallSettings'
           description: LLM çağrılarında kullanılan farklı ayar kümeleri; LLM çağrısı
             yoksa boş.
+        app_version:
+          allOf:
+          - $ref: '#/components/schemas/AppVersion'
+          nullable: true
+          description: 'H10-03 / G-18: analizi üreten uygulama sürümü ve commit''i;
+            bu alandan önceki kayıtlarda null.'
       required:
+      - app_version
       - ast
       - fallback_applied
       - generated_count

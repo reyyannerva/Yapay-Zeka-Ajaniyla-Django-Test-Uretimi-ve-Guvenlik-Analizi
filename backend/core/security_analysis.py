@@ -705,6 +705,50 @@ def actor_relation(gt) -> str | None:
     return found.group(1) if found else None
 
 
+def allowed_roles_by_scenario(run: AnalysisRun) -> dict[str, frozenset]:
+    """Senaryo kimliği → referansın 2xx erişim verdiği kanonik roller (``requirements_snapshot``'tan).
+
+    Senaryo kimliği üretimle aynı kuralla kurulur (``project_reference._scenario_id``). Anlık görüntüde ACCESS_RULE
+    yoksa (ör. eski kayıtlar, kontrollü örnek uygulama yolu) boş sözlük döner."""
+    from core.generation.project_reference import _scenario_id, access_rules, canonical_role
+    out: dict[str, frozenset] = {}
+    for rule in access_rules(run.requirements_snapshot if isinstance(run.requirements_snapshot, list) else []):
+        roles = (rule.get("specification") or {}).get("expected_status_by_role") or {}
+        if not isinstance(roles, dict):
+            continue
+        allowed = frozenset(r for r in (canonical_role(k) for k, v in roles.items()
+                                        if isinstance(v, int) and 200 <= v < 300) if r)
+        code = str(rule.get("requirement_code", ""))
+        for label in roles:
+            out[_scenario_id(code, canonical_role(label) or label)] = allowed
+    return out
+
+
+def access_violation_rule(role: str, expected: int, relation: str | None,
+                          allowed: frozenset | None) -> tuple[str, str]:
+    """Kimliği doğrulanmış aktörün yetkisiz 2xx erişiminin OWASP API 2023 türü: (kural, dayanak).
+
+    H10-03 / G-11: önceki kural sahibi olmayan kullanıcıyı (ve ``owner`` rolünü) her zaman BOLA sayıyordu; yalnızca
+    yöneticiye açık bir işlevde bu yanlış kategoridir. Tür bağımsız referansın rol tablosundan belirlenir
+    (deney puanlayıcısının ``reference_roles`` etiketlemesiyle aynı tanım):
+
+    * Kaynağın sahibi olan aktör kendi nesnesinde yetkisiz işlem yaptıysa nesne düzeyi değil işlev düzeyidir → BFLA.
+    * Kural erişimi kaynağın sahibine veriyorsa erişim nesne sahipliğine bağlıdır → BOLA.
+    * Kural erişimi yalnızca yöneticiye veriyorsa rol/işlev düzeyidir → BFLA.
+    * Referans bilgisi yoksa önceki kural korunur (404 beklentisi veya sahip olmayan ilişki → BOLA)."""
+    from core.generation.project_reference import canonical_role
+    if canonical_role(role) == "owner" or relation == "kaynak_sahibi":
+        return "AUTHZ_FUNCTION_ACCESS", "actor_owns_resource"
+    if allowed:
+        if "owner" in allowed:
+            return "AUTHZ_OBJECT_ACCESS", "reference_roles"
+        if "admin" in allowed:
+            return "AUTHZ_FUNCTION_ACCESS", "reference_roles"
+    if expected == 404 or "owner" in role or "other" in role or relation == "sahip_olmayan":
+        return "AUTHZ_OBJECT_ACCESS", "fallback"
+    return "AUTHZ_FUNCTION_ACCESS", "fallback"
+
+
 def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     """Güvenlik testi 401/403/404 beklerken gerçek yürütmede 2xx gözlendiyse **VERIFIED** bulgu.
 
@@ -712,6 +756,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
     durum H3-04 test mesajından veya pytest assert yeniden yazımından okunur (``observed_from_failure``); kanıt
     yoksa bulgu üretilmez."""
     out = []
+    allowed_by_scenario = None  # yalnızca gerektiğinde (ilk yetkilendirme bulgusunda) kurulur
     rows = (TestExecution.objects.select_related("generated_test")
             .filter(generated_test__analysis_run=run, attempt_number=attempt, status=TestExecution.Status.FAIL,
                     generated_test__is_security_test=True))
@@ -732,13 +777,12 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             ex.save(update_fields=["observed_status"])
         relation = actor_relation(gt)
         if expected == 401 or redirect_denial or role in ("anonymous", "anon", "unauthenticated"):
-            rule = "AUTHN_MISSING"
-        elif expected == 404 or "owner" in role or "other" in role or relation == "sahip_olmayan":
-            # Sahip olmayan kullanıcının başkasının nesnesinde işlem yapabilmesi BOLA'dır (bağımsız referans
-            # H3 ground truth: "BOLA/IDOR, OWASP API1:2023"), rol adı "user" olsa bile.
-            rule = "AUTHZ_OBJECT_ACCESS"
+            rule, basis = "AUTHN_MISSING", "anonymous"
         else:
-            rule = "AUTHZ_FUNCTION_ACCESS"
+            if allowed_by_scenario is None:
+                allowed_by_scenario = allowed_roles_by_scenario(run)
+            rule, basis = access_violation_rule(role, expected, relation,
+                                                allowed_by_scenario.get(gt.requirement_code or ""))
         out.append(Candidate(
             source="AUTH_TEST", rule_id=rule, severity="HIGH", classification="VERIFIED",
             title=f"{_TITLES[rule]} ({method} {gt.requirement_code or gt.test_name})",
@@ -748,7 +792,7 @@ def behavioural_candidates(run: AnalysisRun, attempt: int) -> list[Candidate]:
             confidence="HIGH", owasp=owasp_for(rule), recommendation_key=rule, endpoint_id=gt.endpoint_id,
             test_execution_id=ex.pk, key=("ACCESS_BEHAVIOUR", gt.endpoint_id or gt.test_module, method, rule, gt.role),
             details={"requirement_code": gt.requirement_code or None, "expected_status": expected,
-                     "observed_status": observed, "actor_relation": relation}))
+                     "observed_status": observed, "actor_relation": relation, "classification_basis": basis}))
     return out
 
 

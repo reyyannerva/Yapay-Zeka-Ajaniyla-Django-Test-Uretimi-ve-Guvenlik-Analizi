@@ -514,6 +514,11 @@ class LlmCallSettingsSerializer(serializers.Serializer):
     max_tokens = serializers.IntegerField(allow_null=True)
 
 
+class AppVersionSerializer(serializers.Serializer):
+    version = serializers.CharField(help_text="İmaj derleme argümanı `APP_VERSION`; verilmezse `dev`.")
+    commit = serializers.CharField(allow_null=True, help_text="İmaj derleme argümanı `APP_COMMIT`; verilmezse null.")
+
+
 class GenerationSummarySerializer(serializers.Serializer):
     """H7-01 / #52 — ``processing_metadata["generation"]`` güvenli özeti (ham sağlayıcı hata metni dönmez)."""
 
@@ -534,6 +539,8 @@ class GenerationSummarySerializer(serializers.Serializer):
     protocol = GenerationProtocolSerializer(allow_null=True, help_text="H8-06: yöntem protokolü (tekrar deney).")
     llm_settings = LlmCallSettingsSerializer(many=True, help_text="LLM çağrılarında kullanılan farklı ayar kümeleri; "
                                                                    "LLM çağrısı yoksa boş.")
+    app_version = AppVersionSerializer(allow_null=True, help_text="H10-03 / G-18: analizi üreten uygulama sürümü "
+                                                                  "ve commit'i; bu alandan önceki kayıtlarda null.")
 
 
 class AstAuthenticationSerializer(serializers.Serializer):

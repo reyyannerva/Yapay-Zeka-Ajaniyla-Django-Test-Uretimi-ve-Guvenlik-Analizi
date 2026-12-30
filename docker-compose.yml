@@ -194,6 +194,10 @@ services:
       context: .
       dockerfile: backend/Dockerfile
       target: web
+      args:
+        # H10-03 / G-18: analiz kaydına yazılan uygulama sürümü ve commit'i (verilmezse "dev" / boş).
+        APP_VERSION: ${TK_APP_VERSION:-dev}
+        APP_COMMIT: ${TK_APP_COMMIT:-}
     image: testkalkan-backend:${TK_IMAGE_TAG:-h8-01}
     command: ["web"]
     environment:
