@@ -1,0 +1,201 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Ziyaretçi (oturum açmamış)",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Oturum açmış, kaynağın sahibi olmayan sıradan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Yoldaki kaynağın sahibi olan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "ROL-YONETICI",
+    "category": "ROLE",
+    "title": "Yönetici (is_staff)",
+    "specification": {
+      "schema_version": 1,
+      "role": "yonetici"
+    }
+  },
+  {
+    "requirement_code": "SHP-01",
+    "category": "ACCESS_RULE",
+    "title": "İlan yaşı negatif olamaz",
+    "expected_result": "kullanici 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 400
+      },
+      "request_body": {
+        "ad": "Zeytin",
+        "tur": "kedi",
+        "yas_ay": -3,
+        "aciklama": "Sakin, kum kabı eğitimli dişi kedi.",
+        "sehir": "İzmir"
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-02",
+    "category": "ACCESS_RULE",
+    "title": "İlanı yalnızca oturum açmış kullanıcı verir",
+    "expected_result": "anonim 401",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401
+      },
+      "request_body": {
+        "ad": "Zeytin",
+        "tur": "kedi",
+        "yas_ay": 8,
+        "aciklama": "Sakin, kum kabı eğitimli dişi kedi.",
+        "sehir": "İzmir"
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-03",
+    "category": "ACCESS_RULE",
+    "title": "İlanı ilan veren veya yönetici tam günceller",
+    "expected_result": "kullanici 403, sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/2/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "sahip": 200
+      },
+      "request_body": {
+        "ad": "Karabaş",
+        "tur": "kopek",
+        "yas_ay": 30,
+        "aciklama": "Aşıları tam, bahçeli eve uygun köpek.",
+        "sehir": "Ankara"
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-04",
+    "category": "ACCESS_RULE",
+    "title": "İlanı ilan veren veya yönetici kısmen günceller",
+    "expected_result": "kullanici 403",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/2/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "kullanici": 403
+      },
+      "request_body": {
+        "aciklama": "Kısırlaştırıldı, aşıları tam."
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-05",
+    "category": "ACCESS_RULE",
+    "title": "İlan kaydını yalnızca yönetici siler",
+    "expected_result": "sahip 403, yonetici 204",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/2/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "sahip": 403,
+        "yonetici": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-06",
+    "category": "ACCESS_RULE",
+    "title": "Başvuru listesini ilan veren ve yönetici görür",
+    "expected_result": "anonim 401, kullanici 403, sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 403,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-07",
+    "category": "ACCESS_RULE",
+    "title": "Başvuru gerekçesi en az 30 karakter olmalı",
+    "expected_result": "kullanici 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 400
+      },
+      "request_body": {
+        "gerekce": "Bahçemiz var.",
+        "telefon": "05000000017"
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-08",
+    "category": "ACCESS_RULE",
+    "title": "Başvuru ayrıntısını başvuran ve yönetici görür",
+    "expected_result": "kullanici 404, sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/basvurular/4/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "kullanici": 404,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "SHP-09",
+    "category": "ACCESS_RULE",
+    "title": "Başvuru kararını yalnızca yönetici verir",
+    "expected_result": "sahip 403, yonetici 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/basvurular/4/karar/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "sahip": 403,
+        "yonetici": 200
+      },
+      "request_body": {
+        "durum": "KABUL"
+      }
+    }
+  }
+]

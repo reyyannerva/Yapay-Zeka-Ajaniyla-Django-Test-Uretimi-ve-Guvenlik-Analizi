@@ -12,3 +12,6 @@
 *.pdf binary
 *.zip binary
 *.sqlite3 binary
+
+# Nihai küme (koşudan sonra açıldı): mühürdeki SHA-256 ile bayt bayt eşleşmesi için satır sonu dönüşümü yok
+docs/evaluation/h10-02/nihai-kume/** -text

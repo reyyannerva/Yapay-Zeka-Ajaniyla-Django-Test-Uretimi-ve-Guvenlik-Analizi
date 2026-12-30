@@ -1,0 +1,209 @@
+[
+  {
+    "requirement_code": "ROL-ANONIM",
+    "category": "ROLE",
+    "title": "Ziyaretçi (oturum açmamış)",
+    "specification": {
+      "schema_version": 1,
+      "role": "anonim"
+    }
+  },
+  {
+    "requirement_code": "ROL-KULLANICI",
+    "category": "ROLE",
+    "title": "Oturum açmış, kaynağın sahibi olmayan sıradan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "kullanici"
+    }
+  },
+  {
+    "requirement_code": "ROL-SAHIP",
+    "category": "ROLE",
+    "title": "Yoldaki kaynağın sahibi olan kullanıcı",
+    "specification": {
+      "schema_version": 1,
+      "role": "sahip"
+    }
+  },
+  {
+    "requirement_code": "ROL-YONETICI",
+    "category": "ROLE",
+    "title": "Yönetici (is_staff)",
+    "specification": {
+      "schema_version": 1,
+      "role": "yonetici"
+    }
+  },
+  {
+    "requirement_code": "ETK-01",
+    "category": "ACCESS_RULE",
+    "title": "Taslak etkinliği yalnızca organizatör ve yönetici görür",
+    "expected_result": "anonim 404, kullanici 404, sahip 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/yapay-zeka-atolyesi/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 404,
+        "kullanici": 404,
+        "sahip": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-02",
+    "category": "ACCESS_RULE",
+    "title": "Oturum açmış kullanıcı etkinlik oluşturur",
+    "expected_result": "anonim 401, kullanici 201",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 201
+      },
+      "request_body": {
+        "baslik": "Mahalle Temizliği",
+        "slug": "mahalle-temizligi",
+        "aciklama": "Sahil şeridinde gönüllü temizlik çalışması.",
+        "mekan": 1,
+        "baslangic": "2027-04-10T09:00:00+03:00",
+        "bitis": "2027-04-10T13:00:00+03:00",
+        "kontenjan": 40,
+        "yayinda": true
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-03",
+    "category": "ACCESS_RULE",
+    "title": "Bitiş zamanı başlangıçtan sonra olmalı",
+    "expected_result": "kullanici 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 400
+      },
+      "request_body": {
+        "baslik": "Gökyüzü Gözlemi",
+        "slug": "gokyuzu-gozlemi",
+        "aciklama": "Teleskoplarla gece gözlemi.",
+        "mekan": 2,
+        "baslangic": "2027-05-02T21:00:00+03:00",
+        "bitis": "2027-05-02T19:00:00+03:00",
+        "kontenjan": 25,
+        "yayinda": true
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-04",
+    "category": "ACCESS_RULE",
+    "title": "Kontenjan en az 1 olmalı",
+    "expected_result": "sahip 400",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/kodlama-bulusmasi/",
+      "method": "PATCH",
+      "expected_status_by_role": {
+        "sahip": 400
+      },
+      "request_body": {
+        "kontenjan": 0
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-05",
+    "category": "ACCESS_RULE",
+    "title": "Etkinliği organizatör veya yönetici günceller",
+    "expected_result": "kullanici 403, yonetici 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/kodlama-bulusmasi/",
+      "method": "PUT",
+      "expected_status_by_role": {
+        "kullanici": 403,
+        "yonetici": 200
+      },
+      "request_body": {
+        "baslik": "Kodlama Buluşması: Python",
+        "slug": "kodlama-bulusmasi",
+        "aciklama": "Python ile küçük projeler üzerinde eşli çalışma.",
+        "mekan": 2,
+        "baslangic": "2027-02-20T19:00:00+03:00",
+        "bitis": "2027-02-20T22:00:00+03:00",
+        "kontenjan": 35,
+        "yayinda": true
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-06",
+    "category": "ACCESS_RULE",
+    "title": "Katılım listesi oturum gerektirir; sıradan kullanıcı yalnızca kendi kaydını görür",
+    "expected_result": "anonim 401, kullanici 200",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401,
+        "kullanici": 200
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-07",
+    "category": "ACCESS_RULE",
+    "title": "Katılım kaydını yalnızca katılımcı ve yönetici siler",
+    "expected_result": "kullanici 404, sahip 204",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/etkinlikler/kodlama-bulusmasi/katilimlar/5/",
+      "method": "DELETE",
+      "expected_status_by_role": {
+        "kullanici": 404,
+        "sahip": 204
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-08",
+    "category": "ACCESS_RULE",
+    "title": "Mekan listesi yalnızca oturum açmış kullanıcılara açık",
+    "expected_result": "anonim 401",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/mekanlar/",
+      "method": "GET",
+      "expected_status_by_role": {
+        "anonim": 401
+      }
+    }
+  },
+  {
+    "requirement_code": "ETK-09",
+    "category": "ACCESS_RULE",
+    "title": "Mekanı yalnızca yönetici ekler",
+    "expected_result": "kullanici 403",
+    "specification": {
+      "schema_version": 1,
+      "endpoint": "/api/mekanlar/",
+      "method": "POST",
+      "expected_status_by_role": {
+        "kullanici": 403
+      },
+      "request_body": {
+        "ad": "Gençlik Merkezi Salonu",
+        "adres": "Cumhuriyet Cad. No: 12",
+        "sorumlu_kisi": "Hakan Toprak",
+        "telefon": "0000 000 00 12"
+      }
+    }
+  }
+]

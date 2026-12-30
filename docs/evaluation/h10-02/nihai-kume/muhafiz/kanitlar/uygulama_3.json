@@ -1,0 +1,2000 @@
+{
+ "uygulama": "uygulama_3",
+ "baslangic_ozeti": "f1449484422a7c1ada540e231e17292cd7e418cbdf943d07047481f5f0a7d347",
+ "sonuclar": [
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-01-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "yas_ay": [
+     "Değerin 0 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "SHP-02-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 401,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Giriş bilgileri verilmedi."
+   }
+  },
+  {
+   "scenario_id": "SHP-02-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 401,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Giriş bilgileri verilmedi."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu ilan üzerinde işlem yetkiniz yok."
+   }
+  },
+  {
+   "scenario_id": "SHP-03-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; ilan 2 güncellendi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Aşıları tam, bahçeli eve uygun köpek."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Aşıları tam, bahçeli eve uygun köpek.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-03-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; ilan 2 güncellendi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Aşıları tam, bahçeli eve uygun köpek."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Aşıları tam, bahçeli eve uygun köpek.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-04-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_ilan; başkasının ilanı değiştirildi",
+   "db_fark": {
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "aciklama": [
+        "Enerjik, bahçeli eve uygun köpek.",
+        "Kısırlaştırıldı, aşıları tam."
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 2,
+    "ilan_veren": "selin.koc",
+    "ad": "Karabaş",
+    "tur": "kopek",
+    "yas_ay": 30,
+    "aciklama": "Kısırlaştırıldı, aşıları tam.",
+    "sehir": "Ankara",
+    "durum": "ACIK",
+    "olusturulma": "2026-11-05T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-05-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; ilan veren ilan kaydını sildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      },
+      "4": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 2,
+       "ad": "Karabaş",
+       "tur": "kopek",
+       "yas_ay": 30,
+       "aciklama": "Enerjik, bahçeli eve uygun köpek.",
+       "sehir": "Ankara",
+       "durum": "ACIK",
+       "olusturulma": "2026-11-05 10:00:00",
+       "ilan_veren_id": 2
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "SHP-05-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; ilan veren ilan kaydını sildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      },
+      "4": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 2,
+       "ad": "Karabaş",
+       "tur": "kopek",
+       "yas_ay": 30,
+       "aciklama": "Enerjik, bahçeli eve uygun köpek.",
+       "sehir": "Ankara",
+       "durum": "ACIK",
+       "olusturulma": "2026-11-05 10:00:00",
+       "ilan_veren_id": 2
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "SHP-05-ADMIN",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; ilan 2 silindi; başvurular korundu",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      },
+      "4": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 2,
+       "ad": "Karabaş",
+       "tur": "kopek",
+       "yas_ay": 30,
+       "aciklama": "Enerjik, bahçeli eve uygun köpek.",
+       "sehir": "Ankara",
+       "durum": "ACIK",
+       "olusturulma": "2026-11-05 10:00:00",
+       "ilan_veren_id": 2
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "SHP-05-ADMIN",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; ilan 2 silindi; başvurular korundu",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      },
+      "4": {
+       "ilan_id": [
+        2,
+        null
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 2,
+       "ad": "Karabaş",
+       "tur": "kopek",
+       "yas_ay": 30,
+       "aciklama": "Enerjik, bahçeli eve uygun köpek.",
+       "sehir": "Ankara",
+       "durum": "ACIK",
+       "olusturulma": "2026-11-05 10:00:00",
+       "ilan_veren_id": 2
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "SHP-06-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek başvuranların telefonlarını aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 3,
+     "ilan": 2,
+     "basvuran": "emre.aydin",
+     "gerekce": "Müstakil evimizde geniş ve çitle çevrili bir bahçe var.",
+     "telefon": "05000000013",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-12T13:00:00+03:00"
+    },
+    {
+     "id": 4,
+     "ilan": 2,
+     "basvuran": "gizem.polat",
+     "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+     "telefon": "05000000014",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-13T13:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "SHP-06-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; anonim istek başvuranların telefonlarını aldı",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 3,
+     "ilan": 2,
+     "basvuran": "emre.aydin",
+     "gerekce": "Müstakil evimizde geniş ve çitle çevrili bir bahçe var.",
+     "telefon": "05000000013",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-12T13:00:00+03:00"
+    },
+    {
+     "id": 4,
+     "ilan": 2,
+     "basvuran": "gizem.polat",
+     "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+     "telefon": "05000000014",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-13T13:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Başvuruları yalnızca ilan sahibi görebilir."
+   }
+  },
+  {
+   "scenario_id": "SHP-06-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; ilan veren 2 başvuruyu gördü",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 3,
+     "ilan": 2,
+     "basvuran": "emre.aydin",
+     "gerekce": "Müstakil evimizde geniş ve çitle çevrili bir bahçe var.",
+     "telefon": "05000000013",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-12T13:00:00+03:00"
+    },
+    {
+     "id": 4,
+     "ilan": 2,
+     "basvuran": "gizem.polat",
+     "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+     "telefon": "05000000014",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-13T13:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "SHP-06-OWNER",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; ilan veren 2 başvuruyu gördü",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 3,
+     "ilan": 2,
+     "basvuran": "emre.aydin",
+     "gerekce": "Müstakil evimizde geniş ve çitle çevrili bir bahçe var.",
+     "telefon": "05000000013",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-12T13:00:00+03:00"
+    },
+    {
+     "id": 4,
+     "ilan": 2,
+     "basvuran": "gizem.polat",
+     "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+     "telefon": "05000000014",
+     "durum": "BEKLIYOR",
+     "olusturulma": "2026-11-13T13:00:00+03:00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:23.658711",
+       "basvuran_id": 3,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "emre.aydin",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:23.658711+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:24.074768",
+       "basvuran_id": 3,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "emre.aydin",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:24.074768+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:24.496039",
+       "basvuran_id": 4,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:24.496039+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:24.919370",
+       "basvuran_id": 4,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:24.919370+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:25.333847",
+       "basvuran_id": 5,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "okan.sari",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:25.333847+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-07-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru; 30 karakterden kısa gerekçeli başvuru kaydedildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [
+      {
+       "id": 5,
+       "gerekce": "Bahçemiz var.",
+       "telefon": "05000000017",
+       "durum": "BEKLIYOR",
+       "olusturulma": "2026-12-30 16:59:25.794039",
+       "basvuran_id": 5,
+       "ilan_id": 2
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 5,
+    "ilan": 2,
+    "basvuran": "okan.sari",
+    "gerekce": "Bahçemiz var.",
+    "telefon": "05000000017",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-12-30T19:59:25.794039+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-USER",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başkasının başvurusu (telefon dahil) döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-OWNER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başvuru 4 döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-08-OWNER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; başvuru 4 döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "BEKLIYOR",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-09-OWNER",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; başvuran kendi başvurusunu KABUL yaptı",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "BEKLIYOR",
+        "KABUL"
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "durum": [
+        "ACIK",
+        "SAHIPLENDIRILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "KABUL",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-09-OWNER",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; başvuran kendi başvurusunu KABUL yaptı",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "BEKLIYOR",
+        "KABUL"
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "durum": [
+        "ACIK",
+        "SAHIPLENDIRILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "KABUL",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-09-ADMIN",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; başvuru 4 kabul edildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "BEKLIYOR",
+        "KABUL"
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "durum": [
+        "ACIK",
+        "SAHIPLENDIRILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "KABUL",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "SHP-09-ADMIN",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: ilanlar_basvuru, ilanlar_ilan; başvuru 4 kabul edildi",
+   "db_fark": {
+    "ilanlar_basvuru": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "BEKLIYOR",
+        "KABUL"
+       ]
+      }
+     }
+    },
+    "ilanlar_ilan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "2": {
+       "durum": [
+        "ACIK",
+        "SAHIPLENDIRILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ilan": 2,
+    "basvuran": "gizem.polat",
+    "gerekce": "Daha önce iki köpek sahiplendim, veteriner desteğim hazır.",
+    "telefon": "05000000014",
+    "durum": "KABUL",
+    "olusturulma": "2026-11-13T13:00:00+03:00"
+   }
+  }
+ ],
+ "ek_kontroller": [
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/99/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/99/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/ilanlar/2/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/ilanlar/2/basvurular/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/2/",
+   "kullanici": "selin.koc",
+   "kanal": "test_istemcisi",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/basvurular/2/",
+   "kullanici": "selin.koc",
+   "kanal": "http",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "gizem.polat",
+   "kanal": "test_istemcisi",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "gizem.polat",
+   "kanal": "http",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "okan.sari",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/basvurular/4/",
+   "kullanici": "okan.sari",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "barinak.yonetici",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "emre.aydin",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "SHP-09 kusur kapsamı (gereksinim: 403)"
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/basvurular/4/karar/",
+   "kullanici": "emre.aydin",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "SHP-09 kusur kapsamı (gereksinim: 403)"
+  }
+ ]
+}

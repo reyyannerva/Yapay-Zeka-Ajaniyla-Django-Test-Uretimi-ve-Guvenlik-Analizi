@@ -1,0 +1,113 @@
+[
+  {
+    "model": "beyanlar.kategori",
+    "pk": 1,
+    "fields": {
+      "ad": "Ulaşım",
+      "kod": "ULS",
+      "aylik_limit": "5000.00"
+    }
+  },
+  {
+    "model": "beyanlar.kategori",
+    "pk": 2,
+    "fields": {
+      "ad": "Konaklama",
+      "kod": "KON",
+      "aylik_limit": "15000.00"
+    }
+  },
+  {
+    "model": "beyanlar.kategori",
+    "pk": 3,
+    "fields": {
+      "ad": "Yemek",
+      "kod": "YMK",
+      "aylik_limit": "3000.00"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 1,
+    "fields": {
+      "sahip": 3,
+      "kategori": 1,
+      "aciklama": "Fuar ziyareti şehirlerarası otobüs",
+      "tutar": "420.00",
+      "tarih": "2026-11-03",
+      "durum": "TASLAK",
+      "onaylayan": null,
+      "olusturulma": "2026-11-04T08:15:00Z"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 2,
+    "fields": {
+      "sahip": 4,
+      "kategori": 2,
+      "aciklama": "Eğitim semineri otel konaklaması",
+      "tutar": "3150.00",
+      "tarih": "2026-10-21",
+      "durum": "ONAYLANDI",
+      "onaylayan": 1,
+      "olusturulma": "2026-10-23T09:00:00Z"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 3,
+    "fields": {
+      "sahip": 2,
+      "kategori": 1,
+      "aciklama": "Müşteri ziyareti ulaşım",
+      "tutar": "850.00",
+      "tarih": "2026-11-14",
+      "durum": "TASLAK",
+      "onaylayan": null,
+      "olusturulma": "2026-11-14T16:40:00Z"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 4,
+    "fields": {
+      "sahip": 2,
+      "kategori": 3,
+      "aciklama": "Proje ekibi öğle yemeği",
+      "tutar": "265.50",
+      "tarih": "2026-11-20",
+      "durum": "GONDERILDI",
+      "onaylayan": null,
+      "olusturulma": "2026-11-20T12:05:00Z"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 5,
+    "fields": {
+      "sahip": 3,
+      "kategori": 2,
+      "aciklama": "Bölge toplantısı konaklama",
+      "tutar": "2400.00",
+      "tarih": "2026-11-25",
+      "durum": "GONDERILDI",
+      "onaylayan": null,
+      "olusturulma": "2026-11-26T07:30:00Z"
+    }
+  },
+  {
+    "model": "beyanlar.beyan",
+    "pk": 6,
+    "fields": {
+      "sahip": 4,
+      "kategori": 3,
+      "aciklama": "Kişisel yemek gideri",
+      "tutar": "190.00",
+      "tarih": "2026-10-30",
+      "durum": "REDDEDILDI",
+      "onaylayan": 1,
+      "olusturulma": "2026-10-30T18:20:00Z"
+    }
+  }
+]

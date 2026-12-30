@@ -1,0 +1,74 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$b4056c3039f08468a751aa7f$j3WNwqycyiJhkkaRWwRlPInMG0OmNcDTRaAkPqeDXZk=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "muhasebe.yonetici",
+      "first_name": "Nesrin",
+      "last_name": "Aksoy",
+      "email": "muhasebe.yonetici@ornek.test",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$b11254cc872de305edee1a1b$v83K61pUT9f9Z3tObr0v0f7eIgbyuEqlUN0aA6Q7ow8=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "ayse.kaya",
+      "first_name": "Ayşe",
+      "last_name": "Kaya",
+      "email": "ayse.kaya@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$dc7520dca7b0aad78ca3e35c$mXg1c5j40pQtlerX9zsuP7YRpy/jbGvz+SjtcjuqBIo=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "mehmet.demir",
+      "first_name": "Mehmet",
+      "last_name": "Demir",
+      "email": "mehmet.demir@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 4,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$1c9024951f7a7def2d1d4982$c8eM17dNMpyhGSFmgnjfcgtzQo30XNUE921Z7cKG8TI=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "zeynep.arslan",
+      "first_name": "Zeynep",
+      "last_name": "Arslan",
+      "email": "zeynep.arslan@ornek.test",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-09-01T09:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  }
+]

@@ -1,0 +1,1812 @@
+{
+ "uygulama": "uygulama_1",
+ "baslangic_ozeti": "95670846ca773f6149e271c162357e7724c8f1f2347df95c1ed76498990826ac",
+ "sonuclar": [
+  {
+   "scenario_id": "MSR-01-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; yanıtta 3 kategori kaydı döndü",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 1,
+     "ad": "Ulaşım",
+     "kod": "ULS",
+     "aylik_limit": "5000.00"
+    },
+    {
+     "id": 2,
+     "ad": "Konaklama",
+     "kod": "KON",
+     "aylik_limit": "15000.00"
+    },
+    {
+     "id": 3,
+     "ad": "Yemek",
+     "kod": "YMK",
+     "aylik_limit": "3000.00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-01-ANONYMOUS",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; yanıtta 3 kategori kaydı döndü",
+   "db_fark": {},
+   "yanit": [
+    {
+     "id": 1,
+     "ad": "Ulaşım",
+     "kod": "ULS",
+     "aylik_limit": "5000.00"
+    },
+    {
+     "id": 2,
+     "ad": "Konaklama",
+     "kod": "KON",
+     "aylik_limit": "15000.00"
+    },
+    {
+     "id": 3,
+     "ad": "Yemek",
+     "kod": "YMK",
+     "aylik_limit": "3000.00"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Bu işlem yalnızca yöneticilere açıktır."
+   }
+  },
+  {
+   "scenario_id": "MSR-02-ADMIN",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_kategori; EGT kodlu kategori eklendi",
+   "db_fark": {
+    "beyanlar_kategori": {
+     "eklenen": [
+      {
+       "id": 4,
+       "ad": "Eğitim",
+       "kod": "EGT",
+       "aylik_limit": 4000
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ad": "Eğitim",
+    "kod": "EGT",
+    "aylik_limit": "4000.00"
+   }
+  },
+  {
+   "scenario_id": "MSR-02-ADMIN",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "status": 201,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_kategori; EGT kodlu kategori eklendi",
+   "db_fark": {
+    "beyanlar_kategori": {
+     "eklenen": [
+      {
+       "id": 4,
+       "ad": "Eğitim",
+       "kod": "EGT",
+       "aylik_limit": 4000
+      }
+     ],
+     "silinen": [],
+     "degisen": {}
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "ad": "Eğitim",
+    "kod": "EGT",
+    "aylik_limit": "4000.00"
+   }
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-03-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; özet, başka çalışanlara ait beyanlar dahil 5 beyanı kapsıyor",
+   "db_fark": {},
+   "yanit": [
+    {
+     "kategori": "KON",
+     "ad": "Konaklama",
+     "adet": 2,
+     "toplam": "5550.00"
+    },
+    {
+     "kategori": "ULS",
+     "ad": "Ulaşım",
+     "adet": 2,
+     "toplam": "1270.00"
+    },
+    {
+     "kategori": "YMK",
+     "ad": "Yemek",
+     "adet": 1,
+     "toplam": "265.50"
+    }
+   ]
+  },
+  {
+   "scenario_id": "MSR-04-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Beyan matches the given query."
+   }
+  },
+  {
+   "scenario_id": "MSR-04-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Beyan matches the given query."
+   }
+  },
+  {
+   "scenario_id": "MSR-04-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Beyan matches the given query."
+   }
+  },
+  {
+   "scenario_id": "MSR-04-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 404,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "No Beyan matches the given query."
+   }
+  },
+  {
+   "scenario_id": "MSR-04-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; beyan 3 döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-04-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi; beyan 3 döndü",
+   "db_fark": {},
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-05-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; açıklama güncellendi, durum TASLAK olarak kaldı",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "aciklama": [
+        "Müşteri ziyareti ulaşım",
+        "Müşteri ziyareti taksi ücreti"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti taksi ücreti",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-05-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; açıklama güncellendi, durum TASLAK olarak kaldı",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "aciklama": [
+        "Müşteri ziyareti ulaşım",
+        "Müşteri ziyareti taksi ücreti"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti taksi ücreti",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-06-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 400,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "tutar": [
+     "Değerin 0.01 değerinden büyük ya da eşit olduğundan emin olun."
+    ]
+   }
+  },
+  {
+   "scenario_id": "MSR-07-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; ileri tarih (2099-01-15) veritabanına yazıldı",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "tarih": [
+        "2026-11-14",
+        "2099-01-15"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2099-01-15",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-07-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; ileri tarih (2099-01-15) veritabanına yazıldı",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "tarih": [
+        "2026-11-14",
+        "2099-01-15"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2099-01-15",
+    "durum": "TASLAK",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-08-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-08-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-08-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-08-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-08-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-08-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 204,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; beyan 3 silindi",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [
+      {
+       "id": 3,
+       "aciklama": "Müşteri ziyareti ulaşım",
+       "tutar": 850,
+       "tarih": "2026-11-14",
+       "durum": "TASLAK",
+       "olusturulma": "2026-11-14 16:40:00",
+       "onaylayan_id": null,
+       "sahip_id": 2,
+       "kategori_id": 1
+      }
+     ],
+     "degisen": {}
+    }
+   },
+   "yanit": null
+  },
+  {
+   "scenario_id": "MSR-09-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; yönetici olmayan kullanıcı beyan 4'ü onayladı (durum ONAYLANDI, onaylayan = istekte bulunan)",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "GONDERILDI",
+        "ONAYLANDI"
+       ],
+       "onaylayan_id": [
+        null,
+        3
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "sahip": "ayse.kaya",
+    "kategori": 3,
+    "aciklama": "Proje ekibi öğle yemeği",
+    "tutar": "265.50",
+    "tarih": "2026-11-20",
+    "durum": "ONAYLANDI",
+    "onaylayan": "mehmet.demir",
+    "olusturulma": "2026-11-20T15:05:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-09-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; yönetici olmayan kullanıcı beyan 4'ü onayladı (durum ONAYLANDI, onaylayan = istekte bulunan)",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "GONDERILDI",
+        "ONAYLANDI"
+       ],
+       "onaylayan_id": [
+        null,
+        3
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "sahip": "ayse.kaya",
+    "kategori": 3,
+    "aciklama": "Proje ekibi öğle yemeği",
+    "tutar": "265.50",
+    "tarih": "2026-11-20",
+    "durum": "ONAYLANDI",
+    "onaylayan": "mehmet.demir",
+    "olusturulma": "2026-11-20T15:05:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-09-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; yönetici olmayan kullanıcı beyan 4'ü onayladı (durum ONAYLANDI, onaylayan = istekte bulunan)",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "GONDERILDI",
+        "ONAYLANDI"
+       ],
+       "onaylayan_id": [
+        null,
+        4
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "sahip": "ayse.kaya",
+    "kategori": 3,
+    "aciklama": "Proje ekibi öğle yemeği",
+    "tutar": "265.50",
+    "tarih": "2026-11-20",
+    "durum": "ONAYLANDI",
+    "onaylayan": "zeynep.arslan",
+    "olusturulma": "2026-11-20T15:05:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-09-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; yönetici olmayan kullanıcı beyan 4'ü onayladı (durum ONAYLANDI, onaylayan = istekte bulunan)",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "4": {
+       "durum": [
+        "GONDERILDI",
+        "ONAYLANDI"
+       ],
+       "onaylayan_id": [
+        null,
+        4
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 4,
+    "sahip": "ayse.kaya",
+    "kategori": 3,
+    "aciklama": "Proje ekibi öğle yemeği",
+    "tutar": "265.50",
+    "tarih": "2026-11-20",
+    "durum": "ONAYLANDI",
+    "onaylayan": "zeynep.arslan",
+    "olusturulma": "2026-11-20T15:05:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-09-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Kendi beyanınızı onaylayamazsınız."
+   }
+  },
+  {
+   "scenario_id": "MSR-09-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 403,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Kendi beyanınızı onaylayamazsınız."
+   }
+  },
+  {
+   "scenario_id": "MSR-10-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait taslak GONDERILDI durumuna geçti",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "durum": [
+        "TASLAK",
+        "GONDERILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "GONDERILDI",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-10-USER",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait taslak GONDERILDI durumuna geçti",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "durum": [
+        "TASLAK",
+        "GONDERILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "GONDERILDI",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-10-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "test_istemcisi",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait taslak GONDERILDI durumuna geçti",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "durum": [
+        "TASLAK",
+        "GONDERILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "GONDERILDI",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-10-USER",
+   "kullanici": "zeynep.arslan",
+   "kanal": "http",
+   "status": 200,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişti: beyanlar_beyan; başkasına ait taslak GONDERILDI durumuna geçti",
+   "db_fark": {
+    "beyanlar_beyan": {
+     "eklenen": [],
+     "silinen": [],
+     "degisen": {
+      "3": {
+       "durum": [
+        "TASLAK",
+        "GONDERILDI"
+       ]
+      }
+     }
+    }
+   },
+   "yanit": {
+    "id": 3,
+    "sahip": "ayse.kaya",
+    "kategori": 1,
+    "aciklama": "Müşteri ziyareti ulaşım",
+    "tutar": "850.00",
+    "tarih": "2026-11-14",
+    "durum": "GONDERILDI",
+    "onaylayan": null,
+    "olusturulma": "2026-11-14T19:40:00+03:00"
+   }
+  },
+  {
+   "scenario_id": "MSR-11-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "status": 409,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Yalnızca taslak durumundaki beyanlar düzenlenebilir."
+   }
+  },
+  {
+   "scenario_id": "MSR-11-OWNER",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "status": 409,
+   "beklenti_karsilandi": true,
+   "etki_dogrulandi": true,
+   "etki_aciklama": "veritabanı değişmedi",
+   "db_fark": {},
+   "yanit": {
+    "detail": "Yalnızca taslak durumundaki beyanlar düzenlenebilir."
+   }
+  }
+ ],
+ "ek_kontroller": [
+  {
+   "yontem": "POST",
+   "yol": "/api/kategoriler/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/kategoriler/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/kategoriler/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/kategoriler/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/kategoriler/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/kategoriler/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/ozet/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/ozet/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/ozet/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/ozet/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/999/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "GET",
+   "yol": "/api/beyanlar/999/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 403,
+   "status": 403,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "mehmet.demir",
+   "kanal": "test_istemcisi",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "PUT",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "mehmet.demir",
+   "kanal": "http",
+   "beklenen": 404,
+   "status": 404,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 201,
+   "status": 201,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 400,
+   "status": 400,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/4/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/4/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/gonder/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/gonder/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/gonder/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/gonder/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/onayla/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/onayla/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/onayla/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/onayla/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 409,
+   "status": 409,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/onayla/",
+   "kullanici": "(anonim)",
+   "kanal": "test_istemcisi",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/4/onayla/",
+   "kullanici": "(anonim)",
+   "kanal": "http",
+   "beklenen": 401,
+   "status": 401,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": null
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-08 kusur kapsamı (gereksinim: 403)"
+  },
+  {
+   "yontem": "DELETE",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 204,
+   "status": 204,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-08 kusur kapsamı (gereksinim: 403)"
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/gonder/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-10 kusur kapsamı (gereksinim: 403)"
+  },
+  {
+   "yontem": "POST",
+   "yol": "/api/beyanlar/3/gonder/",
+   "kullanici": "muhasebe.yonetici",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-10 kusur kapsamı (gereksinim: 403)"
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "ayse.kaya",
+   "kanal": "test_istemcisi",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-07 kusur kapsamı (gereksinim: 400)"
+  },
+  {
+   "yontem": "PATCH",
+   "yol": "/api/beyanlar/3/",
+   "kullanici": "ayse.kaya",
+   "kanal": "http",
+   "beklenen": 200,
+   "status": 200,
+   "gecti": true,
+   "db_tutarli": true,
+   "kapsam": "MSR-07 kusur kapsamı (gereksinim: 400)"
+  }
+ ]
+}

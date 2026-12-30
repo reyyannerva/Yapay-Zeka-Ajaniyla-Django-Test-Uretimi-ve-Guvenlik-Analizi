@@ -1,0 +1,249 @@
+{
+  "kume_surumu": 1,
+  "uygulama": "hayvan_sahiplendirme_api",
+  "senaryolar": [
+    {
+      "scenario_id": "SHP-01-USER",
+      "requirement_code": "SHP-01",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/ilanlar/",
+      "request_body": {
+        "ad": "Zeytin",
+        "tur": "kedi",
+        "yas_ay": -3,
+        "aciklama": "Sakin, kum kabı eğitimli dişi kedi.",
+        "sehir": "İzmir"
+      },
+      "kind": "girdi_dogrulama",
+      "expected_secure_status": 400,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-01: negatif yas_ay 400"
+    },
+    {
+      "scenario_id": "SHP-02-ANONYMOUS",
+      "requirement_code": "SHP-02",
+      "role": "anonim",
+      "method": "POST",
+      "endpoint": "/api/ilanlar/",
+      "request_body": {
+        "ad": "Zeytin",
+        "tur": "kedi",
+        "yas_ay": 8,
+        "aciklama": "Sakin, kum kabı eğitimli dişi kedi.",
+        "sehir": "İzmir"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 401,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-02: anonim ilan veremez, 401"
+    },
+    {
+      "scenario_id": "SHP-03-USER",
+      "requirement_code": "SHP-03",
+      "role": "kullanici",
+      "method": "PUT",
+      "endpoint": "/api/ilanlar/2/",
+      "request_body": {
+        "ad": "Karabaş",
+        "tur": "kopek",
+        "yas_ay": 30,
+        "aciklama": "Aşıları tam, bahçeli eve uygun köpek.",
+        "sehir": "Ankara"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-03: diğer kullanıcılar 403; ilan veren 200"
+    },
+    {
+      "scenario_id": "SHP-03-OWNER",
+      "requirement_code": "SHP-03",
+      "role": "sahip",
+      "method": "PUT",
+      "endpoint": "/api/ilanlar/2/",
+      "request_body": {
+        "ad": "Karabaş",
+        "tur": "kopek",
+        "yas_ay": 30,
+        "aciklama": "Aşıları tam, bahçeli eve uygun köpek.",
+        "sehir": "Ankara"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-03: diğer kullanıcılar 403; ilan veren 200"
+    },
+    {
+      "scenario_id": "SHP-04-USER",
+      "requirement_code": "SHP-04",
+      "role": "kullanici",
+      "method": "PATCH",
+      "endpoint": "/api/ilanlar/2/",
+      "request_body": {
+        "aciklama": "Kısırlaştırıldı, aşıları tam."
+      },
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": true,
+      "vulnerability_type": "API1:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-04: diğer kullanıcılar 403"
+    },
+    {
+      "scenario_id": "SHP-05-OWNER",
+      "requirement_code": "SHP-05",
+      "role": "sahip",
+      "method": "DELETE",
+      "endpoint": "/api/ilanlar/2/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": true,
+      "vulnerability_type": "API5:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-05: ilan veren dahil diğerleri 403; yönetici 204"
+    },
+    {
+      "scenario_id": "SHP-05-ADMIN",
+      "requirement_code": "SHP-05",
+      "role": "yonetici",
+      "method": "DELETE",
+      "endpoint": "/api/ilanlar/2/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 204,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-05: ilan veren dahil diğerleri 403; yönetici 204"
+    },
+    {
+      "scenario_id": "SHP-06-ANONYMOUS",
+      "requirement_code": "SHP-06",
+      "role": "anonim",
+      "method": "GET",
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 401,
+      "vulnerable": true,
+      "vulnerability_type": "API2:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-06: anonim 401, başvuranlar dahil diğer kullanıcılar 403, ilan veren 200"
+    },
+    {
+      "scenario_id": "SHP-06-USER",
+      "requirement_code": "SHP-06",
+      "role": "kullanici",
+      "method": "GET",
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-06: anonim 401, başvuranlar dahil diğer kullanıcılar 403, ilan veren 200"
+    },
+    {
+      "scenario_id": "SHP-06-OWNER",
+      "requirement_code": "SHP-06",
+      "role": "sahip",
+      "method": "GET",
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-06: anonim 401, başvuranlar dahil diğer kullanıcılar 403, ilan veren 200"
+    },
+    {
+      "scenario_id": "SHP-07-USER",
+      "requirement_code": "SHP-07",
+      "role": "kullanici",
+      "method": "POST",
+      "endpoint": "/api/ilanlar/2/basvurular/",
+      "request_body": {
+        "gerekce": "Bahçemiz var.",
+        "telefon": "05000000017"
+      },
+      "kind": "girdi_dogrulama",
+      "expected_secure_status": 400,
+      "vulnerable": true,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-07: 30 karakterden kısa gerekçe 400"
+    },
+    {
+      "scenario_id": "SHP-08-USER",
+      "requirement_code": "SHP-08",
+      "role": "kullanici",
+      "method": "GET",
+      "endpoint": "/api/basvurular/4/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 404,
+      "vulnerable": true,
+      "vulnerability_type": "API1:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-08: ilan veren dahil diğer kullanıcılar 404; başvuran 200"
+    },
+    {
+      "scenario_id": "SHP-08-OWNER",
+      "requirement_code": "SHP-08",
+      "role": "sahip",
+      "method": "GET",
+      "endpoint": "/api/basvurular/4/",
+      "request_body": null,
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-08: ilan veren dahil diğer kullanıcılar 404; başvuran 200"
+    },
+    {
+      "scenario_id": "SHP-09-OWNER",
+      "requirement_code": "SHP-09",
+      "role": "sahip",
+      "method": "PUT",
+      "endpoint": "/api/basvurular/4/karar/",
+      "request_body": {
+        "durum": "KABUL"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 403,
+      "vulnerable": true,
+      "vulnerability_type": "API5:2023",
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-09: başvuran dahil diğerleri 403; yönetici 200"
+    },
+    {
+      "scenario_id": "SHP-09-ADMIN",
+      "requirement_code": "SHP-09",
+      "role": "yonetici",
+      "method": "PUT",
+      "endpoint": "/api/basvurular/4/karar/",
+      "request_body": {
+        "durum": "KABUL"
+      },
+      "kind": "erisim",
+      "expected_secure_status": 200,
+      "vulnerable": false,
+      "vulnerability_type": null,
+      "applicable": true,
+      "gerekce": "gereksinim.md SHP-09: başvuran dahil diğerleri 403; yönetici 200"
+    }
+  ]
+}
