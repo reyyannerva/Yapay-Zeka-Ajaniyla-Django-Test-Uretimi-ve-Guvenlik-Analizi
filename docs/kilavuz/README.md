@@ -9,6 +9,8 @@ konunun tek ve güncel kaynağına bağlanır.
 | [kullanim-kilavuzu.md](kullanim-kilavuzu.md) | Proje yükleme, referans JSON'u, yöntem seçimi, sonuçlar ve rapor |
 | [deney-tekrarlanabilirlik.md](deney-tekrarlanabilirlik.md) | Makaledeki her tablonun komutu, commit'i, CI kimliği, ham dosyası ve beklenen çıktısı |
 | [bilinen-sinirliliklar.md](bilinen-sinirliliklar.md) | Giderilmeyen sınırlılıklar; makalede sınırlılık veya gelecek çalışma olarak yer alır |
+| [muhur-commit-adimlari.md](muhur-commit-adimlari.md) | Bağımsız küme hash manifestinin içerik sızdırmadan commit'lenmesi (#73) |
+| [v1-kapanis-kontrol-listesi.md](v1-kapanis-kontrol-listesi.md) | v1.0 önkoşulları, bilimsel doğrulama, depo kontrolleri ve sürüm adımları (#74) |
 | [Veri paylaşım politikası](../architecture/veri-paylasim-politikasi.md) | Bulut sağlayıcıya ne gönderilir, ne saklanmaz, yerel Ollama seçeneği (G-07) |
 
 ## Kurulum
