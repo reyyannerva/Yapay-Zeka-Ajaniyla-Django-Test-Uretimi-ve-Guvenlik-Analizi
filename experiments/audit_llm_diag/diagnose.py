@@ -52,6 +52,13 @@ if os.environ.get("PYGOAT_DIR"):
     PROJECTS["pygoat"] = (Path(os.environ["PYGOAT_DIR"]), PYGOAT / "references/pygoat_dev.json")
 EXTRA_FILES = {"pygoat": {"introduction/fixtures/tk_kullanicilar.json": PYGOAT / "fixtures/tk_kullanicilar.json"}}
 SELECTED = [p for p in os.environ.get("DIAG_PROJECTS", "destek_api,ekipman_api,rota_api").split(",") if p]
+# H10-02 nihai koşu / deneme koşusu (experiments/final_eval): çözülmüş kümenin kökü verilirse yalnızca o kümenin
+# uygulamaları koşulur. Ürüne yalnızca ``proje/`` ve ``reference.json`` gider; ``ground_truth.json`` okunmaz.
+if os.environ.get("DIAG_SET_DIR"):
+    _set = Path(os.environ["DIAG_SET_DIR"])
+    PROJECTS = {d.name: (d / "proje", d / "reference.json") for d in sorted(_set.iterdir())
+                if (d / "reference.json").is_file()}
+    SELECTED = sorted(PROJECTS)
 METHODS = tuple(os.environ.get("DIAG_METHODS", "DIRECT_LLM").split(","))
 MODEL = os.environ.get("DIAG_MODEL", "")
 SECRET = re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}")
@@ -184,6 +191,7 @@ def main(out: Path) -> int:
     data = {"commit": os.environ.get("GITHUB_SHA"), "model": f"OLLAMA/{MODEL}", "variant": os.environ.get("DIAG_VARIANT"),
             "prompt_version": os.environ.get("LLM_PROMPT_VERSION") or None,
             "direct_reference_filter": os.environ.get("GENERATION_DIRECT_LLM_REFERENCE_FILTER", "true"),
+            "method_key": os.environ.get("DIAG_METHOD_KEY") or None, "rep": os.environ.get("DIAG_REP") or None,
             "summary": summary, "runs": runs}
     text = json.dumps(data, ensure_ascii=False, indent=1, default=str)
     if SECRET.search(text):
