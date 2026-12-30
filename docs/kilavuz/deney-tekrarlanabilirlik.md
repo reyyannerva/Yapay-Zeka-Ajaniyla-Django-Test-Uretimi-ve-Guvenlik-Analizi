@@ -29,13 +29,14 @@ bir arşive indirildi:
 - 47394457018, 47397331059, 47400851466;
 - 47649400812;
 - 49752389995, 49752394942, 49760319601, 49766345575, 49767461227;
+- 52790391879, 52790413698 (ürün `e40afd0` üzerinde yenilenen geliştirme koşuları; son tarih 2027-01-29);
 - 51322891617, 51333727686, 51346351446, 51357927774, 51360904131, 51380291830.
 
 Arşivin özellikleri:
 
-- **Boyut:** 343 dosya, 39 MB.
+- **Boyut:** 386 dosya.
 - **Bütünlük:** Dosya özetleri [ci-arsiv-SHA256SUMS.txt](ci-arsiv-SHA256SUMS.txt) içindedir. Dosyanın kendi SHA-256
-  özeti `eb66a640e3c3d95bf47327731c2f30eff311fe7b1a9a8d43b855343560f5daa5`'tir.
+  özeti `9363e9670610ba8522d2c6f20cda3ca7f244acb247e84edcfc25d4f9170a26f3`'tir.
 - **Denetim:** Arşiv kökünde `sha256sum -c SHA256SUMS` komutu bütün dosyaları doğrular.
 - **İçerik:** Gerçek sır içermez. Sır biçimine benzeyen tek eşleşme redaksiyon testinin sahte parametre adlarıdır.
 
@@ -88,8 +89,17 @@ T-SEC, T-MUT, T-FP ve T-MCN tabloları bu belgenin hazırlanması sırasında ba
 - **Neyle:** `main` `e40afd0` üzerinde, yukarıdaki arşivden.
 - **Sonuç:** Üretilen JSON ve Markdown dosyaları, `gelistirme-istatistikleri.json` ve `.md` dosyalarının `7922934`
   commit'indeki sürümüyle **bayt bayt aynıdır** (`cmp` farksız).
-- **Not:** Bu dosyalar daha sonra yeni geliştirme koşularıyla güncellenirse T-SEC/T-MUT/T-FP/T-MCN satırları yeni
-  koşu kimlikleriyle yenilenir. Yukarıdaki kayıt `7922934` sürümü için geçerli kalır.
+- **Güncel sürüm (#148, `a66dd49`):** Geliştirme istatistikleri dondurulacak ürün `e40afd0` üzerinde yenilendi.
+  - Koşular: mutasyon 52790413698, teşhis 52790391879; 5 uygulama, `qwen2.5-coder:1.5b`.
+  - Güncel T-SEC/T-MUT/T-FP/T-MCN komutu:
+    `python experiments/paper_stats/dev_stats.py --mutation <arşiv>/52790413698/mutation-mut6-*/mutation.json --diagnostic <arşiv>/52790391879/llm-diagnostic-cov-*/diagnostic.json --json <çıktı>.json --md <çıktı>.md`
+    ([metrik tanımları §9](../evaluation/h10-02/metrik-tanimlari.md)).
+  - Aynı kişi aynı gün arşivden yeniden hesapladı.
+  - Markdown çıktısı `b176903`'teki `gelistirme-istatistikleri.md` ile **bayt bayt aynı**.
+  - JSON çıktısında yalnızca iki bootstrap alt sınırı (`direct-v2-scientific`, `f1_ci95[0]`) son basamakta farklı:
+    `0.935064935064935` / `0.9350649350649352`, fark < 1e-15. Kaynak, kayan nokta hesabının platforma bağlı
+    yuvarlamasıdır; yayımlanan üç ondalıklı değerler aynıdır.
+  - Yukarıdaki `7922934` kaydı o sürüm için geçerli kalır.
 
 Diğer satırlar yeniden koşulmadı. Bu satırlardaki komutlar ilgili belgelerden alınmıştır.
 
