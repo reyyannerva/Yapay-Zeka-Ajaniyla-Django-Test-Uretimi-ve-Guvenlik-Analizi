@@ -30,13 +30,14 @@ bir arşive indirildi:
 - 47649400812;
 - 49752389995, 49752394942, 49760319601, 49766345575, 49767461227;
 - 52790391879, 52790413698 (ürün `e40afd0` üzerinde yenilenen geliştirme koşuları; son tarih 2027-01-29);
+- 52833939609 (**nihai bağımsız koşu**, `77d247f`; 155 dosya; §3);
 - 51322891617, 51333727686, 51346351446, 51357927774, 51360904131, 51380291830.
 
 Arşivin özellikleri:
 
-- **Boyut:** 386 dosya.
+- **Boyut:** 541 dosya (nihai koşu dahil).
 - **Bütünlük:** Dosya özetleri [ci-arsiv-SHA256SUMS.txt](ci-arsiv-SHA256SUMS.txt) içindedir. Dosyanın kendi SHA-256
-  özeti `9363e9670610ba8522d2c6f20cda3ca7f244acb247e84edcfc25d4f9170a26f3`'tir.
+  özeti `cab32d8de3cbb481483f77d789239bf8b28e9568a05e09a7e0a46a3d3aa2f573`'tir.
 - **Denetim:** Arşiv kökünde `sha256sum -c SHA256SUMS` komutu bütün dosyaları doğrular.
 - **İçerik:** Gerçek sır içermez. Sır biçimine benzeyen tek eşleşme redaksiyon testinin sahte parametre adlarıdır.
 
@@ -103,14 +104,30 @@ T-SEC, T-MUT, T-FP ve T-MCN tabloları bu belgenin hazırlanması sırasında ba
 
 Diğer satırlar yeniden koşulmadı. Bu satırlardaki komutlar ilgili belgelerden alınmıştır.
 
-## 3. Nihai bağımsız değerlendirme (#71) — bekliyor
+## 3. Nihai bağımsız değerlendirme (#71)
 
-Bu bölüm nihai koşudan sonra doldurulur. Satırlar dondurma manifestinden alınır
-([nihai küme protokolü §5](../audit/week-01-07/nihai-kume-protokolu.md)).
+Satırlar dondurma manifestinden alınır ([nihai küme protokolü §5](../audit/week-01-07/nihai-kume-protokolu.md)).
+
+### Koşu
+
+| Alan | Değer |
+|---|---|
+| Koşu | CI koşusu 52833939609 (`h10-02-nihai-kosu.yml`, `mod=nihai`, 2026-12-30T20:29:42Z–21:06:00Z) |
+| Sonuç | 27/27 iş başarılı: hazırlık, 25 üretim, puanlama |
+| Commit | Main `77d247f`: dondurma `c7d1a0b` (`v1.0-rc1`) ve yalnızca arşiv eklemesi (#153) |
+| Mühür | 27 doğrulama kaydının (`muhur-dogrulama.json`) hepsinde `ok: true`, 88/88 dosya, `archive_ok: true` |
+| Model özetleri | Manifestteki özetlerle aynı: 3B `f72c60ca…`, 1.5B `d7372fd8…` |
+| Sandbox imajı | `sha256:d3361253…`, `testkalkan-sandbox:h7-02` |
+
+### Tablolar
 
 | ID | Tablo | Komut | Dondurma commit'i | CI koşusu | Ham dosya | Beklenen çıktı | Bağımsız yeniden hesap (#74) |
 |---|---|---|---|---|---|---|---|
-| F-SEC | Nihai güvenlik tespiti | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
-| F-FP | Nihai ilk geçiş, ham ve aktör düzeltmeli | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
-| F-MUT | Nihai mutasyon skoru (varsa) | (#71) | (#71) | (#71) | (#71) | (#71) | bekliyor |
-| F-SET | Küme mührü `nihai-kume-hash.json` | — | (#73) | — | — | Hash, nihai koşudan önce commit'lenmiş | bekliyor |
+| F-SEC | Nihai güvenlik tespiti (türden bağımsız ve tür eşleşmeli F1, McNemar + Holm) | `python experiments/final_eval/final_stats.py --set <küme>/nihai-kume --diagnostic <arşiv>/52833939609/nihai-*/diagnostic.json --kind final --json <çıktı>.json --md <çıktı>.md` | `c7d1a0b` | 52833939609 | Arşiv `52833939609/nihai-*/diagnostic.json` (25 dosya) | `nihai-sonuclar-52833939609/sonuclar.{json,md}` | Aynı (2026-12-31, muhafız): JSON'da 0 fark (tolerans 1e-12), Markdown aynı |
+| F-FP | Nihai doğru sonuç ve ilk geçiş, ham ve aktör düzeltmeli | aynı | `c7d1a0b` | 52833939609 | aynı | aynı | Aynı |
+| F-MUT | Nihai mutasyon skoru | — | — | — | — | Uygulanmadı: nihai kümede tek varyant (metrik tanımları §2.1) | — |
+| F-SET | Küme mührü `nihai-kume-hash.json` | — | `cfa8fa4` (birleştirme `bac2be3`) | — | — | Hash nihai koşudan önce commit'lendi; arşiv SHA-256 `725aa0f3…` | Yeniden hesapta kullanılan 66 uygulama dosyası mühürle birebir |
+
+**Yeniden hesap kökü.** Etiketler ürüne hiçbir zaman verilmez. Yeniden hesap, muhafızın yerel kaynak kümesinden
+kurulan bir kökle yapıldı. Bu kökteki 66 uygulama dosyası, mühürdeki SHA-256 değerleriyle tek tek eşleşti. Parola
+kullanılmadı.
