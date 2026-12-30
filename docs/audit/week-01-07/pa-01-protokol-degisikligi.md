@@ -26,7 +26,7 @@ toplar. Çelişki durumunda öncelik sırası şöyledir:
 | 5 | Protokol §5–§7: puanlayıcı, paydalar, istatistik yöntemi | Metrik tanımlarındaki ön kayıt geçerlidir | Merve'nin H10-02 güncellemesiyle protokole işlendi ([metrik tanımları §8](../../evaluation/h10-02/metrik-tanimlari.md)). Bu kayıt onu tekrarlamaz |
 | 6 | Model ve tekrar | Qwen2.5-Coder 3B ve 1.5B (yerel Ollama, ücretsiz); LLM yöntemleri 3 tekrar; mevcut yöntem karşılaştırmaları korunur | Ekip kararı. Kanonik kayıt [MODEL_SELECTION_DECISION.md](MODEL_SELECTION_DECISION.md) ve metrik tanımları §1'dedir (#71). Model kimliği ve digest'i dondurma manifestine yazılır |
 | 7 | #73 gövdesi: PyGoat ayrılmış modülleri | İsteğe bağlı ikincil kol | Koşulmazsa sınırlılık olarak yazılır |
-| 8 | #73 kabul kriteri: PA-01, küme oluşturulmadan önce commit'lenmiş | Küme hazırlığı 2026-12-30'da başladı. Bu kayıt hazırlık sürerken, mühür ve dondurmadan önce commit'leniyor | Kararlar küme hazırlığından önce sözlü olarak alındı ve kılavuz sürüm 2'de (`2b840a1`) kayıtlıydı (45 senaryo, kotalar). Kayıt gecikmesi sapma olarak raporlanır |
+| 8 | #73 kabul kriteri: PA-01, küme oluşturulmadan önce commit'lenmiş | Küme hazırlığı 2026-12-30'da başladı. Bu kayıt hazırlık sürerken, mühür ve dondurmadan önce commit'leniyor | Kararlar küme hazırlığından önce sözlü olarak alındı ve küme hazırlığından önce kılavuz sürüm 1'de (`d452054`, 2026-12-30 15:59 +03:00) kayıtlıydı (45 senaryo, kotalar). Kayıt gecikmesi sapma olarak raporlanır |
 
 ## 2. Değişmeyenler
 
