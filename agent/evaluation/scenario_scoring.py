@@ -223,7 +223,10 @@ class ScenarioScoreV2(ScenarioScore):
 
 
 def score_v2(scenarios: list[LabeledScenarioV2], detections: list[DetectionV2],
-             attempted: set[str] | None = None) -> ScenarioScoreV2:
+             attempted: set[str] | None = None, match_type: bool = True) -> ScenarioScoreV2:
+    """``match_type=False``: açıklık türü eşleşmesi aranmaz (H10-02 G-11 kararı: birincil metrik açığın tespit
+    edilmesidir, tür doğruluğu ayrı raporlanır). Uç, aktör, beklenen davranış ve kanıt koşulları değişmez.
+    Varsayılan (``True``) yayımlanmış geliştirme sonuçlarının tanımıdır."""
     result = ScenarioScoreV2()
     known = {_key2(s.endpoint, s.method, s.actor) for s in scenarios}
     by_key: dict[tuple, list[DetectionV2]] = {}
@@ -253,7 +256,8 @@ def score_v2(scenarios: list[LabeledScenarioV2], detections: list[DetectionV2],
         claims = by_key.get(_key2(s.endpoint, s.method, s.actor), [])
         if len(claims) > 1:
             result.duplicate_detections += len(claims) - 1
-        matching = [d for d in claims if s.vulnerable and d.vulnerability_type == s.vulnerability_type
+        matching = [d for d in claims if s.vulnerable
+                    and (not match_type or d.vulnerability_type == s.vulnerability_type)
                     and d.expected_status == s.expected_secure_status
                     and d.observed_status is not None and 200 <= d.observed_status < 300]
         if s.vulnerable and matching:

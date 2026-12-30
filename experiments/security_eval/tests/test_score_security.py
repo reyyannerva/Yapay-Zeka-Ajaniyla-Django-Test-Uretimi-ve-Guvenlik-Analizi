@@ -94,3 +94,26 @@ def test_vuln_type_follows_reference_roles_not_route_shape():
     assert vuln_type("USER", "/api/kurslar/MAT101/", routes) == "BOLA"
     assert vuln_type("USER", "/api/kurslar/MAT101/", routes, frozenset({"ADMIN"}), "route_kwargs") == "BOLA"
     assert vuln_type("ANONYMOUS", "/x/", {}) == "AUTHN_MISSING"
+
+
+def test_type_agnostic_evaluation_counts_wrong_type_as_detection_and_reports_type_separately():
+    # H10-02 (G-11): birincil metrik tespittir; tür hatası bulgu düzeyinde ``wrong_type`` olarak ayrı kalır.
+    m = {"mutant_id": "m3", "classification": "NON_EQUIVALENT",
+         "probe_changes": [{"request": "GET /api/t/1/  @u2", "original": 404, "mutant": 200}],
+         "mutant_tests": run_tests() | {"T-01-USER": {"status": "FAIL", "observed_status": 200}},
+         "mutant_findings": [ev("T-01-USER", "AUTHZ_FUNCTION_ACCESS", 404, 200)]}
+    r = evaluate({"projects": [project([m])]}, match_type=False)
+    assert r["per_variant"][1]["per_scenario"] == {"T-01-USER": "TP"}
+    assert r["match_type"] is False and r["finding_level"]["wrong_type"] == 1
+
+
+def test_per_variant_reports_attempted_scenarios_for_paired_comparison():
+    # Eşleştirilmiş karşılaştırma (H10-02), yöntemin denediği ama puanlanmayan birimi (iddiasız, değişmeyen güvenli
+    # senaryo) örtük TN sayabilmek için varyant başına denenen senaryoları bilmelidir.
+    m = {"mutant_id": "m1", "classification": "NON_EQUIVALENT",
+         "probe_changes": [{"request": "GET /api/t/1/  @u2", "original": 404, "mutant": 200}],
+         "mutant_tests": run_tests(t1a="ERROR") | {"T-01-USER": {"status": "FAIL", "observed_status": 200}},
+         "mutant_findings": [ev("T-01-USER", "AUTHZ_OBJECT_ACCESS", 404, 200)]}
+    pv = {v["variant"]: v for v in evaluate({"projects": [project([m])]})["per_variant"]}
+    assert pv["original"]["attempted"] == ["T-01-ANONYMOUS", "T-01-USER", "T-02-USER"]
+    assert pv["m1"]["attempted"] == ["T-01-USER", "T-02-USER"]
