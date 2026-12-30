@@ -15,9 +15,9 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | Madde | Durum | Kanıt / bağımlılık |
 |---|---|---|
 | #72 teknik eksikler (G-07, G-11, G-14, G-18, G-19) `main`'de | ✅ | PR #142, #144, #145; K-62–K-64 |
-| #72 kılavuzlar | ⏳ PR #146 incelemede | [docs/kilavuz/](README.md) |
-| PA-01 ekip onayıyla commit'lendi (#73) | ⏳ | Kararlar: 45 senaryo, 3 tekrar, yapay zekâ destekli etiket doğrulaması. Metin henüz depoda değil |
-| Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ⏳ | [muhur-commit-adimlari.md](muhur-commit-adimlari.md) |
+| #72 kılavuzlar | ✅ | PR #146 (`82dea81`) |
+| PA-01 ekip onayıyla commit'lendi (#73) | ✅ (bu PR) | [pa-01-protokol-degisikligi.md](../audit/week-01-07/pa-01-protokol-degisikligi.md) |
+| Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ⏳ Küme 45/45 doğrulandı, kalite kontrolü 100/100; şifreli arşivin parola doğrulaması bekleniyor | [muhur-commit-adimlari.md](muhur-commit-adimlari.md) |
 | Dondurma commit'i ve manifest (#71) | ⏳ Merve | Model: Qwen2.5-Coder 3B ve 1.5B (yerel, Ollama). İstem, doğrulayıcı ve puanlayıcı sürümleri manifestte |
 | `v1.0-rc1` etiketi dondurma commit'ine | ⏳ | Dondurmadan sonra: `git tag -a v1.0-rc1 <dondurma-sha> -m "..."` ve `git push origin v1.0-rc1` |
 | Nihai koşu: 45 senaryo × 3 tekrar (#71) | ⏳ Merve | Dondurma ve çapraz kontrol tamamlanmadan başlamaz |
@@ -38,7 +38,7 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | Madde | Durum | Sonuç |
 |---|---|---|
 | CI yeşil (`main`) | ✅ | 52786439589: dört iş başarılı. v1.0 commit'inde yeniden bakılır |
-| Sır taraması: çalışma ağacı ve bütün git geçmişi | ✅ | Groq, Gemini, OpenAI, GitHub token ve özel anahtar biçimlerinde eşleşme 0. İzlenen `.env`, `.pem` veya `.key` dosyası yok. CI'daki sır taraması her koşuda çalışır |
+| Sır taraması: çalışma ağacı ve bütün git geçmişi | ✅ | 439 commit'te eklenen bütün satırlar tarandı. Taranan biçimler: Groq, Gemini, OpenAI, GitHub, AWS, Slack, JWT, özel anahtar ve değer atanmış `*_SECRET_KEY`, `*_PASSWORD`, `*_API_KEY`. Eşleşmelerin hepsi yer tutucu veya test verisi; gerçek sır yok. İzlenen `.env`, `.pem` veya `.key` dosyası yok |
 | Kırık bağlantı (207 Markdown dosyası, göreli bağlantılar) | ✅ | 1 bulgu: `docs/superpowers/plans/2026-11-26-h5-04-uretim-deneyleri.md` içinde `](ids)`. Bu tarihsel bir plan belgesidir; düzeltme isteğe bağlıdır |
 | Lisans | ☐ **ekip kararı** | Depoda `LICENSE` dosyası yok. Seçilen lisans eklenmeli. Üçüncü taraf: PyGoat MIT; bağımlılıkların lisansları `requirements`/`package.json` üzerinden listelenir |
 | README Hafta 10 durumu ve makale bağlantıları | ⏳ | Durum bölümü PR #146'da güncellendi. Makale bağlantısı yayından sonra eklenir |
@@ -61,3 +61,20 @@ Bu adımlar yalnızca §1–§3 tamamlandıktan ve ekip açık onay verdikten so
    - [bilinen sınırlılıklar](bilinen-sinirliliklar.md);
    - ölçülemeyen metrikler;
    - dondurma commit'i, CI koşuları ve makale bağlantısı.
+
+## 5. Nihai sonuçlar geldikten sonra (sırayla)
+
+1. **#73:** Hash manifesti ([muhur-commit-adimlari.md](muhur-commit-adimlari.md)) dondurmadan önce `main`'e girer. #73'e
+   commit SHA'sı ve tarih yazılır. Kalan kabul kriterleri (kotalar, etiket doğrulama sonucu, kahin çelişkileri,
+   üçüncü kişi incelemesi ya da sınırlılık kaydı) kanıtlarıyla işaretlenir ve issue kapatılır.
+2. **Dondurmadan sonra:** `v1.0-rc1` etiketi dondurma commit'ine atılır (§1).
+3. **Koşudan sonra:**
+   - Nihai artefaktlar `gh run download <koşu> -D <arşiv>/<koşu>` ile indirilir ve `sha256sum` kaydı alınır.
+   - Tablolar, manifestteki betikle (`experiments/final_eval/`) koşuyu yapmayan kişi tarafından yeniden hesaplanır.
+   - Sonuçlar `cmp` ile karşılaştırılır; farklar #74'e yazılır.
+4. **Belgeler:**
+   - [Tekrarlanabilirlik kılavuzu](deney-tekrarlanabilirlik.md) §3'teki F-* satırları doldurulur.
+   - Makale bilgi dosyasındaki [BEKLİYOR] alanları ham değerlerle değiştirilir.
+   - İddia–kanıt satırları eklenir.
+5. **#72:** §3 satırları dolunca kapatılır.
+6. **#74:** §2 ve §3 tamamlanınca, ekip onayıyla §4'teki sürüm adımları uygulanır. Ardından #74 kapatılır.
