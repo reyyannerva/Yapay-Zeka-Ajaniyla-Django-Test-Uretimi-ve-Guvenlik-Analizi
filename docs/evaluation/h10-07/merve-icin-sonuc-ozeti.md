@@ -85,7 +85,6 @@ ve metrikler kullanıldı. Tablolar `iyilestirme-sonuclari/karsilastirma.md` dos
 
 ## 7. Senden beklenenler
 
-Teknik iş kalmadı; PR #156 `main`'e birleşti. Senden yalnızca şunlar bekleniyor:
+Teknik iş kalmadı; PR #156 `main`'e birleşti, lisans ortak kararla MIT oldu. Senden yalnızca şu bekleniyor:
 
-1. LICENSE tercihin. Lisansı ikimiz birlikte seçeceğiz; ben tek başıma seçmedim. v1.0 yalnızca bu kararı bekliyor.
-2. Makalede bu sayıları kullanırken §1'deki statü ayrımının korunması.
+1. Makalede bu sayıları kullanırken §1'deki statü ayrımının korunması.

@@ -1,6 +1,6 @@
 # TestKalkan v1.0 — sürüm notları
 
-> Yayım durumu: düzeltmeler `main`'de (`b7dab61`). Yayımdan önce kalan tek karar LICENSE.
+> Yayım durumu: v1.0 yayımlandı. Düzeltmeler `b7dab61` ile `main`'e girdi; lisans MIT (ortak karar).
 
 ## Hangi sürüm değerlendirildi?
 
@@ -33,7 +33,8 @@
 
 ## Lisans
 
-Lisans dosyası iki geliştiricinin ortak kararıyla eklenecektir; karar verilmeden lisans seçilmez.
+MIT (`LICENSE`), iki geliştiricinin ortak kararı. Üçüncü taraf bileşenlerin lisans uyumu:
+`docs/kilavuz/ucuncu-taraf-lisanslari.md`.
 
 ## Düzeltmelerden sonra aynı düzenekte koşu (bağımsız değil)
 
