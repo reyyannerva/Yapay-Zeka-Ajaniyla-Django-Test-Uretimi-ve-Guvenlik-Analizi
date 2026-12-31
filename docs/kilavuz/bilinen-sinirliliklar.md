@@ -39,7 +39,7 @@ Ayrıntı için [H7-04 matrisine](../integration/h7-04/ister-gerceklesme-tablosu
 | Modeller farklı senaryo sayılarında koşuldu (49/87/99/102) | Karşılaştırma yalnızca aynı alt kümede yapılır |
 | İstem enjeksiyonu (0/5) ve güvensiz kod (8/8) sonuçları mock girdiyle elde edildi | Gerçek model kanıtı değildir |
 | GPU yok; Ollama çıkarımı CPU'da | Gecikmeler görelidir |
-| Ground truth'u ekip etiketledi. Nihai kümede kör çapraz etiketleme ve κ yapılacak (#73) | Etiket hatası riski (örnek F-033) |
+| Ground truth'u ekip etiketledi. Nihai kümede kör çift etiketleme ve κ yapılmadı (PA-01 sapma 3); yerine LLM destekli ikinci okuma (45/45, değişiklik yok) ve insan çapraz kontrolü (12/45, durum kodu uyumu 10/12) yapıldı (#73) | Etiket hatası riski (örnek F-033); kişi düzeyinde körleme yok |
 | CI artefaktları süreyle silinir | Ham veriler repo dışında arşivlendi ([tekrarlanabilirlik §1](deney-tekrarlanabilirlik.md#1-ham-ci-artefaktlarının-arşivi)) |
 
 ## 3. Desteklenmeyen kullanım
