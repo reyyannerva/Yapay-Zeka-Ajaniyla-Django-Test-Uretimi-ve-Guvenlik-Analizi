@@ -154,8 +154,8 @@ def main() -> None:
     ap.add_argument("--md", type=Path, required=True)
     a = ap.parse_args()
     data = build(_load(a.once[0]), _load(a.once[1]), _load(a.sonra[0]), _load(a.sonra[1]))
-    a.json.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    a.md.write_text(to_markdown(data), encoding="utf-8")
+    a.json.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    a.md.write_text(to_markdown(data), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
