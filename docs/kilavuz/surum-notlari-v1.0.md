@@ -1,4 +1,6 @@
-# TestKalkan v1.0 — sürüm notları (taslak; ekip onayından önce yayımlanmaz)
+# TestKalkan v1.0 — sürüm notları
+
+> Yayım durumu: düzeltmeler `main`'de (`b7dab61`). Yayımdan önce kalan tek karar LICENSE.
 
 ## Hangi sürüm değerlendirildi?
 
