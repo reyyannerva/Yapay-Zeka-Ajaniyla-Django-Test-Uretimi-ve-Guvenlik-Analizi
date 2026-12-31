@@ -26,7 +26,21 @@ dağıtıma izin verir.
 
 ## Ayrı servis olarak çalışan bileşenler
 
-PostgreSQL 16 (PostgreSQL License), Redis 7.4 (RSALv2/SSPLv1), Ollama (MIT), Mailpit (MIT), socket-proxy ve
-qwen2.5-coder modelleri (Apache-2.0) Docker imajları veya indirilen modeller olarak, değiştirilmeden çalıştırılır.
-Depoya kopyalanmaz. Redis lisansı, değiştirilmemiş Redis'in uygulama arka ucu olarak kullanılmasını kısıtlamaz.
-Değerlendirmede kullanılan PyGoat (MIT) depoya kopyalanmaz, kurulumda indirilir.
+Bu bileşenler Docker imajı veya indirilen model olarak, değiştirilmeden çalıştırılır; depoya kopyalanmaz.
+Lisanslar resmî kaynaklardan doğrulandı (2026-12-31):
+
+| Bileşen | Lisans | Kaynak |
+|---|---|---|
+| PostgreSQL 16 | PostgreSQL License | https://www.postgresql.org/about/licence/ |
+| Redis 7.4 | RSALv2 veya SSPLv1 (kullanıcının seçimi) | https://github.com/redis/redis/blob/7.4/LICENSE.txt |
+| Ollama | MIT | https://github.com/ollama/ollama |
+| Mailpit | MIT | https://github.com/axllent/mailpit |
+| socket-proxy | MIT; belirtilen bazı dosyalar Apache-2.0 | https://github.com/wollomatic/socket-proxy |
+| PyGoat (değerlendirme hedefi) | MIT | https://github.com/adeyosemanputra/pygoat/blob/master/LICENSE.md |
+| Qwen2.5-Coder 1.5B (Instruct) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct |
+| Qwen2.5-Coder 3B (Instruct) | Qwen Research License (yalnızca ticari olmayan araştırma ve değerlendirme) | https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE |
+
+Redis, değiştirilmeden ayrı bir servis olarak çalışır; TestKalkan kodu Redis koduna dayanan bir türev değildir.
+Qwen2.5-Coder 3B, ticari olmayan araştırma ve değerlendirme amacıyla kullanıldı. Ticari kullanım için Qwen'den
+ayrı lisans alınması gerekir. Model ağırlıkları depoda dağıtılmaz. Groq ve Gemini gibi barındırılan servisler
+kendi kullanım koşullarıyla, kullanıcının kendi API anahtarıyla kullanılır.
