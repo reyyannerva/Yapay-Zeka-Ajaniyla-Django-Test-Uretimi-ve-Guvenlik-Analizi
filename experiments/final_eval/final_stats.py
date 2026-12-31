@@ -12,7 +12,7 @@ Tanımlar önceden kaydedildi (docs/evaluation/h10-02/metrik-tanimlari.md); hesa
 
 Kullanım:
   python experiments/final_eval/final_stats.py --set <küme_kökü> --diagnostic <diagnostic.json> [...] \
-      --json <çıktı.json> --md <çıktı.md> [--kind final|dry_run]
+      --json <çıktı.json> --md <çıktı.md> [--kind final|dry_run|post_fix]
 """
 from __future__ import annotations
 
@@ -130,8 +130,13 @@ def to_markdown(data: dict) -> str:
     name = lambda k: LABELS.get(k, k)  # noqa: E731
     final = data["kind"] == "final"
     L = ["<!-- experiments/final_eval/final_stats.py tarafından üretilir; elle düzenlemeyin. -->", "",
-         "# H10-02 — Nihai bağımsız küme sonuçları" if final else "# H10-02 — Deneme koşusu (geliştirme verisi)", ""]
+         "# H10-02 — Nihai bağımsız küme sonuçları" if final else
+         "# H10-07 — Sonradan iyileştirme değerlendirmesi (bağımsız değil)" if data["kind"] == "post_fix" else
+         "# H10-02 — Deneme koşusu (geliştirme verisi)", ""]
     L.append("**Bağımsız nihai kümedir.**" if final else
+             "**Bağımsız sonuç değildir.** Küme, nihai koşudan sonra açılmış ve düzeltmelerin kök neden analizinde "
+             "kullanılmıştır (protokol §8). Sonuçlar makaledeki önceden kayıtlı sonuçların yerine geçmez."
+             if data["kind"] == "post_fix" else
              "**Deneme koşusudur: geliştirme verisi, bağımsız sonuç değildir.** Amaç nihai iş akışını sınamaktır.")
     L += [f"Tanımlar: [metrik-tanimlari.md](metrik-tanimlari.md). Bootstrap: {data['bootstrap']['n']} örneklem, "
           f"tohum {data['bootstrap']['seed']}. Aralıklar %95. Karar {data['decision_rep']}. tekrara göredir "
@@ -184,7 +189,7 @@ def main(argv=None) -> None:
     ap.add_argument("--diagnostic", type=Path, nargs="+", required=True)
     ap.add_argument("--json", type=Path, required=True)
     ap.add_argument("--md", type=Path, required=True)
-    ap.add_argument("--kind", choices=("final", "dry_run"), default="final")
+    ap.add_argument("--kind", choices=("final", "dry_run", "post_fix"), default="final")
     a = ap.parse_args(argv)
     data = build(a.set, a.diagnostic, a.kind)
     a.json.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")

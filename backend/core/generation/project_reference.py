@@ -83,7 +83,7 @@ _PRECONDITION_FREE = {401, 405}
 
 
 def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource, role,
-                                body: dict | None = None) -> tuple[str, str] | None:
+                                body: dict | None = None, target=None) -> tuple[str, str] | None:
     """Referans sözleşmesinin karşılayamadığı ön koşulu döndürür (yoksa ``None``). Hafta 6 nihai denetimi, §11–12.
 
     Referans kaydı istek gövdesi taşımaz ve gövde/kaynak **uydurulmaz**. Bu nedenle:
@@ -95,6 +95,17 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     Ön koşul gerektirmeyen (ör. anonim 401, 405) beklentiler engellenmez."""
     if not isinstance(status, int) or status in _PRECONDITION_FREE or (role == "anonymous" and status >= 400):
         return None
+    # H10-07 / B2: iç içe koleksiyon ucunda (ör. /etkinlikler/{slug}/katilimlar/) hedef üst kaynaktır. Sahibi
+    # statik olarak bilinmiyorsa "sahip"/"sahip olmayan kullanıcı" seçimi tahmin olur; üst kaynak fixture'da yoksa
+    # yalnızca 404 beklentisi doğrulanabilir.
+    if target is not None and target.nested_collection:
+        if role in ("user", "owner") and target.owner_field is None:
+            return ("Üst kaynağın sahibi statik olarak belirlenemedi; sahip olan/olmayan kullanıcı tahmin edilmez",
+                    f"ust_kaynak={target.parent_key!r}; rol={role}; beklenen={status}; "
+                    "gerekli=sahiplik bilgisi (tahmin edilmedi)")
+        if target.parent is None and status != 404:
+            return ("Yoldaki üst kaynak fixture verisinde yok; beklenen sonuç bu ön koşul olmadan doğrulanamaz",
+                    f"ust_kaynak={target.parent_key!r}; beklenen={status}; gerekli=fixture kaydı (uydurulmadı)")
     # H7-05: modeli çözümlenemeyen nesne ucunda sahiplik fixture'dan belirlenemez. "Sahip" ve "sahip olmayan
     # kullanıcı" vakaları için seçilecek kullanıcı tahmin olur; yanlış aktör sahte FAIL ve sahte VERIFIED güvenlik
     # bulgusu üretir (H7-05 yeniden ölçümünde RDV-03/04-USER). Bu vakalar gerekçeli atlanır; anonim/yönetici kalır.
@@ -118,6 +129,34 @@ def _unsatisfiable_precondition(method, status, ep, raw: dict, lookup, resource,
     return None
 
 
+def reference_coverage(rules: list[dict], endpoints) -> dict[str, Any]:
+    """H10-07: AST'nin bulduğu işlemlerden (uç nokta × HTTP metodu) hangilerinin referansta kuralı olmadığını raporlar.
+
+    Yalnızca raporlama yapar: kuralı olmayan işlem için referans veya beklenen davranış ÜRETİLMEZ. Bir işlem, somut
+    yolu tek bir AST şablonuna eşlenen ve aynı metodu taşıyan bir referans kuralı varsa "kapsanmış" sayılır (kuralın
+    vakaları sonradan atlanmış olsa da). Eşlenemeyen kurallar ayrıca sayılır (``unmatched_rules``)."""
+    from agent.test_generation.rule_based.planner import resolve_endpoint
+    covered: set[tuple[str, str]] = set()
+    unmatched = 0
+    for rule in rules:
+        spec = rule.get("specification") or {}
+        path, method = spec.get("endpoint"), str(spec.get("method") or "").upper()
+        matches = resolve_endpoint(path, endpoints) if isinstance(path, str) and "{" not in path else []
+        if len(matches) == 1:
+            covered.add((matches[0][0].endpoint_id, method))
+        else:
+            unmatched += 1
+    operations, uncovered = 0, []
+    for ep in endpoints:
+        for method, op in sorted(ep.operations.items()):
+            operations += 1
+            if (ep.endpoint_id, method.upper()) not in covered:
+                uncovered.append({"endpoint_id": ep.endpoint_id, "path": ep.path, "method": method.upper(),
+                                  "action": op.action})
+    return {"operations": operations, "covered": operations - len(uncovered), "uncovered": uncovered,
+            "unmatched_rules": unmatched}
+
+
 def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict], resources: list[dict]):
     """Referans kurallarını rule_based ``ReferenceCase`` + llm ``Case`` listelerine dönüştürür.
 
@@ -126,7 +165,7 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
     from agent.test_generation.rule_based.planner import actor_relation as _planner_relation
     from agent.test_generation.rule_based.contracts import DJANGO_VIEW_TYPES
     from agent.test_generation.rule_based.contracts import Code, Diagnostic, ReferenceCase, Severity
-    from agent.test_generation.rule_based.planner import resolve_endpoint
+    from agent.test_generation.rule_based.planner import resolve_endpoint, resolve_target
 
     raw_by_path = {e["path"]: e for e in summary_data.get("endpoints", [])}
     rb_cases: list = []
@@ -169,11 +208,10 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 skip(sid, Code.UNSUPPORTED_ENDPOINT, "Uç nokta AST analizinde desteklenmiyor; test üretilmedi",
                      ep.unsupported_reason or "", ep.endpoint_id)
                 continue
-            lookup = kwargs.get(ep.route_params[0].name) if ep.route_params else None
-            model = (ep.model or "").lower()
-            # F-009: kaynak, rotanın arama alanıyla (pk veya slug gibi lookup_field) eşlenir.
-            resource = next((r for r in resources if str(r.get("model", "")).lower() == model
-                             and resource_key(r, ep.lookup_field) == lookup), None) if lookup is not None else None
+            # F-009 / H10-07 (B2): hedef, nesneyi adresleyen rota parametresiyle ve arama alanıyla (pk, slug…)
+            # eşlenir; iç içe rotada çocuk kaydın yoldaki üst kaynağa aitliği de denetlenir (planlayıcıyla ortak).
+            target = resolve_target(ep, kwargs, resources)
+            lookup, resource = target.lookup, target.resource
             if role != "anonymous" and not users:
                 # H7-05 (H703-INV-12): projede kullanıcı fixture'ı hiç yoksa kimlikli vakaların temel eksiği budur;
                 # kaynak/gövde ön koşullarından önce raporlanır.
@@ -182,13 +220,13 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 continue
             body = spec.get("request_body")
             needs_data = _unsatisfiable_precondition(method, status, ep, raw_by_path.get(ep.path, {}),
-                                                     lookup, resource, role, body)
+                                                     lookup, resource, role, body, target)
             if needs_data:
                 skip(sid, Code.MISSING_SCENARIO_DATA, needs_data[0], needs_data[1], ep.endpoint_id)
                 continue
             username = None
             if role != "anonymous":
-                username = _pick_user(role, users, resource, ep.owner_field)
+                username = _pick_user(role, users, target.owner_record, target.owner_field)
                 if username is None:
                     skip(sid, Code.MISSING_FIXTURE_USER, "Rol için uygun fixture kullanıcısı bulunamadı",
                          f"rol={role}; kaynak={lookup!r}", ep.endpoint_id)
@@ -196,10 +234,11 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
             behavior = str(rule.get("expected_result") or rule.get("title") or "")
             # F-033: aktör–kaynak ilişkisi kural tabanlı planlayıcıyla aynı tanımdan hesaplanır ve iki motor için
             # de kaydedilir (bulgu türü BOLA/BFLA testi hangi motorun yazdığına bağlı olmamalı).
+            key = target.ownership_key
             relation = _planner_relation(
-                username, lookup,
+                username, key,
                 {u["fields"]["username"]: u for u in users if "username" in (u.get("fields") or {})},
-                {lookup: resource} if resource is not None else {}, ep.owner_field)
+                {key: target.owner_record} if target.owner_record is not None else {}, target.owner_field)
             rb_cases.append(ReferenceCase(
                 scenario_id=sid, http_method=method, user_role=role, expected_status=status,
                 expected_behavior=behavior, label="positive" if isinstance(status, int) and status < 300
@@ -212,7 +251,8 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
                 pk=lookup if isinstance(lookup, int) else None, user_username=username, user_role=role,
                 request_input=body, writable_fields=raw.get("request", {}).get("writable_fields", {}),
                 category=CATEGORY, expected_secure_status=status, expected_behavior=behavior,
-                url_kwargs=dict(kwargs), session_login=ep.view_type in DJANGO_VIEW_TYPES))
+                url_kwargs=dict(kwargs), session_login=ep.view_type in DJANGO_VIEW_TYPES,
+                resource_exists=target.exists))
             entries.append({"scenario_id": sid, "status": "PLANNED", "requirement_code": code,
                             "endpoint_id": ep.endpoint_id, "role": role, "user": username,
                             "expected_status": status, "actor_relation": relation})
@@ -220,5 +260,6 @@ def build_cases(rules: list[dict], summary_data: dict, parsed, users: list[dict]
         "source": "project_reference", "access_rules": len(rules), "cases": len(rb_cases),
         "skipped": sum(1 for e in entries if e["status"] == "SKIPPED"), "entries": entries,
         "sha256": snapshot_digest(rules),
+        "coverage": reference_coverage(rules, parsed.endpoints),
     }
     return rb_cases, llm_cases, diags, report

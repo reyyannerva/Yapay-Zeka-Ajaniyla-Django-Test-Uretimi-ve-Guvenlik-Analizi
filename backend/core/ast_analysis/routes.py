@@ -508,7 +508,8 @@ class RouteExtractor:
                 policy = (self._drf_policy(cm, None, {}, ref.module) if is_drf
                           else self._django_policy(cm=cm))
                 ops[m] = self._op(action, a_ev, handler, evidence, policy)
-        resource = self._resource(cm, params) if is_drf else None
+        # H10-07 / B1: düz Django sınıf view'ı da aynı kanıt kurallarıyla (queryset, get_object_or_404) çözümlenir.
+        resource = self._resource(cm, params)
         self._add_endpoint(prefix, params, self._qualify(namespace, name), view, ops, resource, where,
                            self._class_uncertainties(cm))
 
@@ -573,7 +574,10 @@ class RouteExtractor:
                       else self._django_policy(decos=decos))
             ops[m] = self._op(action, a_ev, {"name": fn.name, "file": fmod.path, "line": fn.lineno},
                               methods[m], policy, csrf_exempt="csrf_exempt" in decos)
-        self._add_endpoint(prefix, params, self._qualify(namespace, name), view, ops, None, where, uncertain)
+        # H10-07 / B1: fonksiyon view'ında da kaynak modeli handler gövdesindeki ``get_object_or_404`` kanıtından
+        # çıkarılır (sınıf view'larıyla aynı kural; kanıt yoksa model ``None`` kalır ve sahiplik tahmin edilmez).
+        resource = self._resource({"name": fn.name, "attrs": {}, "methods": {fn.name: (fn, fmod)}}, params)
+        self._add_endpoint(prefix, params, self._qualify(namespace, name), view, ops, resource, where, uncertain)
 
     @staticmethod
     def _request_method_checks(fn) -> set[str]:
@@ -803,22 +807,21 @@ class RouteExtractor:
         elif "get_serializer_class" in cm["methods"]:
             res["uncertainties"].append("DYNAMIC_SERIALIZER")
         lookup_attr = self._attr_literal(cm, "lookup_field")
-        if model_ref is None:  # handler gövdesinde get_object_or_404(Model, alan=param) kanıtı
-            for hname, (fn, fmod) in sorted(cm["methods"].items()):
-                for node in ast.walk(fn):
-                    if isinstance(node, ast.Call) and _short(ast.unparse(node.func)) == "get_object_or_404" \
-                            and node.args:
-                        r = self.an.resolve_expr(fmod, node.args[0])
-                        if r.kind == "class":
-                            model_ref, res["model_evidence"] = r, "inferred"
-                            names = {p["name"] for p in (params or [])}
-                            for k in node.keywords:
-                                if isinstance(k.value, ast.Name) and k.value.id in names and k.arg:
-                                    lookup_attr = lookup_attr or k.arg.split("__")[0]
-                            break
-                if model_ref is not None:
-                    break
+        url_kwarg = self._attr_literal(cm, "lookup_url_kwarg")
+        names = {p["name"] for p in (params or [])}
+        lookups = self._lookups(cm, names)
+        if model_ref is None:  # handler gövdesinde get_object_or_404(Model | Model.objects…, alan=param) kanıtı
+            first = next((lk for lk in lookups if lk["kind"] == "get_object_or_404"), None)
+            if first is not None:
+                model_ref, res["model_evidence"] = first["model"], "inferred"
+                # H10-07 / B2: ilişki yolu (``ust__alan``) üst kaynağı gösterir; nesnenin kendi arama alanı değildir.
+                own = [(path, p) for path, p in first["bound"] if "__" not in path]
+                if own:
+                    lookup_attr = lookup_attr or own[0][0]
+                    url_kwarg = url_kwarg or own[0][1]
         res["lookup_field"] = lookup_attr or "pk"
+        # DRF varsayılanı: ``lookup_url_kwarg`` verilmezse ``lookup_field`` ile aynıdır.
+        res["lookup_url_kwarg"] = url_kwarg or res["lookup_field"]
         res["_model_ref"] = model_ref
         if model_ref is not None:
             res["model"] = self._model_label(model_ref)
@@ -833,14 +836,117 @@ class RouteExtractor:
                             if k.arg and ast.unparse(k.value).endswith("request.user"):
                                 res["owner_field"], res["owner_evidence"] = k.arg, "observed"
         if res["owner_field"] is None and model_ref is not None:
-            user_fks = [n for n, call in self._model_fields(model_ref).items()
-                        if _short(ast.unparse(call.func)) in ("ForeignKey", "OneToOneField") and call.args
-                        and any(h in ast.unparse(call.args[0]) for h in _USER_MODEL_HINTS)]
-            if len(user_fks) == 1:
-                res["owner_field"], res["owner_evidence"] = user_fks[0], "inferred"
+            owner = self._user_fk(model_ref)
+            if owner is not None:
+                res["owner_field"], res["owner_evidence"] = owner, "inferred"
+        res["parent"] = self._parent(model_ref, lookups, res["lookup_url_kwarg"]) if model_ref is not None else None
         if ser_ref is not None and ser_ref.kind == "class":
             res["writable_fields"] = self._writable_fields(ser_ref, model_ref, res)
         return res
+
+    def _user_fk(self, model_ref) -> str | None:
+        """Modelin kullanıcıya bağlanan TEK ForeignKey/OneToOne alanı (birden çok veya hiç yoksa ``None``)."""
+        user_fks = [n for n, call in self._model_fields(model_ref).items()
+                    if _short(ast.unparse(call.func)) in ("ForeignKey", "OneToOneField") and call.args
+                    and any(h in ast.unparse(call.args[0]) for h in _USER_MODEL_HINTS)]
+        return user_fks[0] if len(user_fks) == 1 else None
+
+    @staticmethod
+    def _bound_param(node, names: set[str]) -> str | None:
+        """Değer bir rota parametresine bağlı mı: ``param``, ``self.kwargs["param"]`` veya ``self.kwargs.get("param")``."""
+        if isinstance(node, ast.Name):
+            return node.id if node.id in names else None
+        key = None
+        if isinstance(node, ast.Subscript) and ast.unparse(node.value) in ("self.kwargs", "kwargs"):
+            key = Analyzer.literal(node.slice)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get" \
+                and ast.unparse(node.func.value) in ("self.kwargs", "kwargs") and node.args:
+            key = Analyzer.literal(node.args[0])
+        return key if isinstance(key, str) and key in names else None
+
+    def _class_of(self, mod, expr):
+        """``Model`` veya ``Model.objects…`` ifadesinin model sınıfı (çözülemezse ``None``)."""
+        r = self.an.resolve_expr(mod, expr)
+        if r.kind != "class":
+            r = self._model_from_expr(mod, expr)
+        return r if r is not None and r.kind == "class" else None
+
+    def _lookups(self, cm, names: set[str]) -> list[dict]:
+        """Handler gövdelerindeki model aramaları (kaynak sırasıyla).
+
+        * ``get_object_or_404(Model | Model.objects…, alan=param)``
+        * ``Model.objects….get(…)`` / ``.filter(…)`` (yalnızca rota parametresine bağlı anahtarlarla anlamlıdır)
+
+        Her kayıt: ``{"kind", "model", "bound": [(alan yolu, rota parametresi), …]}``. Hedef kod çalıştırılmaz."""
+        out = []
+        for _hname, (fn, fmod) in sorted(cm["methods"].items()):
+            for node in ast.walk(fn):
+                if not isinstance(node, ast.Call):
+                    continue
+                if _short(ast.unparse(node.func)) == "get_object_or_404" and node.args:
+                    kind, model = "get_object_or_404", self._class_of(fmod, node.args[0])
+                elif isinstance(node.func, ast.Attribute) and node.func.attr in ("get", "filter"):
+                    kind, model = "query", self._model_from_expr(fmod, node.func.value)
+                    model = model if model is not None and model.kind == "class" else None
+                else:
+                    continue
+                if model is None:
+                    continue
+                bound = [(k.arg, p) for k in node.keywords if k.arg
+                         for p in [self._bound_param(k.value, names)] if p]
+                if kind == "get_object_or_404" or bound:
+                    out.append({"kind": kind, "model": model, "bound": bound})
+        return out
+
+    def _fk_target(self, model_ref, call):
+        """ForeignKey hedef modelinin sınıfı (aynı modül veya içe aktarılmış ad; dize başvurusu son bileşenle)."""
+        arg = call.args[0] if call.args else None
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            r = self.an.resolve_name(model_ref.module, arg.value.rsplit(".", 1)[-1])
+        elif isinstance(arg, (ast.Name, ast.Attribute)):
+            r = self.an.resolve_expr(model_ref.module, arg)
+        else:
+            return None
+        return r if r.kind == "class" else None
+
+    def _parent(self, model_ref, lookups: list[dict], child_kwarg: str) -> dict | None:
+        """H10-07 / B2: iç içe rotada üst kaynak (ör. ``/etkinlikler/{slug}/katilimlar/{pk}/`` → ``Etkinlik``).
+
+        Kanıt yalnızca statik koddan gelir:
+
+        * ``Cocuk.objects.filter(ust__alan=param)`` / ``get_object_or_404(Cocuk, ust__alan=param)`` → üst model,
+          çocuğun ``ust`` ForeignKey hedefidir; arama alanı ``alan`` (``ust_id``/``ust`` → ``pk``).
+        * ``get_object_or_404(Ust, alan=param)`` (çocuktan farklı model) → üst model ``Ust``; bağlantı alanı çocuğun
+          ``Ust``'a giden tek ForeignKey'idir (yoksa ``None``).
+
+        Belirsizse (birden çok aday) üst kaynak raporlanmaz; tahmin yapılmaz."""
+        fields = self._model_fields(model_ref)
+        fks = {n: c for n, c in fields.items() if _short(ast.unparse(c.func)) in ("ForeignKey", "OneToOneField")}
+        found = {}
+        for lk in lookups:
+            for path, param in lk["bound"]:
+                if param == child_kwarg:
+                    continue
+                if lk["model"].node is model_ref.node:
+                    head, _, rest = path.partition("__")
+                    fk = head[:-3] if head.endswith("_id") and head[:-3] in fks else head
+                    if fk not in fks:
+                        continue
+                    target = self._fk_target(model_ref, fks[fk])
+                    if target is None:
+                        continue
+                    lookup = rest.split("__")[0] if rest and not head.endswith("_id") else "pk"
+                    found[param] = (target, "pk" if lookup in ("id", "pk") else lookup, fk)
+                elif "__" not in path:
+                    links = [n for n, c in fks.items() if (t := self._fk_target(model_ref, c)) is not None
+                             and t.node is lk["model"].node]
+                    found[param] = (lk["model"], "pk" if path in ("id", "pk") else path,
+                                    links[0] if len(links) == 1 else None)
+        if len(found) != 1:
+            return None
+        param, (target, lookup, link) = next(iter(found.items()))
+        return {"model": self._model_label(target), "lookup_field": lookup, "url_kwarg": param,
+                "owner_field": self._user_fk(target), "link_field": link}
 
     def _serializer_meta(self, ser_ref) -> dict:
         out = {}

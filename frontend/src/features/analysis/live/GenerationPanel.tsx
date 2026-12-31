@@ -78,6 +78,15 @@ export function GenerationPanel({ run }: { run: AnalysisRunDetail }) {
         <Row label="Üretilen / atlanan senaryo">
           {g ? `${g.generated_count} test · ${g.skipped_scenarios.length} senaryo atlandı` : <Muted>—</Muted>}
         </Row>
+        <Row label="Referans kapsamı">
+          {g?.reference_coverage ? (
+            `${g.reference_coverage.covered}/${g.reference_coverage.operations} işlemin referans kuralı var`
+            + (g.reference_coverage.unmatched_rules > 0
+              ? ` · ${g.reference_coverage.unmatched_rules} kural uç noktaya eşlenemedi` : '')
+          ) : (
+            <Muted>{g ? 'Kayıtta yok' : '—'}</Muted>
+          )}
+        </Row>
       </dl>
       {g?.fallback_applied ? (
         <p role="note" className="rounded-md border border-fail bg-fail-bg p-3 text-sm text-fg">
@@ -88,6 +97,18 @@ export function GenerationPanel({ run }: { run: AnalysisRunDetail }) {
         <p role="alert" className="rounded-md border border-error bg-error-bg p-3 text-sm text-fg">
           {`${g.llm_error_message} Fallback kapalı olduğu için test üretilmedi.`}
         </p>
+      ) : null}
+      {g?.reference_coverage && g.reference_coverage.uncovered.length > 0 ? (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-muted">Referans kuralı olmayan işlemler (beklenen davranış üretilmedi)</summary>
+          <ul className="mt-2 flex flex-col gap-1">
+            {g.reference_coverage.uncovered.map((u) => (
+              <li key={`${u.endpoint_id}-${u.method}`} className="break-all">
+                <code className="font-mono text-xs">{`${u.method} ${u.path}`}</code> <span className="text-xs text-muted">{u.action}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
       {g && g.skipped_scenarios.length > 0 ? (
         <details className="text-sm">

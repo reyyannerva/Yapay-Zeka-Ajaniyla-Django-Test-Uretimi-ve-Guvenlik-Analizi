@@ -188,7 +188,8 @@ class _Recorder:
         gt = self.ids.get(nodeid)
         if gt is None:
             return None
-        return TestExecution.objects.filter(generated_test_id=gt, attempt_number=self.attempt).first()
+        return (TestExecution.objects.select_related("generated_test")
+                .filter(generated_test_id=gt, attempt_number=self.attempt).first())
 
     def collected(self, nodeids: list[str]) -> None:
         missing = [gid for nid, gid in self.ids.items() if nid not in set(nodeids)]
@@ -232,6 +233,10 @@ class _Recorder:
         row.error_type = d["error_type"]
         row.error_origin = d["error_origin"]
         row.error_summary = redact(d.get("summary") or "")[:2000]
+        # H10-07 / B4: gözlenen HTTP durumu her FAIL'de kaydedilir (güvenlik bulgusu adayından bağımsız). Yalnızca
+        # kesin kanıt kabul edilir: H3-04 mesajı veya diğer tarafı testin beklenen durumuna eşit pytest assert'i.
+        row.observed_status = observed_status_of(row.status, d.get("summary") or "",
+                                                 row.generated_test.expected_status)
         row.result_details = redact_data({"nodeid": ev.nodeid, "pytest_outcome": d.get("pytest_outcome"),
                                           "skip_reason": d.get("skip_reason") or None, "phase": d.get("phase")})
         row.save()
@@ -253,6 +258,17 @@ class _Recorder:
 
 
 # ---------------------------------------------------------------------------------------------- görev gövdesi
+
+def observed_status_of(status: str, summary: str, expected_status: int | None) -> int | None:
+    """FAIL sonucunun hata mesajından gözlenen HTTP durumu; kanıt yoksa veya sonuç FAIL değilse ``None``."""
+    if status != TestExecution.Status.FAIL:
+        return None
+    from .security_analysis import observed_from_failure
+    parsed = observed_from_failure(summary, expected_status)
+    if parsed is None or not 100 <= parsed[1] <= 599:
+        return None
+    return parsed[1]
+
 
 def _fixture_names(run: AnalysisRun, tree) -> list[str]:
     from .ast_analysis.summary import select_fixtures

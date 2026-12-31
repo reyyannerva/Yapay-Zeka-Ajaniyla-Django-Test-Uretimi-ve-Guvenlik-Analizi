@@ -6,6 +6,7 @@ belirtir. LLM yolu yalnızca kontrollü çiftle sınanır (gerçek sağlayıcı 
 """
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -88,17 +89,32 @@ def test_d01_function_view_project_generates_instead_of_failing():
     assert set(skipped.values()) <= {"MISSING_SCENARIO_DATA", "MISSING_FIXTURE_USER"}
 
 
-def test_modelless_object_endpoint_never_guesses_owner_or_non_owner():
-    """H7-05 yeniden ölçümünde bulundu: modeli bilinmeyen /api/randevular/{pk}/ ucunda "user" (sahip olmayan) ve
-    "owner" aktörleri fixture'dan belirlenemez. Tahmin edilen aktör sahte FAIL ve sahte VERIFIED bulgu üretti
-    (RDV-03-USER, RDV-04-USER). Bu vakalar üretilmez, gerekçeli atlanır; anonim vakalar üretilir."""
+def test_function_view_object_endpoint_takes_actors_only_from_fixture_ownership():
+    """H7-05 yeniden ölçümünde bulundu: /api/randevular/{pk}/ ucunda model bilinmezken tahmin edilen aktör sahte FAIL
+    ve sahte VERIFIED bulgu üretti (RDV-03-USER, RDV-04-USER); o sürüm bu vakaları atladı.
+
+    H10-07 B1 sonrası: fonksiyon view'ındaki ``get_object_or_404(Randevu, pk=pk)`` ve tek kullanıcı FK'sı
+    (``Randevu.hasta``) statik kanıttır. Aktörler bu kanıtla fixture'dan seçilir; tahmin yoktur. Her aktör, hedef
+    kaydın fixture'daki sahibine göre tam olarak doğrulanır (randevu 1 → hasta_deniz, randevu 2 → hasta_irmak)."""
     _o, api, project = _dir_project("h705_own", "randevu_api")
     _out, run = _execute(_start(api, project.pk))
     tests = GeneratedTest.objects.filter(analysis_run=run, endpoint__path="/api/randevular/{pk}/")
-    assert tests.exists() and set(tests.values_list("role", flat=True)) <= {"anonymous", "admin"}
-    skipped = {e["scenario_id"]: e for e in _entries(run) if e["status"] == "SKIPPED"}
-    for sid in ("RDV-03-USER", "RDV-03-OWNER", "RDV-04-USER", "RDV-05-OWNER", "RDV-06-OWNER"):
-        assert skipped[sid]["code"] == "MISSING_SCENARIO_DATA" and "sahiplik bilgisi" in skipped[sid]["detail"], sid
+    actors = {}
+    for t in tests:
+        for sid, path, who, rel in re.findall(
+                r'"""(RDV-\S+) · \S+ (/api/randevular/\d+/) · \w+ \((\w+); fixture ilişkisi: (\w+)\)', t.source_code):
+            actors[sid] = (path, who, rel)
+    assert actors == {
+        "RDV-03-OWNER": ("/api/randevular/1/", "hasta_deniz", "kaynak_sahibi"),
+        "RDV-03-USER": ("/api/randevular/1/", "hasta_irmak", "sahip_olmayan"),
+        "RDV-04-OWNER": ("/api/randevular/1/", "hasta_deniz", "kaynak_sahibi"),
+        "RDV-04-USER": ("/api/randevular/1/", "hasta_irmak", "sahip_olmayan"),
+        "RDV-05-OWNER": ("/api/randevular/2/", "hasta_irmak", "kaynak_sahibi"),
+        "RDV-06-OWNER": ("/api/randevular/2/", "hasta_irmak", "kaynak_sahibi"),
+        "RDV-06-USER": ("/api/randevular/2/", "hasta_deniz", "sahip_olmayan"),
+    }
+    skipped = {e["scenario_id"] for e in _entries(run) if e["status"] == "SKIPPED"}
+    assert not skipped & set(actors)
 
 
 def test_d01_project_without_fixtures_generates_anonymous_and_skips_user_roles():

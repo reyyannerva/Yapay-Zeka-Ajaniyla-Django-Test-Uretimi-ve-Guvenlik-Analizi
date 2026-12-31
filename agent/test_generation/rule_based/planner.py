@@ -14,6 +14,7 @@ döndürülür. Kurallar:
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from .contracts import (
@@ -31,6 +32,7 @@ from .contracts import (
     Endpoint,
     EndpointSummary,
     ReferenceCase,
+    RouteParam,
     ScenarioOutcome,
     Severity,
     Status,
@@ -91,6 +93,78 @@ def _warn(code: Code, msg: str, case: ReferenceCase, endpoint_id: str | None = N
 def _fail(case: ReferenceCase, diags: list[Diagnostic]) -> ScenarioOutcome:
     errors = [d for d in diags if d.severity is Severity.ERROR]
     return ScenarioOutcome(case.scenario_id, CODE_STATUS[errors[0].code], None, diags)
+
+
+def record_key(record: dict, lookup_field: str | None):
+    """Fixture kaydının rota arama değeri: ``pk``/``id`` için birincil anahtar, aksi hâlde ilgili alan (slug vb.)."""
+    if not lookup_field or lookup_field in ("pk", "id"):
+        return record.get("pk")
+    return (record.get("fields") or {}).get(lookup_field, record.get("pk"))
+
+
+def _find(resources: list[dict], model: str | None, lookup_field: str | None, value: Any) -> dict | None:
+    if value is None or not model:
+        return None
+    label = model.lower()
+    return next((r for r in resources if str(r.get("model", "")).lower() == label
+                 and record_key(r, lookup_field) == value), None)
+
+
+@dataclass(frozen=True)
+class Target:
+    """Somut yoldaki hedefin fixture karşılığı (H10-07 / B2). İki motor da bu tek tanımı kullanır.
+
+    * ``lookup``: nesneyi adresleyen rota değeri (koleksiyon ucunda ``None``).
+    * ``resource``: nesnenin fixture kaydı. Kayıt yoksa, model bilinmiyorsa veya kayıt yoldaki üst kaynağa ait
+      değilse ``None`` (bu durumda yalnızca 404 beklentisi doğrulanabilir).
+    * ``parent_key`` / ``parent``: üst kaynağın rota değeri ve fixture kaydı (iç içe rota; yoksa ``None``).
+    * ``nested_collection``: üst kaynak altındaki koleksiyon ucu; sahiplik üst kaynaktan belirlenir.
+    """
+    lookup: Any
+    resource: dict | None
+    parent_key: Any
+    parent: dict | None
+    nested_collection: bool
+    owner_record: dict | None
+    owner_field: str | None
+
+    @property
+    def ownership_key(self) -> Any:
+        return self.parent_key if self.nested_collection else self.lookup
+
+    @property
+    def exists(self) -> bool:
+        """Yoldaki hedef (nesne; iç içe koleksiyonda üst kaynak) fixture'da var mı."""
+        return (self.parent if self.nested_collection else self.resource) is not None
+
+
+def lookup_param(ep: Endpoint) -> RouteParam | None:
+    """Nesneyi adresleyen rota parametresi.
+
+    Özet ``fixture_ref.*`` ile işaretlemişse o; değilse üst kaynağa ait olmayan en içteki parametre (rota
+    şablonlarında nesne parametresi sondadır). Üst kaynak dışında parametre yoksa uç koleksiyondur → ``None``."""
+    marked = [p for p in ep.route_params if p.source.startswith("fixture_ref.")]
+    if marked:
+        return marked[-1]
+    rest = [p for p in ep.route_params if not p.source.startswith("parent_ref.")]
+    return rest[-1] if rest else None
+
+
+def resolve_target(ep: Endpoint, kwargs: dict[str, Any], resources: list[dict]) -> Target:
+    lp = lookup_param(ep)
+    lookup = kwargs.get(lp.name) if lp is not None else None
+    resource = _find(resources, ep.model, ep.lookup_field, lookup)
+    pa = ep.parent or None
+    parent_key = kwargs.get(pa["url_kwarg"]) if pa else None
+    parent = _find(resources, pa["model"], pa["lookup_field"], parent_key) if pa else None
+    if resource is not None and pa and pa.get("link_field"):
+        # Çocuk kayıt yoldaki üst kaynağa ait değilse bu yolda yoktur (ör. başka etkinliğin katılımı).
+        if parent is None or (resource.get("fields") or {}).get(pa["link_field"]) != parent.get("pk"):
+            resource = None
+    nested = lp is None and pa is not None and parent_key is not None
+    if nested:
+        return Target(lookup, resource, parent_key, parent, True, parent, pa.get("owner_field"))
+    return Target(lookup, resource, parent_key, parent, False, resource, ep.owner_field)
 
 
 def actor_relation(username: str | None, resource_pk: Any, users: dict[str, dict], resources: dict[Any, dict],
@@ -189,20 +263,19 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         diags.append(_warn(Code.ROUTE_PARAM_MISMATCH, "Koleksiyon ucunda kaynak referansı verilmiş; yok sayıldı",
                            case, ep.endpoint_id, f"fixture_ref.article={case.fixture_resource!r}"))
     # 5) Kullanıcı ve sahiplik (fixture verisinden)
-    model_label = (ep.model or "").lower()  # H7-05 (D01/D04): modeli çözümlenemeyen uç
     users_by_name = {u["fields"]["username"]: u for u in users}
-    # F-009: kaynak rotanın arama alanıyla eşlenir (pk/id değilse ilgili alan, ör. slug).
-    def _key(r):
-        if not ep.lookup_field or ep.lookup_field in ("pk", "id"):
-            return r["pk"]
-        return (r.get("fields") or {}).get(ep.lookup_field, r["pk"])
-    res_by_pk = {_key(r): r for r in resources if str(r.get("model", "")).lower() == model_label}
     username = case.fixture_user
     if username is not None and username not in users_by_name:
         return _fail(case, [_err(Code.MISSING_FIXTURE_USER, "Fixture kullanıcısı bulunamadı", case, ep.endpoint_id,
                                  f"user={username!r}; mevcut={sorted(users_by_name)}")])
-    lookup = kwargs.get(ep.route_params[0].name) if ep.route_params else None
-    relation = actor_relation(username, lookup, users_by_name, res_by_pk, ep.owner_field)
+    # F-009 / H10-07 (B2): hedef, nesneyi adresleyen rota parametresi ve (varsa) üst kaynakla eşlenir; iç içe
+    # koleksiyonda sahiplik üst kaynaktan, nesne ucunda nesnenin kendisinden belirlenir.
+    target = resolve_target(ep, kwargs, resources)
+    lookup = target.lookup
+    key = target.ownership_key
+    relation = actor_relation(username, key, users_by_name,
+                              {key: target.owner_record} if target.owner_record is not None else {},
+                              target.owner_field)
     role = case.user_role
     mismatch = None
     if (role == "anonymous") != (username is None):
@@ -244,7 +317,7 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         diags.append(_warn(Code.METHOD_NOT_IN_OPERATIONS, f"{method} bu endpoint'in işlemleri arasında yok; "
                            "beklenen sonuç referanstan alınır", case, ep.endpoint_id,
                            f"işlemler={sorted(ep.operations)}; referans={status}"))
-    exists = lookup is not None and lookup in res_by_pk
+    exists = target.exists
     if case.is_known_flaw and (case.security_finding or {}).get("deviation_kind") == "content":
         diags.append(_warn(Code.CONTENT_ASSERTION_UNSUPPORTED, "Referanstaki güvenlik beklentisi içerik "
                            "düzeyinde ve makine-okunur değil; yalnızca durum kodu doğrulanır, bilinen kusur bu "
@@ -256,7 +329,7 @@ def plan_case(case: ReferenceCase, summary: EndpointSummary, users: list[dict],
         path=case.endpoint, action=action, method_allowed=method_allowed, user_role=role, username=username,
         actor_relation=relation, payload=payload, expected_status=status, expected_behavior=case.expected_behavior,
         reference_source=case.reference_source, validation_status=case.validation_status, category=case.category,
-        model=ep.model, lookup_value=res_by_pk[lookup]["pk"] if exists else lookup, resource_exists=exists, writable_fields=ep.writable_fields,
+        model=ep.model, lookup_value=target.resource["pk"] if target.resource is not None else lookup, resource_exists=exists, writable_fields=ep.writable_fields,
         is_known_flaw=case.is_known_flaw, security_finding=case.security_finding,
         intentionally_insecure_endpoint=ep.intentionally_insecure,
         # Model bilinmiyorsa kayıt sayımı/anlık görüntü yapılamaz: yan etki kontrolü uydurulmaz.

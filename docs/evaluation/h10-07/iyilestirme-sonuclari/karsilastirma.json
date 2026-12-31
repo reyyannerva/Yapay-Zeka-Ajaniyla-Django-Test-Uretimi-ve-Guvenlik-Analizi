@@ -1,0 +1,5216 @@
+{
+ "once": "v1.0-rc1 (bağımsız, önceden kayıtlı)",
+ "satirlar": [
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 2,
+     "yurutme_hatasi": 2,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 7,
+    "denenmeyen_acikli": 5,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.8,
+    "f1_tur": 0.9,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.6888888888888889,
+    "ilk_gecis_aktor": 0.6888888888888889,
+    "is_suresi_s": 11.12,
+    "kapsam": 0.7083333333333334,
+    "llm_ms": 0,
+    "planli": 45,
+    "tn": 7,
+    "token": 0,
+    "tp": 10,
+    "tur_dogrulugu": 0.9,
+    "uretilen": 31,
+    "uygulanabilir": 45,
+    "yedek_test": null
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 10.33,
+    "kapsam": 1.0,
+    "llm_ms": 0,
+    "planli": 45,
+    "tn": 9,
+    "token": 0,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": null
+   },
+   "tekrar": 1,
+   "yontem": "rule-based"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 320.83,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 305726,
+    "planli": 45,
+    "tn": 7,
+    "token": 15115,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 425.33,
+    "kapsam": 1.0,
+    "llm_ms": 409383,
+    "planli": 45,
+    "tn": 9,
+    "token": 20379,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 249.76,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 236305,
+    "planli": 45,
+    "tn": 7,
+    "token": 14833,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 320.9,
+    "kapsam": 1.0,
+    "llm_ms": 308190,
+    "planli": 45,
+    "tn": 9,
+    "token": 20101,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 189.93,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 178870,
+    "planli": 45,
+    "tn": 7,
+    "token": 14833,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 456.28,
+    "kapsam": 1.0,
+    "llm_ms": 442508,
+    "planli": 45,
+    "tn": 9,
+    "token": 20101,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 2,
+     "yurutuldu": 17,
+     "yurutulmedi": 14
+    },
+    "denenmeyen": 15,
+    "denenmeyen_acikli": 11,
+    "dogru": 17,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.42105263157894735,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.4222222222222222,
+    "ilk_gecis_aktor": 0.4222222222222222,
+    "is_suresi_s": 842.78,
+    "kapsam": 0.375,
+    "llm_ms": 828034,
+    "planli": 45,
+    "tn": 5,
+    "token": 29862,
+    "tp": 4,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 25,
+     "yurutulmedi": 17
+    },
+    "denenmeyen": 10,
+    "denenmeyen_acikli": 8,
+    "dogru": 24,
+    "f1": 0.9230769230769231,
+    "f1_duyarlilik": 0.5714285714285714,
+    "f1_tur": 0.9230769230769231,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 0.6222222222222222,
+    "ilk_gecis_aktor": 0.6222222222222222,
+    "is_suresi_s": 730.49,
+    "kapsam": 0.5833333333333334,
+    "llm_ms": 717714,
+    "planli": 45,
+    "tn": 7,
+    "token": 39985,
+    "tp": 6,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 2,
+     "yurutuldu": 17,
+     "yurutulmedi": 14
+    },
+    "denenmeyen": 15,
+    "denenmeyen_acikli": 11,
+    "dogru": 17,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.42105263157894735,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.4222222222222222,
+    "ilk_gecis_aktor": 0.4222222222222222,
+    "is_suresi_s": 845.71,
+    "kapsam": 0.375,
+    "llm_ms": 831231,
+    "planli": 45,
+    "tn": 5,
+    "token": 29862,
+    "tp": 4,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 25,
+     "yurutulmedi": 17
+    },
+    "denenmeyen": 10,
+    "denenmeyen_acikli": 8,
+    "dogru": 24,
+    "f1": 0.9230769230769231,
+    "f1_duyarlilik": 0.5714285714285714,
+    "f1_tur": 0.9230769230769231,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 0.6222222222222222,
+    "ilk_gecis_aktor": 0.6222222222222222,
+    "is_suresi_s": 721.12,
+    "kapsam": 0.5833333333333334,
+    "llm_ms": 707363,
+    "planli": 45,
+    "tn": 7,
+    "token": 39985,
+    "tp": 6,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 2,
+     "yurutuldu": 17,
+     "yurutulmedi": 14
+    },
+    "denenmeyen": 15,
+    "denenmeyen_acikli": 11,
+    "dogru": 17,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.42105263157894735,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.4222222222222222,
+    "ilk_gecis_aktor": 0.4222222222222222,
+    "is_suresi_s": 421.95,
+    "kapsam": 0.375,
+    "llm_ms": 411715,
+    "planli": 45,
+    "tn": 5,
+    "token": 29862,
+    "tp": 4,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 25,
+     "yurutulmedi": 17
+    },
+    "denenmeyen": 11,
+    "denenmeyen_acikli": 8,
+    "dogru": 24,
+    "f1": 0.9230769230769231,
+    "f1_duyarlilik": 0.5714285714285714,
+    "f1_tur": 0.9230769230769231,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 0.6222222222222222,
+    "ilk_gecis_aktor": 0.6222222222222222,
+    "is_suresi_s": 918.79,
+    "kapsam": 0.5416666666666666,
+    "llm_ms": 902428,
+    "planli": 45,
+    "tn": 6,
+    "token": 40199,
+    "tp": 6,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 5,
+     "yurutuldu": 20,
+     "yurutulmedi": 8
+    },
+    "denenmeyen": 13,
+    "denenmeyen_acikli": 9,
+    "dogru": 19,
+    "f1": 0.9090909090909091,
+    "f1_duyarlilik": 0.5,
+    "f1_tur": 0.9090909090909091,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 0.5555555555555556,
+    "ilk_gecis_aktor": 0.4666666666666667,
+    "is_suresi_s": 773.3,
+    "kapsam": 0.4583333333333333,
+    "llm_ms": 763012,
+    "planli": 45,
+    "tn": 5,
+    "token": 29862,
+    "tp": 5,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 32,
+     "yurutulmedi": 10
+    },
+    "denenmeyen": 6,
+    "denenmeyen_acikli": 6,
+    "dogru": 27,
+    "f1": 0.875,
+    "f1_duyarlilik": 0.6363636363636364,
+    "f1_tur": 0.875,
+    "fn": 2,
+    "fp": 0,
+    "ilk_gecis": 0.7777777777777778,
+    "ilk_gecis_aktor": 0.6666666666666666,
+    "is_suresi_s": 719.74,
+    "kapsam": 0.75,
+    "llm_ms": 706000,
+    "planli": 45,
+    "tn": 9,
+    "token": 39985,
+    "tp": 7,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 21,
+     "yurutulmedi": 8
+    },
+    "denenmeyen": 11,
+    "denenmeyen_acikli": 8,
+    "dogru": 19,
+    "f1": 0.8333333333333334,
+    "f1_duyarlilik": 0.5,
+    "f1_tur": 0.8333333333333334,
+    "fn": 2,
+    "fp": 0,
+    "ilk_gecis": 0.5555555555555556,
+    "ilk_gecis_aktor": 0.4888888888888889,
+    "is_suresi_s": 695.06,
+    "kapsam": 0.5416666666666666,
+    "llm_ms": 679944,
+    "planli": 45,
+    "tn": 6,
+    "token": 30076,
+    "tp": 5,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 32,
+     "yurutulmedi": 10
+    },
+    "denenmeyen": 6,
+    "denenmeyen_acikli": 6,
+    "dogru": 27,
+    "f1": 0.875,
+    "f1_duyarlilik": 0.6363636363636364,
+    "f1_tur": 0.875,
+    "fn": 2,
+    "fp": 0,
+    "ilk_gecis": 0.7777777777777778,
+    "ilk_gecis_aktor": 0.6666666666666666,
+    "is_suresi_s": 565.81,
+    "kapsam": 0.75,
+    "llm_ms": 554695,
+    "planli": 45,
+    "tn": 9,
+    "token": 39985,
+    "tp": 7,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 5,
+     "yurutuldu": 20,
+     "yurutulmedi": 8
+    },
+    "denenmeyen": 13,
+    "denenmeyen_acikli": 9,
+    "dogru": 19,
+    "f1": 0.9090909090909091,
+    "f1_duyarlilik": 0.5,
+    "f1_tur": 0.9090909090909091,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 0.5555555555555556,
+    "ilk_gecis_aktor": 0.4666666666666667,
+    "is_suresi_s": 545.82,
+    "kapsam": 0.4583333333333333,
+    "llm_ms": 533019,
+    "planli": 45,
+    "tn": 5,
+    "token": 29862,
+    "tp": 5,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 32,
+     "yurutulmedi": 10
+    },
+    "denenmeyen": 6,
+    "denenmeyen_acikli": 6,
+    "dogru": 27,
+    "f1": 0.875,
+    "f1_duyarlilik": 0.6363636363636364,
+    "f1_tur": 0.875,
+    "fn": 2,
+    "fp": 0,
+    "ilk_gecis": 0.7777777777777778,
+    "ilk_gecis_aktor": 0.6666666666666666,
+    "is_suresi_s": 1006.7,
+    "kapsam": 0.75,
+    "llm_ms": 992951,
+    "planli": 45,
+    "tn": 9,
+    "token": 39985,
+    "tp": 7,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 28,
+     "yurutulmedi": 1
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 28,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7111111111111111,
+    "ilk_gecis_aktor": 0.7111111111111111,
+    "is_suresi_s": 438.75,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 427181,
+    "planli": 45,
+    "tn": 7,
+    "token": 29862,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 13
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 42,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 1,
+    "denenmeyen_acikli": 1,
+    "dogru": 41,
+    "f1": 0.9629629629629629,
+    "f1_duyarlilik": 0.9285714285714286,
+    "f1_tur": 0.9629629629629629,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 918.71,
+    "kapsam": 0.9583333333333334,
+    "llm_ms": 902428,
+    "planli": 45,
+    "tn": 9,
+    "token": 40199,
+    "tp": 13,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 17
+   },
+   "tekrar": 1,
+   "yontem": "hybrid-v2"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 27,
+     "yurutulmedi": 2
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 27,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.6888888888888889,
+    "ilk_gecis_aktor": 0.6888888888888889,
+    "is_suresi_s": 701.9,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 686340,
+    "planli": 45,
+    "tn": 7,
+    "token": 30076,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 12
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 42,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 1,
+    "denenmeyen_acikli": 1,
+    "dogru": 41,
+    "f1": 0.9629629629629629,
+    "f1_duyarlilik": 0.9285714285714286,
+    "f1_tur": 0.9629629629629629,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 713.86,
+    "kapsam": 0.9583333333333334,
+    "llm_ms": 700860,
+    "planli": 45,
+    "tn": 9,
+    "token": 39985,
+    "tp": 13,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 17
+   },
+   "tekrar": 2,
+   "yontem": "hybrid-v2"
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 28,
+     "yurutulmedi": 1
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 28,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7111111111111111,
+    "ilk_gecis_aktor": 0.7111111111111111,
+    "is_suresi_s": 546.94,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 534124,
+    "planli": 45,
+    "tn": 7,
+    "token": 29862,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 13
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 3,
+     "yurutuldu": 42,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 1,
+    "denenmeyen_acikli": 1,
+    "dogru": 41,
+    "f1": 0.9629629629629629,
+    "f1_duyarlilik": 0.9285714285714286,
+    "f1_tur": 0.9629629629629629,
+    "fn": 1,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 907.78,
+    "kapsam": 0.9583333333333334,
+    "llm_ms": 891913,
+    "planli": 45,
+    "tn": 9,
+    "token": 40199,
+    "tp": 13,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 17
+   },
+   "tekrar": 3,
+   "yontem": "hybrid-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 2,
+     "yurutme_hatasi": 2,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 7,
+    "denenmeyen_acikli": 5,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.8,
+    "f1_tur": 0.9,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.6888888888888889,
+    "ilk_gecis_aktor": 0.6888888888888889,
+    "is_suresi_s": 11.12,
+    "kapsam": 0.7083333333333334,
+    "llm_ms": 0,
+    "planli": 45,
+    "tn": 7,
+    "token": 0,
+    "tp": 10,
+    "tur_dogrulugu": 0.9,
+    "uretilen": 31,
+    "uygulanabilir": 45,
+    "yedek_test": null
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 10.33,
+    "kapsam": 1.0,
+    "llm_ms": 0,
+    "planli": 45,
+    "tn": 9,
+    "token": 0,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": null
+   },
+   "tekrar": 1,
+   "yontem": "rule-based"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 537.57,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 522917,
+    "planli": 45,
+    "tn": 7,
+    "token": 13472,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 638.84,
+    "kapsam": 1.0,
+    "llm_ms": 623146,
+    "planli": 45,
+    "tn": 9,
+    "token": 18240,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 522.37,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 507781,
+    "planli": 45,
+    "tn": 7,
+    "token": 13472,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 642.1,
+    "kapsam": 1.0,
+    "llm_ms": 626468,
+    "planli": 45,
+    "tn": 9,
+    "token": 18240,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 377.95,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 364940,
+    "planli": 45,
+    "tn": 7,
+    "token": 13472,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 631.74,
+    "kapsam": 1.0,
+    "llm_ms": 616821,
+    "planli": 45,
+    "tn": 9,
+    "token": 18240,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "scaffold-v5r"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1350.42,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1335215,
+    "planli": 45,
+    "tn": 7,
+    "token": 29765,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 2255.86,
+    "kapsam": 1.0,
+    "llm_ms": 2243440,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1506.61,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1495985,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 2038.13,
+    "kapsam": 1.0,
+    "llm_ms": 2026847,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1503.36,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1492790,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 2097.3,
+    "kapsam": 1.0,
+    "llm_ms": 2082314,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "direct-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1535.6,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1524840,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 1415.25,
+    "kapsam": 1.0,
+    "llm_ms": 1402018,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1537.02,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1522936,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 1757.5,
+    "kapsam": 1.0,
+    "llm_ms": 1741582,
+    "planli": 45,
+    "tn": 9,
+    "token": 39813,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1566.85,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1552318,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 2031.72,
+    "kapsam": 1.0,
+    "llm_ms": 2018580,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "direct-v2-scientific"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1068.36,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1055242,
+    "planli": 45,
+    "tn": 7,
+    "token": 29776,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 1752.38,
+    "kapsam": 1.0,
+    "llm_ms": 1736569,
+    "planli": 45,
+    "tn": 9,
+    "token": 39813,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 1,
+   "yontem": "hybrid-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1318.01,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1303116,
+    "planli": 45,
+    "tn": 7,
+    "token": 29765,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 1412.3,
+    "kapsam": 1.0,
+    "llm_ms": 1398876,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 2,
+   "yontem": "hybrid-v2"
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "once": {
+    "asamalar": {
+     "atlandi": 12,
+     "izsiz": 0,
+     "yurutme_hatasi": 4,
+     "yurutuldu": 29,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 8,
+    "denenmeyen_acikli": 6,
+    "dogru": 29,
+    "f1": 1.0,
+    "f1_duyarlilik": 0.75,
+    "f1_tur": 0.8888888888888888,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 0.7333333333333333,
+    "ilk_gecis_aktor": 0.7333333333333333,
+    "is_suresi_s": 1309.57,
+    "kapsam": 0.6666666666666666,
+    "llm_ms": 1294588,
+    "planli": 45,
+    "tn": 7,
+    "token": 29765,
+    "tp": 9,
+    "tur_dogrulugu": 0.8888888888888888,
+    "uretilen": 33,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "sonra": {
+    "asamalar": {
+     "atlandi": 0,
+     "izsiz": 0,
+     "yurutme_hatasi": 0,
+     "yurutuldu": 45,
+     "yurutulmedi": 0
+    },
+    "denenmeyen": 0,
+    "denenmeyen_acikli": 0,
+    "dogru": 45,
+    "f1": 1.0,
+    "f1_duyarlilik": 1.0,
+    "f1_tur": 1.0,
+    "fn": 0,
+    "fp": 0,
+    "ilk_gecis": 1.0,
+    "ilk_gecis_aktor": 1.0,
+    "is_suresi_s": 2007.92,
+    "kapsam": 1.0,
+    "llm_ms": 1997196,
+    "planli": 45,
+    "tn": 9,
+    "token": 39868,
+    "tp": 15,
+    "tur_dogrulugu": 1.0,
+    "uretilen": 45,
+    "uygulanabilir": 45,
+    "yedek_test": 0
+   },
+   "tekrar": 3,
+   "yontem": "hybrid-v2"
+  }
+ ],
+ "senaryo_gecisleri": {
+  "qwen2.5-coder:1.5b": {
+   "direct-v2-scientific|r1": {
+    "degisenler": [
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 37,
+     "dogruya_dondu": 8
+    }
+   },
+   "direct-v2-scientific|r2": {
+    "degisenler": [
+     {
+      "beklenen": 403,
+      "degisim": "yanlisa_dondu",
+      "once_asama": "yurutuldu",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-02-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 401
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 409,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-11-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "yanlisa_dondu",
+      "once_asama": "yurutuldu",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 404
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 33,
+     "dogruya_dondu": 10,
+     "yanlisa_dondu": 2
+    }
+   },
+   "direct-v2-scientific|r3": {
+    "degisenler": [
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 37,
+     "dogruya_dondu": 8
+    }
+   },
+   "direct-v2|r1": {
+    "degisenler": [
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 38,
+     "dogruya_dondu": 7
+    }
+   },
+   "direct-v2|r2": {
+    "degisenler": [
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 38,
+     "dogruya_dondu": 7
+    }
+   },
+   "direct-v2|r3": {
+    "degisenler": [
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-02-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "yanlisa_dondu",
+      "once_asama": "yurutuldu",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-09-OWNER",
+      "sonra_asama": "yurutulmedi",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 409,
+      "degisim": "yanlisa_dondu",
+      "once_asama": "yurutuldu",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-11-OWNER",
+      "sonra_asama": "yurutulmedi",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 401,
+      "degisim": "yanlisa_dondu",
+      "once_asama": "yurutuldu",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-02-ANONYMOUS",
+      "sonra_asama": "yurutulmedi",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 32,
+     "dogruya_dondu": 10,
+     "yanlisa_dondu": 3
+    }
+   },
+   "hybrid-v2|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 32,
+     "dogruya_dondu": 13
+    }
+   },
+   "hybrid-v2|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 409,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-11-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 31,
+     "dogruya_dondu": 14
+    }
+   },
+   "hybrid-v2|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutulmedi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 32,
+     "dogruya_dondu": 13
+    }
+   },
+   "rule-based|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 409,
+      "degisim": "dogruya_dondu",
+      "once_asama": "izsiz",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-11-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "izsiz",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   }
+  },
+  "qwen2.5-coder:3b": {
+   "direct-v2-scientific|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "direct-v2-scientific|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "direct-v2-scientific|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "direct-v2|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "direct-v2|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "direct-v2|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "hybrid-v2|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "hybrid-v2|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "hybrid-v2|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "rule-based|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 409,
+      "degisim": "dogruya_dondu",
+      "once_asama": "izsiz",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-11-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "izsiz",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r1": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r2": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   },
+   "scaffold-v5r|r3": {
+    "degisenler": [
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_1|MSR-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-01-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 204,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "yurutme_hatasi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_2|ETK-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-03-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-04-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-05-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 204
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-06-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 400,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-07-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 201
+     },
+     {
+      "beklenen": 200,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": null
+     },
+     {
+      "beklenen": 404,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-08-USER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     },
+     {
+      "beklenen": 403,
+      "degisim": "dogruya_dondu",
+      "once_asama": "atlandi",
+      "once_gozlenen": null,
+      "senaryo": "uygulama_3|SHP-09-OWNER",
+      "sonra_asama": "yurutuldu",
+      "sonra_gozlenen": 200
+     }
+    ],
+    "sayilar": {
+     "degismedi": 29,
+     "dogruya_dondu": 16
+    }
+   }
+  }
+ },
+ "sonra": "v1 düzeltmeli (sonradan iyileştirme, bağımsız değil)",
+ "tur": "karsilastirma"
+}

@@ -4210,6 +4210,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SkippedScenario'
+        reference_coverage:
+          allOf:
+          - $ref: '#/components/schemas/ReferenceCoverage'
+          nullable: true
+          description: 'H10-07: referans kapsam denetimi; bu alandan önceki kayıtlarda
+            null.'
         ast:
           allOf:
           - $ref: '#/components/schemas/GenerationAstStats'
@@ -4247,6 +4253,7 @@ components:
       - protocol
       - provider_requested
       - provider_used
+      - reference_coverage
       - scenario_count
       - skipped_scenarios
     HttpMethodEnum:
@@ -4546,6 +4553,29 @@ components:
       - label
       - models
       - provider
+    ReferenceCoverage:
+      type: object
+      properties:
+        operations:
+          type: integer
+          description: AST'nin bulduğu işlem sayısı (uç nokta × HTTP metodu).
+        covered:
+          type: integer
+          description: Referansta en az bir kuralı olan işlem sayısı.
+        uncovered:
+          type: array
+          items:
+            $ref: '#/components/schemas/UncoveredOperation'
+          description: Referans kuralı olmayan işlemler; bunlar için beklenen davranış
+            üretilmez.
+        unmatched_rules:
+          type: integer
+          description: Tek bir AST uç noktasına eşlenemeyen referans kuralı sayısı.
+      required:
+      - covered
+      - operations
+      - uncovered
+      - unmatched_rules
     ReferenceRequirementAPI:
       type: object
       description: |-
@@ -5128,6 +5158,22 @@ components:
           minLength: 1
       required:
       - refresh
+    UncoveredOperation:
+      type: object
+      properties:
+        endpoint_id:
+          type: string
+        path:
+          type: string
+        method:
+          type: string
+        action:
+          type: string
+      required:
+      - action
+      - endpoint_id
+      - method
+      - path
     ValidationError:
       type: object
       description: 'Gösterim amaçlı: gerçek gövdede ek anahtarlar istekteki alan adlarıdır

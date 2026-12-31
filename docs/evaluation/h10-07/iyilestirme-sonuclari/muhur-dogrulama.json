@@ -1,0 +1,23 @@
+{
+ "ok": true,
+ "sealed_files": 88,
+ "extracted_files": 88,
+ "missing": [],
+ "unsealed": [],
+ "mismatched": [],
+ "archive_ok": true,
+ "apps": {
+  "uygulama_1": {
+   "scenarios": 15,
+   "applicable": 15
+  },
+  "uygulama_2": {
+   "scenarios": 15,
+   "applicable": 15
+  },
+  "uygulama_3": {
+   "scenarios": 15,
+   "applicable": 15
+  }
+ }
+}

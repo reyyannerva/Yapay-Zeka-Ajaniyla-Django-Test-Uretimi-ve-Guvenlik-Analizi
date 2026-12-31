@@ -131,3 +131,20 @@ Satırlar dondurma manifestinden alınır ([nihai küme protokolü §5](../audit
 **Yeniden hesap kökü.** Etiketler ürüne hiçbir zaman verilmez. Yeniden hesap, muhafızın yerel kaynak kümesinden
 kurulan bir kökle yapıldı. Bu kökteki 66 uygulama dosyası, mühürdeki SHA-256 değerleriyle tek tek eşleşti. Parola
 kullanılmadı.
+
+## 4. Sonradan iyileştirme koşusu (H10-07; bağımsız değil)
+
+Bu koşu §3'ün yerine geçmez. Statü ve yorum kuralları: `docs/evaluation/h10-07/iyilestirme-protokolu.md`.
+
+| Öğe | Değer |
+|---|---|
+| Koşu | CI 52858892128 (`h10-02-nihai-kosu.yml`, `mod=iyilestirme`, dal `fix/h10-07-v1-teknik-duzeltmeler`) |
+| Commit | `826d9f6` (protokol bu commit'te koşudan önce sabitlendi) |
+| Küme | `docs/evaluation/h10-02/nihai-kume` (açık); mühür doğrulaması 88/88 |
+| Artefaktlar | 155 dosya; özetler `docs/evaluation/h10-07/iyilestirme-sonuclari/ci-arsiv-SHA256SUMS.txt` |
+
+| Tablo | Komut | Çıktı |
+|---|---|---|
+| P-SEC, P-FP (ön kayıtlı metrikler, `post_fix`) | `python experiments/final_eval/final_stats.py --set docs/evaluation/h10-02/nihai-kume --diagnostic <arşiv>/52858892128/nihai-*/diagnostic.json --kind post_fix --json <çıktı>.json --md <çıktı>.md` | `iyilestirme-sonuclari/sonuclar.{json,md}` |
+| P-SEN (senaryo tablosu, kapsam duyarlılığı) | `python experiments/final_analysis/senaryo_tablosu.py --set docs/evaluation/h10-02/nihai-kume --diagnostic <arşiv>/52858892128/nihai-*/diagnostic.json --out <klasör>` (araç PR #155'te) | `iyilestirme-sonuclari/senaryo-tablosu-v1.csv`, `senaryo-analizi-v1.md` |
+| P-KAR (rc1 ↔ v1 karşılaştırması) | `python docs/evaluation/h10-07/karsilastir.py --once <rc1 sonuclar.json> <rc1 senaryo-tablosu.json> --sonra <v1 sonuclar.json> <v1 senaryo-tablosu.json> --json <çıktı>.json --md <çıktı>.md` | `iyilestirme-sonuclari/karsilastirma.{json,md}` |

@@ -83,6 +83,7 @@ def parse_endpoint_summary(data: Any) -> EndpointSummary:
             lookup_field=e["resource"]["lookup_field"], owner_field=e["resource"]["owner_field"],
             writable_fields=tuple(e["request"]["writable_fields"]), supported=e["supported"],
             unsupported_reason=e.get("unsupported_reason"), intentionally_insecure=e["intentionally_insecure"],
+            parent=e["resource"].get("parent"),
         ))
     t = data["target_app"]
     return EndpointSummary(

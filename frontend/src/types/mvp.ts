@@ -83,6 +83,8 @@ export interface GenerationSummary {
   scenario_count: number | null;
   input_source: string | null;
   skipped_scenarios: { scenario_id: string; code: string }[];
+  /** H10-07: AST işlemlerinden referansta kuralı olmayanlar; bunlar için beklenen davranış üretilmez. Eski kayıtlarda null. */
+  reference_coverage?: ReferenceCoverage | null;
   ast: { status: string | null; endpoints: number | null; operations: number | null; unresolved: number | null; excluded: number | null } | null;
   /** H8-06 (İST-13): yöntem protokolü; kural tabanlıda prompt_version null. Eski kayıtlarda alan olmayabilir. */
   protocol?: GenerationProtocol | null;
@@ -168,4 +170,12 @@ export interface ApiGeneratedTestDetail extends ApiGeneratedTest {
   validation_errors: unknown[];
   generation_metadata: Record<string, unknown>;
   executions: ApiTestExecution[];
+}
+
+/** H10-07: referans kapsam denetimi (GenerationSummary.reference_coverage). */
+export interface ReferenceCoverage {
+  operations: number;
+  covered: number;
+  uncovered: { endpoint_id: string; path: string; method: string; action: string }[];
+  unmatched_rules: number;
 }

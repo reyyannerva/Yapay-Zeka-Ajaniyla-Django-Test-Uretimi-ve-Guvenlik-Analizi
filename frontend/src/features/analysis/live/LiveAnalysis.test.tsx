@@ -332,6 +332,22 @@ describe('özet: üretim, doğrulama ve yürütme ayrımı', () => {
     expect(screen.getByText('REQ-ART-CREATE-OWNER')).toBeInTheDocument();
   });
 
+  test('referans kuralı olmayan işlemler raporlanır; eski kayıtta "Kayıtta yok" gösterilir', async () => {
+    const coverage = { operations: 3, covered: 2, unmatched_rules: 1,
+      uncovered: [{ endpoint_id: 'EP-X', path: '/api/x/{pk}/', method: 'DELETE', action: 'destroy' }] };
+    patchRun(4, { generation: generation({ reference_coverage: coverage }) });
+    const { unmount } = renderAt('/analyses/4/summary');
+    const card = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(card).getByText('Referans kapsamı').nextSibling).toHaveTextContent('2/3 işlemin referans kuralı var · 1 kural uç noktaya eşlenemedi');
+    await userEvent.click(screen.getByText(/Referans kuralı olmayan işlemler/));
+    expect(screen.getByText('DELETE /api/x/{pk}/')).toBeInTheDocument();
+    unmount();
+    patchRun(4, { generation: generation({ reference_coverage: null }) });
+    renderAt('/analyses/4/summary');
+    const legacy = await screen.findByLabelText('Üretim yöntemi ve model');
+    expect(within(legacy).getByText('Referans kapsamı').nextSibling).toHaveTextContent('Kayıtta yok');
+  });
+
   test('başarısız analizde güvenli mesaj ve yapılabilecek adım gösterilir', async () => {
     patchRun(4, { status: 'FAILED', error_code: 'REFERENCE_MISSING', error_message: 'Projenin bağımsız referans gereksinimi yok.' });
     renderAt('/analyses/4/summary');
