@@ -18,10 +18,10 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | #72 kılavuzlar | ✅ | PR #146 (`82dea81`) |
 | PA-01 ekip onayıyla commit'lendi (#73) | ✅ (bu PR) | [pa-01-protokol-degisikligi.md](../audit/week-01-07/pa-01-protokol-degisikligi.md) |
 | Küme mührü `nihai-kume-hash.json`, dondurmadan önce `main`'de (#73) | ✅ | PR #150, `bac2be3` (2026-12-30T17:41Z), CI 52801562484. 88 dosya, 45 senaryo (18 açıklı, 27 güvenli). Birleştirme anında dondurma manifesti yoktu |
-| Dondurma commit'i ve manifest (#71) | ⏳ Merve | Model: Qwen2.5-Coder 3B ve 1.5B (yerel, Ollama). İstem, doğrulayıcı ve puanlayıcı sürümleri manifestte |
-| `v1.0-rc1` etiketi dondurma commit'ine | ⏳ | Dondurmadan sonra: `git tag -a v1.0-rc1 <dondurma-sha> -m "..."` ve `git push origin v1.0-rc1` |
-| Nihai koşu: 45 senaryo × 3 tekrar (#71) | ⏳ Merve | Dondurma ve çapraz kontrol tamamlanmadan başlamaz |
-| Makale bölümleri (#70, #75) | ⏳ | Merve'nin okuması (#70 kabul kriteri) |
+| Dondurma commit'i ve manifest (#71) | ✅ | `docs/evaluation/h10-02/nihai-kosu-manifest.json` (ürün commit'i `51527b8`); model Qwen2.5-Coder 3B ve 1.5B (yerel, Ollama) |
+| `v1.0-rc1` etiketi dondurma commit'ine | ✅ | `v1.0-rc1` → `c7d1a0b`; 2026-12-31'de uzak depoda değişmediği doğrulandı |
+| Nihai koşu: 45 senaryo × 3 tekrar (#71) | ✅ | CI 52833939609 (`77d247f`), 25 koşu; sonuçlar `docs/evaluation/h10-02/nihai-sonuclar.md` |
+| Makale bölümleri (#70, #75) | ⏳ yazarlar | Makale yazımı ve akademik bütünleştirme; teknik bağımlılık kalmadı |
 
 ## 2. Bilimsel doğrulama (#74, koşuyu yapmayan kişi)
 
@@ -29,9 +29,9 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 |---|---|---|
 | Geliştirme tabloları ham artefaktlardan bağımsız yeniden hesaplandı | ✅ | `gelistirme-istatistikleri.json/.md` ile bayt bayt aynı ([tekrarlanabilirlik §2](deney-tekrarlanabilirlik.md#doğrulama-kaydı)) |
 | Ham CI artefaktları süreleri dolmadan arşivlendi | ✅ | 343 dosya, [SHA256SUMS](ci-arsiv-SHA256SUMS.txt). Kalıcı yeri ekip kararı (ör. Zenodo) |
-| Nihai tablolar ham artefaktlardan, manifestteki puanlayıcıyla yeniden hesaplandı; farklar kayıtlı | ⏳ | Nihai artefaktlar indirilir, `sha256sum` alınır ve `dev_stats.py` ya da manifestteki betikle yeniden üretilir. Sonuç `cmp` ile karşılaştırılır |
-| Makaledeki her sayı için iddia–kanıt satırı | ⏳ | Geliştirme sayılarının satırları bilgi dosyası §16'da; nihai sayılar koşudan sonra eklenir |
-| Tekrarlanabilirlik kılavuzunun §3 satırları (F-*) dolduruldu | ⏳ | Nihai koşudan sonra |
+| Nihai tablolar ham artefaktlardan, manifestteki puanlayıcıyla yeniden hesaplandı; farklar kayıtlı | ✅ | [Tekrarlanabilirlik §3](deney-tekrarlanabilirlik.md): JSON'da 0 fark (tolerans 1e-12), Markdown aynı. Ortak senaryo tablosu (PR #155) arşivden bayt bayt yeniden üretildi |
+| Makaledeki her sayı için iddia–kanıt satırı | ⏳ yazarlar | Kaynaklar hazır: tekrarlanabilirlik §3–§4 ve [makale sonuç özeti](../evaluation/h10-07/merve-icin-sonuc-ozeti.md). Satırlar makale metni kesinleşince eklenir |
+| Tekrarlanabilirlik kılavuzunun §3 satırları (F-*) dolduruldu | ✅ | §3 (nihai) ve §4 (sonradan iyileştirme koşusu 52858892128, bağımsız değil) |
 
 ## 3. Depo kontrolleri
 
@@ -41,7 +41,7 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | Sır taraması: çalışma ağacı ve bütün git geçmişi | ✅ | 439 commit'te eklenen bütün satırlar tarandı. Taranan biçimler: Groq, Gemini, OpenAI, GitHub, AWS, Slack, JWT, özel anahtar ve değer atanmış `*_SECRET_KEY`, `*_PASSWORD`, `*_API_KEY`. Eşleşmelerin hepsi yer tutucu veya test verisi; gerçek sır yok. İzlenen `.env`, `.pem` veya `.key` dosyası yok |
 | Kırık bağlantı (207 Markdown dosyası, göreli bağlantılar) | ✅ | 1 bulgu: `docs/superpowers/plans/2026-11-26-h5-04-uretim-deneyleri.md` içinde `](ids)`. Bu tarihsel bir plan belgesidir; düzeltme isteğe bağlıdır |
 | Lisans | ☐ **ekip kararı** | Depoda `LICENSE` dosyası yok. Seçilen lisans eklenmeli. Üçüncü taraf: PyGoat MIT; bağımlılıkların lisansları `requirements`/`package.json` üzerinden listelenir |
-| README Hafta 10 durumu ve makale bağlantıları | ⏳ | Durum bölümü PR #146'da güncellendi. Makale bağlantısı yayından sonra eklenir |
+| README Hafta 10 durumu ve makale bağlantıları | ⏳ yayından sonra | Durum bölümü PR #146'da güncellendi. Makale bağlantısı makale yayımlandıktan sonra eklenir |
 | Hafta 1–8 milestone'ları kapalı | ✅ | 2026-12-30'da kapatıldı. İçlerinde açık issue yoktu |
 | Merve'nin birleştirilmemiş dalları (`improvement/merve-*`) | ☐ **Merve'nin kararı** | PR açmak ya da etiketleyip arşivlemek. Dal silinmez. Makalede kullanılan sonuçlar commit'e sabitlenir |
 | Açık İST issue'ları (#1–#16) ve #114 | ☐ **ekip kararı** | H7-04 matrisi: ana isterlerin 15'i tamam, 1'i (İST-04) nihai değerlendirmeye bağlı. #114 sınırlılık olarak açık kalabilir |
@@ -50,12 +50,19 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 
 Bu adımlar yalnızca §1–§3 tamamlandıktan ve ekip açık onay verdikten sonra uygulanır:
 
-1. v1.0 commit'i, dondurma commit'inden sonra yalnızca belge değişikliği içermelidir. Denetim:
-   `git diff --stat <dondurma-sha>..<v1.0-sha> -- backend agent experiments frontend` çıktısı boş olmalıdır.
-2. Bu commit'te CI yeşil olmalıdır.
-3. Etiket: `git tag -a v1.0 <sha> -m "TestKalkan v1.0"` ve `git push origin v1.0`. Force push ve etiketin yeniden
+1. Ekip kararı (2026-12-31): `v1.0-rc1` makalede değerlendirilen değişmez deney sürümüdür. `v1.0`, rc1'den sonraki
+   teknik düzeltmeleri içeren teslim sürümüdür (PR #156, birleştirme `b7dab61`). Bu nedenle rc1'deki "v1.0 yalnızca
+   belge değişikliği içerir" koşulu geçerli değildir. Bunun yerine şunlar denetlenir:
+   - `v1.0-rc1` etiketi `c7d1a0b`'yi göstermeye devam eder;
+   - mühür doğrulaması 88/88 geçer (`kume.py dogrula`);
+   - mühür, arşiv ve manifest dosyaları rc1'den sonra değişmemiştir.
+2. v1.0 commit'inde CI yeşil olmalıdır.
+3. Yayımdan önce kalan tek karar: **LICENSE** (iki geliştiricinin ortak kararı). Lisans dosyası eklenir, CI yeşil
+   olur, etiket o commit'e atılır.
+4. Etiket: `git tag -a v1.0 <sha> -m "TestKalkan v1.0"` ve `git push origin v1.0`. Force push ve etiketin yeniden
    yazılması yasaktır.
-4. GitHub Release notları şunları içerir:
+5. GitHub Release: `gh release create v1.0 --title "TestKalkan v1.0" --notes-file docs/kilavuz/surum-notlari-v1.0.md`.
+   Docker imajı `TK_APP_VERSION=1.0` ile derlenir, böylece analiz kayıtlarında sürüm görünür. Notlar şunları içerir:
    - tamamlanan özellikler;
    - ölçülen nihai metrikler, bağımsız küme ve geliştirme sonuçları ayrı ayrı;
    - [bilinen sınırlılıklar](bilinen-sinirliliklar.md);

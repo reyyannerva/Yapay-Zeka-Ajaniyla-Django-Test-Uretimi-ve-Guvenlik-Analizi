@@ -9,7 +9,7 @@ bilimsel analizini (PR #155) tekrarlamıyor; aynı araçla üretilmiş ek koşu 
 
 | | v1.0-rc1 | v1 düzeltmeli |
 |---|---|---|
-| Commit | `c7d1a0b` (etiket `v1.0-rc1`, değişmedi) | `826d9f6` (PR #156; birleştirilmedi) |
+| Commit | `c7d1a0b` (etiket `v1.0-rc1`, değişmedi) | `826d9f6` (PR #156; `main`'e birleşti: `b7dab61`) |
 | Koşu | 52833939609 | 52858892128 |
 | Statü | **Bağımsız, önceden kayıtlı.** Makalenin birincil sonucu | **Bağımsız değil.** Sonradan iyileştirme değerlendirmesi |
 | Kaynak | `docs/kilavuz/deney-tekrarlanabilirlik.md` §3 | `docs/evaluation/h10-07/iyilestirme-sonuclari/` |
@@ -85,6 +85,7 @@ ve metrikler kullanıldı. Tablolar `iyilestirme-sonuclari/karsilastirma.md` dos
 
 ## 7. Senden beklenenler
 
-1. PR #156'nın birleştirilmesi ve v1.0'ın yayımlanması için onayın.
-2. LICENSE tercihin. Lisansı ikimiz birlikte seçeceğiz; ben tek başıma seçmedim.
-3. Bu sayıları makalede kullanırken §1'deki statü ayrımını koruman.
+Teknik iş kalmadı; PR #156 `main`'e birleşti. Senden yalnızca şunlar bekleniyor:
+
+1. LICENSE tercihin. Lisansı ikimiz birlikte seçeceğiz; ben tek başıma seçmedim. v1.0 yalnızca bu kararı bekliyor.
+2. Makalede bu sayıları kullanırken §1'deki statü ayrımının korunması.
