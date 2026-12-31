@@ -37,10 +37,28 @@ Lisanslar resmî kaynaklardan doğrulandı (2026-12-31):
 | Mailpit | MIT | https://github.com/axllent/mailpit |
 | socket-proxy | MIT; belirtilen bazı dosyalar Apache-2.0 | https://github.com/wollomatic/socket-proxy |
 | PyGoat (değerlendirme hedefi) | MIT | https://github.com/adeyosemanputra/pygoat/blob/master/LICENSE.md |
-| Qwen2.5-Coder 1.5B (Instruct) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct |
-| Qwen2.5-Coder 3B (Instruct) | Qwen Research License (yalnızca ticari olmayan araştırma ve değerlendirme) | https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE |
+| Qwen2.5-Coder-1.5B-Instruct (`qwen2.5-coder:1.5b`) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct |
+| Qwen2.5-Coder-3B-Instruct (`qwen2.5-coder:3b`) | Qwen Research License | https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct |
 
 Redis, değiştirilmeden ayrı bir servis olarak çalışır; TestKalkan kodu Redis koduna dayanan bir türev değildir.
-Qwen2.5-Coder 3B, ticari olmayan araştırma ve değerlendirme amacıyla kullanıldı. Ticari kullanım için Qwen'den
-ayrı lisans alınması gerekir. Model ağırlıkları depoda dağıtılmaz. Groq ve Gemini gibi barındırılan servisler
+## Model lisansları
+
+Lisanslar resmî Hugging Face model kartlarından doğrulandı (2026-12-31).
+
+- **Qwen2.5-Coder-1.5B-Instruct:** Apache-2.0 (https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct).
+- **Qwen2.5-Coder-3B-Instruct:** Qwen Research License Agreement (https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct;
+  lisans metni: https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE). Lisansın hükümleri:
+  - §2(a): kullanım, kopyalama, değiştirme ve dağıtma hakkı **yalnızca ticari olmayan amaçlarla** verilir;
+  - §1(i): "ticari olmayan", yalnızca araştırma veya değerlendirme amaçlı kullanım olarak tanımlanır;
+  - §2(b): ticari kullanım için Qwen'den ayrıca lisans istenmesi gerekir;
+  - §4(b): model, dağıtılan bir yapay zekâ modelini oluşturmak veya iyileştirmek için kullanılırsa "Built with
+    Qwen" ya da "Improved using Qwen" ibaresi gösterilmelidir.
+
+Bu çalışmada 3B model yalnızca ticari olmayan akademik araştırma ve değerlendirme için, yerel Ollama üzerinden
+kullanıldı. Model eğitilmedi, ince ayar yapılmadı, türev model dağıtılmadı. TestKalkan'ı 3B modelle ticari amaçla
+kullanmak isteyenlerin Qwen'den ayrı lisans alması ya da Apache-2.0 lisanslı bir model seçmesi gerekir.
+
+**Model ağırlıkları bu depoda dağıtılmaz;** kullanıcı modelleri Ollama ile kendisi indirir. `LICENSE` dosyasındaki
+MIT lisansı yalnızca ekibin geliştirdiği yazılımı kapsar; modeller ve diğer üçüncü taraf bileşenler kendi
+lisanslarına tabidir. Groq ve Gemini gibi barındırılan servisler
 kendi kullanım koşullarıyla, kullanıcının kendi API anahtarıyla kullanılır.
