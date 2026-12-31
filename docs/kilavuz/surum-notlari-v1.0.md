@@ -1,14 +1,15 @@
 # TestKalkan v1.0 — sürüm notları
 
-> Yayım durumu: düzeltmeler `main`'de (`b7dab61`). Yayımdan önce kalan tek karar LICENSE.
+> Yayım durumu: v1.0 yayımlandı. Düzeltmeler `b7dab61` ile `main`'e girdi; lisans MIT (ortak karar).
 
 ## Hangi sürüm değerlendirildi?
 
 - **`v1.0-rc1` (`c7d1a0b`)**: Makalede değerlendirilen, değişmeyen deney sürümüdür. Nihai bağımsız koşu 52833939609
   bu kodla yapıldı. Makaledeki bütün nicel sonuçlar bu sürüme aittir.
-- **`v1.0`**: Teknik hataları düzeltilmiş teslim sürümüdür. rc1'den sonra yapılan değişiklikler aşağıda. Bu
-  değişikliklerin etkisi bağımsız bir kümede **ölçülmedi**. Doğrulama yalnızca regresyon testleri ve açık kümede
-  teknik kontrollerle yapıldı (`docs/evaluation/h10-07/README.md`).
+- **`v1.0`**: rc1'den sonra yapılan teknik düzeltmeleri içeren teslim sürümüdür. Değişiklikler aşağıda. Bu
+  değişikliklerin etkisi bağımsız bir kümede **ölçülmedi**. Düzeltmeler regresyon testleriyle doğrulandı. Aynı,
+  artık açılmış kümede yapılan koşu (52858892128) sonradan yapılan teknik iyileştirme doğrulamasıdır; **bağımsız
+  değerlendirme değildir** ve makaledeki rc1 sonuçlarının yerine geçmez (`docs/evaluation/h10-07/README.md`).
 
 ## rc1'den sonraki düzeltmeler
 
@@ -33,7 +34,9 @@
 
 ## Lisans
 
-Lisans dosyası iki geliştiricinin ortak kararıyla eklenecektir; karar verilmeden lisans seçilmez.
+MIT (`LICENSE`), iki geliştiricinin ortak kararı. MIT yalnızca ekibin geliştirdiği yazılımı kapsar; üçüncü taraf
+bileşenler ve modeller kendi lisanslarına tabidir (README, "Üçüncü taraf lisansları";
+`docs/kilavuz/ucuncu-taraf-lisanslari.md`).
 
 ## Düzeltmelerden sonra aynı düzenekte koşu (bağımsız değil)
 

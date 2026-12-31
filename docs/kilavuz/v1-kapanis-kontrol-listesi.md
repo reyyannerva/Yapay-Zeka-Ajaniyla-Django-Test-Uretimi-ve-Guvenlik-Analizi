@@ -40,7 +40,7 @@ gövdesindendir. v1.0, nihai sonuçlar ve ekibin açık onayı olmadan yayımlan
 | CI yeşil (`main`) | ✅ | 52786439589: dört iş başarılı. v1.0 commit'inde yeniden bakılır |
 | Sır taraması: çalışma ağacı ve bütün git geçmişi | ✅ | 439 commit'te eklenen bütün satırlar tarandı. Taranan biçimler: Groq, Gemini, OpenAI, GitHub, AWS, Slack, JWT, özel anahtar ve değer atanmış `*_SECRET_KEY`, `*_PASSWORD`, `*_API_KEY`. Eşleşmelerin hepsi yer tutucu veya test verisi; gerçek sır yok. İzlenen `.env`, `.pem` veya `.key` dosyası yok |
 | Kırık bağlantı (207 Markdown dosyası, göreli bağlantılar) | ✅ | 1 bulgu: `docs/superpowers/plans/2026-11-26-h5-04-uretim-deneyleri.md` içinde `](ids)`. Bu tarihsel bir plan belgesidir; düzeltme isteğe bağlıdır |
-| Lisans | ☐ **ekip kararı** | Depoda `LICENSE` dosyası yok. Seçilen lisans eklenmeli. Üçüncü taraf: PyGoat MIT; bağımlılıkların lisansları `requirements`/`package.json` üzerinden listelenir |
+| Lisans | ✅ | MIT, ortak ekip kararı (`LICENSE`). Üçüncü taraf uyumu: `docs/kilavuz/ucuncu-taraf-lisanslari.md` |
 | README Hafta 10 durumu ve makale bağlantıları | ⏳ yayından sonra | Durum bölümü PR #146'da güncellendi. Makale bağlantısı makale yayımlandıktan sonra eklenir |
 | Hafta 1–8 milestone'ları kapalı | ✅ | 2026-12-30'da kapatıldı. İçlerinde açık issue yoktu |
 | Merve'nin birleştirilmemiş dalları (`improvement/merve-*`) | ☐ **Merve'nin kararı** | PR açmak ya da etiketleyip arşivlemek. Dal silinmez. Makalede kullanılan sonuçlar commit'e sabitlenir |
@@ -57,8 +57,7 @@ Bu adımlar yalnızca §1–§3 tamamlandıktan ve ekip açık onay verdikten so
    - mühür doğrulaması 88/88 geçer (`kume.py dogrula`);
    - mühür, arşiv ve manifest dosyaları rc1'den sonra değişmemiştir.
 2. v1.0 commit'inde CI yeşil olmalıdır.
-3. Yayımdan önce kalan tek karar: **LICENSE** (iki geliştiricinin ortak kararı). Lisans dosyası eklenir, CI yeşil
-   olur, etiket o commit'e atılır.
+3. LICENSE: MIT, iki geliştiricinin ortak kararı. Lisans dosyası eklenir, CI yeşil olur, etiket o commit'e atılır.
 4. Etiket: `git tag -a v1.0 <sha> -m "TestKalkan v1.0"` ve `git push origin v1.0`. Force push ve etiketin yeniden
    yazılması yasaktır.
 5. GitHub Release: `gh release create v1.0 --title "TestKalkan v1.0" --notes-file docs/kilavuz/surum-notlari-v1.0.md`.

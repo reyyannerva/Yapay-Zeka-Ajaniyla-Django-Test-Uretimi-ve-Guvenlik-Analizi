@@ -421,6 +421,35 @@ Bağımlılıklar: ilgili dizinlerdeki `requirements.txt` dosyaları.
 
 Geliştirme süreci ortak GitHub deposu, branch tabanlı çalışma düzeni, Issues ve Pull Requests aracılığıyla yürütülecektir.
 
+## Lisans ve Üçüncü Taraf Lisansları
+
+TestKalkan'ın kendi geliştirdiğimiz kaynak kodu ve belgeleri [MIT lisansı](LICENSE) ile yayımlanır. MIT lisansı
+yalnızca bu yazılımı kapsar. Üçüncü taraf bileşenler ve modeller kendi lisanslarına tabidir. Bu bileşenler depoya
+kopyalanmaz; kurulumda paket yöneticisi, Docker imajı veya model indirmesiyle edinilir. **Model ağırlıkları bu
+depoda dağıtılmaz.**
+
+| Bileşen | Lisans | Resmî kaynak |
+|---|---|---|
+| Qwen2.5-Coder-1.5B-Instruct (`qwen2.5-coder:1.5b`) | Apache-2.0 | [model kartı](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) |
+| Qwen2.5-Coder-3B-Instruct (`qwen2.5-coder:3b`) | Qwen Research License | [model kartı](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct) |
+| PyGoat (değerlendirme hedefi) | MIT | [LICENSE.md](https://github.com/adeyosemanputra/pygoat/blob/master/LICENSE.md) |
+| Ollama | MIT | [depo](https://github.com/ollama/ollama) |
+| PostgreSQL 16 | PostgreSQL License | [lisans](https://www.postgresql.org/about/licence/) |
+| Redis 7.4 | RSALv2 veya SSPLv1 | [LICENSE.txt](https://github.com/redis/redis/blob/7.4/LICENSE.txt) |
+| Mailpit | MIT | [depo](https://github.com/axllent/mailpit) |
+| socket-proxy | MIT; belirtilen bazı dosyalar Apache-2.0 | [depo](https://github.com/wollomatic/socket-proxy) |
+| DejaVu yazı tipleri (PDF raporları) | Bitstream Vera / DejaVu lisansı | [`LICENSE-DejaVu.txt`](backend/core/reporting/fonts/LICENSE-DejaVu.txt) |
+
+Qwen Research License, 3B modelin kullanımına yalnızca ticari olmayan amaçlarla (araştırma veya değerlendirme)
+izin verir. Ticari kullanım için Qwen'den ayrı lisans alınması gerekir. Model, dağıtılan bir yapay zekâ modelini
+oluşturmak veya iyileştirmek için kullanılırsa "Built with Qwen" ya da "Improved using Qwen" ibaresi gösterilmelidir
+([lisans metni](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE)). Bu çalışmada 3B model
+yalnızca ticari olmayan akademik araştırma ve değerlendirme için kullanıldı; türev model dağıtılmadı. Redis ve
+diğer servisler değiştirilmeden, ayrı süreç olarak çalışır. Python ve npm bağımlılıkları (MIT, BSD, Apache-2.0,
+ISC, MPL-2.0 ve LGPL-3.0 gibi) değiştirilmeden kullanılır. Ayrıntılı döküm:
+[docs/kilavuz/ucuncu-taraf-lisanslari.md](docs/kilavuz/ucuncu-taraf-lisanslari.md). Groq ve Gemini gibi
+barındırılan servisler, sağlayıcının kullanım koşullarıyla ve kullanıcının kendi API anahtarıyla kullanılır.
+
 ## Güvenlik ve Kullanım Notları
 
 Bu proje eğitim ve araştırma amaçlı geliştirilmektedir.
