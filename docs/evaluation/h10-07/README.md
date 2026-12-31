@@ -32,6 +32,9 @@ reddedilir. Testler: `test_b6_*`.
 için referansta en az bir kural olup olmadığı raporlanıyor. Kuralı olmayan işlemler için referans ya da beklenen
 davranış **üretilmiyor**, yalnızca listeleniyor. Testler: `test_reference_coverage_*`.
 
+**Sonradan iyileştirme koşusu.** Protokol `iyilestirme-protokolu.md`; sonuçlar `iyilestirme-sonuclari/README.md`
+(koşu 52858892128; bağımsız değil).
+
 ## Regresyon testleri
 
 `backend/core/tests/test_h10_07_v1_duzeltmeler.py`: 37 test (B1–B5 için 32, B6 için 2, kapsam denetimi için 3).

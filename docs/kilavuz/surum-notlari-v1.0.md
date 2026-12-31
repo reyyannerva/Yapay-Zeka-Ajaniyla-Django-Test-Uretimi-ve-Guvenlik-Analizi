@@ -32,3 +32,7 @@
 ## Lisans
 
 Lisans dosyası iki geliştiricinin ortak kararıyla eklenecektir; karar verilmeden lisans seçilmez.
+
+## Düzeltmelerden sonra aynı düzenekte koşu (bağımsız değil)
+
+Koşu 52858892128: kural tabanlı ve 3B LLM yöntemleri 45/45 doğru sonuç verdi (rc1'de 29/45). 1.5B doğrudan yöntemlerde yeni FN'ler var. Bu sonuç makaledeki önceden kayıtlı sonucun yerine geçmez; ayrıntı ve olumsuz bulgular: `docs/evaluation/h10-07/iyilestirme-sonuclari/README.md`.
